@@ -1053,7 +1053,7 @@
     drawBox(34, boxY, colW, 66, 'Quirk & Build', info.quirk + ' · ' + info.build, info.quirkNote);
     drawBox(44 + colW, boxY, colW, 66, 'Record & Rosettes',
       `${info.wins}W – ${info.losses}L · Best ${info.bestStreak}W`,
-      `${info.rosettes.length} rosette${info.rosettes.length === 1 ? '' : 's'} · ${info.golds} gold band${info.golds === 1 ? '' : 's'}`);
+      `${info.rosettes.length} rosette${info.rosettes.length === 1 ? '' : 's'} · ${info.golds} gold medal${info.golds === 1 ? '' : 's'}`);
 
     // Parents line
     const parY = boxY + 76;
@@ -1076,7 +1076,7 @@
     ctx.font = 'bold 13px CoopText, system-ui, sans-serif';
     ctx.fillText(fitText(ctx, info.farm, 250), 42, H - 49);
     ctx.textAlign = 'right';
-    ctx.fillText('CHICKEN TYCOON LEAGUE · S' + info.season, W - 42, H - 49);
+    ctx.fillText('CHICKEN LEAGUE · S' + info.season, W - 42, H - 49);
     ctx.textAlign = 'left';
     return true;
   }

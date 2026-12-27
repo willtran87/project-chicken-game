@@ -204,3 +204,33 @@ Added four modular client enhancements without altering standard `C.create()` RN
 - **Offline PWA, CI & Compaction**: updated `design/build-pages.py` to generate `manifest.webmanifest`, a versioned offline `sw.js` (`ctl-pages-<build>`), deterministic ZIP timestamps, and bundle `assets/first-flight.mp3`; added `.gitignore`, `.github/workflows/ci-pages.yml`, and `tests/compaction.cjs` (50 seasons).
 
 Verified build `a2b2c946a752` (74 files, 5,821,677 bytes, 5,068,174 compressed, 73 SW precached entries, 74/74 HTTP 200 over an extracted static server). All 46 `game/*.js` files passed `node --check`, along with the full rule/feature suite (`story.cjs`, `juice.cjs`, `modes-guide.cjs`, `compaction.cjs`), `loop.cjs 200`, `season.cjs 40`, and `opening.cjs 100`. No remote push.
+## 2026-12-27 · County music and chickens
+
+Added eight original themes and eight field recordings from Sound. Tuned and checked the loops, exported the listening tour, wired in the mixer, camera transitions and race changes, and packaged the tracks for offline use. The soundtrack tests cover separate toggles, volume persistence, both cup and league play, live coaching, free pan, title playback, and silence under the cold opening.
+
+Removed the brass leg ring from the shared raymarched model and regenerated the optional character pack, breed preview and opening movie. The numerical identity and five-win awards remain intact. The display now calls the award a gold medal. The regenerated character pack passed validation without warnings.
+
+The final Pages archive is build `b2c33ef31ea0` with 91 files. Chromium passed offline after caching the 17 MP3s and reloading, as well as directly from disk. WebKit passed on a project subpath and Firefox passed the soundtrack suite. The art test passed all 11,520 poses, five meadows and ten viewport widths without changing the save. It waits for the county camera to reproject after a resize before measuring. The Season 1 coach is a tappable hint over the yard, keeping the birds and their controls aligned. The camera, mobile career, story, guide and soundscape checks all passed. The turntable now shows the revised legs.
+
+## 2026-12-27 · Chicken League
+
+Renamed the game and design documents, updated the pixel logo, share cards and install name, refreshed the title image and opening preview, and rebuilt Chicken-League-Pages.zip. Keep the original database, slot lock names and replay codes for compatibility.
+
+Checked the desktop and phone menus and the yard in Chromium. The previous build's saved lineup resumed with identical data. The opening, Daily Cup, recovery and story tests passed.
+
+## 2026-12-27 · Breed sound effects
+
+All 15 powers use their own non-musical procedural sound. Race playback uses the same activation check and held/replay heat data as the visual cue. Walking versions play only when a real walker leaves a mark in view. They are shorter and quieter, with a shared 1.65 second gap and individual cooldowns. No gameplay randomness or save fields were added.
+
+Farm book → Types has a speaker for the selected mode. Automatic steps use Chickens and Ambience. The manual previews and race cues use Chickens. The 30 media-only fallbacks total 184,806 bytes. Regenerate them with node design/export-signatures.cjs --audio after sound changes. The same script with a static server URL produced design/chicken-sounds.mp4. The browser audio checks passed in Chromium, Firefox and WebKit, including the packaged game from disk in Chromium and a project path in WebKit. The existing ability, yard, soundscape and soundtrack tests passed. The 37.5 second reel is outside the Pages archive.
+
+## 2026-12-27 · Ceremonies, planner tools, social codes, weather, ducking and two-tier PWA
+
+Added three modular client layers plus audio/seasonal polish and two-tier offline caching, without touching `storage.js` DB/LS/lock keys, standard `C.create()` RNG draws, or `CTL1` Daily Cup codes:
+- **Ceremonies & rival identity** (`game/ceremony.js`, `game/ceremony.css`): skippable Egg-Hatch reveal, Crown/Golden Egg & promotion podium, Auction Hammer reveal, 6 pixel-art rival archetype badges with grounded banter quotes, and Daily Cluck dynasty headlines.
+- **Strategic planning** (`game/planner-ui.js`, `game/planner-ui.css`): 3-day Week-Ahead lookahead strip in the yard, pure What-If Breeding Simulator (`0→1→2→0` drill cycle), Clubhouse Hall of Records, and quiet-on-S1D1 contextual attention pips.
+- **Async social & hotkeys** (`game/social.js`, `game/social.css`, `game/hotkeys.js`): checksummed `CLB1` Champion Codes with deterministic zero-stakes Exhibition Spar, `CLR1` single-match replay codes, shareable `#/?seed=&mode=` challenge links, and desktop hotkeys (`1–5`, `b`, `d`, `?`, `h`, `w`, `c`) with a legend dialog.
+- **Audio ducking & seasonal weather**: `score.js` adds `hasAmbience()` and smooth `duck()` (preserving steady-state `v.target`); `soundscape.js` skips duplicate procedural ambient beds while recorded MP3 ambience plays; `ambience.js` adds a purely cosmetic 4-season weather cycle (Spring blossoms, Summer fireflies, Autumn leaves, Winter snow, respecting `calm`).
+- **Two-tier offline PWA & branding sweep**: `design/build-pages.py` splits `sw.js` into eager `CORE_ASSETS` (81 entries, zero MP3s) and on-demand `AUDIO_ASSETS` (47 MP3s) warmable via `CACHE_AUDIO` → `AUDIO_CACHED` (wired to Settings → Cache audio). Updated `.github/workflows/ci-pages.yml` and added `tests/pwa-offline.cjs`. Zero `"Chicken Tycoon League"` strings remain in `game/*.js`.
+
+Verified build `f7f65357fb77` (129 files, 10,654,966 bytes, 9,728,437 compressed, deterministic ZIP SHA256 `D1FEB52BFF7F736C8DB1452419A14C395DD680E146F6BCC612CC17F9C671929D`, 129/129 HTTP 200 over an extracted static server). All 52 `game/*.js` files passed `node --check`, along with all pure Node suites (`ceremony.cjs`, `planner-ui.cjs`, `social-hotkeys.cjs`, `pwa-offline.cjs`, `compaction.cjs`), `loop.cjs 200`, `season.cjs 40`, and `opening.cjs 100`. No remote push.

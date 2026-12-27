@@ -1,0 +1,459 @@
+/* Chicken League • 3-day lookahead, What-If Breeding Simulator, and Hall of Records. */
+/* Matches the Coop/CoopText wood/brass/parchment palette; responsive 320px–2560px. */
+
+.ctl-week-ahead,
+.ctl-breed-sim,
+.ctl-records {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 2px solid #9d703b;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fff8e2 0%, #f1e0b8 100%);
+  color: #3f2514;
+  font-family: CoopText, system-ui, sans-serif;
+  box-shadow: 0 3px 0 #5b38181f, inset 0 1px 0 #fffdf4;
+}
+
+.ctl-wa-head,
+.ctl-sim-head,
+.ctl-rec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-bottom: 8px;
+}
+
+.ctl-wa-head > span,
+.ctl-sim-head h3,
+.ctl-rec-head h3 {
+  margin: 0;
+  font-family: Coop, CoopText, system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: #3d2211;
+}
+
+.ctl-wa-head small,
+.ctl-sim-head small,
+.ctl-rec-head small {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b4827;
+}
+
+/* --- 3-day lookahead --- */
+.ctl-wa-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ctl-wa-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1.5px solid #c9a673;
+  border-radius: 9px;
+  background: #fffdf6;
+}
+
+.ctl-wa-card.is-today {
+  border-color: #b47315;
+  background: #fff4ce;
+  box-shadow: inset 0 0 0 1px #ffdf73;
+}
+
+.ctl-wa-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.ctl-wa-day {
+  font-size: 12px;
+  font-weight: 900;
+  color: #462a15;
+  white-space: nowrap;
+}
+
+.ctl-wa-ground {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.ctl-wa-ground.is-dry { background: #fde6b8; color: #7a4208; }
+.ctl-wa-ground.is-mud { background: #d5e6eb; color: #194b5e; }
+.ctl-wa-ground.is-neutral { background: #e8e0f5; color: #472e73; }
+
+.ctl-wa-course {
+  font-size: 13px;
+  font-weight: 850;
+  line-height: 1.15;
+  color: #2f1b0d;
+  overflow-wrap: anywhere;
+}
+
+.ctl-wa-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #5b3b1f;
+}
+
+.ctl-wa-tag {
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.ctl-wa-tag.is-auction { background: #f8d47b; color: #543203; }
+.ctl-wa-tag.is-fair { background: #d4edd9; color: #185134; }
+
+.ctl-wa-fit {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #4f331c;
+}
+
+.ctl-wa-score {
+  font-weight: 900;
+  color: #1c6b48;
+}
+
+/* --- What-If Breeding Simulator --- */
+.ctl-sim-empty {
+  margin: 0;
+  font-size: 13px;
+  color: #6b4827;
+}
+
+.ctl-sim-reset {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1.5px solid #9d703b;
+  border-radius: 8px;
+  background: #fffdf6;
+  color: #4d2f18;
+  font-size: 13px;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.ctl-sim-parents {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ctl-sim-parent {
+  padding: 8px;
+  border: 1.5px solid #c9a673;
+  border-radius: 9px;
+  background: #fffdf6;
+}
+
+.ctl-sim-parent-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.ctl-sim-drill-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ctl-sim-drill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 9px;
+  border: 1.5px solid #cbb082;
+  border-radius: 8px;
+  background: #faf5e8;
+  color: #422816;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.ctl-sim-drill.is-added {
+  border-color: #1f744c;
+  background: #e1f5e5;
+  color: #15452e;
+}
+
+.ctl-sim-drill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ctl-sim-block {
+  margin-top: 8px;
+}
+
+.ctl-sim-label {
+  margin-bottom: 5px;
+  font-size: 12px;
+  font-weight: 850;
+  color: #5b3b1f;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.ctl-sim-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ctl-sim-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid #caa876;
+  background: #fffdf6;
+  font-size: 12px;
+  font-weight: 800;
+  color: #462b17;
+}
+
+.ctl-sim-chip.is-new {
+  border-color: #b47315;
+  background: linear-gradient(180deg, #ffe583 0%, #f5c342 100%);
+  color: #362104;
+}
+
+.ctl-sim-odds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 8px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #ffffffaa;
+  border: 1px solid #d4b584;
+  font-size: 13px;
+}
+
+.ctl-sim-stats {
+  display: grid;
+  gap: 4px;
+}
+
+.ctl-sim-stat-row {
+  display: grid;
+  grid-template-columns: 62px 1fr 48px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.ctl-sim-stat-vec {
+  font-weight: 900;
+  color: #3e2514;
+  white-space: nowrap;
+}
+
+.ctl-sim-bar,
+.ctl-rec-track {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: #e5d8b8;
+  overflow: hidden;
+}
+
+.ctl-sim-bar i,
+.ctl-rec-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #2b8f60 0%, #1c6b48 100%);
+}
+
+.ctl-rec-track i.is-dry { background: linear-gradient(90deg, #e89b2d 0%, #c86d15 100%); }
+.ctl-rec-track i.is-mud { background: linear-gradient(90deg, #2986a8 0%, #1a5875 100%); }
+.ctl-rec-track i.is-neutral { background: linear-gradient(90deg, #875ec2 0%, #5c3c94 100%); }
+
+.ctl-sim-stat-pct {
+  text-align: right;
+  font-weight: 900;
+  color: #2f5539;
+}
+
+/* --- Hall of Records --- */
+.ctl-rec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ctl-rec-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1.5px solid #c9a673;
+  border-radius: 9px;
+  background: #fffdf6;
+}
+
+.ctl-rec-label {
+  font-size: 11px;
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #7a522c;
+}
+
+.ctl-rec-val {
+  font-family: Coop, CoopText, system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: #3a2110;
+  overflow-wrap: anywhere;
+}
+
+.ctl-rec-sub {
+  font-size: 12px;
+  color: #634224;
+  overflow-wrap: anywhere;
+}
+
+.ctl-rec-splits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ctl-rec-splits h4 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #5b3b1f;
+}
+
+.ctl-rec-bar-row {
+  display: grid;
+  grid-template-columns: 74px 1fr auto;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+.ctl-rec-bar-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+  color: #3e2514;
+  white-space: nowrap;
+}
+
+.ctl-rec-pct {
+  font-weight: 850;
+  color: #462b17;
+  white-space: nowrap;
+}
+
+.ctl-rec-fin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid #d1b07d;
+  background: #ffffffbb;
+  font-size: 13px;
+}
+
+.ctl-rec-fin b.is-pos { color: #1a6d46; }
+.ctl-rec-fin b.is-neg { color: #9c2f1b; }
+
+.ctl-rec-note {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  color: #6b4827;
+}
+
+/* --- Contextual attention pip --- */
+.ctl-pip {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e29d18;
+  border: 1.5px solid #fff7d6;
+  box-shadow: 0 0 0 1px #6a3e10;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+
+@media (max-width: 640px) {
+  .ctl-wa-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .ctl-sim-parents,
+  .ctl-rec-grid,
+  .ctl-rec-splits {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 380px) {
+  .ctl-week-ahead,
+  .ctl-breed-sim,
+  .ctl-records {
+    padding: 8px;
+  }
+  .ctl-rec-bar-row {
+    grid-template-columns: 60px 1fr auto;
+    font-size: 11px;
+  }
+}
+
+body.calm .ctl-sim-drill {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctl-sim-drill {
+    transition: none;
+  }
+}

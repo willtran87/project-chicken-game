@@ -135,67 +135,67 @@ function celebrate(ctx,p,time,close){
 function atmosphere(ctx,m,tier,day,heat,pct,time,stage){
   const c=C.courses[m.course],fair=day===8,t=time/1000,Hsh=C.countyArt.hash;
   // Golden Egg sparkle in the infield.
-  const eg=sin(t*2.1);
-  if(eg>.72){
+  const eg=sin(t*2.4);
+  if(eg>.65){
     const ex=272,ey=135;
     ctx.fillStyle='#fffad2';
-    ctx.fillRect(ex-3,ey,7,1);ctx.fillRect(ex,ey-3,1,7);
+    ctx.fillRect(ex-4,ey,9,1);ctx.fillRect(ex,ey-4,1,9);
   }
-  // Subtle cheering crowd wave along the back grandstand straight.
+  // Lively cheering crowd wave along the back grandstand straight.
   if(pct>0||stage==='final'){
-    const hype=pct>=1||stage==='final'?1:pct>.65?.85:.5;
-    const waveSpeed=pct>=1?9:6.5;
-    for(let i=0;i<14;i++){
-      const p=T.point(T.lap*(.56+i*.024),156);
-      const bob=sin(t*waveSpeed+i*.7);
+    const hype=pct>=1||stage==='final'?1:pct>.65?.9:.6;
+    const waveSpeed=pct>=1?10:7.5;
+    for(let i=0;i<18;i++){
+      const p=T.point(T.lap*(.54+i*.021),156);
+      const bob=sin(t*waveSpeed+i*.65);
       if(bob<1-hype)continue;
-      const sx=snap(p.x),sy=snap(p.y-24-max(0,bob)*3);
+      const sx=snap(p.x),sy=snap(p.y-24-max(0,bob)*4);
       ctx.fillStyle=['#ffe27a','#ff6d52','#81e1c2','#fff5ce'][i%4];
-      ctx.fillRect(sx,sy,2,2);
+      ctx.fillRect(sx,sy,2.5,2.5);
     }
   }
   // Fluttering wind wave highlight along the finish gate flags.
   for(const side of [-1,1]){
     const gp=point(start+heat*leg,T.lanes[side<0?0:1]+side*33);
-    const fl=sin(t*5.5+side);
+    const fl=sin(t*6.2+side);
     ctx.fillStyle=heat===0?'#fff5ce':'#ffd32b';
-    ctx.fillRect(snap(gp.x+3+round(fl)),snap(gp.y-30+round(fl*.5)),3,1.5);
+    ctx.fillRect(snap(gp.x+3+round(fl)),snap(gp.y-30+round(fl*.6)),4.5,2);
   }
   // Weather-matched track atmosphere.
   if(fair){
-    for(let i=0;i<12;i++){
-      const g=sin(t*2.2+i*1.9);
+    for(let i=0;i<16;i++){
+      const g=sin(t*2.3+i*1.8);
       if(g<0)continue;
-      const fx=snap(80+Hsh(i,1,51)*385+sin(t*.7+i)*12);
-      const fy=snap(65+Hsh(i,2,51)*195+cos(t*.6+i)*8);
-      ctx.globalAlpha=g*.35;ctx.fillStyle='#ffda46';ctx.fillRect(fx-2,fy-2,5,5);
-      ctx.globalAlpha=g*.92;ctx.fillStyle='#fff8a6';ctx.fillRect(fx,fy,1.5,1.5);
+      const fx=snap(76+Hsh(i,1,51)*392+sin(t*.75+i)*13);
+      const fy=snap(60+Hsh(i,2,51)*202+cos(t*.65+i)*9);
+      ctx.globalAlpha=g*.42;ctx.fillStyle='#ffda46';ctx.fillRect(fx-2.5,fy-2.5,6,6);
+      ctx.globalAlpha=g*.95;ctx.fillStyle='#fff8a6';ctx.fillRect(fx,fy,2,2);
     }
     ctx.globalAlpha=1;
   }else if(c.ground==='Mud'){
-    ctx.fillStyle='rgba(218,242,255,.42)';
-    for(let i=0;i<26;i++){
-      const f=(t*2.6+Hsh(i,1,92))%1;
-      const rx=snap((Hsh(i,2,92)*W-f*42+W)%W),ry=snap(f*H);
-      ctx.fillRect(rx,ry,1,5);
-      if(f>.88)ctx.fillRect(rx-2,ry+5,4,1);
+    ctx.fillStyle='rgba(222,245,255,.55)';
+    for(let i=0;i<34;i++){
+      const f=(t*2.8+Hsh(i,1,92))%1;
+      const rx=snap((Hsh(i,2,92)*W-f*46+W)%W),ry=snap(f*H);
+      ctx.fillRect(rx,ry,1,6);
+      if(f>.86)ctx.fillRect(rx-2,ry+6,5,1);
     }
   }else if(c.ground==='Dry'){
-    for(let i=0;i<12;i++){
-      const f=(t*.35+Hsh(i,1,77))%1;
-      const mx=snap((Hsh(i,2,77)*W+f*90)%W),my=snap(70+Hsh(i,3,77)*180+sin(t*1.4+i)*6);
-      ctx.globalAlpha=sin(f*PI)*.55;
+    for(let i=0;i<16;i++){
+      const f=(t*.38+Hsh(i,1,77))%1;
+      const mx=snap((Hsh(i,2,77)*W+f*105)%W),my=snap(64+Hsh(i,3,77)*188+sin(t*1.5+i)*7);
+      ctx.globalAlpha=sin(f*PI)*.72;
       ctx.fillStyle=i%2?'#fff6b8':'#ffd57a';
-      ctx.fillRect(mx,my,1.5,1);
+      ctx.fillRect(mx,my,2,1.5);
     }
     ctx.globalAlpha=1;
   }else{
-    for(let i=0;i<10;i++){
-      const f=(t*.28+Hsh(i,1,66))%1;
-      const mx=snap((Hsh(i,2,66)*W+f*65)%W),my=snap(45+f*220);
-      ctx.globalAlpha=sin(f*PI)*.6;
+    for(let i=0;i<14;i++){
+      const f=(t*.32+Hsh(i,1,66))%1;
+      const mx=snap((Hsh(i,2,66)*W+f*76)%W),my=snap(40+f*228);
+      ctx.globalAlpha=sin(f*PI)*.76;
       ctx.fillStyle=['#ffc62c','#50cbbb','#ff6d52','#fff5ce'][i%4];
-      ctx.fillRect(mx,my,2,1);
+      ctx.fillRect(mx,my,2.5,1.5);
     }
     ctx.globalAlpha=1;
   }

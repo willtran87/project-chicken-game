@@ -55,13 +55,21 @@ function shore(x,z){
   return min(coast(x,z),creek,lake)+(noise(x,z,18,73)-.5)*10;
 }
 const plots=[[-434,-123,7,7,1],[-396,-55,20,18,0],
-  [-494,110,6,6,2],[-405,76,15,15,0],[111,-368,10,9,0],[-105,-376,7,6,1],
-  [165,226,8,5,2],[640,-234,8,8,1],[735,-203,18,19,0],[656,265,19,15,0],
-  [811,217,5,6,2],[862,-174,6,6,2],[115,-99,4,4,2],[-166,148,16,15,0]];
+  [-494,110,6,6,2],[-450,96,10,9,0],[111,-368,10,9,0],[-105,-376,7,6,1],
+  [175,226,5,4,2],[640,-234,8,8,1],[735,-203,18,19,0],[656,265,19,15,0],
+  [811,217,5,6,2],[862,-174,6,6,2],[115,-132,4,4,2],[-166,148,16,15,0]];
 const track=C.trackArt.ground('Neutral');
 function rail(x,z){
   const u=(x-608+z-16)*Math.SQRT1_2,v=(z-16-x+608)*Math.SQRT1_2;
   return Math.sqrt(max(0,abs(u)-116)**2+v*v);
+}
+// Unified physical-clearance check used by county-model, pasture, village, league-art, landscape & ambience.
+function ok(x,y,padShore=8,padRoad=5){
+  if(shore(x,y*2)<padShore)return false;
+  if(road(x,y*2)<padRoad)return false;
+  if(abs(x)<222&&y>-154&&y<138&&C.farmArt.trail(x+272,(y+160)*2)<padRoad)return false;
+  if(x>292&&abs(y)<179&&abs(rail(x,y*2)-104)<48+padRoad)return false;
+  return true;
 }
 function sea(x,z){
   // Match the repeating deep water beyond the atlas, including at its edges.
@@ -101,7 +109,13 @@ function build(){
   const g=world(width,height,{ground,shore,scale:iso.density,elevation:iso.elevation});
   const {at}=g;
   function region(x,y){
-    return {at:(u,v,...args)=>at(x+u,y+v,...args),list:g.list};
+    return {
+      at:(u,v,...args)=>at(x+u,y+v,...args),
+      list:g.list,
+      ok:(lx,ly,ps,pr)=>ok(x+lx,y+ly,ps,pr),
+      okWorld:(wx,wy,ps,pr)=>ok(wx,wy,ps,pr),
+      shore:(lx,ly)=>shore(x+lx,(y+ly)*2)
+    };
   }
   C.farmArt.build(3,1,[],iso.density,false,region(-272,-160));
   C.trackArt.venue(3,1,'Neutral',iso.density,region(336,-160));
@@ -132,7 +146,7 @@ function build(){
   const grove=[];
   for(let i=0;i<1200;i++){
     const x=left+width*rng(),y=top+height*rng();
-    if(clearing(x,y)||shore(x,2*y)<17||road(x,2*y)<15||planted(x,y))continue;
+    if(clearing(x,y)||!ok(x,y,14,10)||planted(x,y))continue;
     if(grove.some(([u,v])=>abs(u-x)+abs(v-y)*1.6<30))continue;
     grove.push([x,y]);
     if(i%4===1)hedge(at(x,y,0,.8+rng()*.8),129+i);
@@ -146,7 +160,7 @@ function build(){
       s.drum(P.moss,0,0,0,1,5);
       if(j%8)for(let i=0;i<6;i++)s.ball(P.pink,2*cos(i),2,2*sin(i),1.8,1.7,1.5,1);
     }
-    if(bank<3||road(x,2*y)<3||planted(x,y)||grounds.some(t=>abs(x-t.x)<217&&abs(y-t.y)<100&&t.road(x-t.x,(y-t.y)*2)<3))continue;
+    if(!ok(x,y,5,4)||planted(x,y)||grounds.some(t=>abs(x-t.x)<217&&abs(y-t.y)<100&&t.road(x-t.x,(y-t.y)*2)<3))continue;
     const s=at(x,y,0,.58+rng()*.61);
     if(j%4===0)flower(s.sub(0,0,0,0,.25+rng()*.15),j%8?P.pink:P.white);
     else for(let k=-1;k<2;k++)s.ball(j%2?P.moss:P.lime,k*1.45,1,0,.64,1.4+rng()*1.5,.61,.87,-k*.53);
@@ -301,5 +315,5 @@ function decor(owner,tier,day,flags=0){
   }
   return extras.image;
 }
-C.countyModel={sea,decor,towns,villages,width,height,left,top,build,draw,shore,riverX,plots};
+C.countyModel={sea,decor,towns,villages,width,height,left,top,build,draw,shore,riverX,plots,road,ok};
 })();

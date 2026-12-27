@@ -1,5 +1,38 @@
 /* Contextual Season-1 coach, milestones, and breed tracking controls. */
-/* Matches the game's Coop/CoopText wood/brass/parchment palette. */
+/* The county canvas and the pasture must share the same origin. */
+.yardCoach {
+  position: absolute;
+  z-index: 5;
+  pointer-events: auto;
+  top: calc(102px + env(safe-area-inset-top));
+  left: calc(50% - var(--side) / 2);
+  transform: translateX(-50%);
+  width: min(420px, 46vw);
+  max-height: calc(100dvh - 160px);
+  overflow: auto;
+}
+.yardCoach :is(.ctl-guide-card, .ctl-milestone) { margin: 0; }
+.yardCoach .ctl-guide-head:before { display: none; }
+.yardCoach .ctl-guide-head { min-height: 36px; padding: 5px 9px; }
+.yardCoach details:not([open]) .ctl-guide-head { flex-wrap: nowrap; }
+.yardCoach details:not([open]) .ctl-guide-title {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  order: 0;
+}
+@media (max-width: 900px) {
+  .yardCoach { left: 50%; top: 88px; width: min(420px, 100vw - 150px); }
+}
+@media (max-width: 640px) {
+  .yardCoach { top: calc(68px + env(safe-area-inset-top)); width: calc(100vw - 128px); }
+  .yardCoach:has(details[open], .ctl-milestone) { width: min(400px, 100vw - 20px); }
+  .yardCoach details:not([open]) .ctl-guide-title { white-space: normal; font-size: 14px; }
+  .yardCoach details:not([open]) .ctl-guide-tag { display: none; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .yardCoach { left: 32%; width: 40vw; }
+}
 
 .ctl-guide-card,
 .ctl-milestone {

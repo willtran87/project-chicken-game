@@ -210,6 +210,11 @@ function scoreOverlay(wins,losses){
 }
 function build(g,vertical,props){
   const {at}=g,[main,left,right,front]=layout(vertical).sites;
+  const canPlace=(s,ps=8,pr=5)=>{
+    if(!props.county)return true;
+    const pt=s.point(0,0,0);
+    return props.county.okWorld(pt[0],pt[2]*.5,ps,pr);
+  };
   hall(at(...main,.505),props);
   terraces(at(...left,.54),props);
   news(at(...right,-.57),props);
@@ -223,24 +228,33 @@ function build(g,vertical,props){
       p.drum(P.slate,0,2,0,4,7.5);
       p.drum(P.cream,0,6,0,6,5.5,5);
       flag(p.sub(0,9,0,0,j===1?1.2:.84),j===1?P.amber:c,k);
-      A.hedge(p.sub(0,0,10,0,.82),402+j,P.pine);
+      if(canPlace(p.sub(0,0,10),8,5))A.hedge(p.sub(0,0,10,0,.82),402+j,P.pine);
     }
     props.planter(at(k*32,front[1]+3,k*.36),91,c,3);
     if(!vertical){
       props.lamp(at(k*102,57));
       props.lamp(at(k*78,-9));
-      A.tree(at(k*122,-48,0,1.6),600+k,true);
-      A.tree(at(k*220,36,0,1.46),718+k,true);
-      A.tree(at(k*249,71,0,1.3),823+k,false,true);
-      A.tree(at(k*203,93,0,1.18),763+k,false,true);
-      for(let j=0;j<4;j++)A.hedge(at(k*(141+j*17),88+j*3,0,1.12),409+j);
-      for(let i=0;i<5;i++)A.flower(at(k*(145+i*9),97+i*2,0,.83),c);
+      for(const [tx,ty,sz,sd,pine,fr] of [
+        [k*122,-48,1.6,600+k,true,false],
+        [k*220,36,1.46,718+k,true,false],
+        [k*249,71,1.3,823+k,false,true],
+        [k*203,93,1.18,763+k,false,true]
+      ]){
+        const ts=at(tx,ty,0,sz);
+        if(canPlace(ts,9,6))A.tree(ts,sd,pine,fr);
+      }
+      for(let j=0;j<4;j++){const hs=at(k*(141+j*17),88+j*3,0,1.12);if(canPlace(hs,8,5))A.hedge(hs,409+j)}
+      for(let i=0;i<5;i++){const fs=at(k*(145+i*9),97+i*2,0,.83);if(canPlace(fs,5,4))A.flower(fs,c)}
       const rail=at(k*94,100,k<0?-3*Q:-Q);
       const count=k<0?3:6;
-      A.fence(rail,count,22,P.white,c);
+      if(!props.county)A.fence(rail,count,22,P.white,c);
+      else for(let j=0;j<count;j++){
+        const a=rail.sub(j*22,0,0),b=rail.sub((j+1)*22,0,0);
+        if(canPlace(a,6,4)&&canPlace(b,6,4))A.fence(a,1,22,P.white,c);
+      }
       for(let j=0;j<count;j++){
-        A.hedge(rail.sub(j*22+11,0,9),834+j);
-        props.planter(rail.sub(j*22+11,0,16),j,c,4);
+        if(canPlace(rail.sub(j*22+11,0,9),8,5))A.hedge(rail.sub(j*22+11,0,9),834+j);
+        if(canPlace(rail.sub(j*22+11,0,16),6,4))props.planter(rail.sub(j*22+11,0,16),j,c,4);
       }
       const arch=at(k*60,-44,-k*.23);
       for(const j of [0,104])arch.drum(P.oak,k*j,16,0,33,1);

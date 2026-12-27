@@ -142,12 +142,39 @@ function terrain(){
 function center(el,x,y){
   el.style.left=pixel(x)+'px';el.style.top=pixel(y)+'px';
 }
+// Stay with the current place at the county overview. In free pan, wait
+// briefly at a landmark before switching so crossing the map stays quiet.
+let nearby=null,candidate=null,listenTimer;
+function musicLocation(){return mode==='focus'?null:nearby}
+// A bird's actual position in the current view, including in free pan.
+function yardPan(x,y){
+  if(!cam||flight||root.inert||root.classList.contains('distant'))return null;
+  const p=at(towns.yard.x+x-272,towns.yard.y+y-160);
+  if(p.x<0||p.x>w||p.y<0||p.y>h)return null;
+  return .7*(2*p.x/w-1);
+}
+function followCamera(far){
+  let place=null;
+  if(mode==='free'&&!far){
+    let best=300;
+    for(const [id,t] of Object.entries(towns)){
+      const d=hypot(cam.x-t.x,cam.y-t.y)-(id===nearby?38:0);
+      if(d<best){best=d;place=id}
+    }
+  }
+  if(place===candidate)return;
+  clearTimeout(listenTimer);candidate=place;
+  if(place&&nearby!==place)listenTimer=setTimeout(()=>{
+    if(U.s&&mode==='free'&&candidate===place){nearby=place;U.syncScene()}
+  },360);
+}
 function project(){
   if(!cam||!U.s)return;
   terrain();
-  C.ambience?.paint(cam,w,h,scale);
+  C.ambience?.paint(cam,w,h,scale,image);
   const k=cam.k;
   const far=mode==='all'||mode==='free'&&k<max(overview().k*1.19,min(1.25,w/446));
+  followCamera(far);
   root.classList.toggle('distant',far);
   root.classList.toggle('smallScale',k<1.33);
   root.classList.toggle('roaming',mode==='free');
@@ -226,6 +253,10 @@ function move(to,animate=true){
   project();run.frame=requestAnimationFrame(step);
 }
 function setMode(next){
+  if(next==='focus'&&mode!=='focus'){
+    clearTimeout(listenTimer);candidate=nearby=null;
+    if(U.s)U.syncScene?.();
+  }
   if(mode==='focus'&&next!=='focus'&&scrollY)window.scrollTo(0,0);
   mode=next;
   document.body.classList.toggle('exploring',mode!=='focus');
@@ -339,7 +370,7 @@ function mount(){
   for(const el of surface.querySelectorAll('button'))visibleButtons.observe(el);
   course=U.fixture().course;
   C.yardScene.mount();C.locations.mount();
-  C.ambience?.sync(()=>(cam&&image?{cam,w,h,scale}:null));
+  C.ambience?.sync(()=>(cam&&image?{cam,w,h,scale,image}:null));
   const radar=document.querySelector('.radar');
   radar.onclick=e=>{
     if(e.target.closest('button'))return;
@@ -370,11 +401,12 @@ function pastureCrop(ctx,w,h){
   else{ctx.fillStyle='#89b742';ctx.fillRect(0,0,w,h)}
 }
 function suspend(){
+  clearTimeout(listenTimer);candidate=nearby=null;
   stop();cam=null;observer?.disconnect();visibleButtons.disconnect();
   points.clear();dragging=false;root.classList.remove('dragging');
   surface.replaceChildren();
   C.yardScene.mount();C.locations.mount();
   C.ambience?.stop();
 }
-C.county={suspend,pastureCrop,navigation,mount,request,station,whole,zoom,keyboard,describe};
+C.county={musicLocation,yardPan,suspend,pastureCrop,navigation,mount,request,station,whole,zoom,keyboard,describe};
 })();

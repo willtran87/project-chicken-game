@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const EXPECTED_SCENES = ['title', 'yard', 'race', 'fair', 'market', 'silent'];
+const EXPECTED_SCENES = ['title', 'yard', 'match', 'race', 'fair', 'market', 'nest', 'club', 'league', 'silent'];
 const EXPECTED_STINGERS = [
   'counter-clash',
   'signature-burst',
@@ -182,7 +182,7 @@ require('../game/soundscape.js');
 const S = globalThis.CTL.soundscape;
 const J = globalThis.CTL.juice;
 assert.ok(S && J, 'CTL.soundscape and CTL.juice should be exposed');
-assert.deepEqual([...S.scenes], EXPECTED_SCENES, 'scenes list must match all 6 scenes');
+assert.deepEqual([...S.scenes], EXPECTED_SCENES, 'scenes list must match all 10 scenes');
 assert.deepEqual([...S.stingers], EXPECTED_STINGERS, 'stingers list must match all 10 stingers');
 
 // Verify no-AudioContext safety for all scenes and stingers
@@ -279,7 +279,7 @@ assert.ok(stats.disconnected > discBefore, 'stop() must disconnect all active no
 
 // Rapid scene thrashing cap + immediate stop leaves zero leaks
 for (let i = 0; i < 8; i++) {
-  S.setScene(EXPECTED_SCENES[i % 5]);
+  S.setScene(EXPECTED_SCENES[i % (EXPECTED_SCENES.length-1)]);
 }
 assert.ok(S.activeNodeCount() > 0);
 S.stop();
@@ -313,7 +313,7 @@ doc.emit('visibilitychange');
 assert.equal(S.activeScene(), 'fair', 'returning visible resumes active scene');
 assert.equal(S.isPaused(), false);
 S.stop();
-console.log('PASS all 6 scene transitions, crossfade/stop disposal, ambience/mute & document.hidden pause/resume');
+console.log('PASS all 10 scene transitions, crossfade/stop disposal, ambience/mute & document.hidden pause/resume');
 
 // 4. Visual juice: clash & cheer normal + calm/reduced-motion + auto-cleanup
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));

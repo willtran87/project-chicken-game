@@ -82,7 +82,7 @@ function canopy(s,n,d,c){
     for(const z of signs)s.beam(P.oak,[k*w/2,14,0],[k*w/2,-1,z*d],2.4);
   }
 }
-function stall(s,auction){
+function stall(s,auction,county){
   const n=auction?11:7,w=n*8-10,d=auction?52:38,m=auction?P.wine:P.teal;
   deck(s,w+11,d+10);
   for(const k of signs){
@@ -128,8 +128,10 @@ function stall(s,auction){
   }else{
     for(let i=-1;i<=1;i++)crate(s.sub(i*16,6,13,0,.86),[P.tile,P.amber,P.lime][i+1]);
     for(let i=-1;i<=1;i++)hay(s.sub(i*15,6,-9,0,.84));
-    for(let i=0;i<3;i++)hay(s.sub(-42+(i===1?16:i*3),i===2?11:0,25,-.08));
-    barrel(s.sub(37,0,3));crate(s.sub(24,0,32,-.13),P.pumpkin);
+    const can=p=>{if(!county)return true;const pt=p.point(0,0,0);return county.okWorld(pt[0],pt[2]*.5,7,5)};
+    for(let i=0;i<3;i++)if(can(s.sub(-42+(i===1?16:i*3),0,25)))hay(s.sub(-42+(i===1?16:i*3),i===2?11:0,25,-.08));
+    if(can(s.sub(37,0,3)))barrel(s.sub(37,0,3));
+    if(can(s.sub(24,0,32)))crate(s.sub(24,0,32,-.13),P.pumpkin);
     for(let i=0;i<6;i++){
       const m=s.sub(-19+i*8,34,14,0,.8);
       m.drum(P.oak,0,0,0,10,.55);
@@ -468,17 +470,29 @@ function square(id,portrait,county){
   const g=county||world(width,height,{ground,shore:bank,scale:iso.density,elevation:iso.elevation}),at=g.at;
   const hub=at(...main,village ? .5 : club ? .46 : .34),l=at(...left,Q),t=at(...right,-Q);
   if(league)C.leagueArt.build(g,portrait,{deck,steps,planter,canopy,barrel,lamp,county});
-  else if(village){stall(hub,true);stall(l,false);ledger(t)}
+  else if(village){stall(hub,true,county);stall(l,false,county);ledger(t)}
   else if(club){lodge(hub);monument(l,g);cinema(t)}
   else{hatchery(hub);porch(l);familyTree(t)}
   // Frame the paths with a mix of cultivated fields, hedges and orchard.
   const flowers=village?P.hay:club?P.wine:P.pink;
+  const canPlace=(s,ps=8,pr=5)=>{
+    if(!county)return true;
+    const pt=s.point(0,0,0);
+    return county.okWorld(pt[0],pt[2]*.5,ps,pr);
+  };
+  const safeTree=(s,sd,p,f)=>{if(canPlace(s,9,6))tree(s,sd,p,f)};
+  const safeHedge=(s,sd,m)=>{if(canPlace(s,8,5))hedge(s,sd,m)};
+  const safeFlower=(s,c)=>{if(canPlace(s,5,4))flower(s,c)};
   function border(x,y,yaw,n){
-    const p=at(x,y,yaw);
-    fence(p,n,22,club?P.iron:P.cream,club?P.amber:P.white);
+    const p=at(x,y,yaw),paint=club?P.iron:P.cream,cap=club?P.amber:P.white;
+    if(!county)fence(p,n,22,paint,cap);
+    else for(let j=0;j<n;j++){
+      const a=p.sub(j*22,0,0),b=p.sub((j+1)*22,0,0);
+      if(canPlace(a,6,4)&&canPlace(b,6,4))fence(a,1,22,paint,cap);
+    }
     for(let j=0;j<n;j++){
-      hedge(p.sub(j*22+10,0,8,0,.91),seed+j,P.leaf);
-      for(let i=0;i<3;i++)flower(p.sub(j*22+4+i*7,0,13,-yaw,.52+r()*.37),i===1?P.white:flowers);
+      safeHedge(p.sub(j*22+10,0,8,0,.91),seed+j,P.leaf);
+      for(let i=0;i<3;i++)safeFlower(p.sub(j*22+4+i*7,0,13,-yaw,.52+r()*.37),i===1?P.white:flowers);
     }
   }
   if(!league&&portrait){
@@ -486,17 +500,17 @@ function square(id,portrait,county){
     lamp(at(-80,-25));lamp(at(94,10));lamp(at(-28,111));
     garden(at(127,90,Q),6,6,club?0:1,r);
     borderFeature(at(-106,-45,Q),id,r);
-    for(const k of signs)tree(at(k*91,-71,0,1.5),seed+(k+1),club,!club);
-    for(const [x,y] of [[-110,10],[94,57],[-114,114],[-61,178],[123,172]])tree(at(x,y,0,1.4),seed+x,club,true);
+    for(const k of signs)safeTree(at(k*91,-71,0,1.5),seed+(k+1),club,!club);
+    for(const [x,y] of [[-110,10],[94,57],[-114,114],[-61,178],[123,172]])safeTree(at(x,y,0,1.4),seed+x,club,true);
   }else if(!league){
     for(const k of signs){
       border(k*57,-56,k===1?-Q:Q,6);
       border(k*112,86,k===1?Q:-Q,6);
       const x=k*93;
-      tree(at(k*102,-37,0,1.55),seed+x,club,true);
-      tree(at(k*228,13,0,1.55),seed+x+1,club,true);
-      tree(at(k*245,80,0,1.2),seed+x+11,false,true);
-      hedge(at(k*76,2,0,1.18),seed+x);
+      safeTree(at(k*102,-37,0,1.55),seed+x,club,true);
+      safeTree(at(k*228,13,0,1.55),seed+x+1,club,true);
+      safeTree(at(k*245,80,0,1.2),seed+x+11,false,true);
+      safeHedge(at(k*76,2,0,1.18),seed+x);
       lamp(at(k*79,35));
       lamp(at(k*116,88));
       const m=at(k*66,-31,k===1?-.26:.26);
@@ -507,17 +521,17 @@ function square(id,portrait,county){
         garden(at(k*268,40,Q),7,6,k===1?1:2,r);
         garden(at(k*272,106,Q),6,5,k===1?2:1,r);
       }
-      for(let j=0;j<4;j++)flower(at(k*(69+j*6),21+j*3,0,.65+j*.08),flowers);
-      for(let j=0;j<4;j++)hedge(at(k*(110+j*19),-16+j*4,0,1.2),seed+j);
+      for(let j=0;j<4;j++)safeFlower(at(k*(69+j*6),21+j*3,0,.65+j*.08),flowers);
+      for(let j=0;j<4;j++)safeHedge(at(k*(110+j*19),-16+j*4,0,1.2),seed+j);
     }
     border(-56,122,-Q,3);border(11,150,Q,4);
-    for(const x of [-24,19])hedge(at(x,146,0,1.54),seed+x);
+    for(const x of [-24,19])safeHedge(at(x,146,0,1.54),seed+x);
   }
   if(club){
     for(const k of signs){
       const s=at(k*(portrait?77:86),portrait?-110:-77,0,.85);
       standard(s,k);
-      for(let i=0;i<3;i++)hedge(s.sub(21*i*k,0,-7*i),421+i,P.pine);
+      for(let i=0;i<3;i++)safeHedge(s.sub(21*i*k,0,-7*i),421+i,P.pine);
     }
   }
   if(county)return {road,ground};

@@ -1,4 +1,4 @@
-// Chicken Tycoon League • articulated SDF flock.
+// Chicken League • articulated SDF flock.
 // Each piece lives in 3D model space. Pose the skeleton, then march camera
 // rays against its fields. All views, including the backs, use the same model.
 (() => {
@@ -40,7 +40,7 @@ const rotateX=(p,a)=>[p[0],p[1]*cos(a)-p[2]*sin(a),p[1]*sin(a)+p[2]*cos(a)];
 const rotateY=(p,a)=>[p[0]*cos(a)+p[2]*sin(a),p[1],p[2]*cos(a)-p[0]*sin(a)];
 // Each family has a distinct value range even at the pasture's native scale.
 // Presets are indexed by the permanent breed ID. The ground shadow, team
-// scarf, leg band, eyes and beak use the common chicken rig.
+// scarf, eyes and beak use the common chicken rig.
 const [jade,marigold,melon,bud,ice,glacier,thunder,mist,bolt,fire,flame,coal]=[
   '081c28 103541 10484d 106158 168463 21a46f 46c887 94e69d d1ffb9',
   '712824 a54116 d56517 f98f17 ffac21 ffc841 ffde67 ffed99 fff8d4',
@@ -57,7 +57,7 @@ const [jade,marigold,melon,bud,ice,glacier,thunder,mist,bolt,fire,flame,coal]=[
 ].map(colors);
 const coats=[null,jade,bud,ice,coal,fire],faces=[null,jade,snow,pearl,thunder,fire];
 
-// Swap nine-step material ramps before lighting. A scarf, beak or band
+// Swap nine-step material ramps before lighting. A scarf or beak
 // sharing a ramp with plumage keeps its original colors.
 const [orchid,mint,berry,lagoon,acid,indigo]=[
   '301344 53166f 8126a4 a23cd4 bc5cf0 d978ff eda5ff f9d5ff fff7ff',
@@ -580,13 +580,6 @@ function sculpt(b={},opt={}){
     if(species===3){
       // Downy boot feathers stay attached to the ankle as the feet lift.
       for(let j=-1;j<=1;j++)shape(j===0?pearl:(dyes?.get(ice)||ice),[x+3*j,y+4,z-1.5*abs(j)],[4.4,4.4,5.1],{v:1});
-    }
-    if(side===-1){
-      const ring=h=>[x,y+h,z+(1-z)*h/(knee[1]-y)];
-      link(eye,ring(1.5),ring(10),3.9,3.9,{up:[1,0,0],v:-1});
-      link(gold,ring(3.2),ring(8.7),4.12,4.12,{up:[1,0,0],shine:2.6,v:3.15});
-      shape(eye,add(ring(6),[-3.8,.05,(b.id%3||0)-1]),[.65,1,.62]);
-      shape(glint,add(ring(6),[-2.82,.42,2.82]),[.65,.95,.65]);
     }
   }
   tint=true;

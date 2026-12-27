@@ -1,5 +1,34 @@
 # Release checks
 
+## Ceremonies, planner UI, social codes, weather, ducking and two-tier PWA
+
+Build `f7f65357fb77` packages **129 files** (**10,654,966 bytes** uncompressed, **9,728,437 bytes** compressed; deterministic ZIP SHA256 `D1FEB52BFF7F736C8DB1452419A14C395DD680E146F6BCC612CC17F9C671929D`). Disk `index.html` stayed untouched (SHA256 `9E41D5B3C2E4F9E0AFD489E9D31581F5E81B93269D17E6344503ACBCC2464CD3`). Extracting the ZIP to a temporary directory and serving it locally returned **HTTP 200** with non-empty bodies on **129/129** checked routes (`/`, `/index.html`, `/manifest.webmanifest`, `/sw.js`, all 81 `CORE_ASSETS` entries, and all 47 `AUDIO_ASSETS` MP3s).
+
+All 52 `game/*.js` files passed `node --check`. Zero `"Chicken Tycoon League"` strings remain in `game/*.js`, and `game/storage.js` DB/LS/lock keys remain untouched. Added tests passed alongside the existing pure Node suite:
+- [Ceremony tests](./ceremony.cjs): 3 seasons, 6 distinct rival SVG archetypes, XSS-escaped grounded banter, `hatch`/`podium`/`hammer` calm/instant/skip + duck/stinger hooks, and `dynastyHeadlines`.
+- [Planner UI tests](./planner-ui.cjs): `weekAhead` (Days 1/7/8), pure `simulatePair`/`breedSim` (`0→1→2→0` drill cycle verified in `game/app.js`), `records`, and `pips` (quiet on Season 1 Day 1).
+- [Social & hotkeys tests](./social-hotkeys.cjs): `CLB1` (<=256) & `CLR1` (<=512) round-trips with strict checksum/schema/oversize rejections, deterministic zero-stakes `spar`/`runSpar`, XSS-safe challenge URLs, and hotkey dispatch/focus/opening/popup/disabled guards.
+- [Offline PWA test](./pwa-offline.cjs): `ctl-pages-f7f65357fb77`, **81** zero-MP3 `CORE_ASSETS`, **47** `AUDIO_ASSETS` MP3s, 81/81 `index.html` refs matched verbatim, `manifest.webmanifest` `"Chicken League"`, `node --check` on `sw.js`, and VM sandbox check of `install`, `activate`, and `CACHE_AUDIO` → `AUDIO_CACHED`.
+
+Extended verification runs:
+- `node tests/loop.cjs 200`: 200 farms, 1,600 matches, 685 wins (84 opening), 1,057 live, 549 whistles (78 decisive), 915 losses (340 with new skill mark), 175 farms with rosette, 79 both starters, first award by day `[0, 0, 44, 36, 36, 23, 20, 16]`.
+- `node tests/season.cjs 40`: 40 seasons in 5.095 s, 10,240 matches, 2,299 listed, 1,733 sold, 1,307 born, 2 loans, max JSON 985,268 bytes, slowest `compete` 11.99 ms.
+- `node tests/opening.cjs 100`: 100 shared seeds across all policies (`fit` 42.88% win / 20% promo, `training` 49.75% / 23%, `lateCounter` 50.88% / 31%, `lateWhistle` 49.50% / 24%, `recovery` 55.25% / 40%; timing `lateCounter` vs `lateWhistle`: +11 wins / +1.375 pts).
+
+## Special chicken sounds
+
+The [signature audio suite](./signature-audio.cjs) checked 30 distinct waveforms. Each farm sound was shorter and below 42% of its race counterpart's RMS level. Chromium and Firefox played the synthesized effects. The WebKit build without Web Audio used the generated MP3s. All 30 fallback files also passed a playback check in WebKit.
+
+The checks covered the Farm book speaker, farm contact timing and spacing, both lanes activating together, a second heat with one activation, 2× replay, mute, hidden pages and unchanged career records. The existing yard, ability, music and soundscape checks passed. The [comparison video](../design/chicken-sounds.mp4) shows each pair over 37.5 seconds.
+
+## County score and chicken models
+
+Build `b2c33ef31ea0` contains 91 files. The 11,933,087-byte ZIP passed CRC and runtime file comparisons. The packaged game passed [soundtrack checks](./soundtrack.cjs) in Chromium directly from disk and in WebKit under a project subpath. A separate Chromium run installed the service worker, confirmed all 17 MP3s among the 90 cached requests, disconnected the browser and repeated the checks after an offline reload.
+
+The checks cover eight distinct paired themes and ambience loops, switching tracks by panning, returning to a location, the opening film, mute, independent mix settings, hiding and restoring the page, Daily Cup races and held heats. The camera test passed, and the 390-pixel Chromium career reached season two.
+
+The shared chicken model now has bare legs. The refreshed character pack passed validation. The [art regression](./art.cjs) passed 11,520 poses, five meadows and ten viewport widths with no save changes. The [turntable](../design/chicken-turntable.gif) shows both starters from all angles. At 320 pixels the coach hint opens and closes without moving the yard, and its dismiss button works.
+
 ## Polish pass — story, soundscape, guide, modes and offline PWA
 
 Build `a2b2c946a752` packages **74 files** (**5,821,677 bytes** uncompressed, **5,068,174 bytes** compressed), including `story.js`/`story.css`, `soundscape.js`/`juice.css`, `guide.js`/`guide.css`, `modes.js`/`modes.css`, `assets/first-flight.mp3`, `manifest.webmanifest`, and versioned `sw.js` (`ctl-pages-a2b2c946a752`, **73 precached entries**). Disk `index.html` stayed untouched (SHA256 `78A2763D73959315B0FBD25001E83C3077E4A0C637F0A5A5B691613443C800EC`). Extracting the ZIP to a temporary directory and serving it locally returned **HTTP 200** with non-empty bodies on **74/74** checked routes (`/`, `/index.html`, `/manifest.webmanifest`, `/sw.js`, and every asset/font/audio/versioned URL).

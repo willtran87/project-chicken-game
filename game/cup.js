@@ -379,7 +379,7 @@
     const { wins, heats, pep } = run.score;
     const seq = run.moves.map((m, i) => `R${i + 1} ${formatMoveHuman(m)}`).join(' | ');
     return [
-      'Chicken Tycoon League · Daily Cup',
+      'Chicken League · Daily Cup',
       `${run.date} · ${RULESET} · ${wins}–${3 - wins} (${heats}/9 heats · ${pep}/12 Pep)`,
       seq,
       `Code: ${code}`
@@ -621,7 +621,9 @@
   function stopAnim() {
     if (frameId) cancelAnimationFrame(frameId);
     frameId = 0;
+    const playing = !!anim;
     anim = null;
+    if (playing) U.syncScene?.();
   }
 
   function startSession(dateStr) {
@@ -1211,6 +1213,7 @@
 
     watching = null;
     anim = { match, source, returnTo, t: 0, beat: -1 };
+    U.syncScene?.();
     draw(false);
     let last = performance.now();
     function tick(now) {
@@ -1463,5 +1466,5 @@
     recordBest
   };
 
-  Object.assign(U, { openCup, cupAction });
+  Object.assign(U, { openCup, cupAction, cupPlaying: () => !!anim });
 })();

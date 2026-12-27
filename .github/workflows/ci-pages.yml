@@ -1,4 +1,4 @@
-name: CI & Pages Build
+name: Chicken League CI & Pages Build
 
 on:
   push:
@@ -43,6 +43,9 @@ jobs:
           node tests/story.cjs
           node tests/juice.cjs
           node tests/modes-guide.cjs
+          node tests/ceremony.cjs
+          node tests/planner-ui.cjs
+          node tests/social-hotkeys.cjs
           node tests/compaction.cjs
 
       - name: Run simulations
@@ -51,4 +54,6 @@ jobs:
           node tests/season.cjs 20
 
       - name: Build and verify Pages bundle
-        run: python design/build-pages.py
+        run: |
+          python design/build-pages.py
+          node tests/pwa-offline.cjs

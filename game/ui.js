@@ -31,7 +31,7 @@ function head(){
   return `<header class="gameHud">
     <div class="hudInner">
       <div class="farmPlate timber">
-        ${btn('tab:yard','<img src="'+C.spriteUrl({id:'seal',color:3,sex:'H',tail:0,comb:0},{resolution:54,span:78,pivot:1.02,yaw:.42,elevation:.21,shadow:false,scarf:true})+'" alt="">','farmSeal',false,'Chicken Tycoon League yard')}
+        ${btn('tab:yard','<img src="'+C.spriteUrl({id:'seal',color:3,sex:'H',tail:0,comb:0},{resolution:54,span:78,pivot:1.02,yaw:.42,elevation:.21,shadow:false,scarf:true})+'" alt="">','farmSeal',false,'Chicken League yard')}
         <div class="farmName">${btn('rename:0','<span>'+esc(o.farm)+'</span>'+icon('pencil-line',13),'editFarm',false,'Edit '+o.farm)}
         <div>${btn('tab:league',icon('trophy',13)+C.division(o.div)+(o.wins||o.heats?' #'+rank:''))}${btn('tab:club',icon('star',13)+o.prestige,'prestige',false,o.prestige+' prestige')}${C.modes?.modeBadge?.(s)||''}</div></div>
       </div>
@@ -60,7 +60,9 @@ function dates(){
     ${btn('league:schedule',icon('calendar-days')+' See fixtures','green wide item')}</div>`;
 }
 function newspaper(){
-  return (C.story?.frontPage?C.story.frontPage(U.s.news):U.s.news.slice(0,4).map(story).join(''))+btn('league:paper','All news '+icon('arrow-right',16),'green wide item');
+  const extras=C.ceremony?.dynastyHeadlines?C.ceremony.dynastyHeadlines(U.s).filter(n=>!U.s.news.some(x=>x.id===n.id)):[];
+  const front=C.story?.frontPage?C.story.frontPage(U.s.news):U.s.news.slice(0,4).map(story).join('');
+  return front+(extras.length?'<h3>Around the County</h3>'+extras.slice(0,3).map(story).join(''):'')+btn('league:paper','All news '+icon('arrow-right',16),'green wide item');
 }
 function yardObjects(){
   const o=me(),s=U.s,free=s.phase==='yard';
@@ -109,10 +111,11 @@ function flockRow(b){
   </div>`;
 }
 function roster(){
-  const s=U.s,o=me();
+  const s=U.s,o=me(),pips=C.plannerUI?.pips?.(s)||{};
+  const pipDot=on=>on?'<i class="ctl-pip" aria-label="Action available"></i>':'';
   const loan=o.roster.find(id=>s.birds[id].loan);
   return `<section class="roster" aria-label="Your flock">
-    <div class="sectionTitle"><h3>Your flock</h3>${btn('book:0','Farm book','openBook')}${btn('desk:0','Desk','openBook openDesk',false,'Farm desk · Work, pasture, hatchery and Harvest Cup')}<small>${o.roster.length}/${o.slots}</small>
+    <div class="sectionTitle"><h3>Your flock</h3>${btn('book:0','Farm book'+pipDot(pips.book),'openBook')}${btn('desk:0','Desk'+pipDot(pips.desk),'openBook openDesk',false,'Farm desk · Work, pasture, hatchery and Harvest Cup')}<small>${o.roster.length}/${o.slots}</small>
       ${loan?ib('loanInfo','info','Co-op loan rules'):''}
       ${o.sign&&s.birds[o.sign]?ib('bird:'+o.sign,'award','Yard honoree · '+s.birds[o.sign].name):''}
       <div class="trayNav">
@@ -182,9 +185,9 @@ function story(n){
 }
 function yard(){
   const s=U.s;
-  const coach=(C.guide?.milestoneBanner?.(s)||'')+(C.guide?.banner?.(s)||'');
-  return `${coach}<div class="yardgrid ${U.farmWide?'farmWide':''}">
-    ${pasture()}${ticket()}
+  const coach=(C.guide?.milestoneBanner?.(s)||'')+(C.guide?.banner?.(s)||'')+(C.plannerUI?.weekAhead?.(s)||'');
+  return `<div class="yardgrid ${U.farmWide?'farmWide':''}">
+    ${pasture()}${coach?'<div class="yardCoach">'+coach+'</div>':''}${ticket()}
   </div>`;
 }
 Object.assign(U,{esc,icon,btn,ib,coin,sim,pip,band,sex,crest,birdPic,skillIcon,stats,qname,nicePct,me,fixture,rival,where,phaseText,backToDay,title,oname,farmLink,listRow,named,head,dates,newspaper,heats,versus,story,courseView,yard,yardObjects});

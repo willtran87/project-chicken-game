@@ -1,4 +1,4 @@
-// Design checks for Chicken Tycoon League v0.1. Run with node design/league-checks.mjs.
+// Design checks for Chicken League v0.1. Run with node design/league-checks.mjs.
 // This is an executable rules example, not a game client or a full AI simulation.
 import assert from 'node:assert/strict';
 

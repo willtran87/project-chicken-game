@@ -277,11 +277,12 @@ function venue(tier=3,day=1,mode='Neutral',scale=density,county){
       spectator(s,floor(r()*91));
     }
     fence(at(x-7,y+9),2,6*n);
-    barrel(at(x-14,y+12,Q));
+    if(!county||county.ok(x-14,y+12,7,5))barrel(at(x-14,y+12,Q));
   }
   for(const [x,y] of [[101,258],[130,281],[215,305],[409,292],[450,269],[33,177],[94,54],[523,244]]){
+    if(county&&!county.ok(x,y,7,5))continue;
     for(let j=0;j<3;j++)hay(at(x+(j%2)*13,y+j%2*5,-Q,1,j===2?11:0));
-    barrel(at(x-11,y+6,Q));
+    if(!county||county.ok(x-11,y+6,7,5))barrel(at(x-11,y+6,Q));
   }
   for(const [u,v] of [[-117,179],[0,179]]){
     const s=local(u,v);

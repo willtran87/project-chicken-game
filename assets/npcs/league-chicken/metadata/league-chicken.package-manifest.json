@@ -109,13 +109,13 @@
     "bodyType": "Plump hen or rooster",
     "personality": "Sporting and food-motivated",
     "outfit": "Changeable team scarf",
-    "weaponOrProp": "Brass ankle band",
+    "weaponOrProp": "None",
     "faction": "Current farm",
     "loreSummary": "An individual competitor in a local eight-day league.",
     "visualMotifs": [
       "comb",
       "plumage",
-      "brass band"
+      "team scarf"
     ],
     "palette": {
       "dominant": [

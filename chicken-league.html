@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chicken Tycoon League · Game design document</title>
+<title>Chicken League · Game design document</title>
 <style>
 :root{--ink:#183346;--red:#a93626;--gold:#edb84a;--sheet:#fbf7eb;--rule:#d5ceba;--soft:#f2eddd;--fade:#516570;--serif: Georgia, "Times New Roman",serif}
 *{box-sizing:border-box}
@@ -110,9 +110,9 @@ h1{font-size:46pt}h2{font-size:22pt}h3{font-size:15pt}article{max-width:none}sec
 h2,h3{break-after:avoid}tr,blockquote,pre{break-inside:avoid}*{print-color-adjust:exact}
 }
 </style></head>
-<body id="top"><div class="top"><div class="bar"><a class="mast" href="#top"><b>★</b> CTL <span class="long"> / Design manual</span></a><div class="links"><a href="#lab">Match calculator</a><a href="#09-simulated-multiplayer">Rivals</a><button onclick="window.print()">Print</button></div></div><div id="progress"></div></div>
+<body id="top"><div class="top"><div class="bar"><a class="mast" href="#top"><b>★</b> CL <span class="long"> / Design manual</span></a><div class="links"><a href="#lab">Match calculator</a><a href="#09-simulated-multiplayer">Rivals</a><button onclick="window.print()">Print</button></div></div><div id="progress"></div></div>
 <header class="cover"><div><div class="kicker">Game design document　 /　 v0.1　 /　 Dec 2026</div>
-<h1>Chicken<br>Tycoon <em>League</em></h1>
+<h1>Chicken<br><em>League</em></h1>
 <p>Raise a champion, sell her to a rival and meet her again in the final. A single-player management game for GitHub Pages with a county of simulated opponents.</p></div><svg viewBox="0 0 510 330" role="img" aria-label="Mabel and Plum face each other across the golden egg trophy at the county fair.">
 <defs>
 <g id="hen" stroke="#183346" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
@@ -151,7 +151,7 @@ h2,h3{break-after:avoid}tr,blockquote,pre{break-inside:avoid}*{print-color-adjus
 <path d="M88 273H422L411 291L422 307H88L99 291Z" fill="#b53928" stroke="#183346" stroke-width="3"/>
 <text x="255" y="296" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#fff6dd" font-weight="bold" letter-spacing="2">THE COUNTY FAIR</text></svg>
 </header><div class="wrap"><div class="metrics"><span><strong>64</strong> farms</span><span><strong>4</strong> tiers</span><span><strong>8</strong> matchdays</span><span><strong>1</strong> Golden Egg</span><a href="#14-what-to-build-and-when-to-stop">Build plan →</a></div><div id="mobile"><label class="kicker" for="jump">Jump to a section</label><select id="jump"><option value="01-the-pitch">01 · The pitch</option><option value="02-the-first-ten-minutes">02 · Opening ten minutes</option><option value="03-league-structure-and-time">03 · League calendar</option><option value="04-a-match-you-can-read">04 · Matches and streaks</option><option value="05-the-chickens">05 · Chicken roster</option><option value="06-breeding-and-inheritance">06 · Breeding</option><option value="07-the-farm-economy">07 · Farm finances</option><option value="08-a-market-with-actual-buyers">08 · Auction rules</option><option value="09-simulated-multiplayer">09 · Simulated multiplayer</option><option value="10-screens-and-interaction">10 · Screens and controls</option><option value="11-art-direction-motion-and-sound">11 · Art and sound</option><option value="12-static-browser-architecture">12 · Static architecture</option><option value="13-saves-privacy-and-deployment">13 · Saves and deployment</option><option value="14-what-to-build-and-when-to-stop">14 · Build plan</option><option value="15-evidence-and-verification">15 · Model checks</option><option value="16-direction-for-the-first-playtest">16 · First playtest</option></select></div><div class="layout"><aside aria-label="Contents"><b>Game direction</b><a href="#01-the-pitch"><span>01</span>The pitch</a><a href="#02-the-first-ten-minutes"><span>02</span>Opening ten minutes</a><b>Rules and economy</b><a href="#03-league-structure-and-time"><span>03</span>League calendar</a><a href="#04-a-match-you-can-read"><span>04</span>Matches and streaks</a><a href="#05-the-chickens"><span>05</span>Chicken roster</a><a href="#06-breeding-and-inheritance"><span>06</span>Breeding</a><a href="#07-the-farm-economy"><span>07</span>Farm finances</a><a href="#08-a-market-with-actual-buyers"><span>08</span>Auction rules</a><b>The player experience</b><a href="#09-simulated-multiplayer"><span>09</span>Simulated multiplayer</a><a href="#10-screens-and-interaction"><span>10</span>Screens and controls</a><a href="#11-art-direction-motion-and-sound"><span>11</span>Art and sound</a><b>Technical design</b><a href="#12-static-browser-architecture"><span>12</span>Static architecture</a><a href="#13-saves-privacy-and-deployment"><span>13</span>Saves and deployment</a><b>Production</b><a href="#14-what-to-build-and-when-to-stop"><span>14</span>Build plan</a><a href="#15-evidence-and-verification"><span>15</span>Model checks</a><a href="#16-direction-for-the-first-playtest"><span>16</span>First playtest</a></aside><article><section id="01-the-pitch"><h2><span class="num">Section 01</span>The pitch</h2>
-<p>You sold Mabel to pay for a bigger coop. Two seasons later she walks into the Crown final wearing another farm’s colors. The brass band on her ankle still bears your mark.</p>
+<p>You sold Mabel to pay for a bigger coop. Two seasons later she walks into the Crown final wearing another farm’s colors. The race card still names you as her breeder.</p>
 <p>Run a chicken farm in a county obsessed with competitive poultry. Pick the right bird for a three-event fixture, decide how long to ride a winning streak and trade champions to finance the next generation. Every chicken keeps its identity across sales. A rival can win the league with a bird you raised.</p>
 <p><strong>The question behind the game is whether you would sell your best chicken to the person you most want to beat.</strong> The price can buy a new perch and a season of training. The buyer remembers when you outbid them. Both of you can see the fixtures ahead.</p>
 <div class="scroll" role="region" tabindex="0" aria-label="The pitch table"><table>
@@ -212,7 +212,7 @@ h2,h3{break-after:avoid}tr,blockquote,pre{break-inside:avoid}*{print-color-adjus
 <tbody>
 <tr>
 <td>0–1 min</td>
-<td>Pick a farm name. Tap Mabel, a buff hen with a chipped brass band. Barnaby, a black rooster, steals the pencil.</td>
+<td>Pick a farm name. Tap Mabel, a buff hen with a bright comb. Barnaby, a black rooster, steals the pencil.</td>
 <td>These are characters. Renaming preserves every record.</td>
 </tr>
 <tr>
@@ -510,7 +510,7 @@ P(A wins the fixture) = ab + ac + bc − 2abc.
 <td style="text-align: right;">4</td>
 <td style="text-align: right;">56</td>
 <td style="text-align: right;">4</td>
-<td>Bank or chase the golden band</td>
+<td>Bank or chase the gold medal</td>
 </tr>
 <tr>
 <td style="text-align: right;">5</td>
@@ -524,7 +524,7 @@ P(A wins the fixture) = ab + ac + bc − 2abc.
 <p>At two wins, the immediate coin comparison is 18 now versus 32 on the next success. A win chance of <strong>56.25%</strong> breaks even for that single further attempt. A player may still risk the 18 for a headline, extra prestige or a decisive fixture. Existing wallet funds never enter the wager.</p>
 </section>
 <section id="05-the-chickens"><h2><span class="num">Section 05</span>The chickens</h2>
-<p>Every chicken has an immutable band ID and a mutable display name. The band links its breeder, current owner, dated transfers, titles and parents. Two birds named Pickle remain distinguishable by their band numbers. Keep the bird’s original portrait markings and chipped band when its crest changes.</p>
+<p>Every chicken has an permanent bird ID and a mutable display name. The ID links its breeder, current owner, dated transfers, titles and parents. Two birds named Pickle remain distinguishable by their registration numbers. Keep the bird’s original portrait markings when its crest changes.</p>
 <div class="scroll" role="region" tabindex="0" aria-label="Chicken roster table"><table>
 <thead>
 <tr>
@@ -662,9 +662,9 @@ P(A wins the fixture) = ab + ac + bc − 2abc.
 </tr>
 </tbody>
 </table></div>
-<p><strong>Example.</strong> The pair Mabel and Barnaby have no shared parent. Mabel supplies the 6/5/4 shape. The draw moves one point from Dash to Forage, producing 5/6/4. Both carry exactly one mist token. Mabel carries one stripe and Barnaby has none. Lavender is 25%, barred is 50%, and their combination is 12.5%. Barnaby’s training does not enter this calculation. The hatch card shows a chick pulling a tiny brass band out of its eggshell.</p>
+<p><strong>Example.</strong> The pair Mabel and Barnaby have no shared parent. Mabel supplies the 6/5/4 shape. The draw moves one point from Dash to Forage, producing 5/6/4. Both carry exactly one mist token. Mabel carries one stripe and Barnaby has none. Lavender is 25%, barred is 50%, and their combination is 12.5%. Barnaby’s training does not enter this calculation. The hatch card shows a chick peeking out of its eggshell.</p>
 <p>The nest preview shows both family branches, all possible skill triples with combined probabilities, visible token odds, the 60-coin cost, next season’s occupied perches and any recovery birds needed. Founders have no parent IDs. Seed each starter with one mist token plus one plain token, the hen with one stripe and one solid token and the rooster with two solid tokens. Other newly generated hatchery birds draw each token independently with a 25% mist chance and 30% stripe chance.</p>
-<p><strong>Family recognition.</strong> When a homebred bird wins a tier final under another owner, grant the breeder a one-time <em>Raised Here</em> stamp for that band and link both cabinets to the same fixture. This has no coin or win-rate effect. If the player sells a champion, their reason to keep following it survives the sale.</p>
+<p><strong>Family recognition.</strong> When a homebred bird wins a tier final under another owner, grant the breeder a one-time <em>Raised Here</em> stamp for that bird and link both cabinets to the same fixture. This has no coin or win-rate effect. If the player sells a champion, their reason to keep following it survives the sale.</p>
 </section>
 <section id="07-the-farm-economy"><h2><span class="num">Section 07</span>The farm economy</h2>
 <p>There is one spendable currency, <strong>coins</strong>, always a nonnegative whole number. Prestige, medals and titles are records. They cannot be spent, bought or transferred. Every ledger entry carries a fixture, bird, lot or season ID. A player can audit the path from opening to closing balance for any day in the current season.</p>
@@ -741,13 +741,13 @@ P(A wins the fixture) = ab + ac + bc − 2abc.
 <p><strong>A buyer’s week.</strong> Start with 320, train once and win day one. The wallet is 324. Lose day two, cover the 30 bill and buy Pip for 95. The balance becomes 229. Win on days three, four and five with the larger roster and reach 274. Bank Mabel’s three wins for 32, list her for five and collect 126. The closing balance on day five is <strong>427</strong>. That includes a new specialist but gives up Mabel’s future starts.</p>
 <h3 id="solvency-and-roster-supply">Solvency and roster supply</h3>
 <p>Any shortfall on a compulsory feed bill is covered by a named county relief entry for exactly the shortfall. The balance ends at zero. It cannot be spent or counted as income on a leaderboard. Explain the cost of the extra bird and surface free rehoming at the next market. Two birds and a new fixture always give a way forward. No owner can borrow against a future sale.</p>
-<p>After ageing and hatching, if fewer than two birds remain, fill the gap with untrained <strong>cooperative loans</strong> at 5/5/5. Loan birds use the same energy, competition, age and feed rules. They cannot be sold, bred or counted as assets. When a permanent recruit arrives, return one loan immediately if at least two birds will remain. A loan can be replaced even at capacity. Treat a loan return as freeing a perch in the egg forecast. If a loan can be returned upon hatch, a full coop may reserve that perch for the chick. A streak on a departing loan banks under the ordinary rule. Choose returns by oldest loan first, then band ID. An owner without a usable pair can recruit by auction. Never generate a free saleable replacement.</p>
+<p>After ageing and hatching, if fewer than two birds remain, fill the gap with untrained <strong>cooperative loans</strong> at 5/5/5. Loan birds use the same energy, competition, age and feed rules. They cannot be sold, bred or counted as assets. When a permanent recruit arrives, return one loan immediately if at least two birds will remain. A loan can be replaced even at capacity. Treat a loan return as freeing a perch in the egg forecast. If a loan can be returned upon hatch, a full coop may reserve that perch for the chick. A streak on a departing loan banks under the ordinary rule. Choose returns by oldest loan first, then bird ID. An owner without a usable pair can recruit by auction. Never generate a free saleable replacement.</p>
 <h3 id="competitive-goals">Competitive goals</h3>
 <ul>
 <li><strong>Division table</strong> measures this season’s results. <strong>Trophy cabinet</strong> records tier titles. A fair placement win outside first place earns a printed place ribbon.</li>
 <li><strong>Dynasty prestige</strong> grants the tier multiplier per fixture won, plus banked streak prestige times that multiplier, plus ten times the multiplier for winning a tier title. Credit the tier played, before movement. It unlocks crest styles at 25, 75 and 150 and gives no stat advantage.</li>
 <li><strong>Wealth</strong> equals cash plus the current reference values of owned non-loan birds plus half the coin cost of purchased perches. Exclude cosmetics, unclaimed purses and pending proceeds. Freeze rankings after settlement. A high sale price cannot increase the reference value.</li>
-<li><strong>The Golden Egg</strong> goes to the first Crown Final victory with a chicken bred by the same farm. The credits page shows its entire family and every farm it represented. Offer Continue or a new slot. Separately track first sale, first promotion, first upset against a three-win streak, five-win gold band and <em>Raised Here</em>.</li>
+<li><strong>The Golden Egg</strong> goes to the first Crown Final victory with a chicken bred by the same farm. The credits page shows its entire family and every farm it represented. Offer Continue or a new slot. Separately track first sale, first promotion, first upset against a three-win streak, five-win gold medal and <em>Raised Here</em>.</li>
 <li>Break cosmetic table ties by shared rank. A sale transfers the competitor and future winnings. Prior trophies, coins and prestige stay with the owner who earned them.</li>
 </ul>
 </section>
@@ -764,7 +764,7 @@ P(A wins the fixture) = ab + ac + bc − 2abc.
 <li>Prepare a yard expansion, rehome or buy decor before listing. Mark changes final on confirmation. Freeze all listings from the resulting state. Day-eight age and eligibility warnings must describe the next season.</li>
 <li>Each owner submits <strong>one sealed maximum</strong> on one other lot or passes. A seller may also bid. Never assume its own sale will clear. Validate a free perch or replaceable loan, the full maximum in multiples of five, the reserve and the two-day buffer. Exclude own lots. Apply identical constraints to the 63 rivals.</li>
 <li>Record every intention before revealing a bid. Discard invalid bids with reasons. Break equal maximums with a seeded per-lot draw among the tied owners, independent of submission order. One valid bidder pays reserve. With two or more, pay the lower of the winner’s maximum and the second-highest valid maximum plus five.</li>
-<li>Settle all sales together. Charge buyers once. For an owner sale transfer the price minus the rounded-up 10% fee to the seller. The listing fee was already charged. For a hatchery sale remove the full price as a sink. Release holds, transfer bands and close the catalogue. A new owner can field the bird on the next matchday and can use an eligible fair purchase for breeding that night.</li>
+<li>Settle all sales together. Charge buyers once. For an owner sale transfer the price minus the rounded-up 10% fee to the seller. The listing fee was already charged. For a hatchery sale remove the full price as a sink. Release holds, transfer the birds and close the catalogue. A new owner can field the bird on the next matchday and can use an eligible fair purchase for breeding that night.</li>
 <li>Reveal the top three valid caps, winner, price, reason for each simulated bid and fees. Unsuccessful bidders owe zero. A pass leaves no hold. The newspaper may report a record price only from a settled sale.</li>
 </ol>
 <p><strong>Mabel’s bill of sale.</strong> Reserve 100. Nell offers 160, Moss offers 135 and Basil offers 120. Nell pays 140, so 20 of her hold is unused. The owner receives 126 after the 14-coin fee, or 121 net of listing. The combined wallets fall by exactly 19. Mabel keeps the mark of the farm that bred her. A duplicate settlement carrying this lot ID must be rejected.</p>
@@ -1005,7 +1005,7 @@ A missed whistle uses one more Pep. Your other birds are resting.
 </table></div>
 </section>
 <section id="11-art-direction-motion-and-sound"><h2><span class="num">Section 11</span>Art direction, motion and sound</h2>
-<p><strong>The county fair has its own sports desk.</strong> Printed schedules, brass ankle bands, scuffed timber and prize rosettes frame a bright side-view arena. Use broad silhouettes, dark shapes and a restrained texture layer. The bird is the largest moving subject. The owner crest tells the audience which farm is competing, even after a sale.</p>
+<p><strong>The county fair has its own sports desk.</strong> Printed schedules, team scarves, scuffed timber and prize rosettes frame a bright side-view arena. Use broad silhouettes, dark shapes and a restrained texture layer. The bird is the largest moving subject. The owner crest tells the audience which farm is competing, even after a sale.</p>
 <div class="scroll" role="region" tabindex="0" aria-label="Art and sound table"><table>
 <thead>
 <tr>
@@ -1024,7 +1024,7 @@ A missed whistle uses one more Pep. Your other birds are resting.
 </tr>
 <tr>
 <td>Portrait construction</td>
-<td>Separate feet, body, tail, markings, comb, face, brass band and removable team scarf. Save parts by ID. A new owner changes the scarf. The plumage, gait and band remain recognizable.</td>
+<td>Separate feet, body, tail, markings, comb, face and removable team scarf. Save parts by ID. A new owner changes the scarf. The plumage, gait and band remain recognizable.</td>
 </tr>
 <tr>
 <td>Contest sets</td>
@@ -1038,7 +1038,8 @@ A missed whistle uses one more Pep. Your other birds are resting.
 </table></div>
 <h3 id="timing-and-feedback">Timing and feedback</h3>
 <p>A typical replay runs 9–12 seconds. Give the matchup one second, each heat roughly two seconds, a short reaction between heats and two seconds for the final stamp. Prepare the state before the first frame. Movement uses planted feet, a forward body lean on acceleration, short airborne arcs over props and a settling tail on landing. Hits and falls have no injury imagery. Define a close heat for presentation as a roll within two percentage points of the threshold. The camera never conceals the cue, score or finish line.</p>
-<p>Give the owner 1×, 2×, instant results and replay. Under reduced motion replace pans, bouncing and confetti with three illustrated stills and clear stamps. Muting silences every cue. Short original footsteps, seed rattles, a gavel, a crowd gasp and three cluck families carry the mix. Start sound only on user interaction. Let owners separately lower crowd, chickens and interface cues. The first release needs no music to communicate state.</p>
+<p>Give the owner 1×, 2×, instant results and replay. Under reduced motion replace pans, bouncing and confetti with three illustrated stills and clear stamps. Muting silences every cue. Short original footsteps, seed rattles, a gavel, a crowd gasp and three cluck families carry the mix. Start sound only on user interaction. Let owners separately lower crowd, chickens and interface cues. The title, six destinations and active races each have a distinct looping theme and ambience. Every decision remains legible when muted.</p>
+<p>Each of the 15 special breeds has a distinct sound that plays once per activating heat. Use the recorded ability triggers for replays, separate simultaneous attacks slightly, and keep Classic birds on ordinary footfalls. A visible moving bird occasionally plays a shorter, softer version on a trail contact. Space these sounds across the flock. The Chickens slider controls both, and the Ambience switch also gates automatic farm sounds. The Farm book lets owners hear either cue on demand.</p>
 <p><strong>Content budget for v1.</strong> Seven course cards, three shared heat behaviors, six quirks, six owner styles, four tier backdrops, eight interchangeable farm crests with palette swaps, four base plumages, two pattern states, a lavender overlay, three combs, three tails and six poses. Prepare at least 64 unique farm and owner name pairs, 160 bird names, 24 fact-checked headline templates and 12 replay gags. Avoid repeated gags over the last three fixtures. User-edited names render as text.</p>
 </section>
 <section id="12-static-browser-architecture"><h2><span class="num">Section 12</span>Static browser architecture</h2>
@@ -1114,11 +1115,11 @@ A missed whistle uses one more Pep. Your other birds are resting.
 </tr>
 <tr>
 <td>Lot</td>
-<td>id, window, seller or hatchery, band, reserve, frozen eligible bids, tie draw, settlement status, price and fees</td>
+<td>id, window, seller or hatchery, bird ID, reserve, frozen eligible bids, tie draw, settlement status, price and fees</td>
 </tr>
 <tr>
 <td>Event</td>
-<td>unique id, logical day, phase, kind, owner and band references, immutable payload, public visibility, source record</td>
+<td>unique id, logical day, phase, kind, owner and bird references, immutable payload, public visibility, source record</td>
 </tr>
 <tr>
 <td>Ledger row</td>
@@ -1130,7 +1131,7 @@ A missed whistle uses one more Pep. Your other birds are resting.
 </tr>
 </tbody>
 </table></div>
-<p>Use a separate namespace per project and save slot. Store one record per chicken plus compact parent and transfer links. The owner references the chicken ID. Enforce that active ownership and roster membership agree. Use immutable display snapshots for news at the time of an event, with a link to the current name. Never reuse band IDs.</p>
+<p>Use a separate namespace per project and save slot. Store one record per chicken plus compact parent and transfer links. The owner references the chicken ID. Enforce that active ownership and roster membership agree. Use immutable display snapshots for news at the time of an event, with a link to the current name. Never reuse bird IDs.</p>
 <h3 id="repeatable-simulation">Repeatable simulation</h3>
 <p>Use a pinned integer pseudorandom generator for game events, for example Mulberry32 with unsigned 32-bit operations and a versioned deterministic seed mixer. Derive each draw from a stable tuple of world seed, rules version, season, day, domain, entity ID and draw index. Distinguish schedule, generation, planning, heat, tie, hatch and cosmetic draws. Sort numeric IDs before iterating. Specify unbiased integer mapping and fixture orientation in test vectors. No UI action, screen animation or name change consumes a competition draw. Record completed rolls in the fixture.</p>
 <pre><code class="language-text">commit(slot, expectedRevision, phaseCommand)
@@ -1376,7 +1377,7 @@ A missed whistle uses one more Pep. Your other birds are resting.
 <li><strong>Reproducibility.</strong> Store canonical action logs for 20 seasons on fixed seeds. Compare gameplay records across Chromium, Firefox and WebKit. Ignore timestamps and cosmetic preferences. Changing replay speed, browsing records and renaming a bird cannot change match draws.</li>
 <li><strong>Equal rules.</strong> Run the same bot policy through a human command path and a simulated seat from the same snapshot. Check legal moves, prices and outcomes. Change only the human maximum bid, then verify all rival maximums stay identical. Change a human whistle and verify the opponent’s commitment stays fixed.</li>
 <li><strong>Calendar.</strong> Test three-way standings ties, the top and bottom boundaries and the first season after simultaneous movements. Check exactly one fixture per owner each day and one new tier champion each fair.</li>
-<li><strong>Assets.</strong> Every active band has one owner. Every wallet change reconciles to the ledger. Owner trades destroy only fees. A failed sale leaves the bird with its owner. A capped roster cannot buy on the assumption of a later sale. Loan replacements and a retired parent’s last egg cannot overfill a coop.</li>
+<li><strong>Assets.</strong> Every active chicken has one owner. Every wallet change reconciles to the ledger. Owner trades destroy only fees. A failed sale leaves the bird with its owner. A capped roster cannot buy on the assumption of a later sale. Loan replacements and a retired parent’s last egg cannot overfill a coop.</li>
 <li><strong>Persistence.</strong> Terminate the tab before and after lineup, auction and fair commits. Restore the exact phase without re-awarding a purse. Race two tabs. Test a malformed import, a newer schema, a full disk, denied storage and a failed migration. Never overwrite a good slot on failure.</li>
 <li><strong>Away time.</strong> Advance the device clock by thirty days, move it backward and hide the tab mid-match. Time alone must cause no change in money, Pep, standings, age, auction outcome or gameplay draws. Only the recap and independent Daily Cup date may differ.</li>
 <li><strong>Long-run balance.</strong> Simulate at least 100 seeded counties for 100 seasons. Report median and upper-decile money, relief frequency, paying market participants, career lengths, title concentration, favorite strategy, total coin creation minus removal and compressed history size. Investigate if more than 5% of farms need relief in a mature season, fewer than 30% of owner listings clear or over half of owners remain on two loan birds for three consecutive seasons.</li>
@@ -1390,7 +1391,7 @@ A missed whistle uses one more Pep. Your other birds are resting.
 <h3 id="research-and-design-method">Research and design method</h3>
 <p>Seven specialist sessions ran through Antigravity CLI 1.6.4 with <code>gemini-4-neon-xhigh</code> and <code>--effort xhigh</code>. The roles covered competition, simulated rivals, economy, chicken development, player experience, persistence and critical review. Their proposals were reconciled into the single ruleset above. The document uses a four-tier structure, a user-advanced calendar, local-only state and fictional coins as design choices. Public hosting and browser claims link to the relevant documentation. Prices, characters, event formats and test targets are original proposed content.</p>
 <p>The handoff includes the Markdown source, a browser reading edition and the executable arithmetic checks. It does not include a running league, live multiplayer, a published site or player test results.</p>
-</section></article></div><footer><a href="#top">Back to top ↑</a>Chicken Tycoon League　 /　 Design v0.1　 /　 <a style="float:none" href="./CHICKEN_TYCOON_LEAGUE.md">Markdown source</a></footer></div>
+</section></article></div><footer><a href="#top">Back to top ↑</a>Chicken League　 /　 Design v0.1　 /　 <a style="float:none" href="./CHICKEN_LEAGUE.md">Markdown source</a></footer></div>
 <script>
 const byId=id=>document.getElementById(id);
 function heat(a,b){

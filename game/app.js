@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id),popup=$('popup'),app=$('app'),prefsKey='
 const freshSeed=()=>'County-'+Math.random().toString(36).slice(2,11);
 let timer, pending, backups=[], profiles=[], editingSlot;
 const readPref=()=>{try{return JSON.parse(localStorage.getItem(prefsKey))||{}}catch{return {}}};
-U.prefs={speed:1,mute:false,ambience:true,fastGfx:false,instant:false,calm:matchMedia('(prefers-reduced-motion: reduce)').matches,volume:80,birds:85,crowd:60,introVolume:80,...readPref()};
+U.prefs={speed:1,mute:false,music:true,musicVolume:36,ambience:true,ambienceVolume:39,fastGfx:false,instant:false,calm:matchMedia('(prefers-reduced-motion: reduce)').matches,volume:80,birds:85,crowd:60,introVolume:80,...readPref()};
 U.slot=[1,2,3].includes(U.prefs.slot)?U.prefs.slot:1;
 function savePrefs(){
   U.prefs.slot=U.slot;
@@ -18,9 +18,12 @@ function toast(text){
   timer=setTimeout(()=>el.classList.remove('visible'),3800);
 }
 function close(){if(popup.open)popup.close();if(popup.contains($('toast')))document.body.append($('toast'))}
+popup.addEventListener('close',()=>C.signatureAudio.stop('preview'));
 popup.onclose=()=>{if(!popup.open&&popup.contains($('toast')))document.body.append($('toast'))};
 popup.onclick=e=>{if(e.target===popup&&!(e.clientX>=popup.offsetLeft&&e.clientX<popup.offsetLeft+popup.offsetWidth))close()};
 function dialog(name,body){
+  C.signatureAudio.stop('preview');
+  C.signatureAudio.stop('yard');
   if(popup.contains($('toast')))document.body.append($('toast'));
   popup.innerHTML='<div class="row dialogHead"><h2 id="dialog-title">'+esc(name)+'</h2>'+ib('close','x','Close')+'</div>'+body;
   U.polish(popup);
@@ -36,7 +39,7 @@ function resetPlan(){
   const rested=me().roster.slice().sort((a,b)=>U.s.birds[b].pep-U.s.birds[a].pep);
   U.plan={bird:rested[0],bank:[],drill:null};U.tactic=-1;
   U.egg=U.s.eggPlan?.breed||0;U.retire=[];U.dam=U.s.eggPlan?.hen??null;U.sire=U.s.eggPlan?.roo??null;U.bidId=U.listId=null;
-  U.div=me().div;U.round=null;U.history=null;U.lotSort='fit';U.pairBreed=null;
+  U.div=me().div;U.round=null;U.history=null;U.lotSort='fit';U.pairBreed=null;U.simDrills=null;
   if(U.s.phase==='receipt'&&U.s.eggPlan&&U.s.sales.some(t=>!t.winner&&[U.dam,U.sire].includes(t.bird)))U.pairBreed=U.egg;
 }
 const route=()=>['yard','match','league','market','nest','club'].find(t=>location.hash==='#/'+t);
@@ -67,13 +70,14 @@ function render(){
   syncScene();
 }
 function syncScene(){
-  if(!C.soundscape?.setScene)return;
-  if(U.prefs.mute||U.prefs.ambience===false)return C.soundscape.setScene('silent');
-  if(!U.s)return C.soundscape.setScene('title');
-  const map={yard:'yard',match:'race',market:'market',nest:U.s.phase==='fair'?'fair':'yard',club:U.s.phase==='recap'?'fair':'yard',league:'yard'};
-  C.soundscape.setScene(map[U.tab]||'yard');
+  if(!U.s)return C.score.sync();
+  // Held heats wait for the player at the gate without restarting the music.
+  const live=U.playing()||U.cupPlaying?.()||(U.tab==='match'&&U.s.phase==='lineup'&&U.s.held>0);
+  const place=live?'race':C.county.musicLocation()||U.tab;
+  const night=place==='nest'&&U.s.phase==='fair'||place==='club'&&U.s.phase==='recap';
+  C.score.select(place,night?'fair':place);
 }
-Object.assign(U,{dialog,toast,render});
+Object.assign(U,{dialog,toast,render,syncScene});
 function go(key,push=true,m=null,leagueTab=null,station=null,trackOnly=false){
   C.county.request(key,station);U.trackOnly=trackOnly;
   if(key==='league')U.history=leagueTab;
@@ -195,6 +199,22 @@ async function commit(type,fields={}){
     if(type==='next'&&next.phase==='yard'&&me().roster.includes(fields.pick))U.plan.bird=fields.pick;
     if(live)return U.play(C.recordFor(next,next.last),false,from);
     go(U.where(),false,type==='compete'?next.matches.find(m=>m.id===next.last):null);
+    if(type==='settle'&&next.phase==='receipt'&&!U.prefs.calm&&!U.prefs.instant){
+      C.ceremony?.hammer?.(next.sales,0);
+    }else if(type==='hatch'){
+      const rep=next.seasonReport;
+      if(rep?.chick&&next.birds[rep.chick]){
+        const chick=next.birds[rep.chick];
+        C.ceremony?.hatch?.(chick,{
+          discovery:!!(chick.breed&&next.discoveries?.[chick.breed]?.bird===chick.id),
+          legendary:chick.breed>=14,
+          heritage:!!rep.harvest?.heritage,
+          marketStar:!!rep.star
+        });
+      }else if(rep&&(rep.to<rep.div||rep.title&&next.owners[0].golden)){
+        C.ceremony?.podium?.(next,rep);
+      }
+    }
   }else{
     if(['rehome','move','recruit','trade'].includes(type))resetPlan();
     render();
@@ -238,16 +258,20 @@ function toTitle(){
     try{history.replaceState(null,'','#/title')}catch{location.hash='#/title'}
   }
   C.opening.show(state,false);
-  if(!U.prefs.mute&&U.prefs.ambience!==false)C.soundscape?.setScene?.('title');
+
 }
 function soundLevel(k,name){
-  return '<label class="row item">'+name+'<input type="range" value="'+U.prefs[k]+'" data-volume="'+k+'"></label>';
+  return '<label class="row item soundLevel">'+name+'<input type="range" value="'+U.prefs[k]+'" data-volume="'+k+'"><output>'+U.prefs[k]+'%</output></label>';
+}
+function mixControls(){
+  return '<div class="mixControls"><small>Theme · '+esc(C.score.describe().title)+'</small>'+
+    soundLevel('musicVolume','Music')+soundLevel('ambienceVolume','Ambience')+soundLevel('introVolume','Opening')+'</div>';
 }
 function frontSettings(){
   const toggle=(k,name)=>btn('frontPref:'+k,name+' · '+(U.prefs[k]?'On':'Off'),'outline wide item');
-  dialog('Settings',toggle('mute','Mute')+toggle('ambience','Ambience')+toggle('calm','Reduced motion')+toggle('fastGfx','Fast graphics')+toggle('instant','Instant results')+
-    soundLevel('introVolume','Opening volume')+
-    btn('fullscreen',icon('maximize')+'Fullscreen','outline wide item')+
+  dialog('Settings','<div class="row compact mixSwitches">'+toggle('mute','Mute')+toggle('music','Music')+toggle('ambience','Ambience')+'</div>'+
+    mixControls()+'<div class="frontOptions">'+toggle('calm','Reduced motion')+toggle('fastGfx','Fast graphics')+toggle('instant','Instant results')+
+    btn('fullscreen',icon('maximize')+'Fullscreen','outline wide item')+'</div>'+
     '<p>Reduced motion skips the opening film and keeps the title still. You can play the film from the title screen.</p>');
 }
 async function careers(){
@@ -262,19 +286,33 @@ async function settings(){
   repairSlots.clear();profiles=await Promise.all([1,2,3].map(n=>C.storage.read(n).catch(()=>{repairSlots.add(n);return null})));
   backups=await C.storage.backups(U.slot);
   const pref=(key,t)=>btn('pref:'+key,t+' '+(U.prefs[key]?icon('check'):'Off'),'outline '+(U.prefs[key]?'active':''));
-  dialog('Settings & saves',`<div class="row compact foot">${pref('mute','Mute')}${pref('ambience','Ambience')}${pref('calm','Reduced motion')}${pref('fastGfx','Fast graphics')}${pref('instant','Instant results')}${btn('speed',U.prefs.speed+'×','outline')}</div>
-    <details><summary>Sound levels</summary>${[['volume','Interface'],['birds','Chickens'],['crowd','Crowd'],['introVolume','Opening']].map(([k,name])=>soundLevel(k,name)).join('')}</details>
+  dialog('Settings & saves',`<div class="row compact foot">${pref('mute','Mute')}${pref('music','Music')}${pref('ambience','Ambience')}${pref('calm','Reduced motion')}${pref('fastGfx','Fast graphics')}${pref('instant','Instant results')}${btn('speed',U.prefs.speed+'×','outline')}</div>
+    <details><summary>Sound levels</summary>${mixControls()}${[['volume','Interface'],['birds','Chickens'],['crowd','Crowd']].map(([k,name])=>soundLevel(k,name)).join('')}</details>
     <h3>Careers</h3><p>Saved in this browser. Export a copy before clearing site data or switching devices. Seed · ${esc(U.s.seed)}</p>
     ${profiles.map((s,i)=>repairSlots.has(i+1)?btn('safeSlot:'+(i+1),'Recover slot '+(i+1),'outline wide item'):'<div class="row item"><div><b>'+(i+1)+' · '+(s?esc(s.owners[0].farm):'Empty')+'</b>'+(s?'<small>'+description(s)+'</small>':'')+'</div>'+(i+1===U.slot?'<b class="positive">Playing</b>':s?btn('load:'+(i+1),'Play','outline'):'')+btn('new:'+(i+1),s?'Reset':'New','outline')+'</div>').join('')}
-    <div class="row compact foot">${btn('export',icon('download')+'Export','outline')}${btn('import',icon('upload')+'Import','outline')}${btn('fullscreen','Fullscreen','outline')}</div>
+    <div class="row compact foot">${btn('export',icon('download')+'Export','outline')}${btn('import',icon('upload')+'Import','outline')}${btn('fullscreen','Fullscreen','outline')}${btn('cacheAudio','Cache audio', 'outline', !navigator.serviceWorker?.controller, navigator.serviceWorker?.controller?'Download audio for offline play':'Offline audio requires an installed web host')}</div>
+    <div class="row compact foot">${C.hotkeys?.legendHtml?btn('hotkeys','Keyboard shortcuts','outline'):''}${C.social?.challengeUrl?btn('copyChallenge','Copy challenge link','outline'):''}</div>
     <details><summary>Restore slot ${U.slot} · ${backups.length} snapshots</summary>${backups.map((s,i)=>'<div class="row item">'+description(s)+btn('restore:'+i,'Restore','outline')+'</div>').join('')}</details>
     <div class="row compact">${btn('help','Game guide','link')}${btn('toTitle',icon('warehouse')+'Title screen','outline')}</div>`);
 }
-function newFarm(id){
+function newFarm(id,prefill=null){
   editingSlot=id;
-  const modesHtml=C.modes?.starts?`<fieldset class="ctl-scarf-picker" aria-label="Career mode"><legend>Career start</legend>${C.modes.starts.map((m,idx)=>`<label class="row item" style="cursor:pointer;justify-content:flex-start;gap:10px"><input type="radio" name="mode" value="${esc(m.id)}" ${idx===0?'checked':''}><span><b>${esc(m.label)}</b><small>${esc(m.tier)} · ${m.coins}¢ · ${esc(m.summary)}</small></span></label>`).join('')}</fieldset>`:'';
-  dialog('Start a career',`<form id="new"><label class="field">Farm name<input required id="name" value="Clover Farm" maxlength="26"></label><label class="field">League seed<input id="seed" required maxlength="40" value="${freshSeed()}"></label>${modesHtml}
+  const seedVal=prefill?.seed||freshSeed();
+  const modeVal=prefill?.mode||'standard';
+  const modesHtml=C.modes?.starts?`<fieldset class="ctl-scarf-picker" aria-label="Career mode"><legend>Career start</legend>${C.modes.starts.map(m=>`<label class="row item" style="cursor:pointer;justify-content:flex-start;gap:10px"><input type="radio" name="mode" value="${esc(m.id)}" ${m.id===modeVal?'checked':''}><span><b>${esc(m.label)}</b><small>${esc(m.tier)} · ${m.coins}¢ · ${esc(m.summary)}</small></span></label>`).join('')}</fieldset>`:'';
+  dialog('Start a career',`<form id="new"><label class="field">Farm name<input required id="name" value="Clover Farm" maxlength="26"></label><label class="field">League seed<input id="seed" required maxlength="40" value="${esc(seedVal)}"></label>${modesHtml}
+  ${prefill?'<p class="notice">Challenge link loaded! Choose an empty slot or confirm replacing this one.</p>':''}
   <p>Same seeds give the same initial schedule and rolls.</p>${profiles[id-1]?'<p class="notice">Starting over replaces '+esc(profiles[id-1].owners[0].farm)+' in slot '+id+'.</p>':''}<button class="gold wide primary">${profiles[id-1]?'Replace slot '+id:'Start in slot '+id}</button></form>`);
+}
+async function copyText(text,label){
+  try{
+    if(navigator.clipboard?.writeText){
+      await navigator.clipboard.writeText(text);
+      toast(label+' copied!');
+      return;
+    }
+  }catch{}
+  dialog(label,`<p>Copy this code:</p><textarea readonly rows="4" class="cup-code-area" style="width:100%">${esc(text)}</textarea><div class="row foot">${btn('close','Done','gold wide')}</div>`);
 }
 function replace(s){
   confirmAction('Restore this save?',s.owners[0].farm+' · '+description(s)+'. This will replace the current career in slot '+U.slot+'.','Replace slot '+U.slot,async()=>restore(await write(U.slot,s,U.s.revision),U.slot));
@@ -303,7 +341,7 @@ async function action(el){
     case 'frontSound':return C.opening.sound();
     case 'frontPref':
       U.prefs[key]=!U.prefs[key];savePrefs();
-      if(key==='mute'||key==='ambience')syncScene();
+      if(['mute','music','ambience'].includes(key))syncScene();
       C.opening.sync();return frontSettings();
     case 'watchIntro':return C.opening.play();
     case 'skipFilm':return C.opening.skip();
@@ -318,14 +356,14 @@ async function action(el){
     case 'continue':return go(U.where());
     case 'sound':
       U.prefs.mute=!U.prefs.mute;savePrefs();
-      if(U.prefs.mute)C.soundscape?.stop?.();else syncScene();
+      syncScene();
       el.innerHTML=icon(U.prefs.mute?'volume-x':'volume-2',19);
       el.title=U.prefs.mute?'Enable sound':'Mute sound';el.setAttribute('aria-label',el.title);U.sfx('peck');return;
     case 'close':return close();
     case 'settings':return settings();
     case 'pref':
       U.prefs[key]=!U.prefs[key];savePrefs();
-      if(key==='mute'||key==='ambience'){if(U.prefs.mute||U.prefs.ambience===false)C.soundscape?.stop?.();else syncScene()}
+      if(['mute','music','ambience'].includes(key))syncScene();
       if(U.prefs.calm||U.prefs.instant)U.freeze();
       if(!U.playing())render();
       return settings();
@@ -447,6 +485,69 @@ async function action(el){
       C.guide?.dismissMilestone?.(key);render();return;
     case 'cheerBird':
       C.yardScene?.cheer?.(id);return;
+    case 'copyBirdCode':{
+      const b=s.birds[id];if(!b||!C.social?.exportBird)return;
+      return copyText(C.social.exportBird(b,s.owners[b.owner]?.farm),'Champion code');
+    }
+    case 'copyReplayCode':{
+      const m=C.recordFor(s,key);if(!m||!C.social?.exportReplay)return;
+      return copyText(C.social.exportReplay(m,s),'Replay code');
+    }
+    case 'copyChallenge':
+      if(!C.social?.challengeUrl)return;
+      return copyText(C.social.challengeUrl(s.seed,s.mode||'standard'),'Challenge link');
+    case 'cacheAudio':
+      if(!navigator.serviceWorker?.controller)return toast('Offline audio caching requires a hosted HTTPS or localhost server.');
+      navigator.serviceWorker.controller.postMessage({type:'CACHE_AUDIO'});
+      toast('Caching audio for offline play…');return;
+    case 'hotkeys':
+      return C.hotkeys?.toggleLegend?C.hotkeys.toggleLegend():C.hotkeys?.legendHtml?dialog('Keyboard shortcuts',C.hotkeys.legendHtml()):null;
+    case 'spar':{
+      if(!C.social?.sparDialog)return;
+      C.social.sparDialog(o.roster[0]);
+      const panel=popup.querySelector('.social-spar');
+      if(panel&&!panel.querySelector('[data-do="sparRun"]')){
+        const actRow=document.createElement('div');
+        actRow.className='row foot';
+        actRow.innerHTML=btn('sparRun','Run spar','gold wide');
+        panel.insertBefore(actRow,panel.querySelector('#social-spar-output'));
+      }
+      return;
+    }
+    case 'sparRun':{
+      const birdId=Number($('social-bird')?.value||o.roster[0]);
+      const code=String($('social-guest-code')?.value||'').trim();
+      const course=Number($('social-course')?.value||0);
+      const tactic=Number($('social-tactic')?.value??-1);
+      const seed=String($('social-seed')?.value||'').trim();
+      const out=C.social?.runSpar?.(birdId,code,course,tactic,seed);
+      if(out&&out.error)return toast(out.error);
+      return;
+    }
+    case 'podium':
+      return C.ceremony?.podium?.(s,s.seasonReport||{season:s.season,div:o.div,to:o.div,golden:o.golden});
+    case 'simDrill':{
+      const side=key==='roo'?'roo':'hen',sk=Number(other);
+      const d=U.simDrills||(U.simDrills={hen:[0,0,0],roo:[0,0,0]});
+      const baseBird=s.birds[side==='roo'?U.sire:U.dam];
+      const baseSum=(baseBird?.drill||[0,0,0]).reduce((a,v)=>a+v,0);
+      const addSum=d[side].reduce((a,v)=>a+v,0);
+      const curTotal=(baseBird?.drill?.[sk]||0)+d[side][sk];
+      if(curTotal<2&&baseSum+addSum<3)d[side][sk]++;
+      else d[side][sk]=0;
+      const box=app.querySelector('.ctl-breed-sim');
+      if(box&&C.plannerUI?.breedSim){box.outerHTML=C.plannerUI.breedSim(s,U.dam,U.sire,U.simDrills);return}
+      break;
+    }
+    case 'simDrillReset':{
+      U.simDrills=null;
+      const box=app.querySelector('.ctl-breed-sim');
+      if(box&&C.plannerUI?.breedSim){box.outerHTML=C.plannerUI.breedSim(s,U.dam,U.sire,null);return}
+      break;
+    }
+    case 'hammerSkip':
+    case 'ceremonyClose':
+      return close();
     case 'owner':return dialog(s.owners[id].farm,U.owner(id));
     case 'bird':return dialog(s.birds[id].name,U.profile(s.birds[id]));
     case 'loanInfo':return dialog('Co-op loan','<p>Loan birds can compete and train. Recruit a permanent chicken at auction to return a loan, even with a full coop.</p>');
@@ -554,10 +655,20 @@ document.onchange=e=>guard(async()=>{
     if(U.bidId&&!C.marketPair(U.s,U.s.birds[U.bidId],U.pairBreed))U.bidId=null;
     render();$('pairBreed')?.focus({preventScroll:true});return;
   }
-  if(dataset.volume){U.prefs[dataset.volume]=Number(value);savePrefs();if(dataset.volume!=='introVolume')U.sfx(dataset.volume==='birds'?'peck':'bell');return}
+  if(dataset.volume){
+    updateLevel(e.target);savePrefs();
+    if(['birds','crowd','volume'].includes(dataset.volume))U.sfx(dataset.volume==='birds'?'peck':'bell');
+    return;
+  }
   if(['dam','sire','div','round','treeBird'].includes(id)){U[id]=id==='round'?value:Number(value);render();$(id)?.focus({preventScroll:true})}
 });
+function updateLevel(input){
+  U.prefs[input.dataset.volume]=+input.value;
+  input.nextElementSibling.textContent=input.value+'%';
+  C.score.sync();
+}
 document.oninput=e=>{
+  if(e.target.dataset.volume)return updateLevel(e.target);
   if(e.target.id==='reserve')U.reserve=+e.target.value;
   if(e.target.id==='bid'){U.max=+e.target.value;if($('hold'))$('hold').textContent=U.holdText();}
 };
@@ -588,6 +699,7 @@ document.onkeydown=e=>{
   }
   if(!app.querySelector('.arena-shell')&&C.county.keyboard(e))return;
   if(e.key==='Escape'&&!popup.open&&C.locations.escape()){e.preventDefault();return}
+  if(C.hotkeys?.handle?.(e))return;
   if(e.target.matches('input,select,textarea')||e.altKey||e.ctrlKey||e.metaKey||popup.open)return;
   if(e.key.toLowerCase()==='f')guard(fullscreen);
   if(e.key==='Escape'){if(U.playing())U.freeze();else if(U.s){U.bidId=U.listId=null;U.tactic=-1;if(U.s.phase==='yard')resetPlan()}if(U.s)render()}
@@ -596,7 +708,7 @@ window.render_game_to_text=()=>{
   if(C.opening.active())return JSON.stringify(C.opening.describe());
   if(!U.s)return '{"phase":"loading"}';
   const s=U.s,o=me(),m=U.fixture();
-  return JSON.stringify({screen:U.tab,phase:s.phase,season:s.season,day:s.day,revision:s.revision,slot:U.slot,simulatedRivals:63,
+  return JSON.stringify({screen:U.tab,soundtrack:C.score.describe(),phase:s.phase,season:s.season,day:s.day,revision:s.revision,slot:U.slot,simulatedRivals:63,
     farm:o.farm,division:C.division(o.div),coins:o.coins,spendable:C.spendable(o),wins:o.wins,prestige:o.prestige,
     flock:o.roster.map(id=>{const b=s.birds[id];return {id,name:b.name,sex:b.sex,breed:C.breeds[b.breed||0][0],colorSet:C.plumes[b.breed||0][b.plume||0]||null,build:C.builds[b.build||0][0],mood:C.moods[C.mood(b)][0],habits:b.habits||'',skills:C.skills.map((_,i)=>C.total(b,i)),pep:b.pep,run:b.run,age:b.age}}),
     county:C.county.describe(),yard:U.tab==='yard'?C.yardScene.describe():null,location:C.locations.describe(),decision:s.phase==='yard'?U.plan:s.phase==='lineup'?U.tactic:null,course:C.courses[m.course],opponent:U.rival().farm,
@@ -614,7 +726,25 @@ async function enterCareer(initial){
   restore(state,U.slot,initial);
   welcome(last);
 }
+if(navigator.serviceWorker?.addEventListener){
+  navigator.serviceWorker.addEventListener('message',e=>{
+    if(e.data?.type==='AUDIO_CACHED'){
+      toast(`Cached ${e.data.cached}/${e.data.total} audio tracks for offline play.`);
+    }
+  });
+}
 async function boot(){
+  const ch=C.social?.parseChallengeUrl?.(location.hash||location.search);
+  if(ch&&ch.seed){
+    repairSlots.clear();
+    profiles=await Promise.all([1,2,3].map(n=>C.storage.read(n).catch(()=>{repairSlots.add(n);return null})));
+    const empty=profiles.findIndex(st=>!st);
+    const slotIdx=empty>=0?empty+1:1;
+    const active=profiles[U.slot-1]||null;
+    C.opening.show(active,false);
+    newFarm(slotIdx,ch);
+    return;
+  }
   if(route()||location.hash==='#/play')return enterCareer(true);
   const state=await C.storage.read(U.slot);
   C.opening.show(state,!U.prefs.opened&&location.hash!=='#/title');

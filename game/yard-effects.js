@@ -29,6 +29,7 @@ function step(actor,breed,stride,previous,x,y,now,dt){
   while(marks.length&&born-marks[0].born>=lifetime[breed])marks.shift();
   marks.push({born,side,dx,dz,
     x:snap(actor.x-dx*back+dz*across),y:snap(actor.y-(dz*back+dx*across)*.5)});
+  return index+1;
 }
 function renderMark(b,mark,t){
   const {side,dx,dz}=mark,look=b.plume||0;

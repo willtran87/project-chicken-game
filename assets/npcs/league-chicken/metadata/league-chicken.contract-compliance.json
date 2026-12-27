@@ -3,7 +3,6 @@
   "contractVersion": "1.0.0",
   "identityContractRead": true,
   "requiredPropsVisible": [
-    "ankle band",
     "scarf"
   ],
   "forbiddenDriftAbsent": true,

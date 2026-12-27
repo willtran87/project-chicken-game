@@ -1,4 +1,4 @@
-# Chicken Tycoon League game modules
+# Chicken League game modules
 
 The current farm rules are in [homestead.js](../game/homestead.js), loaded immediately after dynasty.js. [homestead-ui.js](../game/homestead-ui.js) adds the farm desk, Cup and coaching dialogs. The fields owners[0].pasture, owners[0].stamps, owners[0].projects and the career totals persist across seasons. The optional board field records only the current season. League settlement handles each shift and contract once. Fair night ages pasture birds and saves a harvest summary. The next season clears the board. Cup rounds remain separate from league matches, rematches and the Daily Cup.
 

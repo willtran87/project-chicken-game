@@ -178,7 +178,7 @@ function sfx(kind) {
 function fallbackBird(id, ownerId, name) {
   return {
     id: id ?? 0,
-    name: name || ('Band B' + String(id ?? 0).padStart(3, '0')),
+    name: name || ('Bird B' + String(id ?? 0).padStart(3, '0')),
     owner: ownerId ?? 0,
     sex: 'H', age: 1, base: [5, 5, 5], drill: [0, 0, 0],
     quirk: 0, pep: 4, run: 0, best: 0, wins: 0, starts: 0, titles: 0,
@@ -191,7 +191,7 @@ function matchBird(m, side) {
   const ownerId = side ? m.b : m.a;
   const live = U.s.birds[id];
   const snapName = Array.isArray(m.names) && m.names[side] ? String(m.names[side]) : null;
-  const name = snapName || live?.name || ('Band B' + String(id ?? 0).padStart(3, '0'));
+  const name = snapName || live?.name || ('Bird B' + String(id ?? 0).padStart(3, '0'));
   const base = live || fallbackBird(id, ownerId, name);
   return {
     id,
@@ -365,6 +365,7 @@ function lineup() {
         ${previous ? `<span class="match-pill">${icon('flag',14)} Last meeting ${previous.score}–${3-previous.score}${previous.won?'':' · Win for a pennant'}</span>` : ''}
         ${homecoming ? `<span class="match-pill pill-home">${icon('heart-handshake', 14)} Former-owner reunion</span>` : ''}
         ${riv >= 30 ? `<span class="match-pill pill-grudge">${icon('flame', 14)} ${riv >= 60 ? 'Grudge match' : 'Rival fixture'}</span>` : ''}
+        ${C.ceremony?.archetypeBadge?`<span class="match-pill">${C.ceremony.archetypeBadge(them.style)}${esc(C.styles[them.style]||'')}</span>`:''}
       </div>
 
       <div class="pair">${info(0, a, myQuirk, true)}<em>VS</em>${info(r, b, oppQuirk, false)}</div>
@@ -477,7 +478,10 @@ function playback(m,gate=false) {
 }
 
 function freeze() {
-  if (anim) cancelAnimationFrame(frameId);
+  if (anim) {
+    cancelAnimationFrame(frameId);
+    C.signatureAudio.stop('race');
+  }
   anim = null;
 }
 
@@ -606,6 +610,7 @@ function step(ms) {
       const isCounterHit=m.signal===4&&waHere&&wbHere&&((m.a===0&&waHere)||(m.b===0&&wbHere));
       if(isCounterHit){
         C.soundscape?.stinger?.('counter-clash');
+        C.score?.duck?.(900,0.45);
         C.juice?.clash?.(arenaEl,'counter','COUNTER +6!','Matched the rival whistle');
       }else if(m.signal===1&&((m.a===0&&waHere)||(m.b===0&&wbHere))){
         C.soundscape?.stinger?.('sprint-whoosh');
@@ -625,6 +630,7 @@ function step(ms) {
 
       if(k===2&&C.callImpact?.(m)?.decisive){
         const arenaEl=document.querySelector('main .arena');
+        C.score?.duck?.(900,0.45);
         C.juice?.clash?.(arenaEl,'decisive','DECISIVE CALL!',winName+' flips the match');
         C.soundscape?.stinger?.('counter-clash');
       }
@@ -646,18 +652,20 @@ function step(ms) {
   }
 
   // Whistle first, then identify the activating breed in its own lane.
-  if(!finished&&pct>=.16&&anim.signatureHeat!==k){
+  if(!finished&&pct>=.16&&C.raceFX.inWindow(pct)&&anim.signatureHeat!==k){
     anim.signatureHeat=k;
-    let sigCount=0;
+    const lanes=[0,0];
     for(const [j,side] of [sideA,sideB].entries()){
-      if(C.raceFX.active(m,side.bird,j,k)){setCue(j,C.breeds[side.bird.breed][0]+' +1');sigCount++}
+      if(C.raceFX.active(m,side.bird,j,k)){
+        lanes[j]=side.bird.breed;
+        setCue(j,C.breeds[lanes[j]][0]+' +1');
+      }
     }
-    if(sigCount===2){
+    C.signatureAudio.race(lanes,U.prefs.speed);
+    if(lanes[0]&&lanes[1]){
       const arenaEl=document.querySelector('main .arena');
-      C.soundscape?.stinger?.('signature-burst');
+      C.score?.duck?.(900,0.45);
       C.juice?.clash?.(arenaEl,'dual-sig','DUAL SIGNATURE!',C.breeds[sideA.bird.breed][0]+' vs '+C.breeds[sideB.bird.breed][0]);
-    }else if(sigCount===1){
-      C.soundscape?.stinger?.('signature-burst');
     }
   }
 
@@ -784,7 +792,7 @@ function scorecard(m) {
   // GDD §10 headline wording for human winning streak vs normal win.
   let headline = `${esc(winSide.name)} wins ${hi}–${lo}`;
   if (humanWon && m.streak >= 2) {
-    if (m.streak === 5) headline = `${esc(winSide.name)} won ${hi}–${lo}. 5-win Gold Band banked!`;
+    if (m.streak === 5) headline = `${esc(winSide.name)} won ${hi}–${lo}. Five-win gold medal earned!`;
     else if (m.day === 8) headline = `${esc(winSide.name)} won ${hi}–${lo}. Your ${C.pots[m.streak]}-coin run is banked.`;
     else headline = `${esc(winSide.name)} won ${hi}–${lo}. ${C.pots[m.streak]} coins to bank!`;
   }
@@ -802,7 +810,7 @@ function scorecard(m) {
     const pot = C.pots[m.streak];
     const nextPot = C.pots[m.streak + 1];
     const msg = m.streak === 5
-      ? `${esc(winSide.name)} hit 5 straight wins! ${coin(pot)} auto-banked and a permanent gold band stamped.`
+      ? `${esc(winSide.name)} hit 5 straight wins! ${coin(pot)} auto-banked and a gold medal earned.`
       : m.day === 8
         ? `${esc(winSide.name)} banked ${coin(pot)} after ${m.streak} straight wins at the fair.`
         : `${esc(winSide.name)} holds ${coin(pot)} unclaimed after ${m.streak} straight wins${nextPot ? ` · Next win pays ${coin(nextPot)}` : ''}.`;

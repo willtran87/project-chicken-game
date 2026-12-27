@@ -28,11 +28,19 @@ function prepareMix(){
 }
 const quiet=()=>U.prefs.mute||U.prefs.introVolume===0;
 function audioButton(){
+  if(mode==='title'&&C.score.needsGesture()){
+    return btn('frontSound',icon('volume-2',17)+'Play sound','wakeAudio');
+  }
   if(mode==='intro'&&blocked&&!quiet()){
     return btn('frontSound',icon('volume-2',18)+'Play with sound','filmEnable');
   }
   const muted=mode==='intro'?quiet():U.prefs.mute;
   return ib('frontSound',muted?'volume-x':'volume-2',muted?'Enable sound':'Mute sound');
+}
+function refreshSound(){
+  if(mode!=='title')return;
+  const button=find('[data-do="frontSound"]');
+  if(button&&button.classList.contains('wakeAudio')!==Boolean(C.score.needsGesture()))updateSoundButton();
 }
 function updateSoundButton(){
   const old=find('[data-do="frontSound"]'),focused=document.activeElement===old;
@@ -115,6 +123,7 @@ function focusPrimary(){
   if(root.contains(document.activeElement))document.activeElement.blur();
 }
 function play(){
+  C.score.select('silent');
   mode='intro';paused=blocked=fallback=false;clock=0;
   root.innerHTML='<canvas class="reel" role="img" aria-label="Daybreak on the farm. Three chickens sprint for the Golden Egg."></canvas>'+
     '<div class="filmTools">'+audioButton()+btn('pauseFilm','Pause')+btn('skipFilm','Skip '+icon('skip-forward',18),'skipFilm')+'</div><div class="progress"></div>';
@@ -132,16 +141,17 @@ function landing(){
   const s=menuState,o=s?.owners[0];
   const resume=s?'<small>'+esc(o.farm)+' · S'+s.season+' · Day '+s.day+'</small>':'';
   const primary=s?'Continue':'Start game';
-  root.setAttribute('aria-label','Chicken Tycoon League');
+  root.setAttribute('aria-label','Chicken League');
   root.innerHTML='<canvas class="reel" aria-hidden="true"></canvas>'+
     '<div role="navigation" class="frontMenu" aria-label="Main menu">'+
     btn('beginGame','<span>'+primary+'</span>'+resume,'beginGame')+
     btn('careers',icon('warehouse')+'Careers')+btn('watchIntro',icon('circle-play')+'Play intro')+
     '</div><div class="frontTools">'+audioButton()+ib('frontSettings','settings','Settings')+'</div>';
   logo??=art.logo();logo.className='wordmark'+(U.prefs.calm?'':' frontReveal');
-  logo.setAttribute('role','img');logo.setAttribute('aria-label','Chicken Tycoon League');
+  logo.setAttribute('role','img');logo.setAttribute('aria-label','Chicken League');
   root.insertBefore(logo,find('.frontMenu'));
   resize();render();last=lastPaint=performance.now();
+  C.score.select('title');
   U.prefs.opened=true;U.savePrefs();
   focusPrimary();
 }
@@ -168,6 +178,9 @@ function togglePause(){
   find('[data-do="pauseFilm"]').textContent=paused?'Resume':'Pause';
 }
 function sound(){
+  if(mode==='title'&&find('.wakeAudio')){
+    C.score.unlock();return;
+  }
   if(mode==='intro'&&blocked){
     // On a fresh origin some browsers require a tap. Offer the whole cue
     // from the top, preserving an explicit pause and its position.
@@ -181,7 +194,7 @@ function sound(){
   }
   updateSoundButton();
   if(mode==='intro'){if(quiet())stopMix();else startMix()}
-  else U.sfx('peck');
+  else{C.score.sync();U.sfx('peck')}
 }
 function keys(e){
   if(!mode)return false;
@@ -197,7 +210,7 @@ function keys(e){
   return true;
 }
 function describe(){
-  return {screen:mode,phase:mode,slot:U.slot,saved:!!menuState,farm:menuState?.owners[0].farm,
+  return {screen:mode,phase:mode,soundtrack:C.score.describe(),slot:U.slot,saved:!!menuState,farm:menuState?.owners[0].farm,
     shot:mode==='intro'?shot(clock):null,paused,seconds:+clock.toFixed(2),
     audio:mode==='intro'?(quiet()?'muted':blocked?'needs tap':fallback?'effects':track.paused?'paused':'playing'):null,
     duration:mode==='intro'?duration:null,actions:[...(popup.open?popup:root).querySelectorAll('button[data-do]:enabled')].map(el=>el.dataset.do),
@@ -223,5 +236,5 @@ function sync(){
   updateSoundButton();
   render();
 }
-C.opening={sync,active:()=>!!mode,show,close,play,skip,sound,togglePause,keys,describe};
+C.opening={refreshSound,sync,active:()=>!!mode,show,close,play,skip,sound,togglePause,keys,describe};
 })();

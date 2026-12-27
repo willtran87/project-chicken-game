@@ -23,12 +23,12 @@ const file=await page.evaluate(()=>{
  ['NE','NW','SE','SW'].forEach((dir,i)=>{draw(hen,530+i*195,112,192,{dir});txt(610+195*i,322,dir);draw(roo,530+i*195,350,192,{dir})});
  txt(547,573,'Barnaby   /   Rooster   ·   Black   /   Scarf follows ownership');
  for(let i=0;i<4;i++)draw({...hen,color:i,owner:i+3,comb:i%3,tail:i%3},1328,111+186*i,166);
- txt(42,633,'Brass band  /  scarf  /  comb');txt(540,633,'Motion keys    ·    dash, peck, flair and bow');
+ txt(42,633,'Team scarf  /  comb  /  feet');txt(540,633,'Motion keys    ·    dash, peck, flair and bow');
  ['run','interact','emote','quest-give'].forEach((action,i)=>draw(i%2?hen:roo,514+i*207,660,208,{action,frame:3}));
  [[67,121,39,39],[46,68,60,60],[76,17,63,63]].forEach(([x,y,w,h],i)=>ctx.drawImage(CTL.sprite(hen),x,y,w,h,40+156*i,678,135,135));
  ['#281b30','#9c432a','#e87d22','#ffb939','#ffd057','#fffbde','#ac1527','#3c4270','#0a8682','#9165b3'].forEach((c,i)=>box(46+i*45,881,42,40,c));
  txt(533,923,'Bright, competitive and food-motivated. Light from upper left.',25);
- txt(40,980,'Band and inherited plumage stay with the chicken. Team colors can change after an auction.',22);
+ txt(40,980,'Inherited plumage stays with the chicken. Team colors can change after an auction.',22);
  return c.toDataURL().split(',')[1]
 });fs.mkdirSync('art_sources/league-chicken/source_sheets',{recursive:true});fs.writeFileSync('art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png',Buffer.from(file,'base64'));
  if(process.argv.includes('--reference'))return;
@@ -85,7 +85,7 @@ const file=await page.evaluate(()=>{
        frames:Array.from({length:frameCount},(_,index)=>({index,path:'exploration/'+name+'_'+String(index).padStart(2,'0')+'.png',durationMs:Math.round(1000/fps),pivot:{x:96,y:147},shadow:{x:102,y:149,w:96,h:42},sockets:{root:{x:96,y:147},shadow:{x:96,y:147}},boxes:{hurtbox:{x:53,y:49,w:88,h:92}},tags:[]}))});
    }
  }
- const brief={unitId:id,unitType:'npc',displayName:'League Chicken',species:'Chicken',classOrArchetype:'County fair competitor',combatRole:'Noncombatant',bodyType:'Plump hen or rooster',personality:'Sporting and food-motivated',outfit:'Changeable team scarf',weaponOrProp:'Brass ankle band',faction:'Current farm',loreSummary:'An individual competitor in a local eight-day league.',visualMotifs:['comb','plumage','brass band'],palette:{dominant:['buff','black'],accent:['emerald','red'],glow:['gold'],forbidden:[]},moodKeywords:['sunny','sporting'],styleParameters:['cozy','retro-modern hybrid'],optionalInputs:{equipmentVariants:['team scarf'],emotionalTone:'bright',factionSymbols:['scarf'],elementalAffinities:[],combatRole:'Noncombatant'},sourceReferences:[board]};
+ const brief={unitId:id,unitType:'npc',displayName:'League Chicken',species:'Chicken',classOrArchetype:'County fair competitor',combatRole:'Noncombatant',bodyType:'Plump hen or rooster',personality:'Sporting and food-motivated',outfit:'Changeable team scarf',weaponOrProp:'None',faction:'Current farm',loreSummary:'An individual competitor in a local eight-day league.',visualMotifs:['comb','plumage','team scarf'],palette:{dominant:['buff','black'],accent:['emerald','red'],glow:['gold'],forbidden:[]},moodKeywords:['sunny','sporting'],styleParameters:['cozy','retro-modern hybrid'],optionalInputs:{equipmentVariants:['team scarf'],emotionalTone:'bright',factionSymbols:['scarf'],elementalAffinities:[],combatRole:'Noncombatant'},sourceReferences:[board]};
  write(src+'/manifest.json',{unitId:id,stage,brief,coverage});write(src+'/slice-notes.json',{source:'game/pixels.js',renderer:'game/sdf.js',directions,keys:[0,.25,.5,.75,1],note:'Runtime and reference frames use the same 3D SDF model and orthographic ray marcher. No atlas interpolation.'});
  const frames=Object.entries(files).filter(([p])=>p.startsWith('exploration/')).map(([,data])=>data);
  const repeats=frames.length-new Set(frames).size;
@@ -94,7 +94,7 @@ const file=await page.evaluate(()=>{
  meta('animations',{unitType:'npc',layoutStandardVersion:'1.0.0',directions,frameSize:{w:192,h:192},animations});
  meta('ability-map',{abilities:['run','interact','emote'].map((primaryAnimation,i)=>({abilityId:['dash','forage','flair'][i],displayName:['Dash','Forage','Flair'][i],sourceType:'physical',targetMode:'course',primaryAnimation,requiredDirections:directions,requiredBeats:['anticipation','peak','recovery'],hitFrames:[],vfxLayers:[],gameplayRead:'One of three fair heats'}))});
  meta('layers',{nativeLayeredSourcesPresent:false,layers:['body-base','hair','outfit-or-armor','weapon-or-props','accessories','vfx-overlays'].map(name=>({name,present:name!=='vfx-overlays',paths:name==='vfx-overlays'?[]:['game/sdf.js','game/pixels.js']})),sharedPivot:{x:96,y:147}});
- meta('contract-compliance',{contractVersion:'1.0.0',identityContractRead:true,requiredPropsVisible:['ankle band','scarf'],forbiddenDriftAbsent:true,silhouetteReadableAt1x:true,topLeftLightingConsistent:true,allAbilitiesMapped:true,allRequiredDirectionsPresent:true,allRequiredBaseAnimationsPresent:true,allRequiredPortraitsPresent:true,validationStatus:stage});
+ meta('contract-compliance',{contractVersion:'1.0.0',identityContractRead:true,requiredPropsVisible:['scarf'],forbiddenDriftAbsent:true,silhouetteReadableAt1x:true,topLeftLightingConsistent:true,allAbilitiesMapped:true,allRequiredDirectionsPresent:true,allRequiredBaseAnimationsPresent:true,allRequiredPortraitsPresent:true,validationStatus:stage});
  meta('quality-report',{status:stage,...status,validationPassed:false,validationCommand:'python validate_character_package.py '+root+' --id '+id+' --type npc',checks:{animationQuality:'procedural',duplicateFrames:repeats},remainingPaintPasses:['Hand-painted in-betweens and secondary motion review for a bespoke animation release.']});
  const validator=process.env.CTL_ART_VALIDATOR||path.join(require('node:os').homedir(),'.codex','skills','high-resolution-isometric-pixel-character','scripts','validate_character_package.py');
  if(fs.existsSync(validator)){

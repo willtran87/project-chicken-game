@@ -28,7 +28,11 @@ const {chromium}=require('playwright');
     }
     fs.copyFileSync(frame(371),'design/title-screen.png');
     execFileSync('ffmpeg',['-v','error','-y','-framerate',String(fps),'-i',path.join(temp,'%d.png'),
-      '-i',sound,'-af','apad=whole_dur=14','-c:a','aac','-b:a','192k',
+      '-i',sound,'-i','assets/music-title.mp3','-i','assets/ambience-title.mp3',
+      '-filter_complex','[1:a]volume=0.8[film];[2:a]volume=0.36[theme];[3:a]volume=0.2964[air];'+
+        '[theme][air]amix=inputs=2:normalize=0,afade=in:d=0.8,atrim=end=2.35,afade=out:st=2:d=0.35,adelay=11650:all=1[title];'+
+        '[film][title]amix=inputs=2:normalize=0[out]',
+      '-map','0:v','-map','[out]','-c:a','aac','-b:a','192k',
       '-c:v','libx264','-crf','16','-pix_fmt','yuv420p','-movflags','+faststart','design/opening-preview.mp4']);
     console.log('Exported 14 s opening preview and title screen');
   }finally{

@@ -55,6 +55,7 @@ function effects(i,id){
     <div class="previewMode" role="group" aria-label="Choose a preview">
       <button type="button" class="outline">Race ability</button>
       <button type="button" class="outline">Farm walk</button>
+      <button type="button" class="outline previewSound">${icon(U.prefs.mute||!U.prefs.birds?'volume-x':'volume-2',19)}</button>
     </div>
     <canvas width="392" height="224" role="img" aria-label="${title}"></canvas>
     <div class="row plumeTitle"><b>Race colors</b><small>${canEquip?'Free · Cosmetic only':owned?'Equip in the yard before lock':'Preview only'}</small></div>
@@ -67,7 +68,8 @@ function effects(i,id){
   const equip=panel.querySelector('.equipPlume');
   const selected={...b};
   let start,previous=-100;
-  const modes=panel.querySelectorAll('.previewMode button');
+  const modes=panel.querySelectorAll('.previewMode button:not(.previewSound)');
+  const speaker=panel.querySelector('.previewSound');
   const duration=()=>walkMode?6400:2000;
   const paint=t=>(walkMode?C.yardFX:C.racing).preview(canvas,selected,t);
   function choose(j){
@@ -76,6 +78,8 @@ function effects(i,id){
     const name=C.plumes[i][j];
     canvas.setAttribute('aria-label',name+' '+title+'. '+(walkMode?'Walking on the farm.':breed(b)[1]));
     modes.forEach((el,k)=>el.setAttribute('aria-pressed',String(k===Number(walkMode))));
+    speaker.title=walkMode?'Play '+breed(b)[0]+' footsteps':'Play '+C.signatures[i]+' sound';
+    speaker.setAttribute('aria-label',speaker.title);
     if(equip){
       equip.disabled=j===(b.plume||0);
       equip.dataset.do='plume:'+id+':'+j;
@@ -85,7 +89,18 @@ function effects(i,id){
     paint(pose);
     start=performance.now()-duration()*pose;
   }
-  modes.forEach((el,k)=>el.onclick=()=>{walkMode=!!k;choose(selected.plume)});
+  modes.forEach((el,k)=>el.onclick=()=>{
+    C.signatureAudio.stop('preview');
+    walkMode=!!k;choose(selected.plume);
+  });
+  speaker.onclick=()=>{
+    if(U.prefs.mute||!U.prefs.birds)return U.toast(U.prefs.mute?'Unmute sound to listen.':'Turn up Chickens in Sound levels.');
+    if(!C.signatureAudio.preview(i,walkMode))return U.toast('Audio unavailable in this browser.');
+    if(!U.prefs.calm){
+      // Start on a fresh footfall or the first flare, once per button press.
+      start=performance.now()-duration()*(walkMode?.02:.16);
+    }
+  };
   panel.pickPlume=choose;
   choose(b.plume||0);
   if(U.prefs.calm)return;
@@ -102,7 +117,7 @@ function effects(i,id){
 function typesPage(){
   const found=U.s.discoveries||{},pinned=C.guide?.tracked?.();
   return `<div class="row item"><h3>Hatched · ${Object.keys(found).length}/${C.breeds.length-1}</h3>${btn('visit:nest:0','Plan a pair '+icon('arrow-right',15),'green')}</div>
-    <small>Select a bird for its recipe, ability and colors. A check marks your own hatches.${pinned?' · Pinned: <b>'+esc(C.breeds[pinned][0])+'</b>':''}</small>
+    <small>Pick a bird to see its recipe, colors and sounds. A check marks your own hatches.${pinned?' · Pinned: <b>'+esc(C.breeds[pinned][0])+'</b>':''}</small>
     ${pinned?`<div class="row item compact">${C.guide.trackControl(pinned)}<small>${C.guide.neededSkills(U.s,pinned).length?'Drill '+C.guide.neededSkills(U.s,pinned).map(k=>C.skills[k]).join(' + '):'Recipe ready or needs parent/rosette'}</small></div>`:''}
     <div class="typeGrid">${C.breeds.slice(1).map(([name,ability,recipe],j)=>{
       const i=j+1,first=found[i];

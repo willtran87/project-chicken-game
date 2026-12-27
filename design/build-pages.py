@@ -11,10 +11,16 @@ entries.extend(sorted(p for p in (root / 'game').iterdir() if p.suffix in {'.js'
 # Bundle the generated county, original typefaces, opening track and seal used in play. Older reference
 # artwork, fonts and their notices stay together in the project.
 entries.extend(root / 'assets' / name for name in ('county.png', 'mark.svg', 'coop.woff2', 'coop-text.woff2', 'coop-bold.woff2', 'first-flight.mp3'))
+# Keep each location's music and ambience in the same offline cache as the game.
+for scene in ('title', 'yard', 'match', 'race', 'market', 'nest', 'league', 'club'):
+    entries.extend(root / 'assets' / f'{kind}-{scene}.mp3' for kind in ('music', 'ambience'))
+# Media-only browsers use the same sounds rendered by export-signatures.cjs.
+for breed in range(1, 16):
+    entries.extend(root / 'assets' / f'{kind}-{breed}.mp3' for kind in ('power', 'footstep'))
 payload = {p.relative_to(root).as_posix(): p.read_bytes() for p in entries}
 
 manifest = {
-    'name': 'Chicken Tycoon League',
+    'name': 'Chicken League',
     'short_name': 'Chicken League',
     'start_url': './',
     'display': 'standalone',
@@ -56,32 +62,40 @@ payload['index.html'] = html
 for file in ('index.html', 'game/county.js', 'game/county.css'):
     payload[file] = payload[file].replace(b'assets/county.png', b'assets/county.png?v=' + vb)
 
-# Pre-cache './' plus every runtime file using the exact versioned URLs referenced from index.html.
+# Two-tier offline caching:
+# - CORE_ASSETS: precached eagerly on install (HTML, JS, CSS, fonts, county.png, mark.svg, manifest).
+# - AUDIO_ASSETS: all MP3 files, cached on-demand in fetch and warmable via { type: 'CACHE_AUDIO' }.
 # Skip .nojekyll (hidden dotfile may 404 on static hosts) and sw.js (never pin SW update script).
 html_text = payload['index.html'].decode('utf-8')
 versioned_game = set(re.findall(r'(\./game/[\w.-]+\.(?:js|css)\?v=' + re.escape(version) + r')', html_text))
-precache = ['./']
+core_assets = ['./']
+audio_assets = []
 for name in sorted(payload):
     if name in {'.nojekyll', 'sw.js'}:
         continue
     if name == 'index.html':
-        precache.append('./index.html')
+        url = './index.html'
     elif name == 'assets/county.png':
-        precache.append(f'./assets/county.png?v={version}')
+        url = f'./assets/county.png?v={version}'
     elif name.startswith('game/') and f'./{name}?v={version}' in versioned_game:
-        precache.append(f'./{name}?v={version}')
+        url = f'./{name}?v={version}'
     else:
-        precache.append(f'./{name}')
+        url = f'./{name}'
+    if name.lower().endswith('.mp3'):
+        audio_assets.append(url)
+    else:
+        core_assets.append(url)
 
-sw_source = f"""/* Chicken Tycoon League offline service worker (build {version}) */
+sw_source = f"""/* Chicken League offline service worker (build {version}) */
 'use strict';
 const CACHE = 'ctl-pages-{version}';
-const ASSETS = {json.dumps(precache, indent=2)};
+const CORE_ASSETS = {json.dumps(core_assets, indent=2)};
+const AUDIO_ASSETS = {json.dumps(audio_assets, indent=2)};
 
 self.addEventListener('install', event => {{
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(ASSETS))
+      .then(cache => cache.addAll(CORE_ASSETS))
       .then(() => self.skipWaiting())
   );
 }});
@@ -95,6 +109,35 @@ self.addEventListener('activate', event => {{
       ))
       .then(() => self.clients.claim())
   );
+}});
+
+self.addEventListener('message', event => {{
+  if (!event.data || event.data.type !== 'CACHE_AUDIO') return;
+  event.waitUntil((async () => {{
+    const cache = await caches.open(CACHE);
+    let cached = 0;
+    for (const asset of AUDIO_ASSETS) {{
+      try {{
+        const hit = await cache.match(asset);
+        if (hit) {{
+          cached++;
+          continue;
+        }}
+        const res = await fetch(asset);
+        if (res && res.status === 200) {{
+          await cache.put(asset, res.clone());
+          cached++;
+        }}
+      }} catch (_) {{}}
+    }}
+    const msg = {{ type: 'AUDIO_CACHED', cached, total: AUDIO_ASSETS.length }};
+    if (event.source && typeof event.source.postMessage === 'function') {{
+      event.source.postMessage(msg);
+    }} else {{
+      const clients = await self.clients.matchAll({{ type: 'window' }});
+      for (const client of clients) client.postMessage(msg);
+    }}
+  }})());
 }});
 
 self.addEventListener('fetch', event => {{
@@ -114,7 +157,7 @@ self.addEventListener('fetch', event => {{
     caches.match(req).then(hit => {{
       if (hit) return hit;
       return fetch(req).then(res => {{
-        if (res && res.ok && res.type === 'basic') {{
+        if (res && res.status === 200 && res.type === 'basic') {{
           const copy = res.clone();
           caches.open(CACHE).then(cache => cache.put(req, copy)).catch(() => {{}});
         }}
@@ -153,15 +196,30 @@ for file, data in payload.items():
             target = (root / src.split('?')[0].split('#')[0]).resolve().relative_to(root).as_posix()
             if target not in payload:
                 raise ValueError(f'Missing {src} referenced in {file}')
-for asset_url in precache:
+
+# Validate two-tier SW coverage strictly.
+if any(a.split('?')[0].lower().endswith('.mp3') for a in core_assets):
+    raise ValueError('CORE_ASSETS must not contain MP3 files')
+if any(not a.split('?')[0].lower().endswith('.mp3') for a in audio_assets):
+    raise ValueError('AUDIO_ASSETS must contain only MP3 files')
+if set(core_assets) & set(audio_assets):
+    raise ValueError('CORE_ASSETS and AUDIO_ASSETS must be disjoint')
+covered_targets = set()
+for asset_url in core_assets + audio_assets:
     if asset_url == './':
         continue
     raw = asset_url.split('?')[0].split('#')[0]
     target = (root / raw).resolve().relative_to(root).as_posix()
     if target not in payload:
-        raise ValueError(f'Missing {asset_url} listed in sw.js precache')
+        raise ValueError(f'Missing {asset_url} listed in sw.js')
+    covered_targets.add(target)
+expected_targets = set(payload) - {'.nojekyll', 'sw.js'}
+if covered_targets != expected_targets:
+    missing = sorted(expected_targets - covered_targets)
+    extra = sorted(covered_targets - expected_targets)
+    raise ValueError(f'SW asset coverage mismatch: missing={missing}, extra={extra}')
 
-archive = root / 'Chicken-Tycoon-League-Pages.zip'
+archive = root / 'Chicken-League-Pages.zip'
 with ZipFile(archive, 'w', compression=ZIP_DEFLATED, compresslevel=9) as bundle:
     for name in sorted(payload):
         info = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))

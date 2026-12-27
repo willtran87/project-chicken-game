@@ -192,7 +192,7 @@ function banner(s) {
         return `<div class="ctl-guide-track"><span>Pinned: <b>${esc(label)}</b> · ${esc(msg)}</span></div>`;
       })()
     : '';
-  return `<details class="ctl-guide-card" open aria-label="Season 1 Coach">
+  return `<details class="ctl-guide-card" aria-label="Season 1 Coach">
     <summary class="ctl-guide-head">
       <span class="ctl-guide-tag">${esc(step.tag)}</span>
       <strong class="ctl-guide-title">${esc(step.title)}</strong>

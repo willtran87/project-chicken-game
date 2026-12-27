@@ -1,6 +1,6 @@
-# Chicken Tycoon League design audit
+# Chicken League design audit
 
-The [design document](./CHICKEN_TYCOON_LEAGUE.md) sets the rules for this audit. The later art request adds procedural isometric pixel art. The release runs locally with 63 simulated opponents. [Play instructions and test commands](./README.md) · [Results](./tests/RESULTS.md) · [Raw balance data](./tests/balance-results.json)
+The [design document](./CHICKEN_LEAGUE.md) sets the rules for this audit. The later art request adds procedural isometric pixel art. The release runs locally with 63 simulated opponents. [Play instructions and test commands](./README.md) · [Results](./tests/RESULTS.md) · [Raw balance data](./tests/balance-results.json)
 
 ## Findings and changes
 

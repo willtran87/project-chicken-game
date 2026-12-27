@@ -82,7 +82,10 @@ function move(state,b,dt){
   const previous=b.travel,oldX=b.x,oldY=b.y;
   b.x=x;b.y=y;b.travel+=step;
   const breed=U.s.birds[b.id].breed;
-  if(breed&&step>0)C.yardFX.step(b,breed,strideLength,previous,oldX,oldY,state.time,dt);
+  if(breed&&step>0){
+    const contact=C.yardFX.step(b,breed,strideLength,previous,oldX,oldY,state.time,dt);
+    if(contact)C.signatureAudio.step(b,breed,contact);
+  }
   if(remaining<=step+.001){
     const facing=b.goal.facing;
     rest(state,b,b.goal.food||state.rng()<.64);
@@ -92,6 +95,7 @@ function move(state,b,dt){
 function scatter(state,x,y){
   const p=constrain(x,y);
   state.grain={...p,time:0};
+  C.ambience?.burst?.(p.x-272,p.y-160);
   // Two birds can approach opposite sides of one pile. Assign the nearer lane
   // first so both beaks reach the kernels without crossing the other bird.
   if(state.birds.length===2){
@@ -135,43 +139,46 @@ function sprite(b,actor,night=false){
 }
 function air(ctx,t,paused=false){
   const fair=U.s.phase==='fair',mode=C.courses[U.fixture().course].ground;
-  // Drifting seeds, a few glints on the water, fluttering butterflies.
+  // Drifting seeds, fluttering butterflies.
   for(let i=0;i<19;i++){
     const phase=t*.73+i*1.7;
     const x=(i*139+17*t)%W,y=(i*67)%H+5*Math.sin(phase);
     ctx.fillStyle='rgba(255,255,198,'+(.35+.34*Math.sin(phase))+')';
     ctx.fillRect(x|0,y|0,2,1);
   }
-  for(let i=0;i<8;i++){
-    const u=t*2.4+i*4.3;
-    const x=(418+(39*i)%104+3*Math.cos(u*.3))|0,y=263+13*i%51;
-    ctx.fillStyle='#ffffffa8';
-    if(Math.sin(u)>.35)ctx.fillRect(x,y,Math.ceil(Math.sin(u)*7),1);
-    if(Math.sin(u)>.96)ctx.fillRect(x+3,y-2,1,5);
-  }
   for(const [x0,y0,s] of [[110,175,0],[414,204,2]]){
     const x=(x0+Math.cos(t*.52+s)*30)|0,y=(y0+Math.sin(t*.72+s)*14+3*Math.cos(4*t))|0;
     ctx.drawImage(detail(s?1:0,Number(Math.sin(13*t+s)>0)),x-7.5,y-7.5,15,15);
   }
   if(paused)return;
-  // Expanding pond ripples & an occasional fish splash.
+  // Continuous pixel-art isometric pond ripples & a crisp leaping fish splash.
+  const drawEllipse=(cx,cy,rx,col)=>{
+    const iRx=Math.round(rx*2),iRy=Math.round(Math.max(1.5,rx*.46)*2);
+    ctx.fillStyle=col;
+    for(let i=-iRy;i<=iRy;i++){
+      const f=i/(iRy||1),e=Math.round(iRx*Math.sqrt(Math.max(0,1-f*f)));
+      const py=cy+i*.5;
+      if(Math.abs(i)===iRy)ctx.fillRect(cx-e*.5,py,Math.max(.5,e),.5);
+      else{
+        const nf=Math.min(1,(Math.abs(i)+1)/(iRy||1)),ne=Math.round(iRx*Math.sqrt(Math.max(0,1-nf*nf)));
+        const w=Math.max(.5,(e-ne)*.5+.5);
+        ctx.fillRect(cx-e*.5,py,w,.5);ctx.fillRect(cx+e*.5-w,py,w,.5);
+      }
+    }
+  };
   for(let i=0;i<3;i++){
     const f=(t*.42+i*.33)%1;
-    const rx=snap(448+i*24),ry=snap(279+(i%2)*14),r=Math.round(2+f*10),ry2=Math.max(1,r>>1);
-    ctx.fillStyle='rgba(232,255,252,'+((1-f)*.55).toFixed(2)+')';
-    ctx.fillRect(rx-r,ry-ry2,r*2,1);
-    ctx.fillRect(rx-r,ry+ry2,r*2,1);
+    drawEllipse(snap(448+i*24),snap(279+(i%2)*14),2+f*10,'rgba(225,250,245,'+((1-f)*.36).toFixed(2)+')');
   }
   const fishCycle=t%7.5;
   if(fishCycle<.75){
     const k=fishCycle/.75,fx=486,fy=289;
     const arc=Math.sin(k*Math.PI);
-    ctx.fillStyle='#d8f7ff';
-    ctx.fillRect(snap(fx-4+k*8),snap(fy-arc*7),2,1.5);
-    ctx.fillStyle='#ffffffc8';
-    const sp=Math.round(2+k*7);
-    ctx.fillRect(snap(fx-sp),snap(fy),2,1);
-    ctx.fillRect(snap(fx+sp-1),snap(fy),2,1);
+    ctx.fillStyle='#f7fff1';
+    ctx.fillRect(snap(fx-4+k*8),snap(fy-arc*7.5),2.5,1.5);
+    ctx.fillStyle='#ffb266';
+    ctx.fillRect(snap(fx-3+k*8),snap(fy-arc*7.5),1.5,1);
+    drawEllipse(fx,fy,2+k*9,'rgba(247,255,241,'+((1-k)*.82).toFixed(2)+')');
   }
   // Buzzing bees around the yard flower beds.
   for(const [bx0,by0,s] of [[86,150,0],[395,247,2.1],[298,299,4.2]]){
@@ -221,7 +228,7 @@ function paint(view){
   const t=state.time;
   ctx.clearRect(-border.left,-border.top,border.width,border.height);
   if(field)ctx.drawImage(field,-border.left,-border.top,border.width,border.height);
-  sails(ctx,.61+t*.27);air(ctx,t,view.paused);
+  sails(ctx,.61+t*.55+.16*Math.sin(t*.65));air(ctx,t,view.paused);
   if(!view.paused)for(const actor of state.birds){
     const b=U.s.birds[actor.id];
     if(b.breed&&actor.marks.length)C.yardFX.paint(ctx,b,actor,t);

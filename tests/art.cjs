@@ -43,6 +43,10 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     assert.deepEqual(result.contacts,[]);
     for(const width of [320,375,390,640,768,900,1024,1280,1440,2560]){
       await page.setViewportSize({width,height:width>1500?1600:850});
+      // The county camera projects the birds in the animation frame after
+      // ResizeObserver runs. Compare both layers at the new viewport size.
+      await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>
+        requestAnimationFrame(()=>requestAnimationFrame(()=>done())))));
       const check=await page.evaluate(()=>{
         const cells=Array.from(document.querySelectorAll('.roster .flockRow'));
         const frame=document.querySelector('.pasture').getBoundingClientRect();

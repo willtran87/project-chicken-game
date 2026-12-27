@@ -5,6 +5,24 @@ const [url,engine='chromium',size='1366']=process.argv.slice(2);
   const b=await require('playwright')[engine].launch({headless:true});
   const width=+size,viewport={width,height:width<640?844:768};
   const errors=[];
+  // Sample away from the rooster and windmill. A few passing motes
+  // alone shouldn't count as movement in the clouds or grass.
+  async function titleMotion(page){
+    return page.locator('#opening .reel').evaluate(canvas=>{
+      const g=canvas.getContext('2d'),{width:w,height:h}=canvas;
+      const capture=()=>new Uint32Array(g.getImageData(0,0,w,h).data.buffer);
+      const before=capture();
+      window.advanceTime(1800);
+      const after=capture();
+      function changes(top,bottom){
+        let count=0;
+        for(let y=Math.floor(top*h);y<bottom*h;y++)for(let x=0;x<w*.34;x++)
+          if(before[y*w+x]!==after[y*w+x])count++;
+        return count;
+      }
+      return {sky:changes(.05,.32),grass:changes(.79,.98)};
+    });
+  }
   async function visit(reducedMotion='no-preference',address=url){
     const p=await b.newPage({viewport,reducedMotion});
     p.setDefaultTimeout(9000);
@@ -54,6 +72,8 @@ const [url,engine='chromium',size='1366']=process.argv.slice(2);
       return views;
     }).then(views=>assert.deepEqual(views,['The Golden Egg','On your marks','Crown sprint','Photo finish',null]));
     await title();
+    const motion=await titleMotion(p);
+    assert.ok(motion.sky>100&&motion.grass>100,JSON.stringify(motion));
     assert.equal((await state()).saved,false);
     assert.ok(await p.evaluate(async()=>!CTL.ui.s&&!(await CTL.storage.read(1))));
     for(const pair of [[320,568],[390,844],[768,1024],[568,320],[844,390],[1366,768],[viewport.width,viewport.height]])await layout(...pair);
@@ -97,6 +117,7 @@ const [url,engine='chromium',size='1366']=process.argv.slice(2);
     await p.close();
     const calm=await visit('reduce');
     assert.equal(await calm.evaluate(()=>CTL.opening.describe().screen),'title');
+    assert.deepEqual(await titleMotion(calm),{sky:0,grass:0});
     await calm.click('[data-do="watchIntro"]');
     await calm.waitForSelector('.filmTools');
     await calm.keyboard.press('Space');

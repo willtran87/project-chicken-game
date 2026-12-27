@@ -1,14 +1,33 @@
-# Chicken Tycoon League
+# Chicken League
 
 Open [index.html](./index.html) in a modern browser. Choose **Start game** on the [title screen](./design/title-screen.png) to enter the yard. Manage a farm in an eight-day season, climb from Backyard to Crown, and win the Crown final with a chicken you bred to earn the Golden Egg. You can keep playing after winning.
 
 The first visit plays an [opening film](./design/opening-preview.mp4) from sunrise to the photo finish. If your browser blocks audio, choose **Play with sound** to hear it from the beginning. The speaker toggles mute. **Pause** holds the picture and soundtrack together. **Skip** or Escape jumps to the title. Later visits open the menu. **Play intro** replays the film. Reduced motion skips automatic playback and keeps the title still.
 
-Use **Settings → Opening volume** on the title screen to adjust [First Flight](./assets/first-flight.mp3), the opening music and effects mix. The game includes the stereo MP3. The [WAV master](./design/first-flight.wav) and video preview stay outside the Pages build. Sound generated the original score and field sounds. The mix combines them with the game's whistle, gate, footfalls and other race effects.
+Use **Settings → Opening** on the title screen to adjust [First Flight](./assets/first-flight.mp3), the opening music and effects mix. The game includes the stereo MP3. The [WAV master](./design/first-flight.wav) and video preview stay outside the Pages build. Sound generated the original score and field sounds. The mix combines them with the game's whistle, gate, footfalls and other race effects.
 
 **Continue** resumes the last saved decision. **Careers** lets you choose a slot, import a save or start a named farm with a league seed. Using the same seed reproduces the opening schedule. **Settings → Title screen** returns to the menu. Opening the title or watching the film leaves your careers untouched.
 
 Use [the title link](./index.html#/title) to go straight to the menu or [the play link](./index.html#/play) to enter the current slot immediately. Refreshing a location such as [the league](./index.html#/league) reopens that location.
+
+## Music around the county
+
+[Listen to the 57-second sound tour](./design/county-soundtrack.mp3). Each location has a separate background recording and an original instrumental theme. The music follows the camera when you settle near a landmark. Leaving and returning during one session resumes a theme where you left it. The overview keeps the last location playing.
+
+| Place | Music | Background details |
+| --- | --- | --- |
+| Title | [Ribbon in the Sky](./assets/music-title.mp3) | Wind and distant birds |
+| Farm | [Clover Lane](./assets/music-yard.mp3) | Chickens scratching and clucking |
+| Market | [Going Twice](./assets/music-market.mp3) | Carts, coins and trading stalls |
+| Nest | [Under the Shell](./assets/music-nest.mp3) | Soft peeps and straw |
+| Clubhouse | [Last Call at the Coop](./assets/music-club.mp3) | Fire and teacups |
+| League Square | [Pennant Hall](./assets/music-league.mp3) | Fountain, footsteps and paper |
+| Racetrack | [Before the Bell](./assets/music-match.mp3) | Fluttering pennants and the starting gate |
+| Race | [Breakaway](./assets/music-race.mp3) | Grandstand cheers and running feet |
+
+Open **Settings** to switch Music or Ambience on or off. **Sound levels** in a career has separate sliders for both, plus the opening film, interface, chickens and crowd. The speaker mutes the game. If your browser requires a gesture, select **Play sound** on the title.
+
+Sound generated the original music and location recordings. The development script `design/export-soundtrack.py` aligns musical phrases, blends loop seams, matches levels and renders the listening tour. It uses NumPy, SciPy and FFmpeg. The game plays local MP3s.
 
 ## Run a season
 
@@ -94,9 +113,15 @@ All [15 special chickens](./design/special-motion.gif) share Classic’s scale. 
 
 A special parent also unlocks its own type. Rival farms breed special chickens, and the hatchery sometimes sells Dragon, Bloom and Frost birds. Only chickens you hatch add discoveries to your Farm book. Drills, racing builds and habits stay with the parent.
 
-### Race effects and colors
+### Race effects, sounds and colors
 
-Open **Farm book → Types → Preview colors & effect** to see every special chicken and try its four color sets. Select **Race ability** or [**Farm walk**](./design/farm-walk-picker.png) to switch scenes. Use the arrows to change types. To dress one of your own birds before lineup lock, go to **Farm book → Flock**, pick a special chicken, open **Race colors**, and equip a color for free. You can also open the color picker from the bird’s profile.
+Open **Farm book → Types** and choose a special chicken. Select **Race ability** or **Farm walk**, then tap the speaker to hear that sound once. You can try all 15 breeds before hatching them. Use the arrows to change types. To dress one of your own birds before lineup lock, go to **Farm book → Flock**, pick a special chicken, open **Race colors**, and equip a color for free. You can also open the color picker from the bird’s profile.
+
+[Watch and hear all 15 pairs of sounds](./design/chicken-sounds.mp4). Each power plays once when it activates in a heat. If both runners activate, you hear two slightly staggered cues, with stereo separation in Web Audio. A special chicken walking nearby occasionally makes a softer, shorter sound when its footprint appears. The whole flock shares a short cooldown. Classic chickens retain their usual calls.
+
+**Settings → Sound levels → Chickens** adjusts both versions. **Ambience** also controls automatic farm sounds. The speaker in the book works with reduced motion and with ambience turned off. Mute silences every version.
+
+The effects in [signature-audio.js](./game/signature-audio.js) use procedural noise, filtered air, changing pitch and short resonances. Web Audio renders them on first use. Browsers without Web Audio use small local MP3s generated from the same code. After editing the sounds, run `node design/export-signatures.cjs --audio` with FFmpeg installed before building the archive. To refresh the video, run `node design/export-signatures.cjs http://127.0.0.1:8563/project-chicken-game/` with the local server, Playwright and Chromium available.
 
 [Founding breeds’ effects](./design/race-effects.gif) · [New race effects](./design/new-race-effects.gif) · [Walking effects](./design/farm-footsteps.gif)
 
@@ -193,15 +218,18 @@ Saves use IndexedDB with a local storage fallback. A warning appears when only t
 ### Storytelling, audio, onboarding and career modes
 
 - **Storytelling** (`game/story.js`, `game/story.css`): open **Nest → Family tree** or any bird’s **Family tree** button for a 3-generation pedigree with ownership trail and breed/honor tags. High-stakes fixtures display a pre-match marquee banner (Day-8 Tier Finals, former-owner reunions, grudges, or 3+ win streaks). **The Daily Cluck** tracks Alumni Watch and includes a **Season Almanac** (MVP, biggest upset, record auction sale, top breeder). Use **Save card** on a bird profile to export a 540×760 PNG Champion Trading Card.
-- **Soundscape & juice** (`game/soundscape.js`, `game/juice.css`): procedural Web Audio ambience for six scenes (`title`, `yard`, `race`, `fair`, `market`, `silent`) plus ten stingers (Counter clash, signature burst, sprint, egg crack, hatch fanfare, gavel sold, promotion, Golden Egg, pet chirp, milestone). Toggle **Ambience** in Settings. Race clash banners and the cosmetic **Cheer** button/emote in the yard respect **Reduced motion** (`calm`).
+- **Audio and race feedback** use `game/score.js` for music and location tracks (with `hasAmbience()` and smooth `duck()` dips on big moments), `game/soundscape.js` for procedural details and event cues (skipping duplicate procedural ambient beds when recorded MP3 ambience is active), and `game/ambience.js` for a purely cosmetic 4-season weather cycle (Spring blossoms, Summer fireflies, Autumn leaves, Winter snow). Race banners and the yard cheer respect reduced motion.
+- **Ceremonies & rival identity** (`game/ceremony.js`, `game/ceremony.css`): skippable Egg-Hatch reveal, Crown/Golden Egg & promotion podium, Auction Hammer reveal, 6 distinct pixel-art rival archetype badges with grounded banter quotes, and Daily Cluck dynasty headlines.
+- **Strategic planning** (`game/planner-ui.js`, `game/planner-ui.css`): 3-day Week-Ahead lookahead strip in the yard, pure What-If Breeding Simulator in the Nest (`0→1→2→0` drill cycle without spending coins), Clubhouse Hall of Records, and contextual attention pips.
+- **Async social & hotkeys** (`game/social.js`, `game/social.css`, `game/hotkeys.js`): checksummed `CLB1` Champion Codes with deterministic zero-stakes Exhibition Spar, `CLR1` single-match replay codes, shareable `#/?seed=&mode=` challenge links, and desktop power hotkeys (`1–5` flock, `b` Farm book, `d` Desk, `?` legend, `h`/`w`/`c` live coaching gates).
 - **Onboarding & recipe tracking** (`game/guide.js`, `game/guide.css`): collapsible, dismissible Season-1 Day 1–8 coach banner, one-time Season-3 and advanced-breed milestones, and a pinned breed target tracker in **Farm book → Types** that highlights needed drill skills during training and matching auction **Pairs**.
 - **Career modes & customization** (`game/modes.js`, `game/modes.css`): choose among four starting presets when creating a new farm — **Founding Farm** (`standard`), **Struggling Coop** (`struggling`), **Breeder’s Ironman** (`ironman`, fixed-price Hatchery closed), and **Crown Survival** (`crown`). Pick an 8-color team scarf in farm rename, toggle **Fast graphics** in Settings to cap portrait render resolution at 128 px, view deterministic **Daily Cup** theme headers, and display a pinned Hall of Fame legend badge in the pasture.
 
 ## Static hosting
 
-Use [the Pages ZIP](./Chicken-Tycoon-League-Pages.zip) for hosting. Its root contains `index.html`, `.nojekyll`, `manifest.webmanifest`, `sw.js`, `game/` and the runtime subset of `assets/` (including `first-flight.mp3`). Extract it into the publishing directory for GitHub Pages. All runtime URLs are relative. No installation, build step, tokens or backend are needed. The source also works directly from disk (service worker registration only runs over `http`/`https`). On hosted origins, the versioned service worker (`ctl-pages-<build>`) precaches the exact versioned runtime assets for offline relaunch.
+Use [the Pages ZIP](./Chicken-League-Pages.zip) for hosting. Its root contains `index.html`, `.nojekyll`, `manifest.webmanifest`, `sw.js`, `game/` and the runtime subset of `assets/` (including all 47 MP3s). Extract it into the publishing directory for GitHub Pages. All runtime URLs are relative. No installation, build step, tokens or backend are needed. The source also works directly from disk (service worker registration only runs over `http`/`https`). On hosted origins, the versioned service worker (`ctl-pages-<build>`) uses two-tier caching: `CORE_ASSETS` are precached eagerly on install, while `AUDIO_ASSETS` (the 47 MP3s) cache on demand and can be warmed via **Settings → Cache audio for offline** (`CACHE_AUDIO` → `AUDIO_CACHED`).
 
-Rebuild the archive from the project root with `python design/build-pages.py`. The script produces a deterministic ZIP, injects `manifest.webmanifest` and service worker registration into the packaged `index.html` only, versions script/style/terrain references, and checks all local paths. `.github/workflows/ci-pages.yml` runs JS syntax checks, rule/simulation tests and the Pages build on pushes and pull requests to `main`. The design, research, art boards, old paintings and development tools stay outside the ZIP.
+Rebuild the archive from the project root with `python design/build-pages.py`. The script produces a deterministic ZIP, injects `manifest.webmanifest` and service worker registration into the packaged `index.html` only, versions script/style/terrain references, validates two-tier SW coverage and checks all local paths. `.github/workflows/ci-pages.yml` runs JS syntax checks, rule/simulation tests, the Pages build and `tests/pwa-offline.cjs` on pushes and pull requests to `main`. The design, research, art boards, old paintings and development tools stay outside the ZIP.
 
 ## Procedural pixel art
 
@@ -211,7 +239,7 @@ The opening uses the same 3D chicken, building and trophy models as the game. Th
 
 After changing static scenery, run `node design/export-county.cjs` with Playwright and Chromium installed, then `python design/build-pages.py`. Both tools are for development only. The terrain file and its matching scripts share a version in the archive.
 
-[The yard](./design/yard-preview.png) and [race](./design/race-preview.png) are rendered locally. [pixels.js](./game/pixels.js) builds a jointed 3D bird from its inherited appearance, band, team scarf and pose. [sdf.js](./game/sdf.js) ray marches its signed distance fields in JavaScript, shades visible surfaces and outputs a pixel grid. The [profile viewer](./game/model-view.js) uses the same model as the yard, career races and Daily Cup. No model files, external art service or 3D engine are required. 
+[The yard](./design/yard-preview.png) and [race](./design/race-preview.png) are rendered locally. [pixels.js](./game/pixels.js) builds a jointed 3D bird from its inherited appearance, team scarf and pose. [sdf.js](./game/sdf.js) ray marches its signed distance fields in JavaScript, shades visible surfaces and outputs a pixel grid. The [profile viewer](./game/model-view.js) uses the same model as the yard, career races and Daily Cup. No model files, external art service or 3D engine are required. 
 
 [Watch the camera sweep](./design/world-sweep.gif) to see the farm and racetrack from changing angles. [pasture.js](./game/pasture.js) and [landscape.js](./game/landscape.js) build the two 3D environments using [world.js](./game/world.js) and [models.js](./game/models.js). The [21 course props](./game/obstacles.js) share the same ray marcher. The world camera moves freely at a fixed isometric angle. Race playback frames the oval automatically. The browser caches the scenery and updates moving models separately. [yard.js](./game/yard.js) handles movement on a separate clock. The art has no effect on match rolls. The [minimap and yard tools](./game/items.js) use miniature 3D models. The [interface renderer](./game/interface.js) builds wood grain, parchment, brass edging, coins and dropdown arrows on a pixel grid. It runs separately from the career simulation. Profile backgrounds use a miniature paddock. The auction stalls, trophy shelf and nest use the same renderer as the minimap.
 
@@ -245,7 +273,11 @@ node tests/market-star.cjs
 node tests/story.cjs
 node tests/juice.cjs
 node tests/modes-guide.cjs
+node tests/ceremony.cjs
+node tests/planner-ui.cjs
+node tests/social-hotkeys.cjs
 node tests/compaction.cjs
+node tests/pwa-offline.cjs
 node tests/auction-pairs.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 390
 node tests/farm-desk.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 1280
 node tests/season.cjs 250
@@ -253,6 +285,8 @@ node tests/balance.cjs 100 100
 node tests/dynasty.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 1440
 node tests/abilities.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 1280
 node tests/live.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 390
+node tests/soundtrack.cjs http://127.0.0.1:8563/project-chicken-game/ chromium
+node tests/signature-audio.cjs http://127.0.0.1:8563/project-chicken-game/ chromium
 node tests/front-door.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 1366
 node tests/opening-audio.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 390
 node tests/browser.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 390

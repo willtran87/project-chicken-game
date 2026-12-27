@@ -5,7 +5,7 @@
 
   const C = globalThis.CTL || (globalThis.CTL = {});
 
-  const SCENES = Object.freeze(['title', 'yard', 'race', 'fair', 'market', 'silent']);
+  const SCENES = Object.freeze(['title', 'yard', 'match', 'race', 'fair', 'market', 'nest', 'club', 'league', 'silent']);
   const STINGERS = Object.freeze([
     'counter-clash',
     'signature-burst',
@@ -301,29 +301,6 @@
     return { src, flt, g };
   }
 
-  function createSoftPad(group, ac, dest, freqs, gainValue) {
-    const t0 = ac.currentTime || 0;
-    const sum = trackNode(group, ac.createGain());
-    safeParamValue(sum.gain, gainValue, t0);
-
-    const flt = trackNode(group, ac.createBiquadFilter());
-    flt.type = 'lowpass';
-    safeParamValue(flt.frequency, 720, t0);
-    safeParamValue(flt.Q, 0.7, t0);
-
-    sum.connect(flt);
-    flt.connect(dest);
-
-    for (const f of freqs) {
-      const osc = trackNode(group, ac.createOscillator());
-      osc.type = 'triangle';
-      safeParamValue(osc.frequency, f, t0);
-      osc.connect(sum);
-      safeCall(() => osc.start(t0));
-    }
-    return { sum, flt };
-  }
-
   function playTransientTone(ac, dest, f0, f1, len, delay, type, vol) {
     if (vol <= 0.0001) return null;
     const t0 = (ac.currentTime || 0) + (delay || 0);
@@ -389,18 +366,17 @@
   }
 
   function scheduleLoop(group, minMs, maxMs, fn) {
-    const tick = () => {
-      if (group.disposed || activeGroup !== group) return;
-      safeCall(fn);
-      const wait = minMs + Math.floor(Math.random() * Math.max(1, maxMs - minMs));
-      const id = setTimeout(tick, wait);
-      if (id && typeof id.unref === 'function') id.unref();
-      trackTimer(group, id, false);
-    };
-    const firstWait = Math.floor(minMs * 0.65 + Math.random() * Math.max(1, (maxMs - minMs) * 0.5));
-    const id = setTimeout(tick, firstWait);
-    if (id && typeof id.unref === 'function') id.unref();
-    trackTimer(group, id, false);
+    function later(delay) {
+      const id=setTimeout(()=>{
+        group.timeouts.delete(id);
+        if(group.disposed||activeGroup!==group)return;
+        safeCall(fn);
+        later(minMs+Math.random()*(maxMs-minMs));
+      },delay);
+      if(id&&typeof id.unref==='function')id.unref();
+      trackTimer(group,id,false);
+    }
+    later(minMs*.65+Math.random()*(maxMs-minMs)*.5);
   }
 
   function distantCluck(ac, dest) {
@@ -428,6 +404,8 @@
     }
   }
 
+  // Small, irregular details sit over the longer stereo field recordings.
+  // Each sound is attached to its location's fading master.
   function buildSceneGroup(scene, ac) {
     const master = ac.createGain();
     const t0 = ac.currentTime || 0;
@@ -451,9 +429,8 @@
     const crowdScale = channelLevel('crowd');
 
     if (scene === 'title') {
-      // Soft sunlit morning wind + warm distant fifth drone + rare distant cluck.
+      // Wind and the occasional distant cluck.
       createLoopNoise(group, ac, master, 'lowpass', 360, 0.7, 0.052, 0.09, 120);
-      createSoftPad(group, ac, master, [196, 293.66], 0.014);
       scheduleLoop(group, 5200, 9600, () => distantCluck(ac, master));
     } else if (scene === 'yard') {
       // Morning farm breeze + gentle meadow birdsong + cozy distant cluck.
@@ -463,29 +440,48 @@
         if (Math.random() < 0.56) distantCluck(ac, master);
         else distantMeadowBird(ac, master);
       });
+    } else if (scene === 'match') {
+      // Cloth pennants and an occasional wooden gate rattle in the paddock.
+      createLoopNoise(group, ac, master, 'lowpass', 360, .65, .038, .1, 160);
+      scheduleLoop(group, 3400, 8700, () => {
+        playTransientNoise(ac,master,.32,0,'bandpass',700,1250,1,.027);
+        playTransientNoise(ac,master,.18,.24,'bandpass',1110,460,1,.018);
+        if(Math.random()<.33)playTransientTone(ac,master,204,94,.084,.41,'triangle',.022);
+      });
     } else if (scene === 'race') {
-      // Subtle rhythmic race pulse + soft grandstand crowd hush.
-      const crowd = createLoopNoise(group, ac, master, 'bandpass', 780, 1.1, 0.048 * crowdScale, 0.19, 190);
-      group.crowdGains.push({ node: crowd.g, base: 0.048 });
-      const pulseStepMs = isCalm() ? 660 : 540;
-      let beat = 0;
-      const pulseId = setInterval(() => {
-        if (group.disposed || activeGroup !== group) return;
-        const accent = beat % 4 === 0 ? 1 : 0.62;
-        playTransientTone(ac, master, accent > 0.8 ? 112 : 94, 52, 0.085, 0, 'triangle', 0.03 * accent);
-        if (beat % 2 === 1) {
-          playTransientNoise(ac, master, 0.045, 0, 'bandpass', 620, 420, 1.2, 0.016);
-        }
-        beat++;
-      }, pulseStepMs);
-      if (pulseId && typeof pulseId.unref === 'function') pulseId.unref();
-      trackTimer(group, pulseId, true);
+      // The music sets the pace. Dirt scuffs sit underneath the heat cues.
+      const crowd=createLoopNoise(group,ac,master,'bandpass',780,1.1,.048*crowdScale,.19,190);
+      group.crowdGains.push({node:crowd.g,base:.048});
+      scheduleLoop(group, 800, 1540, () => {
+        for(let i=0;i<4;i++)playTransientNoise(ac,master,.073,.115*i,'bandpass',830,270,1.3,.035);
+      });
+    } else if (scene === 'nest') {
+      createLoopNoise(group,ac,master,'lowpass',280,.6,.024,.12,84);
+      scheduleLoop(group,2600,6200,()=>{
+        const v=.023*channelLevel('birds'),hz=1400+420*Math.random();
+        playTransientTone(ac,master,hz,hz*1.45,.084,0,'sine',v);
+        playTransientTone(ac,master,hz*1.28,hz,.102,.155,'sine',v*.73);
+        playTransientNoise(ac,master,.25,.33,'bandpass',1550,1000,1,.012);
+      });
+    } else if (scene === 'club') {
+      // A log shifts in the hearth.
+      createLoopNoise(group,ac,master,'lowpass',245,.75,.04,.09,64);
+      scheduleLoop(group,900,3500,()=>{
+        playTransientNoise(ac,master,.065,0,'highpass',1480,830,.8,.018);
+        playTransientNoise(ac,master,.11,.064,'bandpass',640,280,.9,.029);
+      });
+    } else if (scene === 'league') {
+      // Paper score sheets turning over the fountain and the square.
+      createLoopNoise(group,ac,master,'bandpass',1450,.8,.019,.23,250);
+      scheduleLoop(group,4700,10300,()=>{
+        playTransientNoise(ac,master,.24,0,'bandpass',1800,3300,1.4,.027);
+        playTransientNoise(ac,master,.19,.19,'bandpass',2400,700,1.25,.018);
+      });
     } else if (scene === 'fair') {
-      // Warm fair-night lantern crickets + gentle night breeze + glowing chord hum.
+      // Warm fair-night lantern crickets and a gentle night breeze.
       createLoopNoise(group, ac, master, 'lowpass', 300, 0.7, 0.034, 0.08, 95);
       const crowd = createLoopNoise(group, ac, master, 'bandpass', 640, 1.2, 0.022 * crowdScale, 0.1, 120);
       group.crowdGains.push({ node: crowd.g, base: 0.022 });
-      createSoftPad(group, ac, master, [220, 329.63, 440], 0.012);
       const cricketMin = isCalm() ? 1900 : 1200;
       const cricketMax = isCalm() ? 3100 : 2100;
       scheduleLoop(group, cricketMin, cricketMax, () => cricketChirp(ac, master));
@@ -511,7 +507,7 @@
 
   function computeMasterAmbienceGain() {
     if (isMuted() || !isAmbienceEnabled() || isHidden() || desiredScene === 'silent') return 0;
-    return channelLevel('volume');
+    return channelLevel('ambienceVolume');
   }
 
   function pauseActiveBed(immediate) {
@@ -519,8 +515,9 @@
   }
 
   function syncAmbience() {
-    const shouldPlay = desiredScene !== 'silent' && !isMuted() && isAmbienceEnabled() && !isHidden();
-    const vol = channelLevel('volume');
+    const recorded = !!(C.score && typeof C.score.hasAmbience === 'function' && C.score.hasAmbience());
+    const shouldPlay = desiredScene !== 'silent' && !isMuted() && isAmbienceEnabled() && !isHidden() && !recorded;
+    const vol = computeMasterAmbienceGain();
     if (!shouldPlay || vol <= 0) {
       pauseActiveBed(false);
       return activeScene();
@@ -550,6 +547,7 @@
   function setScene(scene) {
     const normalized = SCENES.includes(scene) ? scene : 'silent';
     desiredScene = normalized;
+    C.signatureAudio?.sync(normalized);
     if (normalized === 'silent') {
       pauseActiveBed(false);
       return 'silent';
@@ -559,6 +557,7 @@
 
   function stop() {
     desiredScene = 'silent';
+    C.signatureAudio?.stop();
     disposeAllGroupsImmediate();
     for (const [id, removeEl] of Array.from(activeCheers.entries())) {
       clearTimeout(id);
@@ -838,6 +837,7 @@
   }
 
   C.soundscape = {
+    context: ensureContext,
     scenes: SCENES,
     stingers: STINGERS,
     setScene,
