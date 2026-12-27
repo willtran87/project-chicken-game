@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#39251d">
+<link rel="preload" as="image" href="./assets/county.png">
+<title>Chicken Tycoon League</title>
+<link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
+<link rel="preload" as="font" href="./assets/coop.woff2" type="font/woff2" crossorigin>
+
+<link rel="preload" as="font" href="./assets/coop-text.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="./assets/coop-bold.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./game/game.css">
+<script src="./game/engine.js" defer></script>
+<script src="./game/dynasty.js" defer></script>
+<script src="./game/homestead.js" defer></script>
+<script src="./game/icons.js" defer></script>
+<script src="./game/art.js" defer></script>
+<script src="./game/birds.js" defer></script>
+<script src="./game/market.js" defer></script>
+<script src="./game/planner.js" defer></script>
+<script src="./game/storage.js" defer></script>
+<script src="./game/ui.js" defer></script>
+<script src="./game/views.js" defer></script>
+<script src="./game/arena.js" defer></script>
+<script src="./game/sdf.js" defer></script>
+<script src="./game/world.js" defer></script>
+<script src="./game/models.js" defer></script>
+<script src="./game/items.js" defer></script>
+<script src="./game/landscape.js" defer></script>
+<script src="./game/obstacles.js" defer></script>
+<script src="./game/pixels.js" defer></script>
+<script src="./game/model-view.js" defer></script>
+<link rel="stylesheet" href="./game/arena.css">
+<link rel="stylesheet" href="./game/cup.css">
+<link rel="stylesheet" href="./game/league.css">
+<script src="./game/cup.js" defer></script>
+<link rel="stylesheet" href="./game/hud.css">
+<link rel="stylesheet" href="./game/yard.css">
+<script src="./game/pasture.js" defer></script>
+<script src="./game/effect-art.js" defer></script>
+<script src="./game/yard-effects.js" defer></script>
+<script src="./game/yard.js" defer></script>
+<script src="./game/race-effects.js" defer></script>
+<script src="./game/race.js" defer></script>
+<link rel="stylesheet" href="./game/race.css">
+<script src="./game/interface.js" defer></script>
+<link rel="stylesheet" href="./game/interface.css">
+<script src="./game/league-art.js" defer></script>
+<script src="./game/village.js" defer></script>
+<script src="./game/locations.js" defer></script>
+<link rel="stylesheet" href="./game/locations.css">
+<script src="./game/county-model.js" defer></script>
+<script src="./game/ambience.js" defer></script>
+<script src="./game/county.js" defer></script>
+<link rel="stylesheet" href="./game/county.css">
+<script src="./game/coaching.js" defer></script>
+<link rel="stylesheet" href="./game/coaching.css">
+<script src="./game/farm-book.js" defer></script>
+<link rel="stylesheet" href="./game/farm-book.css">
+<script src="./game/homestead-ui.js" defer></script>
+<link rel="stylesheet" href="./game/compact.css">
+<script src="./game/compact.js" defer></script>
+<link rel="stylesheet" href="./game/opening.css">
+<script src="./game/opening-art.js" defer></script>
+<script src="./game/opening-film.js" defer></script>
+<script src="./game/opening.js" defer></script>
+<link rel="stylesheet" href="./game/story.css">
+<script src="./game/story.js" defer></script>
+<link rel="stylesheet" href="./game/juice.css">
+<script src="./game/soundscape.js" defer></script>
+<link rel="stylesheet" href="./game/guide.css">
+<script src="./game/guide.js" defer></script>
+<link rel="stylesheet" href="./game/modes.css">
+<script src="./game/modes.js" defer></script>
+<script src="./game/app.js" defer></script>
+</head>
+<body>
+<div id="county" aria-label="Interactive county map" role="region"><canvas id="terrain" aria-hidden="true"></canvas><canvas id="living" aria-hidden="true"></canvas><div id="objects"></div></div>
+<div id="app"><div class="loading"><img src="./assets/mark.svg" width="76" height="76" alt="">Chicken Tycoon League<noscript>Please enable JavaScript to play.</noscript></div></div>
+<audio id="openingTrack" preload="none" src="./assets/first-flight.mp3"></audio>
+<section id="opening" aria-label="Chicken Tycoon League" hidden></section>
+<dialog id="popup" aria-labelledby="dialog-title"></dialog>
+<div id="toast" role="status"></div>
+<input type="file" accept=".json,application/json" hidden id="importer">
+</body></html>

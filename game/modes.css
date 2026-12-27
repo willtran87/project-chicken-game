@@ -1,0 +1,152 @@
+/* Career mode badges, start selector accents, and 8-color team scarf picker. */
+/* Matches the game's Coop/CoopText wood/brass/parchment aesthetic. */
+
+.ctl-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.5px solid #6b4322;
+  background: #f3dfb2;
+  color: #3f2412;
+  font-family: CoopText, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.25;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.ctl-mode-struggling {
+  border-color: #964427;
+  background: #fce0cc;
+  color: #6b2410;
+}
+
+.ctl-mode-ironman {
+  border-color: #3d4854;
+  background: #dfe7ed;
+  color: #1f2e3a;
+}
+
+.ctl-mode-crown {
+  border-color: #b47714;
+  background: linear-gradient(180deg, #ffe68a 0%, #f5c23b 100%);
+  color: #3a2404;
+}
+
+.ctl-scarf-picker {
+  margin: 12px 0;
+  padding: 10px 12px 12px;
+  border: 2px solid #c38e4b;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fff6db 0%, #f2e0b6 100%);
+  color: #462a17;
+  font-family: CoopText, system-ui, sans-serif;
+}
+
+.ctl-scarf-picker legend {
+  padding: 0 6px;
+  font-family: Coop, CoopText, system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  color: #462a17;
+}
+
+.ctl-scarf-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ctl-scarf-opt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 7px 6px;
+  border: 2px solid #cbb082;
+  border-radius: 9px;
+  background: #fffdf6;
+  cursor: pointer;
+  text-align: center;
+  touch-action: manipulation;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.ctl-scarf-opt input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.ctl-scarf-swatch {
+  display: block;
+  width: 28px;
+  height: 16px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, var(--scarf-light) 0%, var(--scarf-main) 52%, var(--scarf-shade) 100%);
+  border: 1.5px solid #2d1928;
+  box-shadow: inset 0 1px 0 #ffffff55;
+}
+
+.ctl-scarf-name {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #4a2d18;
+  overflow-wrap: anywhere;
+}
+
+.ctl-scarf-opt:has(input:checked) {
+  border-color: var(--scarf-shade);
+  background: #fff4d1;
+  box-shadow: 0 0 0 2px var(--scarf-main);
+}
+
+.ctl-scarf-opt:has(input:focus-visible) {
+  outline: 3px solid #3483d5;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .ctl-scarf-opt:hover {
+    border-color: var(--scarf-main);
+    background: #fffaf0;
+  }
+}
+
+@media (max-width: 480px) {
+  .ctl-scarf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .ctl-scarf-opt {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 8px 10px;
+    gap: 8px;
+    text-align: left;
+  }
+  .ctl-scarf-name {
+    font-size: 12px;
+  }
+}
+
+body.calm .ctl-scarf-opt {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctl-scarf-opt {
+    transition: none;
+  }
+}

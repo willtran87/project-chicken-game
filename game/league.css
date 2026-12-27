@@ -1,0 +1,39 @@
+
+nav .more{display:none}
+button[aria-busy=true]{pointer-events:none;cursor:progress}
+.dailyCta{padding:12px 15px;width:100%;background:#F8EAB7;color:#694613;border-radius:10px;margin:12px 0 0}
+.storyRow{display:flex;align-items:center;gap:7px}
+.storyRow .story{flex:1;min-width:0;overflow-wrap:anywhere}
+.storyRow .story span{min-width:0}
+.storyRow .starred{background:#fff0bc;color:#9c6110}
+.smallChip{display:inline-flex;gap:6px;align-items:center;color:#346051}
+@media(max-width:479px){
+ nav .more{display:flex}
+ nav [data-do="tab:nest"],nav [data-do="tab:club"]{display:none}
+ .mast{height:62px}
+ .standings td:nth-child(2){position:sticky;left:0;background:var(--paper);z-index:1}
+ .standings .today td:nth-child(2){background:#e6f3e3}
+}
+.cup-bird-art img.chicken{width:100%;height:auto;display:block}
+@media(max-width:1023px){.yard .storyRow+.storyRow{display:none}}
+.cupHead{color:#ffdf72;font-size:14px;padding:10px 6px}
+@media(max-width:1210px){.cupHead{display:none}}
+.hallSign{position:absolute;right:16px;bottom:22px;border-radius:12px;background:#fff6d7;flex-direction:column;padding:4px 9px;max-width:105px}
+.hallSign .portrait{width:68px}.hallSign small{max-width:100%;overflow-wrap:anywhere}
+.loanMark{position:absolute;bottom:5px;left:7px;font-size:12px;padding:3px 6px;color:white;border-radius:6px;background:var(--ink)}
+@media(max-width:640px){.hallSign{right:3px;top:3px;bottom:auto;padding:1px}.hallSign .portrait{width:38px}.hallSign small{display:none}}
+
+.projected{padding:15px;background:#faf2d8;border-radius:12px;margin:14px 0}
+.bidbar{flex-wrap:wrap}.bidbar #hold{flex:0 0 100%;text-align:center;grid-column:1/-1}
+.standings td{font-variant-numeric:tabular-nums}
+.standings td:nth-child(6){min-width:100px}
+.standings td:nth-child(2){min-width:147px}
+button:focus-visible{outline:3px solid #1b82c6;outline-offset:2px}
+@media(max-width:640px){.actions button,.ib{min-height:44px}.actions .ib,.tools .ib{width:44px}.cardtop .ib{min-height:27px}.tools .ib{width:38px}.actions .wide{min-width:0}.actions .wide .ico{width:13px}}
+
+
+.hero{background:linear-gradient(90deg,#102b42f5,#173b51cf 28%,#18485436 53%,#24384400 66%),var(--farm) 79% 39%/cover no-repeat;image-rendering:pixelated}
+.hero .decor{display:none}
+@media(min-width:1011px) and (max-height:810px){.hero{background-position:79% 48%}}
+@media(min-width:641px){.showbird .portrait{padding-left:12px}}
+@media(max-width:640px){.hero{background-position:79% center}.heroData{padding-right:10px}.hero h1{font-size:clamp(23px,7vw,36px)}}

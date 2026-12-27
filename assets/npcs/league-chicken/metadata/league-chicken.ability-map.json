@@ -1,0 +1,68 @@
+{
+  "unitId": "league-chicken",
+  "abilities": [
+    {
+      "abilityId": "dash",
+      "displayName": "Dash",
+      "sourceType": "physical",
+      "targetMode": "course",
+      "primaryAnimation": "run",
+      "requiredDirections": [
+        "NE",
+        "NW",
+        "SE",
+        "SW"
+      ],
+      "requiredBeats": [
+        "anticipation",
+        "peak",
+        "recovery"
+      ],
+      "hitFrames": [],
+      "vfxLayers": [],
+      "gameplayRead": "One of three fair heats"
+    },
+    {
+      "abilityId": "forage",
+      "displayName": "Forage",
+      "sourceType": "physical",
+      "targetMode": "course",
+      "primaryAnimation": "interact",
+      "requiredDirections": [
+        "NE",
+        "NW",
+        "SE",
+        "SW"
+      ],
+      "requiredBeats": [
+        "anticipation",
+        "peak",
+        "recovery"
+      ],
+      "hitFrames": [],
+      "vfxLayers": [],
+      "gameplayRead": "One of three fair heats"
+    },
+    {
+      "abilityId": "flair",
+      "displayName": "Flair",
+      "sourceType": "physical",
+      "targetMode": "course",
+      "primaryAnimation": "emote",
+      "requiredDirections": [
+        "NE",
+        "NW",
+        "SE",
+        "SW"
+      ],
+      "requiredBeats": [
+        "anticipation",
+        "peak",
+        "recovery"
+      ],
+      "hitFrames": [],
+      "vfxLayers": [],
+      "gameplayRead": "One of three fair heats"
+    }
+  ]
+}

@@ -1,0 +1,8593 @@
+{
+  "unitId": "league-chicken",
+  "unitType": "npc",
+  "layoutStandardVersion": "1.0.0",
+  "directions": [
+    "NE",
+    "NW",
+    "SE",
+    "SW"
+  ],
+  "frameSize": {
+    "w": 192,
+    "h": 192
+  },
+  "animations": [
+    {
+      "action": "idle",
+      "direction": "NE",
+      "frameCount": 8,
+      "fps": 8,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 7,
+      "hitFrames": [],
+      "eventFrames": [],
+      "spriteSheet": "sprite_sheets/league-chicken_idle_NE_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_idle_NE_00.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_idle_NE_01.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_idle_NE_02.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_idle_NE_03.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_idle_NE_04.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_idle_NE_05.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_idle_NE_06.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_idle_NE_07.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "idle",
+      "direction": "NW",
+      "frameCount": 8,
+      "fps": 8,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 7,
+      "hitFrames": [],
+      "eventFrames": [],
+      "spriteSheet": "sprite_sheets/league-chicken_idle_NW_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_idle_NW_00.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_idle_NW_01.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_idle_NW_02.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_idle_NW_03.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_idle_NW_04.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_idle_NW_05.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_idle_NW_06.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_idle_NW_07.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "idle",
+      "direction": "SE",
+      "frameCount": 8,
+      "fps": 8,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 7,
+      "hitFrames": [],
+      "eventFrames": [],
+      "spriteSheet": "sprite_sheets/league-chicken_idle_SE_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_idle_SE_00.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_idle_SE_01.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_idle_SE_02.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_idle_SE_03.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_idle_SE_04.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_idle_SE_05.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_idle_SE_06.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_idle_SE_07.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "idle",
+      "direction": "SW",
+      "frameCount": 8,
+      "fps": 8,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 7,
+      "hitFrames": [],
+      "eventFrames": [],
+      "spriteSheet": "sprite_sheets/league-chicken_idle_SW_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_idle_SW_00.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_idle_SW_01.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_idle_SW_02.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_idle_SW_03.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_idle_SW_04.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_idle_SW_05.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_idle_SW_06.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_idle_SW_07.png",
+          "durationMs": 125,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "walk",
+      "direction": "NE",
+      "frameCount": 10,
+      "fps": 12,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 9,
+      "hitFrames": [],
+      "eventFrames": [],
+      "spriteSheet": "sprite_sheets/league-chicken_walk_NE_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_walk_NE_00.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_walk_NE_01.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_walk_NE_02.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_walk_NE_03.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_walk_NE_04.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_walk_NE_05.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_walk_NE_06.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_walk_NE_07.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 8,
+          "path": "exploration/league-chicken_walk_NE_08.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 9,
+          "path": "exploration/league-chicken_walk_NE_09.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "walk",
+      "direction": "NW",
+      "frameCount": 10,
+      "fps": 12,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 9,
+      "hitFrames": [],
+      "eventFrames": [],
+      "spriteSheet": "sprite_sheets/league-chicken_walk_NW_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_walk_NW_00.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_walk_NW_01.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_walk_NW_02.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_walk_NW_03.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_walk_NW_04.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_walk_NW_05.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_walk_NW_06.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_walk_NW_07.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 8,
+          "path": "exploration/league-chicken_walk_NW_08.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 9,
+          "path": "exploration/league-chicken_walk_NW_09.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "walk",
+      "direction": "SE",
+      "frameCount": 10,
+      "fps": 12,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 9,
+      "hitFrames": [],
+      "eventFrames": [],
+      "spriteSheet": "sprite_sheets/league-chicken_walk_SE_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_walk_SE_00.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_walk_SE_01.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_walk_SE_02.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_walk_SE_03.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_walk_SE_04.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_walk_SE_05.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_walk_SE_06.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_walk_SE_07.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 8,
+          "path": "exploration/league-chicken_walk_SE_08.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 9,
+          "path": "exploration/league-chicken_walk_SE_09.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "walk",
+      "direction": "SW",
+      "frameCount": 10,
+      "fps": 12,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 9,
+      "hitFrames": [],
+      "eventFrames": [],
+      "spriteSheet": "sprite_sheets/league-chicken_walk_SW_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_walk_SW_00.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_walk_SW_01.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_walk_SW_02.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_walk_SW_03.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_walk_SW_04.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_walk_SW_05.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_walk_SW_06.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_walk_SW_07.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 8,
+          "path": "exploration/league-chicken_walk_SW_08.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 9,
+          "path": "exploration/league-chicken_walk_SW_09.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "talk",
+      "direction": "NE",
+      "frameCount": 8,
+      "fps": 10,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 7,
+      "hitFrames": [],
+      "eventFrames": [],
+      "spriteSheet": "sprite_sheets/league-chicken_talk_NE_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_talk_NE_00.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_talk_NE_01.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_talk_NE_02.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_talk_NE_03.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_talk_NE_04.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_talk_NE_05.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_talk_NE_06.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_talk_NE_07.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "talk",
+      "direction": "NW",
+      "frameCount": 8,
+      "fps": 10,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 7,
+      "hitFrames": [],
+      "eventFrames": [],
+      "spriteSheet": "sprite_sheets/league-chicken_talk_NW_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_talk_NW_00.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_talk_NW_01.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_talk_NW_02.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_talk_NW_03.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_talk_NW_04.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_talk_NW_05.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_talk_NW_06.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_talk_NW_07.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "talk",
+      "direction": "SE",
+      "frameCount": 8,
+      "fps": 10,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 7,
+      "hitFrames": [],
+      "eventFrames": [],
+      "spriteSheet": "sprite_sheets/league-chicken_talk_SE_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_talk_SE_00.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_talk_SE_01.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_talk_SE_02.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_talk_SE_03.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_talk_SE_04.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_talk_SE_05.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_talk_SE_06.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_talk_SE_07.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "talk",
+      "direction": "SW",
+      "frameCount": 8,
+      "fps": 10,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 7,
+      "hitFrames": [],
+      "eventFrames": [],
+      "spriteSheet": "sprite_sheets/league-chicken_talk_SW_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_talk_SW_00.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_talk_SW_01.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_talk_SW_02.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_talk_SW_03.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_talk_SW_04.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_talk_SW_05.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_talk_SW_06.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_talk_SW_07.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "interact",
+      "direction": "NE",
+      "frameCount": 6,
+      "fps": 12,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 5,
+      "hitFrames": [],
+      "eventFrames": [
+        2
+      ],
+      "spriteSheet": "sprite_sheets/league-chicken_interact_NE_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_interact_NE_00.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_interact_NE_01.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_interact_NE_02.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_interact_NE_03.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_interact_NE_04.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_interact_NE_05.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "interact",
+      "direction": "NW",
+      "frameCount": 6,
+      "fps": 12,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 5,
+      "hitFrames": [],
+      "eventFrames": [
+        2
+      ],
+      "spriteSheet": "sprite_sheets/league-chicken_interact_NW_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_interact_NW_00.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_interact_NW_01.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_interact_NW_02.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_interact_NW_03.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_interact_NW_04.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_interact_NW_05.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "interact",
+      "direction": "SE",
+      "frameCount": 6,
+      "fps": 12,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 5,
+      "hitFrames": [],
+      "eventFrames": [
+        2
+      ],
+      "spriteSheet": "sprite_sheets/league-chicken_interact_SE_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_interact_SE_00.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_interact_SE_01.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_interact_SE_02.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_interact_SE_03.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_interact_SE_04.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_interact_SE_05.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "interact",
+      "direction": "SW",
+      "frameCount": 6,
+      "fps": 12,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 5,
+      "hitFrames": [],
+      "eventFrames": [
+        2
+      ],
+      "spriteSheet": "sprite_sheets/league-chicken_interact_SW_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_interact_SW_00.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_interact_SW_01.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_interact_SW_02.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_interact_SW_03.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_interact_SW_04.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_interact_SW_05.png",
+          "durationMs": 83,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "emote",
+      "direction": "NE",
+      "frameCount": 8,
+      "fps": 10,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 7,
+      "hitFrames": [],
+      "eventFrames": [
+        2
+      ],
+      "spriteSheet": "sprite_sheets/league-chicken_emote_NE_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_emote_NE_00.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_emote_NE_01.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_emote_NE_02.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_emote_NE_03.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_emote_NE_04.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_emote_NE_05.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_emote_NE_06.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_emote_NE_07.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "emote",
+      "direction": "NW",
+      "frameCount": 8,
+      "fps": 10,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 7,
+      "hitFrames": [],
+      "eventFrames": [
+        2
+      ],
+      "spriteSheet": "sprite_sheets/league-chicken_emote_NW_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_emote_NW_00.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_emote_NW_01.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_emote_NW_02.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_emote_NW_03.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_emote_NW_04.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_emote_NW_05.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_emote_NW_06.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_emote_NW_07.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "emote",
+      "direction": "SE",
+      "frameCount": 8,
+      "fps": 10,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 7,
+      "hitFrames": [],
+      "eventFrames": [
+        2
+      ],
+      "spriteSheet": "sprite_sheets/league-chicken_emote_SE_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_emote_SE_00.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_emote_SE_01.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_emote_SE_02.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_emote_SE_03.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_emote_SE_04.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_emote_SE_05.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_emote_SE_06.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_emote_SE_07.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "emote",
+      "direction": "SW",
+      "frameCount": 8,
+      "fps": 10,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 7,
+      "hitFrames": [],
+      "eventFrames": [
+        2
+      ],
+      "spriteSheet": "sprite_sheets/league-chicken_emote_SW_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_emote_SW_00.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_emote_SW_01.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_emote_SW_02.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_emote_SW_03.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_emote_SW_04.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_emote_SW_05.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_emote_SW_06.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_emote_SW_07.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "quest-give",
+      "direction": "NE",
+      "frameCount": 10,
+      "fps": 10,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 9,
+      "hitFrames": [],
+      "eventFrames": [
+        4
+      ],
+      "spriteSheet": "sprite_sheets/league-chicken_quest-give_NE_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_quest-give_NE_00.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_quest-give_NE_01.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_quest-give_NE_02.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_quest-give_NE_03.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_quest-give_NE_04.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_quest-give_NE_05.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_quest-give_NE_06.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_quest-give_NE_07.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 8,
+          "path": "exploration/league-chicken_quest-give_NE_08.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 9,
+          "path": "exploration/league-chicken_quest-give_NE_09.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "quest-give",
+      "direction": "NW",
+      "frameCount": 10,
+      "fps": 10,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 9,
+      "hitFrames": [],
+      "eventFrames": [
+        4
+      ],
+      "spriteSheet": "sprite_sheets/league-chicken_quest-give_NW_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_quest-give_NW_00.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_quest-give_NW_01.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_quest-give_NW_02.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_quest-give_NW_03.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_quest-give_NW_04.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_quest-give_NW_05.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_quest-give_NW_06.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_quest-give_NW_07.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 8,
+          "path": "exploration/league-chicken_quest-give_NW_08.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 9,
+          "path": "exploration/league-chicken_quest-give_NW_09.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "quest-give",
+      "direction": "SE",
+      "frameCount": 10,
+      "fps": 10,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 9,
+      "hitFrames": [],
+      "eventFrames": [
+        4
+      ],
+      "spriteSheet": "sprite_sheets/league-chicken_quest-give_SE_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_quest-give_SE_00.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_quest-give_SE_01.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_quest-give_SE_02.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_quest-give_SE_03.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_quest-give_SE_04.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_quest-give_SE_05.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_quest-give_SE_06.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_quest-give_SE_07.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 8,
+          "path": "exploration/league-chicken_quest-give_SE_08.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 9,
+          "path": "exploration/league-chicken_quest-give_SE_09.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "quest-give",
+      "direction": "SW",
+      "frameCount": 10,
+      "fps": 10,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 9,
+      "hitFrames": [],
+      "eventFrames": [
+        4
+      ],
+      "spriteSheet": "sprite_sheets/league-chicken_quest-give_SW_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_quest-give_SW_00.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_quest-give_SW_01.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_quest-give_SW_02.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_quest-give_SW_03.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_quest-give_SW_04.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_quest-give_SW_05.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_quest-give_SW_06.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_quest-give_SW_07.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 8,
+          "path": "exploration/league-chicken_quest-give_SW_08.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 9,
+          "path": "exploration/league-chicken_quest-give_SW_09.png",
+          "durationMs": 100,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "run",
+      "direction": "NE",
+      "frameCount": 10,
+      "fps": 15,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 9,
+      "hitFrames": [],
+      "eventFrames": [],
+      "spriteSheet": "sprite_sheets/league-chicken_run_NE_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_run_NE_00.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_run_NE_01.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_run_NE_02.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_run_NE_03.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_run_NE_04.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_run_NE_05.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_run_NE_06.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_run_NE_07.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 8,
+          "path": "exploration/league-chicken_run_NE_08.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 9,
+          "path": "exploration/league-chicken_run_NE_09.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "run",
+      "direction": "NW",
+      "frameCount": 10,
+      "fps": 15,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 9,
+      "hitFrames": [],
+      "eventFrames": [],
+      "spriteSheet": "sprite_sheets/league-chicken_run_NW_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_run_NW_00.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_run_NW_01.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_run_NW_02.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_run_NW_03.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_run_NW_04.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_run_NW_05.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_run_NW_06.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_run_NW_07.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 8,
+          "path": "exploration/league-chicken_run_NW_08.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 9,
+          "path": "exploration/league-chicken_run_NW_09.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "run",
+      "direction": "SE",
+      "frameCount": 10,
+      "fps": 15,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 9,
+      "hitFrames": [],
+      "eventFrames": [],
+      "spriteSheet": "sprite_sheets/league-chicken_run_SE_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_run_SE_00.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_run_SE_01.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_run_SE_02.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_run_SE_03.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_run_SE_04.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_run_SE_05.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_run_SE_06.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_run_SE_07.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 8,
+          "path": "exploration/league-chicken_run_SE_08.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 9,
+          "path": "exploration/league-chicken_run_SE_09.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    },
+    {
+      "action": "run",
+      "direction": "SW",
+      "frameCount": 10,
+      "fps": 15,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 9,
+      "hitFrames": [],
+      "eventFrames": [],
+      "spriteSheet": "sprite_sheets/league-chicken_run_SW_sheet.png",
+      "frames": [
+        {
+          "index": 0,
+          "path": "exploration/league-chicken_run_SW_00.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 1,
+          "path": "exploration/league-chicken_run_SW_01.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 2,
+          "path": "exploration/league-chicken_run_SW_02.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 3,
+          "path": "exploration/league-chicken_run_SW_03.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 4,
+          "path": "exploration/league-chicken_run_SW_04.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 5,
+          "path": "exploration/league-chicken_run_SW_05.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 6,
+          "path": "exploration/league-chicken_run_SW_06.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 7,
+          "path": "exploration/league-chicken_run_SW_07.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 8,
+          "path": "exploration/league-chicken_run_SW_08.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        },
+        {
+          "index": 9,
+          "path": "exploration/league-chicken_run_SW_09.png",
+          "durationMs": 67,
+          "pivot": {
+            "x": 96,
+            "y": 147
+          },
+          "shadow": {
+            "x": 102,
+            "y": 149,
+            "w": 96,
+            "h": 42
+          },
+          "sockets": {
+            "root": {
+              "x": 96,
+              "y": 147
+            },
+            "shadow": {
+              "x": 96,
+              "y": 147
+            }
+          },
+          "boxes": {
+            "hurtbox": {
+              "x": 53,
+              "y": 49,
+              "w": 88,
+              "h": 92
+            }
+          },
+          "tags": []
+        }
+      ]
+    }
+  ]
+}

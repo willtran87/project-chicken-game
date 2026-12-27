@@ -1,0 +1,54 @@
+name: CI & Pages Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check JS syntax
+        run: |
+          for f in game/*.js; do
+            node --check "$f"
+          done
+
+      - name: Run league checks
+        run: node design/league-checks.mjs
+
+      - name: Run rule and feature tests
+        run: |
+          node tests/traits.cjs
+          node tests/coaching.cjs
+          node tests/transactions.cjs
+          node tests/homestead.cjs
+          node tests/investments.cjs
+          node tests/market-star.cjs
+          node tests/story.cjs
+          node tests/juice.cjs
+          node tests/modes-guide.cjs
+          node tests/compaction.cjs
+
+      - name: Run simulations
+        run: |
+          node tests/loop.cjs 100
+          node tests/season.cjs 20
+
+      - name: Build and verify Pages bundle
+        run: python design/build-pages.py

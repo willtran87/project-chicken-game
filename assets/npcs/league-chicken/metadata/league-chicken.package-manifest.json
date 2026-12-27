@@ -1,0 +1,165 @@
+{
+  "unitId": "league-chicken",
+  "unitType": "npc",
+  "packageStatus": "animation-draft",
+  "assetRoot": "assets/npcs/league-chicken",
+  "gameplayFrameSize": {
+    "w": 192,
+    "h": 192
+  },
+  "createdFromReferences": [
+    "art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png"
+  ],
+  "sourcePipeline": {
+    "stage": "animation-draft",
+    "method": "3D SDF ray marching",
+    "sourceFiles": [
+      "game/sdf.js",
+      "game/pixels.js"
+    ],
+    "referenceSheetsApproved": false,
+    "perActionSourceSheetsApproved": false,
+    "handAuthoredFrames": false,
+    "sourceManifest": "art_sources/league-chicken/manifest.json",
+    "sourceSheetsRoot": "art_sources/league-chicken/source_sheets",
+    "sliceNotes": "art_sources/league-chicken/slice-notes.json",
+    "directionKeyBoard": "art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png",
+    "referenceSourceImage": "art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png",
+    "highQualityGeneratedArtLineage": false,
+    "sourceSheetCoverage": [
+      {
+        "action": "idle",
+        "parentReferenceBoard": "art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png",
+        "parentDirectionKeyBoard": "art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png",
+        "generationMethod": "procedural",
+        "sourceSheets": [
+          "art_sources/league-chicken/source_sheets/league-chicken_idle_keyframes.png"
+        ],
+        "approved": false
+      },
+      {
+        "action": "walk",
+        "parentReferenceBoard": "art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png",
+        "parentDirectionKeyBoard": "art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png",
+        "generationMethod": "procedural",
+        "sourceSheets": [
+          "art_sources/league-chicken/source_sheets/league-chicken_walk_keyframes.png"
+        ],
+        "approved": false
+      },
+      {
+        "action": "talk",
+        "parentReferenceBoard": "art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png",
+        "parentDirectionKeyBoard": "art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png",
+        "generationMethod": "procedural",
+        "sourceSheets": [
+          "art_sources/league-chicken/source_sheets/league-chicken_talk_keyframes.png"
+        ],
+        "approved": false
+      },
+      {
+        "action": "interact",
+        "parentReferenceBoard": "art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png",
+        "parentDirectionKeyBoard": "art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png",
+        "generationMethod": "procedural",
+        "sourceSheets": [
+          "art_sources/league-chicken/source_sheets/league-chicken_interact_keyframes.png"
+        ],
+        "approved": false
+      },
+      {
+        "action": "emote",
+        "parentReferenceBoard": "art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png",
+        "parentDirectionKeyBoard": "art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png",
+        "generationMethod": "procedural",
+        "sourceSheets": [
+          "art_sources/league-chicken/source_sheets/league-chicken_emote_keyframes.png"
+        ],
+        "approved": false
+      },
+      {
+        "action": "quest-give",
+        "parentReferenceBoard": "art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png",
+        "parentDirectionKeyBoard": "art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png",
+        "generationMethod": "procedural",
+        "sourceSheets": [
+          "art_sources/league-chicken/source_sheets/league-chicken_quest-give_keyframes.png"
+        ],
+        "approved": false
+      },
+      {
+        "action": "run",
+        "parentReferenceBoard": "art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png",
+        "parentDirectionKeyBoard": "art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png",
+        "generationMethod": "procedural",
+        "sourceSheets": [
+          "art_sources/league-chicken/source_sheets/league-chicken_run_keyframes.png"
+        ],
+        "approved": false
+      }
+    ]
+  },
+  "brief": {
+    "unitId": "league-chicken",
+    "unitType": "npc",
+    "displayName": "League Chicken",
+    "species": "Chicken",
+    "classOrArchetype": "County fair competitor",
+    "combatRole": "Noncombatant",
+    "bodyType": "Plump hen or rooster",
+    "personality": "Sporting and food-motivated",
+    "outfit": "Changeable team scarf",
+    "weaponOrProp": "Brass ankle band",
+    "faction": "Current farm",
+    "loreSummary": "An individual competitor in a local eight-day league.",
+    "visualMotifs": [
+      "comb",
+      "plumage",
+      "brass band"
+    ],
+    "palette": {
+      "dominant": [
+        "buff",
+        "black"
+      ],
+      "accent": [
+        "emerald",
+        "red"
+      ],
+      "glow": [
+        "gold"
+      ],
+      "forbidden": []
+    },
+    "moodKeywords": [
+      "sunny",
+      "sporting"
+    ],
+    "styleParameters": [
+      "cozy",
+      "retro-modern hybrid"
+    ],
+    "optionalInputs": {
+      "equipmentVariants": [
+        "team scarf"
+      ],
+      "emotionalTone": "bright",
+      "factionSymbols": [
+        "scarf"
+      ],
+      "elementalAffinities": [],
+      "combatRole": "Noncombatant"
+    },
+    "sourceReferences": [
+      "art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png"
+    ]
+  },
+  "styleParameters": [
+    "cozy",
+    "retro-modern hybrid"
+  ],
+  "bespokeAnimationFrames": false,
+  "poseExpandedFrames": true,
+  "duplicatedFramesPresent": false,
+  "nativeLayeredSourcesPresent": false
+}

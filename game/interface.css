@@ -1,0 +1,358 @@
+:root{
+  --oak:var(--grain),linear-gradient(#b26030 0 4px,#91471f 4px 49%,#79371d 49% 51%,#803c23 51% 92%,#65301f 92%);
+  --chestnut:var(--grain),linear-gradient(#ac5d31 0 5%,#9a4e27 5% 50%,#844222 50% 92%,#68321d 92%);
+  --honey:var(--fibre),linear-gradient(#fff094 0 8%,#ffd457 8% 54%,#ffbe39 54% 87%,#ed9424 87%);
+  --grass:var(--grain),linear-gradient(#c6ed67 0 5%,#81c341 5% 12%,#59af36 12% 49%,#398f30 49% 84%,#33792e 84%);
+  --paper:#fff5d8;--line:#dbb883;
+  --shadow:0 3px #875126;
+  --title-shadow:0 2px #4b1d18,1px 0 #4b1d18;
+}
+svg.ico,svg.crest{shape-rendering:crispEdges}
+html :is(button,select,input,textarea,dialog,.panel,.tag,.sim,.notice,.pips i,.label,.crestpick label,.playercard){border-radius:0}
+#app :is(.timber,.hudWallet button,.gameDock button,.yardTools button,.sideKey span,#treat span,.ticket,.matchPlan,.matchInfo,.courseHeading,.matchRibbon,.groundBadge,.sectionTitle small,.flockRow,.flockPick,.pickMark,.rosterOps .ib,.flockNav,.matchActions button,.startHeat,.tactic,.moveIcon,.moveChosen,.match-pill,.contender,.cap-tag,.lineup-compare,.purse-bar,.heat-num,.resultBanner,.heatMedals span,.payout-bar,.payout-chip,.you-badge,.livebar,.arena-controls,.livebar-center,.heatlabel,#prize,.laneNo,.laneMarker i,.heat-pip,.stats,.subnav button,.panel,.ib,.gold,.green,.outline,.sim),
+#popup :is(button,.panel,.tag,.sim,.cup-banner,.cup-best-pill,.cup-step,.cup-fixture-box,.cup-bird-card,.cup-rival-card,.cup-bird-art,.cup-ground,.cup-result-card,.cup-heats,.portrait,.cup-check,.cup-compare,.cup-summary,.cup-replay-box,.modelView,.projected),
+#county :is(.birdTag,.yardPlace span),#popup,#toast{border-radius:0}
+.hudInner :is(.timber,.goldCount,.feedCount),.gameDock.timber,.yardgrid .ticket,
+body:not(.atFarm) main.frame:not(:has(.arena-shell)),.arena-shell .livebar,.arena-shell .arena-controls,#popup{
+  border-image:var(--brassTrim) 12 / 12px / 1px stretch;
+  box-shadow:0 4px #391c19,3px 6px #27132152;
+  border-radius:0;image-rendering:pixelated
+}
+.hudInner .timber,nav.gameDock.timber,.yardgrid .ticket,.arena-shell .livebar,
+body:not(.atFarm) main.frame .titleRow,#popup .cup-banner{background:var(--oak)}
+.hudInner .farmPlate{padding-left:9px}
+.hudInner .farmSeal{
+  border-radius:0;border:2px solid #49231a;background:var(--honey);
+  overflow:hidden;box-shadow:0 1px #eb9b46, inset 0 0 0 2px #ffefaa
+}
+.hudInner .farmSeal img{width:100%;height:100%;transform:none;filter:drop-shadow(1px 1px #7b2c1b)}
+.hudWallet :is(.goldCount,.feedCount){background:var(--grain),#4b241c}
+.hudWallet .ib{background:var(--chestnut)}
+.hudWallet .ico,.yardTools .ico{stroke-width:2.6}
+.coinval .coin{background:var(--money) center/contain no-repeat;box-shadow:none;color:transparent;image-rendering:pixelated;text-shadow:none;border-radius:0}
+.gameDock.timber button,.yardTools button,.arena-shell .arena-controls .outline,main.frame .subnav button.current{
+  background:var(--chestnut);box-shadow:inset 0 2px #eea35a,inset 2px 0 #c07439,inset -2px -3px #612d21,0 2px #4c1d1a
+}
+.gameDock.timber button[aria-current],.gameDock.timber button.current,.yardTools .sideKey,.yardTools #treat,.gold,#popup .gold{
+  background:var(--honey);border-color:#52271e;box-shadow:inset 0 0 0 2px #fff3aa,inset 0 -5px #c97624,0 2px #4b1c1a;color:#462114
+}
+.gameDock.timber button,.sideKey span,#treat span{font-size:15px;text-shadow:0 2px #502216}
+.gameDock.timber button[aria-current],.gameDock.timber button.current{text-shadow:0 1px #fffbc5}
+.gameDock.timber{gap:3px;padding:5px}
+.sideKey span,#treat span{background:var(--grain),#803e21}
+.yardTools .ib{background:var(--chestnut)}
+.yardTools button,.sideKey span,#treat span,.gameDock.timber button,.arena-shell .arena-controls button,
+.matchActions button,.callBox .startHeat,.green,.gold,.outline{image-rendering:pixelated}
+#county .birdTag{font:400 clamp(13px,1.35cqw,18px)/1.05 var(--display);padding:3px 7px;box-shadow:0 2px #3c1e1b88}
+#county .walker.chosen .birdTag{background:var(--honey);image-rendering:pixelated}
+#county .walker:is(:hover,:focus-visible) .birdTag{box-shadow:0 0 0 2px white,0 4px #31181799}
+.yardgrid .matchPlan,.yardgrid .matchInfo{background:var(--fibre),#fff0c8;box-shadow:none}
+.courseHeading strong{font-size:24px;text-shadow:2px 2px #371616,-1px -1px #371616}
+.matchRibbon{
+  background:linear-gradient(#ff8451 0 10%,#e94f27 10% 50%,#c3381e 50% 90%,#9f281c 90%);
+  letter-spacing:0;font:400 15px/1 var(--display)
+}
+#app .flockRow{background:var(--fibre),#fffae8;border-color:#b87e48;box-shadow:inset 0 -3px #f1d198,0 2px #915225}
+#app .flockRow.active{border-color:#7c3918;background:var(--fibre),#ffec99;box-shadow:0 0 0 3px #ffac1b,inset 0 0 0 2px #fffbc4,inset 0 -5px #ffca4e,0 4px #86391a}
+#app .flockPick{align-content:start}
+#app .flockPick .portrait{filter:drop-shadow(0 1px #71411224)}
+.flockRow .pickMark{border-color:#ac6e31}
+.rosterOps .ib:last-child{box-shadow:inset 0 2px #fff3ac,0 2px #9a5127}
+#app .pips i,#popup .pips i{transform:none;border-radius:0;background:#dec9a8;box-shadow:inset 0 2px #b6986f}
+#app .pips i.lit,#popup .pips i.lit{background:#64c254;box-shadow:inset 0 1px #94e555,inset 0 -2px #207143,inset -1px 0 #187542}
+#app .matchActions button,#app .callBox .startHeat,.arena-shell .arena-controls [data-do="skip"],button.green,#popup button.green{
+  background:var(--grass);box-shadow:inset 2px 2px #c3f475,inset -2px -3px #256532,0 3px #542617;
+  border-color:#20441c;text-shadow:0 2px #1b451e,1px 0 #1b451e;
+}
+#app .matchActions button,#app .callBox .startHeat{font-size:21px}
+button.outline{border-color:#af7b48;background:var(--fibre),#fff0cb;box-shadow:inset 0 2px #fffcea,inset 0 -3px #f3ce88,0 2px #88532f}
+:is(.gold,.green,.outline,.tactic,.ib,.timber,.gameDock button){transition:none}
+body:not(.atFarm) #app::before{background:var(--shade),linear-gradient(#19251683,#221314a1),var(--county,none) center/cover;filter:none;image-rendering:pixelated}
+dialog::backdrop{background:#261627ab;backdrop-filter:none}
+body:not(.atFarm) main.frame:not(:has(.arena-shell)),#popup{background:var(--fibre),#ffe9b7}
+body:not(.atFarm) #app main .panel:not(.arena-shell){background:var(--fibre),#fffae9;box-shadow:0 3px #673320}
+body:not(.atFarm) #app .lineup-panel .callBox.panel{background:var(--fibre),#ffedbd}
+#app .arena-shell .arena-controls{background:var(--fibre),#ffedbd}
+#app .arena :is(.heatlabel,#prize,.cup-prize){background:var(--oak);box-shadow:0 0 0 2px #371a17,0 4px #27111175}
+#app .arena :is(.laneMarker,.laneNo) i,.laneNo{box-shadow:0 0 0 2px #3c1b14,0 4px #26101e7a}
+#app .tactic,#popup .cup-bird-card{box-shadow:inset 0 -3px #edd69c,0 2px #a36a34}
+#app .callBox .tactic.chosen,#popup .cup-bird-card.selected{box-shadow:inset 0 -3px #b5db82,0 2px #326c31}
+#app .report .winner .portrait{background:var(--fibre),#ffe599;border-bottom:3px solid #d68b2b}
+#app .report .result-card-side:nth-child(1) .portrait{border-color:#197eac}
+#app .report .result-card-side:last-child .portrait{border-color:#d54a29}
+#app .report .result-card-side .portrait{border-bottom-width:3px;border-bottom-style:solid}
+#popup .cup-bird-art .portrait,#popup .cup-rival-art .portrait{background:var(--fibre),#ffe6ae}
+#popup .cup-banner{box-shadow:inset 0 0 0 2px #65351b;color:#fff5d5}
+#popup{--ink:#42291f;--muted:#6c5341;color:var(--ink)}
+#app .panel :is(.contender h3,.callBox h3),.flockPick strong,.boardHeading h1,.sectionTitle h3{letter-spacing:0}
+@media(max-width:1050px){
+ .gameDock.timber button,.sideKey span,#treat span{font-size:13px}
+ .hudInner .editFarm{font-size:20px}
+ .gameDock.timber button{padding-inline:1px}
+}
+@media(max-width:850px){
+ .gameDock.timber button{font-size:12px}
+ .sideKey span,#treat span{font-size:12px}
+ .gameDock.timber{gap:2px}
+ .courseHeading strong{font-size:20px}
+ .lineup-panel .contender .portrait{width:44px}
+ .lineup-panel .compare-grid-row,.lineup-panel .compare-head{padding-block:3px}
+ .lineup-panel .callBox .tactic{min-height:45px}
+ .lineup-panel .callBox.panel,.lineup-panel .matchPreview{padding:7px}
+ .lineup-panel .matchPreview{gap:4px}
+ .lineup-panel .contender{padding-block:4px}
+}
+@media(max-width:680px){
+ .hudInner .editFarm,.hudInner .dayPlate b{font-size:15px}
+ .hudInner .farmPlate{padding-left:5px}
+ .matchRibbon{font-size:12px;letter-spacing:0}
+ .courseHeading strong{font-size:18px}
+ .gameDock.timber button{font-size:12px}
+ #app .matchActions button,#app .callBox .startHeat{font-size:18px}
+ .lineup-panel .forecast-strip b{font-size:18px}
+ .hudInner .goldCount{padding-inline:6px}
+ .hudInner .dayPlate{padding-inline:6px}
+ .hudInner .farmSeal{box-shadow:none}
+ .hudInner .farmPlate,.hudInner .dayPlate,.hudInner .hudWallet button, .gameDock.timber{
+    border-image:none;box-shadow:inset 0 0 0 2px #dc8b40,inset 0 -4px #64321e,0 3px #441f17
+ }
+ .gameDock.timber{padding:3px}
+ .lineup-panel .callBox .tactic{padding:4px 5px}
+ .lineup-panel .contender-role{display:none}
+}
+@media(max-width:370px){
+ .hudInner .editFarm,.hudInner .dayPlate b,.hudInner .goldCount{font-size:14px}
+ .gameDock.timber button{font-size:12px}
+ .matchRibbon{font-size:12px}
+ .courseHeading strong{font-size:15px}
+ #app .flockPick .identity small{width:100%;padding-inline:2px}
+}
+
+/* Keep the small pixel labels on the screen at the edges of the pasture. */
+#county .birdTag b{max-width:max(62px,12cqw)}
+#county .walker .birdTag{font-weight:400}
+#county .birdTag b,.hudInner .goldCount .coinval,.hudInner .dayPlate b{font-weight:400}
+#app .payout-panel,#app .compare-grid-row,#popup .cup-live-pill,#popup .cup-streak,#app .gameDock button.prompt:before{border-radius:0}
+main.league .panel:has(.standings)>.row label{white-space:nowrap;flex:none}
+main.league .panel:has(.standings)>.row select{width:auto}
+#app .gameDock button:is([aria-current],.current){box-shadow:inset 0 0 0 2px #fff3aa,inset 0 -5px #c97624,0 2px #4b1c1a}
+#app .gameDock button.prompt:before{box-shadow:inset 2px 2px #ffab51}
+#app .yardTools #treat span{font-size:14px;padding-inline:5px}
+#app .yardTools .sideKey span{font-size:14px}
+#app .yardTools button:is(.sideKey,#treat){color:#fff4d1}
+#app .hudInner .goldCount{font-weight:400}
+@media(min-width:1051px){
+ .editFarm{font-size:24px}
+ .hudInner .dayPlate b,.hudWallet .goldCount,.hudWallet .feedCount{font-size:22px}
+}
+@media(min-width:1500px){.editFarm{font-size:30px}}
+@media(max-width:1120px){
+ #app .yardTools #treat span,#app .yardTools .sideKey span{font-size:12px;padding-inline:4px}
+ #app .yardTools #treat{left:24px}
+}
+@media(max-width:919px){
+ #app .yardTools .sideKey{left:16px}
+ #app .yardTools #treat{left:25px}
+}
+@media(max-width:680px){
+ #app .yardTools .sideKey+.sideKey{left:auto}
+ #app .yardTools .sideKey{left:13px}
+ #app .yardTools #treat{left:24px}
+ #app .yardTools #treat span,#app .yardTools .sideKey span{font-size:12px}
+ #county .birdTag{padding:3px 5px}
+ .hudInner .editFarm{font-size:14px;gap:3px}
+ .hudInner .farmPlate{padding-right:5px}
+}
+@media(max-width:680px) and (max-height:790px){
+ .flockRow .rosterOps{top:51px;left:2px;right:2px}
+ .flockPick .identity small{margin-top:7px}
+ .flockPick .identity strong{max-width:calc(100% - 45px)}
+}
+@media(max-width:370px){
+ .hudInner .dayPlate b{font-size:13px}
+ .hudInner .editFarm{font-size:13px}
+ .hudInner .editFarm svg{display:none}
+ .farmName>div button{font-size:12px}
+}
+
+/* Fixed-size card arrows keep the ticket stable while swiping the tray. */
+.sectionTitle:has(.flockNav:not([hidden])){min-height:33px}
+#app .yardTools .sideKey,#app .yardTools #treat{overflow:visible}
+
+
+@media(max-width:680px) and (max-height:790px){
+ .yardgrid:not(.farmWide) .pasture{height:clamp(max(228px,56vw + 46px),calc(100dvh - var(--plan-size,390px) - var(--dock) - env(safe-area-inset-bottom)),550px)}
+ .atFarm main.frame.yard{padding-bottom:calc(var(--dock) + 16px + env(safe-area-inset-bottom))}
+}
+@media(max-width:400px) and (max-height:690px){
+ :root{--dock:59px}
+ .gameDock .itemIcon{height:29px;width:32px}
+ #app .gameDock button{gap:0;font-size:12px}
+ .yardgrid .matchInfo .versus{padding:2px 6px}
+ .matchInfo .versus .crest{display:none}
+ .yardgrid .versus button,.yardgrid .versus button:last-child{grid-template-columns:1fr;font-size:12px}
+ .yardgrid .versus button:last-child{justify-items:end}
+ .matchInfo .courseHeading{height:33px}
+ #app .matchRibbon{padding-block:3px}
+ .matchActions button{min-height:37px}
+ .yardTools #treat{bottom:30px}
+ #app .yardTools #treat{left:23px}
+}
+@media(min-width:1900px) and (min-height:1100px){
+ :root{--dock:104px}
+ .yardgrid{--side:484px}
+ .yardgrid .versus button,.matchInfo .heats span,.flockPick .stats>div{font-size:17px}
+ .flockPick .identity strong,.sectionTitle h3{font-size:24px}
+ .flockPick .identity small,.flockPick .energy small,.purseLine small{font-size:14px}
+ .flockPick .portrait{width:120px}
+ .purseLine{font-size:16px}
+ .sectionTitle{padding-block:12px 6px}
+ #app .yardgrid .courseHeading strong{font-size:31px}
+ #app .gameDock button{width:120px;font-size:18px}
+ #app .gameDock .itemIcon{width:60px;height:54px}
+ #county .birdTag{font-size:22px}
+ #app .yardgrid .matchActions button{min-height:58px;font-size:24px}
+ #app .yardTools .sideKey,#app .yardTools #treat{width:76px;height:76px;left:32px}
+ .yardTools .sideKey+.sideKey{top:227px}
+ .yardTools #treat{top:331px}
+}
+
+.pastureWorld{isolation:isolate}
+@media(max-width:440px) and (max-height:790px){
+ #county .pastureWorld:has(.walker:nth-of-type(3)) .birdTag{font-size:12px;gap:0;padding:2px 4px}
+ #county .pastureWorld:has(.walker:nth-of-type(3)) .birdTag b{max-width:51px}
+ #county .pastureWorld:has(.walker:nth-of-type(3)) .walker.chosen .birdTag .ico{display:none}
+}
+@media(max-width:680px) and (max-height:740px){
+ #app .yardTools .sideKey span{display:none}
+ #app .yardTools .sideKey .itemIcon{margin-bottom:0}
+}
+
+/* Farm facilities share the same objects and lighting as the dock. */
+#app .field select, #app select,#popup select,#popup input:not([type=range],[type=radio],[type=checkbox]){
+  color:#4c291e;background-color:#fff4ce;border:2px solid #9b653b;box-shadow:inset 0 3px #e8c387,0 2px #fffae0;border-radius:0
+}
+#popup .modelView{border:2px solid #834621;background:var(--grain),#77381c}
+.modelView canvas{background-position:center;background-size:cover}
+#popup .modelView small{color:#fff7cb;margin:4px auto}
+#popup .turnButtons{background:var(--fibre),#fff0c3}
+#app .nestPair{background:var(--fibre),#ffe3a3;border-block:2px solid #ba7c42;gap:2px;padding:0 4%}
+.nestPair .itemIcon{width:clamp(38px,4.5vw,62px)}
+.trophyShelf,.auctionDays{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0;gap:4px}
+.trophyShelf{background:var(--oak);border:2px solid #52261b;box-shadow:inset 0 2px #fcc270,0 2px #4d261d;padding:8px 5px 5px}
+.trophyShelf>div{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;gap:6px;text-align:center;font:400 15px/1.12 var(--display);color:#fff0c7}
+.trophyShelf .itemIcon{width:min(58px,92%)}
+.trophyShelf .locked img{filter:brightness(.38) sepia(.9) drop-shadow(0 2px #f1995a)}
+.trophyShelf small{font-size:12px;color:#ffdea6}
+.trophyShelf .earned small{color:#ceff91}
+.auctionDays{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.auctionDays>div{display:grid;grid-template-columns:auto 1fr;column-gap:11px;align-items:center;padding:10px;border:2px solid #c3955a;background:var(--fibre),#f7e2b5}
+.auctionDays img{grid-row:1/3;width:48px}
+.auctionDays .upcoming{background:var(--honey);border-color:#844423}
+.auctionDays b{font:400 20px var(--display)}
+.auctionDays small{font-size:13px;color:#633419}
+@media(max-width:600px){
+ .auctionDays>div{grid-template-columns:1fr;justify-items:center;padding:5px 2px;gap:3px}
+ .auctionDays img{width:35px}
+ .auctionDays b{font-size:16px}
+ .auctionDays small{font-size:12px}
+ .trophyShelf>div{font-size:13px}
+ .trophyShelf small{font-size:12px}
+ .trophyShelf small .ico{width:11px}
+}
+
+/* At high desktop resolutions, keep short boards in the middle of the
+   playfield. The race camera and yard always handle their own scaling. */
+@media(min-width:1750px) and (min-height:1024px){
+ body:not(.atFarm) main.frame:not(:has(.arena-shell)){margin-block:auto;zoom:1.25}
+ #popup{zoom:1.25}
+}
+@media(min-width:2300px) and (min-height:1350px){
+ body:not(.atFarm) main.frame:not(:has(.arena-shell)),#popup{zoom:1.5}
+}
+/* Small numbers and dense captions need a clear separation between strokes. */
+select,input,button,textarea{font-family:inherit}
+#app .hudInner .farmName>div button{font-size:13px}
+@media(max-width:919px){
+ .matchInfo .heats span,.flockPick .stats>div,.groundBadge{font-size:13px}
+}
+#app .yardgrid .versus button small,.yardgrid .sim{letter-spacing:0}
+@media(max-width:1899px){.purseLine{font-size:13px}}
+#popup small,.muted{line-height:1.42}
+.cup-code-area{font-size:16px;letter-spacing:.04em}
+@media(max-width:680px){
+ #app .hudInner .farmName>div button{font-size:12px;letter-spacing:0}
+ #app .purseLine{font-size:12px}
+ .yardgrid .versus button{font-size:12px}
+}
+
+.hudWallet .ib .ico,.yardTools .ib .ico,.titleRow .ib .ico{width:24px;height:24px}
+#popup .dialogHead .ib .ico{width:21px;height:21px}
+#app .rosterOps .ico{width:18px;height:18px}
+#app .coinval{font-variant-numeric:tabular-nums;white-space:nowrap}
+#app .yardgrid .sim,.yardgrid .versus button small,.yardgrid .trayCount{line-height:1.2}
+#app .yardgrid .roster .identity small,#app .yardgrid .roster .energy small,
+#app .yardgrid .purseLine small{color:#674024}
+#app .yardgrid .roster .rust small{color:#942c1c}
+#app .yardgrid .roster .positive{color:#115b3e}
+#popup p{color:#614331}
+#popup .cup-code-area{border:2px solid #9b653b;border-radius:0;letter-spacing:.025em;line-height:1.5}
+input::placeholder,textarea::placeholder{color:#75583e;opacity:1}
+@media(min-width:681px){
+ .yardgrid .roster .energy small,.yardgrid .roster .identity small,
+ .lineup-panel .compare-beat-cell small,.lineup-panel .moveName small,.lineup-panel .pep-readout,
+ .lineup-panel .forecastHelp,.report .resultbirds small,.lineup-panel .match-pill{font-size:13px}
+}
+@media(max-width:680px){
+ .hudWallet .ib .ico,.yardTools .ib .ico{width:20px;height:20px}
+ .farmName>div{gap:3px}
+ .farmName>div button{gap:2px}
+ #app .farmName>div button{overflow:hidden;white-space:nowrap}
+ #app .yardgrid .matchInfo .heats span{gap:2px}
+ .yardgrid .versus strong{line-height:1.16}
+}
+@media(max-width:370px){
+ #app .yardgrid .matchInfo .heats span{font-size:12px}
+}
+/* Browser controls keep their native keyboard and pointer behavior. */
+@media(forced-colors:none){
+ #app select,#popup select,main.league .panel:has(.standings) select{
+  appearance:none;padding-right:29px;
+  background-image:var(--caret);background-size:12px 8px;
+  background-position:right 10px center;background-repeat:no-repeat;image-rendering:pixelated
+ }
+ summary{list-style:none}
+ summary::-webkit-details-marker{display:none}
+ summary:before{content:"";display:inline-block;vertical-align:middle;margin:0 9px 2px 0;
+   width:12px;height:8px;background:var(--caret) center/contain no-repeat;image-rendering:pixelated;transform:rotate(-90deg)}
+ details[open]>summary:before{transform:none}
+ input[data-volume]{
+  appearance:none;height:28px;cursor:pointer;background:linear-gradient(#623324 0 25%,#914721 25% 70%,#dc9f4b 70%) center/100% 8px no-repeat
+ }
+ input[data-volume]::-webkit-slider-thumb{
+  appearance:none;width:17px;height:22px;border:2px solid #4b2218;background:var(--honey);box-shadow:inset 0 0 0 2px #fff2a2,0 2px #88491c
+ }
+ input[data-volume]::-moz-range-thumb{
+  width:13px;height:18px;border:2px solid #4b2218;border-radius:0;background:var(--honey);box-shadow:inset 0 0 0 2px #fff2a2,0 2px #88491c
+ }
+ .crestpick input{appearance:none;width:16px;height:16px;border:2px solid #753913;background:#fff3d1}
+ .crestpick input:checked{background:#308749;box-shadow:inset 0 0 0 2px #fff4d4}
+ .crestpick input:disabled{opacity:.45}
+}
+/* On narrow scoreboards, show the tiebreak under its farm. */
+.standings .underFarm{display:none}
+@media(max-width:570px){
+ main.league .standings .underFarm{display:block;font-size:12px;line-height:1.3;margin-top:3px;color:#634123}
+ main.league .standings :is(th,td):nth-child(6){display:none}
+ main.league .standings :is(th,td){padding-inline:4px;text-align:center}
+ main.league .standings :is(th,td):nth-child(2){text-align:left;min-width:0;position:static;width:100%}
+ main.league .standings td:nth-child(2){background:none}
+ main.league .standings :is(th,td):first-child{white-space:nowrap}
+ main.league .standings .sim{font-size:12px}
+ main.league .standings tr:has(:nth-child(7)) :is(th,td):is(:nth-child(3),:nth-child(4)){min-width:21px}
+ main.league .standings tr:not(:has(:nth-child(7))) td:nth-child(3){white-space:nowrap}
+ main.league .standings .link{line-height:1.26}
+ main.league .standings td:nth-child(2) .row{gap:3px}
+ main.league .standings thead th{letter-spacing:0;font-size:12px;background-color:#f5dfb1;color:#57301e}
+ main.league .standings .coinval{display:inline-flex;align-items:center;gap:2px}
+}

@@ -1,0 +1,55 @@
+{
+  "unitId": "league-chicken",
+  "nativeLayeredSourcesPresent": false,
+  "layers": [
+    {
+      "name": "body-base",
+      "present": true,
+      "paths": [
+        "game/sdf.js",
+        "game/pixels.js"
+      ]
+    },
+    {
+      "name": "hair",
+      "present": true,
+      "paths": [
+        "game/sdf.js",
+        "game/pixels.js"
+      ]
+    },
+    {
+      "name": "outfit-or-armor",
+      "present": true,
+      "paths": [
+        "game/sdf.js",
+        "game/pixels.js"
+      ]
+    },
+    {
+      "name": "weapon-or-props",
+      "present": true,
+      "paths": [
+        "game/sdf.js",
+        "game/pixels.js"
+      ]
+    },
+    {
+      "name": "accessories",
+      "present": true,
+      "paths": [
+        "game/sdf.js",
+        "game/pixels.js"
+      ]
+    },
+    {
+      "name": "vfx-overlays",
+      "present": false,
+      "paths": []
+    }
+  ],
+  "sharedPivot": {
+    "x": 96,
+    "y": 147
+  }
+}

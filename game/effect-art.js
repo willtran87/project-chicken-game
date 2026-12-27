@@ -1,0 +1,259 @@
+// Shared native-pixel shapes and color ramps for track and pasture.
+// Separate reusable buffers let a single footstep use a small local tile.
+(()=>{
+'use strict';
+const C=CTL,{PI,sin,cos,min,max,round,abs,floor,ceil,sqrt}=Math;
+const D=C.farmArt.density,tau=2*PI;
+const rgb=s=>parseInt('ff'+s.slice(5,7)+s.slice(3,5)+s.slice(1,3),16);
+const ramps=new Map();
+function palette(b){
+  const source=C.raceInk(b);
+  if(!ramps.has(source))ramps.set(source,source.map(rgb));
+  return ramps.get(source);
+}
+const cream=rgb('#fff9c8'),white=rgb('#fffffe'),shade=0x55281428;
+const greens=['#14433c','#207342','#50af37','#96df4b','#e0ff9a'].map(rgb);
+const pollen=['#943820','#ed8520','#ffcf37','#fff099'].map(rgb);
+const flames=[
+  ['#9b1d30','#e42b13','#ff5120','#ff8414','#ffb616','#ffe44a','#fffda0','#ffffed'],
+  ['#59148c','#9321ef','#c543ff','#f56dff','#ff97fb','#ffd5fa','#fff5ff','#ffffff'],
+  ['#152891','#1b58ed','#008dff','#00caff','#20f5fd','#92fff6','#d7ffff','#ffffff'],
+  ['#861046','#cb0e43','#ff2552','#ff4978','#ff7f99','#ffb7ad','#fff19c','#fffde3']
+].map(a=>a.map(rgb));
+const electric=[
+  ['#481a72','#d76b20','#ffc405','#fffa80'],
+  ['#251a85','#2776ef','#22ebee','#a9ffff'],
+  ['#711855','#ef1a65','#ff8528','#ffed6a'],
+  ['#162865','#128b76','#98ec00','#edff79']
+].map(a=>a.map(rgb));
+const wings=[
+  ['#88173d','#dc2620','#ff7010','#ffb714','#ffec52','#ffffd0'],
+  ['#ba4231','#f27313','#ffac0a','#ffe24b','#ffffba','#ffffff'],
+  ['#281278','#3020cd','#0078ff','#01d8ff','#8ffff5','#ffffff'],
+  ['#521460','#9120ac','#ec38ac','#ff79b9','#ffccb4','#fffde3']
+].map(a=>a.map(rgb));
+
+function raster(W,H,X=W/2,Y=H/2){
+  const tile=document.createElement('canvas');
+  tile.width=W;tile.height=H;
+  const brush=tile.getContext('2d'),image=brush.createImageData(W,H);
+  const pixels=new Uint32Array(image.data.buffer);
+  function blit(ctx,x,y,alpha=1){
+    brush.putImageData(image,0,0);
+    ctx.save();
+    ctx.imageSmoothingEnabled=false;
+    ctx.globalAlpha*=alpha;
+    ctx.drawImage(tile,x-X/D,y-Y/D,W/D,H/D);
+    ctx.restore();
+  }
+  function span(y,x,x1,c){
+    if(y>=0&&y<H)pixels.fill(c,y*W+max(0,min(x,W)),y*W+max(0,min(x1+1,W)));
+  }
+  function dot(x,y,r,c,ry=r){
+    if(r<=0||ry<=0)return;
+    const u=round(x*D)+X,v=round(y*D)+Y;
+    const a=max(.5,r*D),b=max(.5,ry*D);
+    for(let j=1-ceil(b);j<ceil(b);j++){
+      const n=floor(a*sqrt(1-j*j/(b*b)));
+      span(v+j,u-n,u+n,c);
+    }
+  }
+  function line(a,b,c,width=.5){
+    const x=round(a[0]*D)+X,y=round(a[1]*D)+Y;
+    const u=round(b[0]*D)+X-x,v=round(b[1]*D)+Y-y;
+    const steps=max(1,abs(u),abs(v)),w=max(1,round(width*D)),off=w>>1;
+    for(let i=0;i<=steps;i++){
+      const xx=x+round(i*u/steps)-off,yy=y+round(i*v/steps)-off;
+      for(let j=0;j<w;j++)span(yy+j,xx,xx+w-1,c);
+    }
+  }
+  // Convex facets, rasterized with shared integer scanlines.
+  function face(c,...points){
+    let lo=H,hi=0;
+    for(const a of points){lo=min(lo,a[1]);hi=max(hi,a[1])}
+    for(let y=ceil(D*lo);y<D*hi;y++){
+      let left=W,right=-W;
+      for(let j=0;j<points.length;j++){
+        const a=points[j],b=points[(j+1)%points.length];
+        if((D*a[1]>y)===(D*b[1]>y))continue;
+        const x=D*a[0]+(y-D*a[1])*(b[0]-a[0])/(b[1]-a[1]);
+        left=min(left,x);right=max(right,x);
+      }
+      if(left<=right)span(y+Y,X+round(left),X+round(right),c);
+    }
+  }
+  function star([x,y],r,color,light=white){
+    if(r<.55)return;
+    const e=r*.74;
+    dot(x,y,r*.55,color);
+    line([x-e,y],[x+e,y],color,1);line([x,y-r],[x,y+r],color,1);
+    line([x-e,y],[x+e,y],light);line([x,y-r],[x,y+r],light);
+    dot(x,y,r*.26,light);
+  }
+  // A two-sided lance, used for sparks, leaves and shards of ice.
+  function lance(a,z,w,c,lit){
+    if(w<.19)return;
+    const u=z[0]-a[0],v=z[1]-a[1],d=w/(Math.hypot(u,v)||1);
+    const l=[a[0]+.42*u-v*d,a[1]+.42*v+u*d],r=[l[0]+2*v*d,l[1]-2*u*d];
+    face(c,a,l,z,r);face(lit,a,r,z);
+  }
+
+  function leaf(base,tip,w){
+    lance(base,tip,w+.55,greens[0],greens[0]);
+    lance(base,tip,w,greens[1],greens[3]);
+    line(base,tip,greens[2]);
+  }
+  // Cupped flowers in three value bands. The nearest petals overlap the
+  // back row, with a warm stamen and a small reflected rim at the top.
+  function flower(ink,x,y,r,a){
+    if(r<1)return;
+    const petals=[];
+    for(let j=0;j<6;j++){
+      const u=a+j*tau/6;
+      petals.push([x+r*.61*cos(u),y+r*.48*sin(u)]);
+    }
+    petals.sort((a,b)=>a[1]-b[1]);
+    for(const [u,v] of petals)dot(u,v+r*.08,r*.49,ink[0],r*.42);
+    for(const [u,v] of petals){
+      dot(u,v,r*.43,ink[2],r*.37);
+      dot(u,v-.1*r,r*.39,ink[4],r*.3);
+      dot(u-.04*r,v-.18*r,r*.32,ink[6],r*.21);
+      dot(u-.11*r,v-.25*r,r*.17,ink[8],r*.09);
+    }
+    dot(x,y+.2,r*.4,pollen[0],r*.34);
+    dot(x,y-.3,r*.32,pollen[1],r*.29);
+    dot(x,y-.15*r,r*.29,pollen[2],r*.2);
+    dot(x-.09*r,y-.22*r,r*.13,pollen[3],r*.09);
+  }
+  function prism(ink,x,y,r,h,lean){
+    const base=[x,y],l=[x-r,y-h*.14],m=[x+r*.23,y-h*.55],a=[x-r+lean*.4,y-h*.65];
+    const b=[x+r+lean*.4,y-h*.71],right=[x+r,y-h*.16],tip=[x+lean,y-h];
+    face(ink[1],base,l,a,m);face(ink[3],base,m,b,right);
+    face(ink[4],base,m,[x+r,y-h*.4]);face(ink[6],a,tip,m);
+    face(ink[5],m,tip,b);face(ink[7],tip,a,[m[0],m[1]-h*.16]);
+    line(base,l,ink[0]);line(l,a,ink[2]);line(right,b,ink[2]);
+    line(b,tip,ink[7]);line(a,tip,white);line(a,m,white);
+    line(m,[x+.2*r,y-h*.19],ink[6]);
+    if(h>12)line([x-r*.71+lean*.32,y-h*.56],[x-r*.47,y-h*.29],ink[5]);
+  }
+  // Curved feather shafts, stepped barbs and a narrow white-hot leading edge.
+  // The roots are attached to the shoulder frame, so the far wing foreshortens
+  // and passes behind the neck as the chicken rounds the oval.
+  function feather(a,m,b,w,colors){
+    if(w<.36)return;
+    let left,right,last;
+    for(let i=0;i<=14;i++){
+      const f=i/14,u=1-f;
+      const mid=[0,1].map(k=>a[k]*u*u+2*m[k]*u*f+b[k]*f*f);
+      const dx=u*(m[0]-a[0])+f*(b[0]-m[0]),dy=u*(m[1]-a[1])+f*(b[1]-m[1]);
+      const r=w*(.33*u+sin(PI*f)**.75*(1-.55*f))/(Math.hypot(dx,dy)||1);
+      const l=[mid[0]-dy*r,mid[1]+dx*r],q=i===7||i===11?.58:1;
+      const z=[mid[0]+dy*r*q,mid[1]-dx*r*q];
+      if(i){
+        face(colors[f<.45?2:3],left,l,mid,last);
+        face(colors[f<.4?1:2],last,mid,z,right);
+        line(left,l,colors[4]);line(right,z,colors[0]);
+        line(last,mid,colors[f<.7?5:4],u*1.8+.45);
+      }
+      last=mid;left=l;right=z;
+    }
+  }
+  // Shared miniature motifs. A yard step leaves one small impression.
+  // The course animates them along a separate path for each ability.
+  function motif(type,c,[x,y],r,a=0){
+    if(r<.85)return;
+    const pt=(u,v)=>[x+r*u,y+r*v];
+    const spot=(u,v,w,color,h=w)=>dot(...pt(u,v),w*r,color,h*r);
+    const radial=(theta,d)=>pt(sin(theta)*d,cos(theta)*d);
+    switch(type){
+      case 6:{ // A little wisp with a scalloped, wavering hem.
+        spot(0,0,.83,c[1]);spot(0,-.1,.74,c[4]);spot(-.1,-.22,.59,c[7]);
+        for(let j=-1;j<=1;j++){
+          const w=.13*sin(a+j);
+          spot(.48*j+w,.55,.31,c[2],.47);
+          spot(.48*j+w,.48,.24,c[5],.39);
+          if(j)spot(.29*j,-.13,.11,c[0],.21);
+        }
+        break;
+      }
+      case 7:{
+        for(let i=0;i<8;i++){
+          const v=a+i*PI/4;
+          line(radial(v,.55),radial(v,.91),c[0],.37*r);
+          line(radial(v,.56),radial(v,.85),c[5],.22*r);
+        }
+        for(const [w,k] of [[.83,0],[.73,4],[.6,7],[.49,2],[.31,0],[.19,6]])spot(0,0,w,c[k]);
+        break;
+      }
+      case 8:{
+        spot(0,.03,1,c[1]);spot(0,0,.92,c[6]);spot(0,0,.79,c[3]);
+        spot(.12,.12,.61,c[4]);spot(-.34,-.41,.26,white,.18);
+        spot(.38,.38,.15,c[8]);
+        break;
+      }
+      case 9:{
+        const top=pt(0,-1.2),bottom=pt(0,1.2),mid=pt(.1,.2),w=.56+.26*cos(a);
+        const l=pt(-w,-.08),z=pt(w,-.08);
+        face(c[1],top,l,bottom,z);face(c[4],top,l,mid);face(c[6],mid,z,top);
+        face(c[3],mid,z,bottom);line(l,top,c[8]);line(top,z,white);line(l,mid,c[7]);line(bottom,z,c[5]);
+        break;
+      }
+      case 10:{ // Bat wings fold up independently of forward speed.
+        for(const j of [-1,1]){
+          const v=-.52+.46*cos(a),tip=pt(j,v),root=pt(0,-.12);
+          face(c[0],root,pt(.44*j,v-.17),tip,pt(.61*j,v+.47),pt(0,.4));
+          face(c[3],root,pt(.47*j,v),tip,pt(.45*j,.17));
+          line(root,pt(.46*j,v-.19),c[6]);line(pt(.46*j,v-.19),tip,c[5]);
+          face(c[0],pt(0,.08),pt(j*.21,-.45),pt(j*.19,.18));
+        }
+        spot(0,.17,.21,c[0],.4);spot(0,.04,.09,c[7]);
+        break;
+      }
+      case 11:{
+        spot(0,.78,.65,shade,.21);spot(0,.37,.39,c[0],.52);spot(0,.37,.29,cream,.44);
+        spot(0,0,.87,c[1],.41);spot(0,-.28,.83,c[3],.64);
+        spot(-.12,-.47,.63,c[4],.42);
+        spot(-.29,-.55,.22,white,.15);spot(.35,-.28,.16,cream);spot(-.55,-.14,.12,cream);
+        break;
+      }
+      case 12:{
+        for(let i=0;i<5;i++){
+          const v=PI+i*tau/5+a;
+          face(c[i%2?4:5],pt(0,.1),radial(v-.67,.45),radial(v,1.05),radial(v+.67,.45));
+          line(radial(v-.67,.45),radial(v,1.05),c[7]);
+        }
+        star([x,y],r*.51,c[6]);
+        break;
+      }
+      case 13:{
+        // Two-tone theatre mask with swept outer corners and eye slits.
+        for(const j of [-1,1]){
+          const p=pt(j,-.6+.12*sin(a));
+          face(c[0],pt(0,.68),pt(0,-.24),p,pt(.8*j,.37));
+          face(j<0?c[4]:cream,pt(0,.5),pt(0,-.21),p,pt(.65*j,.28));
+          line(pt(j*.22,.1),pt(.59*j,-.13),c[0],.19*r);
+        }
+        break;
+      }
+      case 14:{
+        for(let j=0;j<4;j++){
+          const v=a+PI/2*j;
+          lance(radial(v,-.14),radial(v,1.32),r*.3,c[3],c[7]);
+        }
+        spot(0,0,.56,c[1]);spot(0,0,.46,c[5]);spot(-.06,-.06,.3,white);
+        break;
+      }
+      case 15:{
+        for(let j=0;j<10;j++){
+          const v=a+j*tau/10;
+          lance(radial(v,.52),radial(v+.18,1.15),.16*r,c[2],c[4]);
+        }
+        spot(0,0,.85,c[3]);spot(0,0,.71,c[7]);spot(.12,-.11,.61,0xff291330);
+        spot(.16,-.18,.48,0xff42233f);spot(-.54,.34,.14,white);
+      }
+    }
+  }
+  return {pixels,blit,dot,line,face,star,lance,leaf,flower,prism,feather,motif};
+}
+C.effectArt={raster,palette,white,cream,shade,greens,pollen,flames,electric,wings};
+})();

@@ -1,0 +1,1430 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chicken Tycoon League · Game design document</title>
+<style>
+:root{--ink:#183346;--red:#a93626;--gold:#edb84a;--sheet:#fbf7eb;--rule:#d5ceba;--soft:#f2eddd;--fade:#516570;--serif: Georgia, "Times New Roman",serif}
+*{box-sizing:border-box}
+html{scroll-padding-top:76px}
+body{background:var(--sheet);color:var(--ink);font:17px/1.64 "Segoe UI",Arial,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+a{color:var(--red);text-underline-offset:3px}
+a:hover{color:var(--ink)}
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,.scroll:focus-visible{outline:3px solid #d5840b;outline-offset:3px}
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:white}
+.bar,.wrap,.cover{max-width:1260px;padding-inline:35px;margin:auto}
+.bar,.links,.mast,.metrics,.controls,.resultline{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.bar{height:55px;font-weight:600;font-size:14px}
+.top a,.top button{color:#fffdf4;text-decoration:none;background:transparent;font:inherit;border:0;padding:4px 0;cursor:pointer}
+.top a:hover,.top button:hover{color:var(--gold)}
+.mast{gap:11px;letter-spacing:1.4px;font-size:12px;text-transform:uppercase}
+.mast b{color:var(--gold);font-size:17px}
+#progress{height:3px;background:var(--gold);width:0}
+.cover{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;padding-block:36px 28px;gap:24px}
+.cover svg{display:block;width:100%;max-height:318px}
+.kicker,.num,aside b,.tag,.heat small,.meter-label{font-size:12px;line-height:1.4;text-transform:uppercase;letter-spacing:1.65px;font-weight:750;color:var(--red)}
+h1,h2,h3,h4,p,ul,ol,blockquote{margin:0}
+h1,h2,h3,h4{font-family:var(--serif);letter-spacing:-.04em;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(64px,6.5vw,94px);line-height:.91;font-weight:700;margin:15px 0 19px}
+h1 em{color:var(--red);font-weight:500}
+.cover p{font-size:19px;line-height:1.52;color:#344e5d;max-width:590px}
+.metrics{border-top:1px solid var(--rule);border-bottom:4px double var(--ink);padding:15px 0 18px;justify-content:flex-start;flex-wrap:wrap;gap:12px 34px;font-size:15px}
+.metrics strong{font-family:var(--serif);font-size:21px;margin-right:4px}
+.metrics a{margin-left:auto;font-weight:650}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:64px;align-items:start}
+aside{position:sticky;top:75px;margin-top:33px;max-height:calc(100vh - 94px);overflow-y:auto;scrollbar-width:thin;padding:0 3px 10px 0}
+aside b{display:block;margin:17px 0 5px 9px;font-size:11px}
+aside b:first-child{margin-top:3px}
+aside a{display:flex;gap:11px;padding:6px 7px;color:var(--ink);font-size:14px;font-weight:600;line-height:1.35;text-decoration:none;border-left:3px solid transparent}
+aside a span{color:var(--fade);font-size:13px}
+aside a:hover{background:var(--soft)}
+aside a[aria-current]{border-color:var(--red);background:#f5e5cf}
+#mobile{display:none}
+article{max-width:855px;min-width:0;padding:0 0 54px;overflow-wrap:anywhere}
+section{padding:40px 0 33px;border-bottom:1px solid var(--rule)}
+section:last-child{border-bottom:0}
+.num{display:block;font-family:"Segoe UI",Arial,sans-serif;margin-bottom:7px;letter-spacing:1.55px}
+h2{font-size:clamp(34px,3.45vw,46px);margin-bottom:20px}
+h3{font-size:28px;margin-top:33px}
+p,ul,ol,blockquote{margin-top:15px}
+li{margin-bottom:9px;padding-left:4px}
+ol li::marker{font-weight:700;color:var(--red)}
+ul,ol{padding-left:23px}
+article section:first-child p:first-of-type{color:var(--red);font:italic 28px/1.35 var(--serif);max-width:800px}
+article section:last-child>p:nth-of-type(2){font:italic 25px/1.4 var(--serif)}
+blockquote{background:var(--soft);border-left:4px solid var(--gold);padding:16px 22px}
+blockquote p{margin:0}
+code,pre{font: .92em/1.6 Consolas,monospace}
+p code,td code,li code{background:#f1ead7;padding:.10em .22em;border-radius:3px}
+pre{overflow-x:auto;background:var(--ink);color:var(--sheet);padding:19px 22px;border-radius:5px;font-size:15px;margin:18px 0}
+pre code{font-size:inherit}
+.scroll{overflow:auto;margin:21px 0 23px;max-width:100%;scrollbar-width:thin}
+table{border-collapse:collapse;font-size:15px;width:100%;line-height:1.48;text-align:left}
+th{color:var(--sheet);background:var(--ink);font-size:13px;font-weight:650}
+th,td{padding:11px 13px;vertical-align:top}
+td{border-bottom:1px solid var(--rule)}
+td:first-child{font-weight:650;min-width:108px}
+tr:nth-child(even){background:var(--soft)}
+#lab{margin-top:26px;padding:21px 24px;border:1px solid #cdbb96;border-top:5px solid var(--gold);background:#fffdf6}
+#lab h4{font-size:28px;margin-top:5px}
+#lab p{margin-top:7px;font-size:15px}
+#lab button,#lab select,#mobile select{font:600 16px "Segoe UI",Arial;color:var(--ink);border:1px solid #8898a0;border-radius:5px;background:white;padding:9px 10px;min-height:42px}
+#lab button{font-size:14px;min-height:38px;cursor:pointer}
+#lab button:hover{border-color:var(--red);color:var(--red)}
+.controls label{font-size:14px;font-weight:650;flex:1}
+.controls{margin:18px 0;align-items:end}
+.controls select{width:100%;display:block;margin-top:5px}
+.heats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:16px 0}
+.heat{padding:10px 13px 16px;background:var(--soft);line-height:1.4}
+.heat b{font:700 30px var(--serif);display:block;margin:4px 0 10px}
+.heat small{font-size:11px;letter-spacing:1px}
+.track{height:7px;background:#d4d9d3}
+.track div{height:100%;background:#346248}
+.resultline{margin:0 0 10px;gap:10px;padding-top:14px;border-top:1px solid var(--rule)}
+.resultline strong{font:700 35px var(--serif)}
+.resultline span{font-weight:600;line-height:1.25}
+footer{border-top:2px solid var(--ink);padding-block:23px;color:var(--fade);font-size:14px}
+footer a{float:right}
+@media(max-width:1020px){
+.layout{display:block}aside{display:none}#mobile{display:block;margin:23px auto 0;max-width:855px}
+#mobile select{width:100%;font-size:16px;margin-top:6px}
+article{margin:auto}.bar,.wrap,.cover{padding-inline:25px}
+.cover{gap:8px;grid-template-columns:1.22fr 1fr}.cover p{font-size:17px}.metrics{gap:9px 20px}
+.metrics a{margin-left:0}section{padding-top:32px}
+}
+@media(max-width:690px){
+body{font-size:16px}.bar,.wrap,.cover{padding-inline:17px}.bar{height:49px;font-size:13px}.links{gap:16px}.links a:nth-child(2){display:none}
+.mast{gap:6px;letter-spacing:.6px}.mast .long{display:none}
+.cover{display:flex;flex-direction:column;padding-block:27px 9px;gap:14px;align-items:start}
+.cover p{font-size:16px}.cover svg{height:190px;align-self:center;width:100%}h1{font-size:clamp(48px,11.9vw,72px)}
+.kicker{font-size:10px}.metrics{display:grid;grid-template-columns:1fr 1fr;font-size:13px;gap:4px}.metrics strong{font-size:18px}
+.controls{gap:10px;flex-wrap:wrap}.controls label{flex-basis:45%}#lab{padding:13px}
+#lab select{padding:8px 3px;font-size:15px}.heats{gap:6px}.heat{padding:7px 7px 12px}.heat b{font-size:23px}
+.heat small{font-size:10px}th,td{padding:9px 10px}article section:first-child p:first-of-type{font-size:24px}
+table{min-width:550px}.scroll{border-right:2px solid #d8c7a5}pre{font-size:13px}
+#mobile{margin-top:16px}footer a{float:none;display:block}h3{font-size:25px}
+}
+@media print{
+.top,aside,#mobile,.metrics a,.controls,footer,#lab{display:none!important}
+.layout{display:block}.wrap,.cover{max-width:none;padding:0}body{font-size:10pt;background:white}
+h1{font-size:46pt}h2{font-size:22pt}h3{font-size:15pt}article{max-width:none}section{padding:13pt 0}
+.scroll,pre{overflow:visible}table{font-size:9pt}th,td{padding:5px}pre{white-space:pre-wrap;font-size:9pt}
+h2,h3{break-after:avoid}tr,blockquote,pre{break-inside:avoid}*{print-color-adjust:exact}
+}
+</style></head>
+<body id="top"><div class="top"><div class="bar"><a class="mast" href="#top"><b>★</b> CTL <span class="long"> / Design manual</span></a><div class="links"><a href="#lab">Match calculator</a><a href="#09-simulated-multiplayer">Rivals</a><button onclick="window.print()">Print</button></div></div><div id="progress"></div></div>
+<header class="cover"><div><div class="kicker">Game design document　 /　 v0.1　 /　 Dec 2026</div>
+<h1>Chicken<br>Tycoon <em>League</em></h1>
+<p>Raise a champion, sell her to a rival and meet her again in the final. A single-player management game for GitHub Pages with a county of simulated opponents.</p></div><svg viewBox="0 0 510 330" role="img" aria-label="Mabel and Plum face each other across the golden egg trophy at the county fair.">
+<defs>
+<g id="hen" stroke="#183346" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M47 196C-2 167 1 92 32 130C25 75 53 88 75 138C100 97 117 122 90 173" fill="#266053"/>
+<path d="M78 213L69 250L91 253M70 249L54 256M128 210L137 249L158 252M137 249L123 257" stroke-width="8" fill="none"/>
+<path d="M70 237L73 222L85 224L83 240Z" stroke-width="3" fill="#f3bd3f"/>
+<path d="M123 95C87 74 107 52 123 63C116 29 143 28 149 51C158 21 182 40 174 68L163 99Z" fill="#cf442e"/>
+<path d="M175 89L208 105L175 118Z" fill="#e99b2b"/>
+<path d="M166 114C155 142 185 155 188 131C187 119 182 116 178 109Z" fill="#b63925"/>
+<path d="M31 155Q88 174 106 112C122 46 183 55 182 98C175 136 199 165 172 207Q148 242 81 226Q42 213 31 155" fill="currentColor"/>
+<path d="M102 124C126 34 182 61 182 98L182 148L163 135L154 154L143 136L124 146L120 129L103 137Z" fill="#fff5cd" stroke="none"/>
+<path d="M106 112C122 46 183 55 182 98L181 120" fill="none"/>
+<path d="M147 95L166 100" fill="none" stroke-width="5"/>
+<ellipse cx="155" cy="106" rx="5" ry="6.8" fill="#183346" stroke="none"/>
+<path d="M38 165Q80 167 107 157Q134 152 140 176Q144 207 103 213L104 201Q70 214 70 198L82 190Q58 194 54 185L69 181Z" fill="#fff9d9" fill-opacity=".32" stroke-width="3.2"/>
+<path d="M96 180L112 177M109 193L121 187" fill="none" stroke-width="3"/>
+<path d="M99 124Q150 156 185 136L186 151Q143 173 93 136Z" fill="var(--sash,#b43622)" stroke-width="3"/>
+<circle cx="161" cy="153" r="10" fill="#f9bd3c" stroke-width="3"/>
+</g></defs>
+<circle cx="255" cy="157" r="138" fill="#f7d993" stroke="#183346" stroke-width="4"/>
+<circle cx="255" cy="157" r="128" fill="none" stroke="#fdf5db" stroke-width="4" stroke-dasharray="3 5"/>
+<path d="M25 233Q83 156 235 213Q385 162 478 218V265H25" fill="#a9c096"/>
+<path d="M6 39Q142 102 255 34Q368 102 504 39" fill="none" stroke="#183346" stroke-width="3"/>
+<path d="M17 45L29 78L48 56M70 61L82 94L104 67M185 64L208 88L217 52M293 52L302 88L325 64M406 67L428 94L440 61M462 56L481 78L493 45" fill="#b23928"/>
+<path d="M47 55L55 85L73 62M152 68L172 97L181 64M329 64L338 97L358 68M437 61L455 85L463 55" fill="#235348"/>
+<ellipse cx="255" cy="266" rx="239" ry="13" fill="#183346"/>
+<use href="#hen" transform="translate(10 9)" style="color:#df8535;--sash:#b73d28"/>
+<use href="#hen" transform="translate(500 9) scale(-1 1)" style="color:#778fa0;--sash:#24644b"/>
+<g fill="#efb63e" stroke="#183346" stroke-width="4" stroke-linejoin="round">
+<path d="M228 187C164 172 206 230 241 220L269 220C304 230 346 172 282 187L276 196C307 187 294 209 269 209H241C216 209 203 187 234 196Z"/>
+<path d="M255 122C275 122 292 160 277 183L233 183C218 160 235 122 255 122Z"/>
+<path d="M218 180H292Q286 219 265 224L263 237L282 245L282 254H228V245L247 237L245 224Q224 219 218 180Z"/>
+<path d="M220 251H290V267H220Z" fill="#98512b"/>
+<path d="M255 69L261 84L278 84L265 95L270 111L255 101L240 111L245 95L232 84L249 84Z" fill="#fff9db"/>
+</g><path d="M242 157Q244 143 252 140" fill="none" stroke="#fff7dd" stroke-width="7" stroke-linecap="round"/>
+<path d="M88 273H422L411 291L422 307H88L99 291Z" fill="#b53928" stroke="#183346" stroke-width="3"/>
+<text x="255" y="296" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#fff6dd" font-weight="bold" letter-spacing="2">THE COUNTY FAIR</text></svg>
+</header><div class="wrap"><div class="metrics"><span><strong>64</strong> farms</span><span><strong>4</strong> tiers</span><span><strong>8</strong> matchdays</span><span><strong>1</strong> Golden Egg</span><a href="#14-what-to-build-and-when-to-stop">Build plan →</a></div><div id="mobile"><label class="kicker" for="jump">Jump to a section</label><select id="jump"><option value="01-the-pitch">01 · The pitch</option><option value="02-the-first-ten-minutes">02 · Opening ten minutes</option><option value="03-league-structure-and-time">03 · League calendar</option><option value="04-a-match-you-can-read">04 · Matches and streaks</option><option value="05-the-chickens">05 · Chicken roster</option><option value="06-breeding-and-inheritance">06 · Breeding</option><option value="07-the-farm-economy">07 · Farm finances</option><option value="08-a-market-with-actual-buyers">08 · Auction rules</option><option value="09-simulated-multiplayer">09 · Simulated multiplayer</option><option value="10-screens-and-interaction">10 · Screens and controls</option><option value="11-art-direction-motion-and-sound">11 · Art and sound</option><option value="12-static-browser-architecture">12 · Static architecture</option><option value="13-saves-privacy-and-deployment">13 · Saves and deployment</option><option value="14-what-to-build-and-when-to-stop">14 · Build plan</option><option value="15-evidence-and-verification">15 · Model checks</option><option value="16-direction-for-the-first-playtest">16 · First playtest</option></select></div><div class="layout"><aside aria-label="Contents"><b>Game direction</b><a href="#01-the-pitch"><span>01</span>The pitch</a><a href="#02-the-first-ten-minutes"><span>02</span>Opening ten minutes</a><b>Rules and economy</b><a href="#03-league-structure-and-time"><span>03</span>League calendar</a><a href="#04-a-match-you-can-read"><span>04</span>Matches and streaks</a><a href="#05-the-chickens"><span>05</span>Chicken roster</a><a href="#06-breeding-and-inheritance"><span>06</span>Breeding</a><a href="#07-the-farm-economy"><span>07</span>Farm finances</a><a href="#08-a-market-with-actual-buyers"><span>08</span>Auction rules</a><b>The player experience</b><a href="#09-simulated-multiplayer"><span>09</span>Simulated multiplayer</a><a href="#10-screens-and-interaction"><span>10</span>Screens and controls</a><a href="#11-art-direction-motion-and-sound"><span>11</span>Art and sound</a><b>Technical design</b><a href="#12-static-browser-architecture"><span>12</span>Static architecture</a><a href="#13-saves-privacy-and-deployment"><span>13</span>Saves and deployment</a><b>Production</b><a href="#14-what-to-build-and-when-to-stop"><span>14</span>Build plan</a><a href="#15-evidence-and-verification"><span>15</span>Model checks</a><a href="#16-direction-for-the-first-playtest"><span>16</span>First playtest</a></aside><article><section id="01-the-pitch"><h2><span class="num">Section 01</span>The pitch</h2>
+<p>You sold Mabel to pay for a bigger coop. Two seasons later she walks into the Crown final wearing another farm’s colors. The brass band on her ankle still bears your mark.</p>
+<p>Run a chicken farm in a county obsessed with competitive poultry. Pick the right bird for a three-event fixture, decide how long to ride a winning streak and trade champions to finance the next generation. Every chicken keeps its identity across sales. A rival can win the league with a bird you raised.</p>
+<p><strong>The question behind the game is whether you would sell your best chicken to the person you most want to beat.</strong> The price can buy a new perch and a season of training. The buyer remembers when you outbid them. Both of you can see the fixtures ahead.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="The pitch table"><table>
+<thead>
+<tr>
+<th>Design choice</th>
+<th>Working specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Audience</td>
+<td>Players who like sports management, collectible animals, quick probability decisions and markets. No knowledge of sports or Discord required.</td>
+</tr>
+<tr>
+<td>Rhythm</td>
+<td>Aim for 45–90 seconds per normal matchday, 2–4 minutes for a busy market or fair and 12–18 minutes per season. Leave after any committed decision.</td>
+</tr>
+<tr>
+<td>Central pleasure</td>
+<td>See one bird go from a ridiculous name on a starter card to a recognizable champion with rivals, offspring and a sale history.</td>
+</tr>
+<tr>
+<td>Main victory</td>
+<td>Win the Crown Final with a chicken you bred. A save continues afterward.</td>
+</tr>
+<tr>
+<td>Other goals</td>
+<td>Win the wealth table, produce a champion for another farm, breed a rare plumage, complete the Hall of Fame, or take over a struggling coop in a new save.</td>
+</tr>
+<tr>
+<td>Constraints</td>
+<td>Static assets, local saves, zero accounts or paid currency. Contests are comic and nonlethal. No real-money value, artificial presence indicators or mandatory daily visits.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="what-the-reference-contributes">What the reference contributes</h3>
+<p>UnbelievaBoat gives a surviving bird better odds on its next attempt. Under the <a href="https://faq.unbelievaboat.com/games/chicken-fight/">published chicken rules</a>, the first two wins at default settings occur with probability 0.50 × 0.51 = 25.5%. That makes a two-win chicken special very early. Our <a href="./RESEARCH.md">prior research</a> examines the math and player reports.</p>
+<p>Here the owner risks a visible, unclaimed purse. Losing clears the streak. The chicken, its history and all banked rewards remain. The same character can cost you a title, hatch your best prospect and eventually sell for enough to rebuild the yard. That continuity gives the simulated community something to remember.</p>
+<h3 id="three-decisions-define-the-experience">Three decisions define the experience</h3>
+<ol>
+<li><strong>Who runs today?</strong> The underdog fits the course. The favorite is tired. Tomorrow is a rivalry match.</li>
+<li><strong>What is this streak worth?</strong> Bank 18 coins now or risk the purse for a third win, 32 coins and a place in the paper.</li>
+<li><strong>Who owns tomorrow’s champion?</strong> Sell a star, train the understudy, or keep a breeding pair together until fair night.</li>
+</ol>
+<p>Every feature needs to improve one of these decisions or make its consequences easier to see. Cut care chores, chat rooms, complex buildings and equipment tiers from the first release.</p>
+</section>
+<section id="02-the-first-ten-minutes"><h2><span class="num">Section 02</span>The first ten minutes</h2>
+<p>Start on the yard with two fully playable chickens and 320 coins. The name field and crest can be changed later. The first screen says <strong>“Your league lives on this device. The other 63 farms are simulated. Only you advance matchdays.”</strong> Offer Play, Load and Import. A new save can use a random seed or a typed one.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Opening ten minutes table"><table>
+<thead>
+<tr>
+<th>Approximate time</th>
+<th>What happens</th>
+<th>What the player learns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–1 min</td>
+<td>Pick a farm name. Tap Mabel, a buff hen with a chipped brass band. Barnaby, a black rooster, steals the pencil.</td>
+<td>These are characters. Renaming preserves every record.</td>
+</tr>
+<tr>
+<td>1–3 min</td>
+<td>Inspect today’s three heats. Select either bird. Reveal the other entrant and compare Coast with a single whistle.</td>
+<td>The course, opponent and energy matter. The first match is fair and can be lost.</td>
+</tr>
+<tr>
+<td>3–5 min</td>
+<td>Watch three short beats or skip to the scorecard. Collect the fixture purse and see feed deducted. Open the result of a rival in the next stall.</td>
+<td>The entire county has played. The ledger explains every coin.</td>
+</tr>
+<tr>
+<td>5–7 min</td>
+<td>On day two, rest the first entrant or run it again. A ribbon illustrates the next streak threshold.</td>
+<td>A streak belongs to the chicken. Bench days preserve it.</td>
+</tr>
+<tr>
+<td>7–9 min</td>
+<td>At the first market, inspect three suggested birds, compare a simulated buyer’s priorities and optionally set a maximum bid.</td>
+<td>Saving cash and walking away are valid. The receipt reveals the losing bid.</td>
+</tr>
+<tr>
+<td>9–10 min</td>
+<td>See the first issue of the county paper that mentions this farm. Pin a competitor and preview fair-night pairings.</td>
+<td>A short-term rival and a longer-term ambition are visible.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>If the opening goes badly</strong>, show a free projected lineup for tomorrow and the day’s best upset elsewhere. If the player has yet to see a streak, use a real two-win chicken from the standings to explain banking. If none exists, show a labeled example. No forced win, surprise gift or hidden odds adjustment.</p>
+<h3 id="a-sample-week-at-pennyroyal-farm">A sample week at Pennyroyal Farm</h3>
+<p>This is an illustrative path through legal outcomes. It does not prescribe a particular random seed.</p>
+<ul>
+<li><strong>Day 1.</strong> Mabel wins a dash at the bean stalls. Barnaby drills Forage for 20 coins. A local report names Nell Button, a collector, as the other surprise winner.</li>
+<li><strong>Day 2.</strong> Barnaby races while Mabel rests. You buy Pip for 95 at auction. Pip will cost nine more coins per fixture from tomorrow.</li>
+<li><strong>Day 3.</strong> Mabel’s second win puts 18 coins on her card. Tomorrow’s Cider Cup suits her. She has enough energy to return, though she may have to coast.</li>
+<li><strong>Day 4.</strong> You press. Mabel wins her third match and earns a front-page mention. You notice that Mabel fits Nell’s public wish list.</li>
+<li><strong>Day 5.</strong> You field Pip, bank Mabel’s streak for 32 and list her for 100. Nell bids 160 against a runner-up at 135 and wins for 140. Your receipt shows a 14-coin sale fee and 126 proceeds. You already paid five to list her.</li>
+<li><strong>Day 6.</strong> The paper follows Mabel’s first start for Nell, who is in the opposite division of your tier. One click opens the full race record. A training choice for Pip now feels urgent.</li>
+<li><strong>Day 7.</strong> Both farms finish first in their divisions. Tomorrow’s fixture is a tier final. The game highlights the former-owner matchup if Nell fields Mabel.</li>
+<li><strong>Day 8.</strong> Pip meets Mabel under the lanterns. Win or lose, both clubs move up. If Pip is a hen and eligible, you can pair her with Barnaby before the season closes. The cabinet keeps the story of this final.</li>
+</ul>
+</section>
+<section id="03-league-structure-and-time"><h2><span class="num">Section 03</span>League structure and time</h2>
+<h3 id="the-county">The county</h3>
+<p>There are four tiers. Each contains two divisions, A and B, of eight owners each. The starting human team occupies a random seat in Backyard. All other seats are marked <strong>SIM</strong>. This structure gives 64 active owners, seven distinct divisional rivals per season and a best-case climb to Crown in three promotions.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="League calendar table"><table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Name</th>
+<th>Grounds</th>
+<th style="text-align: right;">Prestige multiplier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Crown</td>
+<td>Lantern-lit grandstand and a silver corn trophy</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>2</td>
+<td>County</td>
+<td>Painted rails, bunting and a noisy brass section</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Market</td>
+<td>Cider stalls, crate tunnels and bunting</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Backyard</td>
+<td>Laundry lines, tin pans and one very serious judge</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>World creation.</strong> Assign 64 persistent farm IDs, seeded names, crests, starting colors and two unrelated starter birds per owner. All open with 320 coins, three perches and zero career points. The human starts with the sample pair in §05. Other pairs use the same base stat budget, age mix and one of each sex. Distribute initial tiers by seeded draw with the player in Backyard. This is a founding season. A tier gives prestige stakes and scenery, with no secret talent multiplier. Over time results sort the field.</p>
+<p>For immediate life, populate the first paper with genuine fixture previews, starting lineups to watch and public auction wish lists. Avoid invented past championships. Later seasons can draw from real history.</p>
+<h3 id="eight-matchdays">Eight matchdays</h3>
+<ul>
+<li><strong>Days 1–7.</strong> Freeze each division’s seat order for the season. Keep seat 0 fixed, pair opposite ends, then rotate the other seven positions one step per day. Every team meets every neighbor exactly once. Thirty-two fixtures resolve per day across the county.</li>
+<li><strong>Standings.</strong> Rank by wins, then total heat wins. For a block still tied, count fixture wins within that original tied block once, then use a public preseason draw. Explain the decisive criterion on the table. All three heats count even when the fixture is won after two.</li>
+<li><strong>Day 8, the fair.</strong> At each tier, A1 plays B1 for the tier trophy, A2 plays B2 and so on down to A8 versus B8. Everyone has a fixture. The 32 fair matches pay ordinary purses and count for streaks and career records. The regular table stays locked.</li>
+<li><strong>Promotion.</strong> The top two in each division move up one tier and the bottom two move down one, except at the outer boundaries. An A team moves to A and B to B. Apply all moves simultaneously, then redraw seats within each division. Teams never move twice in a season. The fair decides trophies, so a losing finalist can still be promoted.</li>
+<li><strong>Calendar.</strong> Each division sees all six course cards in shuffled order, then one drawn repeat on day seven. Every fair fixture uses County Medley. Publish the complete schedule on day one. A day means a decision turn, with no real-time deadline.</li>
+</ul>
+<p>A season produces <strong>224 regular fixtures, 32 fair fixtures and 768 heat results</strong>. The earliest possible Crown title is season four. Reaching the main goal also requires a homebred entrant.</p>
+<h3 id="the-order-of-one-turn">The order of one turn</h3>
+<div class="scroll" role="region" tabindex="0" aria-label="League calendar table"><table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Human action</th>
+<th>County action and commit boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Morning</td>
+<td>Read the card. Bank any eligible streaks, choose an entrant and optionally drill one other bird.</td>
+<td>All owners plan from the same public morning state. Validate costs together. Lock all 64 selections and persist the reveal.</td>
+</tr>
+<tr>
+<td>Lineup reveal</td>
+<td>Both entrants are visible. Choose Coast or a heat for the whistle.</td>
+<td>Simulated tactics use the revealed pair and public history. They cannot see the human’s new whistle. Save the resolution before playback.</td>
+</tr>
+<tr>
+<td>Results</td>
+<td>Watch, skip, or review.</td>
+<td>Resolve heats, purses, streaks, energy, feed, records and relationships for all owners. Publish the scorecard once.</td>
+</tr>
+<tr>
+<td>Market on days 2, 5, 8</td>
+<td>Optionally expand or release a bird, then list or pass. View all lots. Choose a maximum bid or pass.</td>
+<td>Commit preparations and listings before revealing lots. Freeze bids from that public catalogue, then clear all sales.</td>
+</tr>
+<tr>
+<td>Fair night on day 8</td>
+<td>Choose a mating or pass, select voluntary retirees, confirm the season summary.</td>
+<td>Settle placements, titles and all surviving streaks <strong>before</strong> the fair market. After the market, pair, retire, hatch, replenish, assess dues and move teams.</td>
+</tr>
+<tr>
+<td>Close</td>
+<td>Open the paper or return to the yard.</td>
+<td>Compact history at season boundaries. Advance the calendar exactly once. No background timer can enter a phase.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A player can save at any stable phase. Days 1, 3, 4, 6 and 7 skip directly from Results to Close. Day 8 runs Results, placements and auto-bank, Market, then Fair night. Returning to an already revealed lineup cannot unlock training or a different entrant. During market inspection a draft bid stays editable until confirmation.</p>
+</section>
+<section id="04-a-match-you-can-read"><h2><span class="num">Section 04</span>A match you can read</h2>
+<p>Each fixture is a best-of-three contest between one chicken from each farm. The third heat always runs for standings. Chickens compete over food, agility and showmanship. Nobody gets hurt. The spectacle is short enough to watch repeatedly.</p>
+<h3 id="course-cards">Course cards</h3>
+<p>The cards use D for Dash, F for Forage and a star (★) for Flair. The repeated letter on specialist courses makes a specialist valuable. A whistle targets one numbered heat, even when two heats test the same skill.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Matches and streaks table"><table>
+<thead>
+<tr>
+<th>Course</th>
+<th>Heats</th>
+<th>Ground</th>
+<th>Three visual beats</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bean Stall Sprint</td>
+<td>D · F · D</td>
+<td>Dry</td>
+<td>Dodge a cart, find a bean, sprint through a paper bag</td>
+</tr>
+<tr>
+<td>Worm Derby</td>
+<td>F · D · F</td>
+<td>Mud</td>
+<td>Spot a rubber worm, cross a plank, sort a knot of decoys</td>
+</tr>
+<tr>
+<td>Puddle Parade</td>
+<td>★ · D · ★</td>
+<td>Mud</td>
+<td>Strike a pose, skirt a puddle, bow without splashing the judge</td>
+</tr>
+<tr>
+<td>Cider Cup</td>
+<td>D · ★ · D</td>
+<td>Dry</td>
+<td>Vault a crate, balance an apple, race a rolling barrel</td>
+</tr>
+<tr>
+<td>Seed Detectives</td>
+<td>F · ★ · F</td>
+<td>Dry</td>
+<td>Pick the marked seed, bluff the scarecrow, solve the final feeder</td>
+</tr>
+<tr>
+<td>Lantern Revue</td>
+<td>★ · F · ★</td>
+<td>Mud</td>
+<td>Raise a curtain, locate the spotlight switch, finish on a hay bale</td>
+</tr>
+<tr>
+<td>County Medley</td>
+<td>D · F · ★</td>
+<td>Neutral</td>
+<td>Sprint, find the gold kernel, pose for the annual photo</td>
+</tr>
+</tbody>
+</table></div>
+<p>Across the six unique regular courses, each skill appears exactly six times. Fair night tests every skill. A quirk depends on the terrain printed on the card. No surprise weather roll changes the published conditions.</p>
+<h3 id="preparation-and-pep">Preparation and Pep</h3>
+<p>Every bird has 0–4 Pep. An entrant <strong>coasts</strong> for two Pep or <strong>whistles</strong> for three. Whistling adds three to one heat’s skill. If that heat is lost, the bird spends one extra Pep from chasing the whistle into the crowd. Clamp at zero. A bird needs three Pep at reveal to whistle. At zero or one, a bird may still coast with a one-point skill penalty in every heat. This prevents a forced forfeit.</p>
+<p>A resting bird recovers two Pep, up to four. A bird doing a drill gets no Pep back. These are exclusive jobs. No matter how much money an owner has, it cannot field and drill the same bird on the same day.</p>
+<h3 id="probabilities-and-resolution">Probabilities and resolution</h3>
+<ol>
+<li>Calculate each heat’s effective skill as base + drill points + applicable quirk − tired penalty + whistle bonus. Only one whistle is allowed per side per fixture. On a repeat-skill course, concentrate the whistle on a leg where a boost has room below the 85% ceiling, or try to secure a strong heat to avoid the extra Pep loss.</li>
+<li>Give an active streak a small momentum bonus, one percentage point per win capped at three. Use the streak <strong>after</strong> the morning banking decision.</li>
+<li>Compute A’s chance in whole percentage points. B’s chance is its complement.</li>
+</ol>
+<pre><code class="language-text">pA = clamp(15, 50 + 5 × (effectiveA − effectiveB)
+               + min(streakA, 3) − min(streakB, 3), 85)
+A wins if its independent, seeded integer from 1 through 100 is at most pA.
+For heat probabilities a, b and c expressed as fractions,
+P(A wins the fixture) = ab + ac + bc − 2abc.
+</code></pre>
+<p>Resolve in stable fixture order with one shared roll per heat, oriented toward the fixture’s first seat. Scores cannot tie. The 15–85% bounds preserve upsets. Winning the first heat never retroactively changes the other chances.</p>
+<p><strong>Show uncertainty honestly.</strong> Before reveal, display each possible opposing chicken as a comparison. After reveal, use the minimum and maximum match chance across the opponent’s legal tactics for the selected move. A tired opponent with only Coast creates a single value. Once both moves lock, give the exact three percentages and match chance. The animation consumes recorded results and cannot reroll them. The scorecard shows rolls, bonuses, and energy spent.</p>
+<h3 id="worked-final">Worked final</h3>
+<p>Mabel enters County Medley with 6 Dash, 5 Forage, 4 Flair, four Pep and two wins. Plum has 4, 6, 5, four Pep and no streak. Both are fresh. Neither quirk applies on neutral ground. Mabel’s owner whistles on Flair. Plum’s owner whistles on Dash.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Matches and streaks table"><table>
+<thead>
+<tr>
+<th>Heat</th>
+<th style="text-align: right;">Effective skills</th>
+<th style="text-align: right;">Mabel’s chance</th>
+<th style="text-align: right;">Recorded roll</th>
+<th>Winner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dash</td>
+<td style="text-align: right;">6 vs 7</td>
+<td style="text-align: right;">47%</td>
+<td style="text-align: right;">34</td>
+<td>Mabel</td>
+</tr>
+<tr>
+<td>Forage</td>
+<td style="text-align: right;">5 vs 6</td>
+<td style="text-align: right;">47%</td>
+<td style="text-align: right;">73</td>
+<td>Plum</td>
+</tr>
+<tr>
+<td>Flair</td>
+<td style="text-align: right;">7 vs 5</td>
+<td style="text-align: right;">62%</td>
+<td style="text-align: right;">59</td>
+<td>Mabel</td>
+</tr>
+</tbody>
+</table></div>
+<p>Mabel’s exact pre-roll fixture chance was <strong>52.9784%</strong>. Before seeing Plum’s order, her owner could see <strong>52.98–60.59%</strong> rounded, depending on Plum’s move. Mabel wins 2–1 and ends on one Pep. Plum loses the whistled heat and ends at zero. Mabel’s purse rises from 18 to 32, automatically deposited after this final. These are example rolls, independent of the sample season in §02.</p>
+<div id="lab">
+<div class="kicker">Interactive example　 /　 County Medley</div><h4>Would you whistle for Mabel?</h4>
+<p>Change either order to compare the three heats. Both birds start with four Pep. Mabel has a two-win streak. Plum has none. This example lets you see both managers’ choices.</p>
+<div class="controls">
+<label>Mabel’s order<select id="ma"><option value="-1">Coast</option><option value="0">Dash</option><option value="1">Forage</option><option value="2" selected>Flair</option></select></label>
+<label>Plum’s order<select id="pl"><option value="-1">Coast</option><option value="0" selected>Dash</option><option value="1">Forage</option><option value="2">Flair</option></select></label>
+<button id="reset" type="button">Reset example</button></div>
+<div id="live" aria-live="polite" aria-atomic="true"><div id="heats" class="heats"></div><div class="resultline"><span>Mabel’s chance to win</span><strong id="percent"></strong></div><p id="forecast"></p><p id="energy"></p></div>
+<noscript>Enable JavaScript to vary tactics. The fixed worked example above shows the default calculations.</noscript></div><h3 id="streak-choices">Streak choices</h3>
+<div class="scroll" role="region" tabindex="0" aria-label="Matches and streaks table"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Consecutive appearances won</th>
+<th style="text-align: right;">Unclaimed coins</th>
+<th style="text-align: right;">Prestige on banking, before tier multiplier</th>
+<th>Next choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td>Start a run</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td>Carry one momentum point</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">1</td>
+<td>Bank or pursue a newspaper mention</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">2</td>
+<td>Bank or risk the first featured run</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">4</td>
+<td>Bank or chase the golden band</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">9</td>
+<td>Auto-bank and stamp a permanent gold mark</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Press</strong> by entering a streak holder. A loss wipes only that bird’s open purse and resets its streak. <strong>Protect</strong> by benching it until a better course. <strong>Bank</strong> at morning lock or before listing. Receive the single current row once, clear the streak and give up its momentum. The bird keeps its best run. At the end of fair fixtures bank every open streak, including benched birds, then clear one-win runs for zero. A five-win auto-bank cannot pay again.</p>
+<p>At two wins, the immediate coin comparison is 18 now versus 32 on the next success. A win chance of <strong>56.25%</strong> breaks even for that single further attempt. A player may still risk the 18 for a headline, extra prestige or a decisive fixture. Existing wallet funds never enter the wager.</p>
+</section>
+<section id="05-the-chickens"><h2><span class="num">Section 05</span>The chickens</h2>
+<p>Every chicken has an immutable band ID and a mutable display name. The band links its breeder, current owner, dated transfers, titles and parents. Two birds named Pickle remain distinguishable by their band numbers. Keep the bird’s original portrait markings and chipped band when its crest changes.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Chicken roster table"><table>
+<thead>
+<tr>
+<th>Starter</th>
+<th>Sex and age</th>
+<th>Dash / Forage / Flair</th>
+<th>Quirk</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mabel · B017</td>
+<td>Hen, age 2</td>
+<td>6 / 5 / 4</td>
+<td>Mudlark</td>
+<td>Early sprints and wet ground. A breeding candidate with a shorter remaining career.</td>
+</tr>
+<tr>
+<td>Barnaby · B018</td>
+<td>Rooster, age 1</td>
+<td>4 / 5 / 6</td>
+<td>Sunbather</td>
+<td>Show courses and dry ground. May enter matches immediately.</td>
+</tr>
+<tr>
+<td>Pip · sample purchase</td>
+<td>Hen, age 2</td>
+<td>4 / 7 / 4</td>
+<td>Rooter</td>
+<td>Fills the Forage gap. Her fee and availability depend on the actual catalogue.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Starter IDs above illustrate a save. Each owner begins with one age-2 hen, one age-1 rooster, no drills, four Pep and one free perch. Neither sex has a contest advantage. Other untrained birds have whole base stats from 2 to 8 totaling 15. A bird may gain three drill points across its <strong>whole career</strong>, at most two on any one skill. This limits a trained bird to 18 total, with a single-skill maximum of 10 before temporary effects.</p>
+<h3 id="six-launch-quirks">Six launch quirks</h3>
+<p>Quirks affect the named skill only on the stated ground. A bird has exactly one. Neutral ground always gives zero. Both sides can read the adjustment before lineup lock.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Chicken roster table"><table>
+<thead>
+<tr>
+<th>Quirk</th>
+<th>Skill</th>
+<th style="text-align: right;">Mud</th>
+<th style="text-align: right;">Dry</th>
+<th>Idle behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mudlark</td>
+<td>Dash</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">−1</td>
+<td>Stamps both feet in the water bowl</td>
+</tr>
+<tr>
+<td>Roadrunner</td>
+<td>Dash</td>
+<td style="text-align: right;">−1</td>
+<td style="text-align: right;">+1</td>
+<td>Races the shadow of the fence</td>
+</tr>
+<tr>
+<td>Rooter</td>
+<td>Forage</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">−1</td>
+<td>Presents the owner with an old button</td>
+</tr>
+<tr>
+<td>Crumb Counter</td>
+<td>Forage</td>
+<td style="text-align: right;">−1</td>
+<td style="text-align: right;">+1</td>
+<td>Lines up kernels before eating</td>
+</tr>
+<tr>
+<td>Splash Queen</td>
+<td>Flair</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">−1</td>
+<td>Practices bows in a puddle</td>
+</tr>
+<tr>
+<td>Sunbather</td>
+<td>Flair</td>
+<td style="text-align: right;">−1</td>
+<td style="text-align: right;">+1</td>
+<td>Finds the only shaft of light in the barn</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="care-training-and-retirement">Care, training and retirement</h3>
+<ul>
+<li><strong>Drill</strong> one non-entrant per farm per day, for 20 coins. Choose an uncapped skill and gain its point immediately at lineup lock. The preview explains the lost rest. No food timers or illness when the browser is closed.</li>
+<li><strong>Age</strong> is measured in seasons. Ages 1–5 can compete. Ages 1–4 may breed at fair night. A chicken can retire voluntarily after its age-3 or age-4 season, or must retire at the end of age 5. Age increases once in the rollover for survivors. Everyone begins the next season at four Pep.</li>
+<li><strong>Retire</strong> to the Hall of Fame. Keep the career card, family links, best finish, greatest upset and an illustrated final bow. Retiring frees a perch and earns no cash. A legendary bird may be pinned to the yard sign. There is no permanent competitive bonus.</li>
+<li><strong>Rehome</strong> an unwanted bird at a market for zero coins if at least two current chickens remain. Bank outstanding streaks first. Mark the history as rehomed and keep the lineage record. No offscreen death or buyback loop.</li>
+</ul>
+</section>
+<section id="06-breeding-and-inheritance"><h2><span class="num">Section 06</span>Breeding and inheritance</h2>
+<p>The player is designing the next roster. Breeding creates new combinations of strengths and visual markings. It cannot compound generations of drill points.</p>
+<p><strong>One egg per farm per fair night.</strong> Choose an owned non-loan hen and rooster aged 1–4 after the final market. Reject parent–child pairings or any shared parent. Check immediate parent IDs even if the parent is retired. Reserve one perch against the <strong>post-retirement</strong> roster. An approved pair costs 60 coins. Confirm pairing and retirement decisions together so a retiring age-4 bird can have one last offspring. If an egg would not fit, offer a voluntary retirement where legal or skip. An egg hatches as an age-1 entrant for the next opener.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Breeding table"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Fictional inheritance rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Body shape</td>
+<td>Select either parent’s untrained triple with equal probability. Choose uniformly among ordered transfers of one point from a stat above 2 to a <strong>different</strong> stat below 8. Move that point.</td>
+</tr>
+<tr>
+<td>Quirk</td>
+<td>45% hen’s quirk, 45% rooster’s quirk and 10% uniform draw from the six. A random draw may repeat a parent.</td>
+</tr>
+<tr>
+<td>Sex</td>
+<td>Equal chance, independent of skill and appearance. No reroll on refresh.</td>
+</tr>
+<tr>
+<td>Plumage</td>
+<td>Each parent gives one of two pigment tokens uniformly. Two mist tokens express lavender. Otherwise use one parent’s visible non-lavender base color, kept separately from the overlay.</td>
+</tr>
+<tr>
+<td>Pattern</td>
+<td>Independent pair of pattern tokens. At least one stripe gives barred feathers. Zero gives solid.</td>
+</tr>
+<tr>
+<td>Other features</td>
+<td>Inherit one parent’s comb shape and the other’s tail. A lavender barred chick gets a collector stamp. It has no strength bonus.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Example.</strong> The pair Mabel and Barnaby have no shared parent. Mabel supplies the 6/5/4 shape. The draw moves one point from Dash to Forage, producing 5/6/4. Both carry exactly one mist token. Mabel carries one stripe and Barnaby has none. Lavender is 25%, barred is 50%, and their combination is 12.5%. Barnaby’s training does not enter this calculation. The hatch card shows a chick pulling a tiny brass band out of its eggshell.</p>
+<p>The nest preview shows both family branches, all possible skill triples with combined probabilities, visible token odds, the 60-coin cost, next season’s occupied perches and any recovery birds needed. Founders have no parent IDs. Seed each starter with one mist token plus one plain token, the hen with one stripe and one solid token and the rooster with two solid tokens. Other newly generated hatchery birds draw each token independently with a 25% mist chance and 30% stripe chance.</p>
+<p><strong>Family recognition.</strong> When a homebred bird wins a tier final under another owner, grant the breeder a one-time <em>Raised Here</em> stamp for that band and link both cabinets to the same fixture. This has no coin or win-rate effect. If the player sells a champion, their reason to keep following it survives the sale.</p>
+</section>
+<section id="07-the-farm-economy"><h2><span class="num">Section 07</span>The farm economy</h2>
+<p>There is one spendable currency, <strong>coins</strong>, always a nonnegative whole number. Prestige, medals and titles are records. They cannot be spent, bought or transferred. Every ledger entry carries a fixture, bird, lot or season ID. A player can audit the path from opening to closing balance for any day in the current season.</p>
+<h3 id="prices-and-flow">Prices and flow</h3>
+<div class="scroll" role="region" tabindex="0" aria-label="Farm finances table"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th style="text-align: right;">Coins</th>
+<th>When and why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Opening wallet</td>
+<td style="text-align: right;">+320</td>
+<td>Once for every founding owner</td>
+</tr>
+<tr>
+<td>Fixture purse</td>
+<td style="text-align: right;">+30 for appearing, +24 more for winning</td>
+<td>All eight days, every tier. A two-bird team can cover its operating bill on a loss.</td>
+</tr>
+<tr>
+<td>Coop and feed</td>
+<td style="text-align: right;">−12 per farm, −9 per resident bird</td>
+<td>Each fixture, using the pre-market roster. Two birds cost 30, three cost 39, four cost 48 and five cost 57.</td>
+</tr>
+<tr>
+<td>Drill</td>
+<td style="text-align: right;">−20</td>
+<td>One optional non-entrant drill each matchday</td>
+</tr>
+<tr>
+<td>Banked streak</td>
+<td style="text-align: right;">+0 to +96</td>
+<td>One row of the table in §04</td>
+</tr>
+<tr>
+<td>Division finish</td>
+<td style="text-align: right;">+40 / 30 / 20 / 18 / 16 / 12 / 10 / 8</td>
+<td>Ranks 1–8 from the seven regular days. Deposit after the day-eight fixture.</td>
+</tr>
+<tr>
+<td>Extra perches</td>
+<td style="text-align: right;">−150 for the fourth, then −240 for the fifth</td>
+<td>Permanent. At most one expansion per market. No added cost while the new perch is empty.</td>
+</tr>
+<tr>
+<td>Egg</td>
+<td style="text-align: right;">−60</td>
+<td>Once at fair night</td>
+</tr>
+<tr>
+<td>Auction</td>
+<td style="text-align: right;">−5 to list, 10% of sale price withheld</td>
+<td>Buyer pays clearing price. Seller receives the remainder. Round fee upward.</td>
+</tr>
+<tr>
+<td>Yard cosmetics</td>
+<td style="text-align: right;">−35, −90 or −200</td>
+<td>Painted sign, windsock, trophy stand. One of each design per farm. No impact on ability.</td>
+</tr>
+<tr>
+<td>County dues</td>
+<td style="text-align: right;">−20% of cash above 500, rounded down</td>
+<td>Once after fair-night spending. Display the projected charge before confirmation.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Spendable cash</strong> equals wallet minus active bid holds minus two days of operating costs for the projected roster. Use the larger roster if a sale is uncertain. A drill, decoration, list fee, expansion, pairing or bid cannot take spendable cash below zero. Mandatory costs can draw down this reserve. Apply the fixture purse before feed. Count the active streak as potential value only. Release a bid hold by removing the reservation, never by crediting the wallet.</p>
+<h3 id="two-cash-examples">Two cash examples</h3>
+<p><strong>A cautious farm.</strong> Start with 320 and two birds. Go 4–4 including the fair, place fourth and bank one two-win streak. Receive 336 from fixtures, 18 for place and 18 for the streak. Pay 240 upkeep, 40 for two drills and 60 to breed. End on <strong>352</strong>, now feeding three birds. One legal win order is W–L–W–L–L–W–W–L with alternating birds and a bank after day three.</p>
+<p><strong>A buyer’s week.</strong> Start with 320, train once and win day one. The wallet is 324. Lose day two, cover the 30 bill and buy Pip for 95. The balance becomes 229. Win on days three, four and five with the larger roster and reach 274. Bank Mabel’s three wins for 32, list her for five and collect 126. The closing balance on day five is <strong>427</strong>. That includes a new specialist but gives up Mabel’s future starts.</p>
+<h3 id="solvency-and-roster-supply">Solvency and roster supply</h3>
+<p>Any shortfall on a compulsory feed bill is covered by a named county relief entry for exactly the shortfall. The balance ends at zero. It cannot be spent or counted as income on a leaderboard. Explain the cost of the extra bird and surface free rehoming at the next market. Two birds and a new fixture always give a way forward. No owner can borrow against a future sale.</p>
+<p>After ageing and hatching, if fewer than two birds remain, fill the gap with untrained <strong>cooperative loans</strong> at 5/5/5. Loan birds use the same energy, competition, age and feed rules. They cannot be sold, bred or counted as assets. When a permanent recruit arrives, return one loan immediately if at least two birds will remain. A loan can be replaced even at capacity. Treat a loan return as freeing a perch in the egg forecast. If a loan can be returned upon hatch, a full coop may reserve that perch for the chick. A streak on a departing loan banks under the ordinary rule. Choose returns by oldest loan first, then band ID. An owner without a usable pair can recruit by auction. Never generate a free saleable replacement.</p>
+<h3 id="competitive-goals">Competitive goals</h3>
+<ul>
+<li><strong>Division table</strong> measures this season’s results. <strong>Trophy cabinet</strong> records tier titles. A fair placement win outside first place earns a printed place ribbon.</li>
+<li><strong>Dynasty prestige</strong> grants the tier multiplier per fixture won, plus banked streak prestige times that multiplier, plus ten times the multiplier for winning a tier title. Credit the tier played, before movement. It unlocks crest styles at 25, 75 and 150 and gives no stat advantage.</li>
+<li><strong>Wealth</strong> equals cash plus the current reference values of owned non-loan birds plus half the coin cost of purchased perches. Exclude cosmetics, unclaimed purses and pending proceeds. Freeze rankings after settlement. A high sale price cannot increase the reference value.</li>
+<li><strong>The Golden Egg</strong> goes to the first Crown Final victory with a chicken bred by the same farm. The credits page shows its entire family and every farm it represented. Offer Continue or a new slot. Separately track first sale, first promotion, first upset against a three-win streak, five-win gold band and <em>Raised Here</em>.</li>
+<li>Break cosmetic table ties by shared rank. A sale transfers the competitor and future winnings. Prior trophies, coins and prestige stay with the owner who earned them.</li>
+</ul>
+</section>
+<section id="08-a-market-with-actual-buyers"><h2><span class="num">Section 08</span>A market with actual buyers</h2>
+<p>Three windows open after fixtures on <strong>days 2, 5 and 8</strong>. There is no countdown and no need for simultaneous real people. Separate selling from bidding so every participant sees the same catalogue.</p>
+<h3 id="reference-value-and-supply">Reference value and supply</h3>
+<pre><code class="language-text">V = 90 + 10 × (5 − age) + 15 × lifetime drill points
+    + 5 × min(best streak, 5) + 20 if lavender barred
+</code></pre>
+<p>Apply the final 20 only to the collector combination. Value is a reference, never a guaranteed cash-out. An owner can post one owned bird aged 1–4 per window, keeping at least two current entrants. Pep does not affect eligibility. Loans and birds purchased this season cannot be listed. Any open run on the listing banks <strong>even if unsold</strong>. Show that warning before collecting the five-coin fee. Preserve Pep, age, drills and visual identity on transfer.</p>
+<p>Reserve prices are multiples of five from 50% of V rounded up to 125% of V rounded down. If fewer than 12 owners list, the hatchery fills the catalogue to 12. Supply alternates sexes, uses ages 1–2 and basic undrilled shapes, and starts at 75% of V rounded up to five. Unsold hatchery lots leave circulation. Owners can ignore suggestions and browse the entire catalogue. Suggested lots are ranked by roster fit, price and breeding need.</p>
+<h3 id="settlement-contract">Settlement contract</h3>
+<ol>
+<li>Prepare a yard expansion, rehome or buy decor before listing. Mark changes final on confirmation. Freeze all listings from the resulting state. Day-eight age and eligibility warnings must describe the next season.</li>
+<li>Each owner submits <strong>one sealed maximum</strong> on one other lot or passes. A seller may also bid. Never assume its own sale will clear. Validate a free perch or replaceable loan, the full maximum in multiples of five, the reserve and the two-day buffer. Exclude own lots. Apply identical constraints to the 63 rivals.</li>
+<li>Record every intention before revealing a bid. Discard invalid bids with reasons. Break equal maximums with a seeded per-lot draw among the tied owners, independent of submission order. One valid bidder pays reserve. With two or more, pay the lower of the winner’s maximum and the second-highest valid maximum plus five.</li>
+<li>Settle all sales together. Charge buyers once. For an owner sale transfer the price minus the rounded-up 10% fee to the seller. The listing fee was already charged. For a hatchery sale remove the full price as a sink. Release holds, transfer bands and close the catalogue. A new owner can field the bird on the next matchday and can use an eligible fair purchase for breeding that night.</li>
+<li>Reveal the top three valid caps, winner, price, reason for each simulated bid and fees. Unsuccessful bidders owe zero. A pass leaves no hold. The newspaper may report a record price only from a settled sale.</li>
+</ol>
+<p><strong>Mabel’s bill of sale.</strong> Reserve 100. Nell offers 160, Moss offers 135 and Basil offers 120. Nell pays 140, so 20 of her hold is unused. The owner receives 126 after the 14-coin fee, or 121 net of listing. The combined wallets fall by exactly 19. Mabel keeps the mark of the farm that bred her. A duplicate settlement carrying this lot ID must be rejected.</p>
+</section>
+<section id="09-simulated-multiplayer"><h2><span class="num">Section 09</span>Simulated multiplayer</h2>
+<h3 id="the-promise-to-the-player">The promise to the player</h3>
+<p>Every farm on the board has a real wallet in this save, a roster, a schedule and a limited view of its neighbors. One human can pause the whole league. Rivals can beat one another, develop recognizable preferences, make bad trades and run out of money. The owner sheet always says <strong>Simulated owner</strong>, with a short SIM label in compact views. No typing indicators, invented human messages, fake online counts or false time pressure.</p>
+<p>A spectator can follow any other farm. Opening its result jumps to the underlying heat records. Clicking an auction winner reveals the actual new roster. A named rivalry matters because it changes future behavior within the same action rules.</p>
+<h3 id="owner-personalities">Owner personalities</h3>
+<p>Give the 63 rivals one primary style each. The numbers below are proposed starting values. Risk is 0–100. Bid factor is a percentage of reference value before individual needs. The last behavior resolves close choices. A profile is visible even to an owner who has never met this rival.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Simulated multiplayer table"><table>
+<thead>
+<tr>
+<th>Style and count</th>
+<th>Named example</th>
+<th style="text-align: right;">Risk</th>
+<th style="text-align: right;">Bid factor</th>
+<th>Observable preference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12 tacticians</td>
+<td>Moss / Turnip Athletic</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">95</td>
+<td>Save a course specialist for tomorrow and protect narrow table leads.</td>
+</tr>
+<tr>
+<td>11 streak chasers</td>
+<td>Kit / Red Comb Club</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">105</td>
+<td>Push streaks, enter headline fixtures and accept fatigue.</td>
+</tr>
+<tr>
+<td>10 breeders</td>
+<td>June / Bellweather</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">100</td>
+<td>Keep an eligible pair and spare perch through fair night.</td>
+</tr>
+<tr>
+<td>10 dealers</td>
+<td>Basil / Five Barrows</td>
+<td style="text-align: right;">55</td>
+<td style="text-align: right;">85</td>
+<td>List surplus trained birds and wait for discounts.</td>
+</tr>
+<tr>
+<td>10 collectors</td>
+<td>Nell Button / Velvet Spur</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">105</td>
+<td>Seek new markings and birds with a public history.</td>
+</tr>
+<tr>
+<td>10 thrifty owners</td>
+<td>Finch / Spare Change</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">80</td>
+<td>Prefer a two-bird rotation, bank early and conserve cash.</td>
+</tr>
+</tbody>
+</table></div>
+<p>At creation, assign one named example to each style and draw the remaining names without replacement. Each farm gets a small seeded variation of up to five risk points, a favorite skill and a preferred color. The style alters choices, never odds. Roster balance and price matter more than flavor.</p>
+<h3 id="planning-rules-for-the-first-implementation">Planning rules for the first implementation</h3>
+<p><strong>One engine.</strong> The player supplies commands. Rival planners supply the same command types through a read-only public projection and their own private plan. All commands pass the same validators. Keep rival plans inaccessible to other planners. Exclude uncommitted human choices, hidden caps, future random rolls and interface state from the projection.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Simulated multiplayer table"><table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Baseline policy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bank</td>
+<td>Compare a bird’s estimated next-start win probability with the current pot divided by the next pot. Add <code>(50 − risk) / 500</code> to the threshold. Add 0.06 if the wallet is below three days’ costs. Bank below threshold. A bird scheduled to sit can hold the run.</td>
+</tr>
+<tr>
+<td>Select</td>
+<td>Estimate match probability for every candidate using published course and current stats against all opposing birds coasting. Weight opponents equally. Predict tomorrow’s best fresh matchup the same way.</td>
+</tr>
+<tr>
+<td>Rank candidates</td>
+<td>Start with today’s estimated win percentage. Add 4 for an active streak if risk ≥65. Subtract 6 for using tomorrow’s unique best entrant if it leads the next option by ≥8 points and playing now would leave it with fewer than three Pep. Add 3 for the style’s favorite skill on a doubled course. Use seeded noise of −2 to +2 once per candidate.</td>
+</tr>
+<tr>
+<td>Drill</td>
+<td>On regular days only, train the best legal reserve toward an upcoming repeated skill if post-drill cash covers three days’ costs plus planned egg money. Attempt on days 1 and 4, and day 6 for tacticians. Limit all players to one drill per day.</td>
+</tr>
+<tr>
+<td>Whistle</td>
+<td>After both entrants lock, compare Coast and every legal heat against an equal mix of rival tactics. Subtract four percentage points from whistle options if tomorrow needs this bird, plus two if the whistled heat has a loss chance above 50%. Choose the highest result. An aggressive owner discounts these penalties by half.</td>
+</tr>
+<tr>
+<td>Sell</td>
+<td>If at least three birds remain before sale, consider the lowest projected contributor for the next two courses. List when cash is below three days’ feed or the bird trails both best fits by ≥8 percentage points. Dealers also list when a replacement would leave their best pair intact. Reserve 90% of V, rounded up to five.</td>
+</tr>
+<tr>
+<td>Buy</td>
+<td>Choose the best positive surplus over reserve from legal lots. Skip if the farm would lose its planned breeding budget. Raise the bid by a bounded amount for need or rivalry, never for knowledge of other bids.</td>
+</tr>
+<tr>
+<td>Fair night</td>
+<td>Prefer an eligible, unrelated pair that covers missing skills. Breeders favor a new pattern on a close call. Expand if needed and affordable at market preparation. Otherwise pass. Retire the oldest surplus age-4 bird if needed for an egg.</td>
+</tr>
+</tbody>
+</table></div>
+<p>To avoid circular choices, compare banking and entry using morning coasting estimates from the same snapshot. Recompute candidates once after planned banks. If the chosen bird changes, honor any announced banks. Use a keyed tie draw. A missing future course removes the future term. A last-place farm facing 0 coins still follows the ordinary rules.</p>
+<p><strong>Bid example and policy.</strong> Take V times bid factor. Add 20 for a missing breeding sex or 15 for a needed specialist, whichever is larger. Collectors add 15 for a new marking. Add 5 for a rivalry with the <strong>published seller</strong> if that bird previously beat the buyer. Add a seeded −5, 0 or +5 valuation variation. Round down to a multiple of five and cap at the available budget after reserves. Passing is always possible. Never change a cap after observing a human bid. Reason tags such as “Needs Forage” are generated from the actual contribution terms.</p>
+<h3 id="memory-grudges-and-the-paper">Memory, grudges and the paper</h3>
+<p>Store at most 12 notable memories per farm. A memory contains event ID, other owner, bird, day, cause and intensity. Maintain a directed rivalry score from 0 to 100 per opponent. Lose a fair final to someone and add 25. Have a streak of three or more broken and add 25. Finish runner-up on a sold lot and add 10 toward the winning bidder. At season rollover reduce each existing score by ten to a floor of zero, then add fair-day events. A score of 30 marks a rival. At 60, pin their next fixture as a grudge match and let the planner preserve its best counter for that course with an extra four-point tomorrow penalty. These scores never enter heat odds.</p>
+<p><strong>What a grudge changes.</strong> Nell finishes second in a sale you win (+10). You then break her three-win run (+25). Her score of 35 marks you as a rival. At rollover it falls to 25, then a fair final loss to you adds 25. At 50 she remembers the rivalry, but the stronger counter-planning rule is still ten points away. Opening the owner sheet shows those events.</p>
+<p><strong>The Daily Cluck</strong> is a local newspaper built from committed events. Rank title wins at 90, former-owner reunions at 80, a broken three-win run at 60, outbid events at 40 and ordinary scores at 10. Add 30 for player involvement and 15 for a pinned club. Pick one lead, up to three briefs and one market line. Suppress repeated event IDs and cap a single farm at two mentions. At least one brief should concern two simulated farms when eligible. Quiet days can run short.</p>
+<blockquote>
+<p><strong>MABEL REMEMBERS THE SHORTCUT</strong><br />
+Nell Button’s hen edged her former farm 2–1 at the fair. Pennyroyal sold her three days ago for 140 coins. See the bill of sale or watch the last heat.</p>
+</blockquote>
+<p>Publish this template only if the current owner, former owner, match result, time interval and amount match the ledger. This illustrates an alternate result from the worked heat example. Reversing the score needs a different headline. All owner names come from text fields, and a simulation badge sits beside the relevant crest.</p>
+<h3 id="away-time-and-light-social-play">Away time and light social play</h3>
+<ul>
+<li><strong>Return after four hours.</strong> Show up to three unread items from the saved paper, a current scouting tip and an optional cosmetic vignette. Pick from a bounded 0–24 hour bucket. If the clock moves backward, use zero. If nothing happened, recap the last matchup. No invented trades, missed fixtures, training, hunger, income or rating losses. At most one recap per return.</li>
+<li><strong>Daily Cup, after the core release.</strong> A UTC date and ruleset version define a shared, isolated three-fixture challenge with the same rental birds, opponents and courses. Start on four Pep and use ordinary recovery. Score wins, then heat wins, then total remaining Pep. Allow retries, mark personal bests locally and freeze the date at entry. No career rewards.</li>
+<li><strong>Share a result.</strong> Copy a short plain-text card with date, ruleset, record and the sequence of selected birds and tactics. A compatible client can replay that sequence from the same fixed seed. Mark it as a shared result. Treat supplied codes as untrusted, cap them at 512 characters, accept only known action tokens and recompute outcomes. Reject incompatible versions explicitly. No global leaderboard or claim of verified competition.</li>
+</ul>
+</section>
+<section id="10-screens-and-interaction"><h2><span class="num">Section 10</span>Screens and interaction</h2>
+<p>The yard is the home screen. Show the next useful decision beside a chicken. The first session should work without opening settings, the rulebook or a leaderboard.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Screens and controls table"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Always visible</th>
+<th>Primary interaction</th>
+<th>Useful empty state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Yard</td>
+<td>Season, day, tier, wallet, next bill, next opponent, roster perches</td>
+<td>Compare birds, bank, drill, lock lineup</td>
+<td>A cooperative bird explains how it can be replaced.</td>
+</tr>
+<tr>
+<td>Match</td>
+<td>Three heat icons, ground, both birds, Pep, current purse</td>
+<td>Choose Coast or a whistle, confirm and watch</td>
+<td>Before reveal, show the relevant scouting card. Afterward, the latest replay.</td>
+</tr>
+<tr>
+<td>League</td>
+<td>Standings, promotion line, upcoming rivals, daily paper</td>
+<td>Pin an owner, inspect a fixture, switch division</td>
+<td>Day one shows the draw and the opening preview.</td>
+</tr>
+<tr>
+<td>Market</td>
+<td>Next window, spendable cash, free perches, listing status</td>
+<td>Prepare, list, bid, inspect receipt</td>
+<td>Closed windows show recent sales, next date and a watch list.</td>
+</tr>
+<tr>
+<td>Nest</td>
+<td>Parents, relationship check, egg cost, free perch forecast</td>
+<td>Preview, confirm at fair night, review the family</td>
+<td>Explain which parent, perch or funding is missing.</td>
+</tr>
+<tr>
+<td>Clubhouse</td>
+<td>Crest, honors, Hall, financial history, save status</td>
+<td>Rename, export, import, adjust preferences</td>
+<td>A blank plaque names the closest achievable milestone.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="matchday-wireframe">Matchday wireframe</h3>
+<pre><code class="language-text">PENNYROYAL FARM                 Season 2   Day 8 / 8         284 coins
+County Medley                   Tier final                   Neutral
+───────────────────────────────────────────────────────────────────
+YOUR HEN                         vs        VELVET SPUR  [SIM]
+Mabel   B017   Pep 4/4                     Plum   B122   Pep 4/4
+2 wins    18 on the line                   No run
+
+               ① Dash           ② Forage         ③ Flair
+Mabel             6                 5               4 + 3
+Plum              4                 6               5
+               [Whistle]       [Whistle]        [Selected]
+
+[ Coast ]       Win forecast 52.98–60.59%         [Confirm Flair]
+A missed whistle uses one more Pep. Your other birds are resting.
+</code></pre>
+<p>Before lock, show the change from the current wallet to the lowest possible closing amount. Reveal the difference between the guaranteed fixture purse and the unbanked streak purse. On the final screen, the headline reads <strong>“Mabel won 2–1. Your 32-coin run is safe.”</strong> Expand Why to replay each calculation. Use a single Continue button to advance to the next relevant phase.</p>
+<h3 id="layout-and-accessibility">Layout and accessibility</h3>
+<ul>
+<li><strong>Phone, 320–479 CSS pixels.</strong> Keep the wallet, day and next action visible. Stack paired birds into compact comparison rows. Use a bottom bar for Yard, Match, League, Market and More. Nest and Clubhouse are in More with contextual links from the yard. Cards expand inline. A table can scroll horizontally within its region, with the team column pinned.</li>
+<li><strong>Tablet, 480–1023.</strong> Two-column roster when space permits. Keep comparison numbers aligned. Collapse the newspaper to its lead story.</li>
+<li><strong>Desktop, 1024 and wider.</strong> Six destinations on a rail, one working area and a narrow column for the next fixture or paper. Limit content width to 1440. Center the arena in its own container. No essential content relies on hovering.</li>
+<li><strong>Controls.</strong> Use semantic buttons and headings, visible focus, labeled group selections, comfortable 44-pixel touch targets and keyboard equivalents. Never bind Advance to a global key while editing names or bids. Pressing Escape cancels a draft. Restore focus to the opener. Lock a confirm button during writes.</li>
+<li><strong>Readability.</strong> Target 4.5 to 1 text contrast, 200% text zoom and no color-only rankings. A star, label and number distinguish promotion positions. Announce one concise live result, with optional detailed logs. Give every portrait a text identity. Respect reduced motion. No action requires reaction speed or audio.</li>
+</ul>
+<h3 id="states-that-need-specific-copy">States that need specific copy</h3>
+<div class="scroll" role="region" tabindex="0" aria-label="Screens and controls table"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Example message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Held bid</td>
+<td>“160 reserved. You can spend 72 more. Unused coins return when this sale closes.”</td>
+</tr>
+<tr>
+<td>Full coop</td>
+<td>“Three perches, three residents. Expand before the next auction or replace a loan bird.”</td>
+</tr>
+<tr>
+<td>Losing a streak</td>
+<td>“Mabel dropped an 18-coin run. She’s home with one Pep. Your banked awards are safe.”</td>
+</tr>
+<tr>
+<td>Old browser tab</td>
+<td>“Another tab advanced this league. Reload the newer save before choosing a lineup.”</td>
+</tr>
+<tr>
+<td>No persistent storage</td>
+<td>“This session can’t save here. Export your farm before closing the tab.”</td>
+</tr>
+<tr>
+<td>Return</td>
+<td>“You left before the fair. Nell is still waiting at the starting line.”</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="11-art-direction-motion-and-sound"><h2><span class="num">Section 11</span>Art direction, motion and sound</h2>
+<p><strong>The county fair has its own sports desk.</strong> Printed schedules, brass ankle bands, scuffed timber and prize rosettes frame a bright side-view arena. Use broad silhouettes, dark shapes and a restrained texture layer. The bird is the largest moving subject. The owner crest tells the audience which farm is competing, even after a sale.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Art and sound table"><table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Direction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Palette</td>
+<td>Newsprint #F7F1E2, feed-sack navy #183346, barn red #AA392A, pasture #386548, ribbon gold #EDB84A. Use gold as fill with dark text.</td>
+</tr>
+<tr>
+<td>Typography</td>
+<td>Bold sports-page serif headlines, readable system sans for instructions and tabular numerals for bids, ratings and scores. Supply local fallbacks.</td>
+</tr>
+<tr>
+<td>Portrait construction</td>
+<td>Separate feet, body, tail, markings, comb, face, brass band and removable team scarf. Save parts by ID. A new owner changes the scarf. The plumage, gait and band remain recognizable.</td>
+</tr>
+<tr>
+<td>Contest sets</td>
+<td>One reusable dirt track with foreground props, one audience strip, course-specific interactables and four tiers of dressing. Day eight switches to hanging lanterns.</td>
+</tr>
+<tr>
+<td>Comedy</td>
+<td>A missed cue sends the bird after the wrong judge. For a narrow win the camera finds a single feather over the line. After losing, both birds peck at the scoreboard.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="timing-and-feedback">Timing and feedback</h3>
+<p>A typical replay runs 9–12 seconds. Give the matchup one second, each heat roughly two seconds, a short reaction between heats and two seconds for the final stamp. Prepare the state before the first frame. Movement uses planted feet, a forward body lean on acceleration, short airborne arcs over props and a settling tail on landing. Hits and falls have no injury imagery. Define a close heat for presentation as a roll within two percentage points of the threshold. The camera never conceals the cue, score or finish line.</p>
+<p>Give the owner 1×, 2×, instant results and replay. Under reduced motion replace pans, bouncing and confetti with three illustrated stills and clear stamps. Muting silences every cue. Short original footsteps, seed rattles, a gavel, a crowd gasp and three cluck families carry the mix. Start sound only on user interaction. Let owners separately lower crowd, chickens and interface cues. The first release needs no music to communicate state.</p>
+<p><strong>Content budget for v1.</strong> Seven course cards, three shared heat behaviors, six quirks, six owner styles, four tier backdrops, eight interchangeable farm crests with palette swaps, four base plumages, two pattern states, a lavender overlay, three combs, three tails and six poses. Prepare at least 64 unique farm and owner name pairs, 160 bird names, 24 fact-checked headline templates and 12 replay gags. Avoid repeated gags over the last three fixtures. User-edited names render as text.</p>
+</section>
+<section id="12-static-browser-architecture"><h2><span class="num">Section 12</span>Static browser architecture</h2>
+<h3 id="hosting-boundary">Hosting boundary</h3>
+<p><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages</a> publishes static HTML, CSS and JavaScript. A project site normally sits under an owner and repository path. The proposed client ships a single entry page, relative asset URLs and hash navigation such as <code>#/market</code>. Browser code owns the league. No database server, Discord token, cloud AI, remote profile, matchmaking request or live payment is required.</p>
+<p>Use a small TypeScript client with a pure rules module, a semantic DOM interface and SVG or canvas for the arena. Package the game as static assets. The development build may use Node. Playing must require only a browser. The <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits">Pages limits</a> are a reason to keep art local, lightweight and free of transaction services. The current deliverable is a design and rules study. Publication is a separate release action.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Static architecture table"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Owns</th>
+<th>Must never do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rules</td>
+<td>Authorization of legal moves, scoring, payouts, age, rollovers</td>
+<td>Read wall-clock time, UI state or unseeded randomness</td>
+</tr>
+<tr>
+<td>Planner</td>
+<td>Public observations, private goals, simulated decisions</td>
+<td>Access another owner’s sealed intention or future outcome</td>
+</tr>
+<tr>
+<td>Season engine</td>
+<td>Phase transitions, draws, batch settlement, event IDs</td>
+<td>Pay from a replay or let render order affect a result</td>
+</tr>
+<tr>
+<td>Presentation</td>
+<td>Screens, photographs, particle cues, accessible summaries</td>
+<td>Mutate a wallet or roster directly</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>Atomic writes, backups, import validation and migration</td>
+<td>Replace a valid save with unvalidated input</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>All course definitions, names, visual parts and ruleset data</td>
+<td>Inject executable content from a save or shared code</td>
+</tr>
+</tbody>
+</table></div>
+<p>Keep the pure core independent of the UI. Start on the main thread with measured timings. Move CPU-heavy opponent or history work to a <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers">dedicated Web Worker</a> if the turn budget is exceeded. The fallback processes the identical commands and emits the same result. No continuous simulation loop is needed.</p>
+<h3 id="data-contract">Data contract</h3>
+<div class="scroll" role="region" tabindex="0" aria-label="Static architecture table"><table>
+<thead>
+<tr>
+<th>Record</th>
+<th>Minimum fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Save envelope</td>
+<td>format, schemaVersion, rulesVersion, contentVersion, worldSeed, slotId, revision, savedAtUTC, currentPhase, season, day</td>
+</tr>
+<tr>
+<td>Owner</td>
+<td>permanent id, human or SIM controller, name, crest, tier, division, coins, holds, prestige, slots, rosterIds, style, favorite, memories, directed rivalry scores</td>
+</tr>
+<tr>
+<td>Bird</td>
+<td>bandId, displayName, sex, birth season, age, original breederId, ownerId, parentIds, base triple, drill triple, quirk, Pep, pigments, pattern, comb, tail, status, transfer season, run, best run, career counts</td>
+</tr>
+<tr>
+<td>Fixture</td>
+<td>id, course, seats, declared birds, tactics, frozen skill breakdowns, three chances and rolls, winner, ledger references</td>
+</tr>
+<tr>
+<td>Lot</td>
+<td>id, window, seller or hatchery, band, reserve, frozen eligible bids, tie draw, settlement status, price and fees</td>
+</tr>
+<tr>
+<td>Event</td>
+<td>unique id, logical day, phase, kind, owner and band references, immutable payload, public visibility, source record</td>
+</tr>
+<tr>
+<td>Ledger row</td>
+<td>id, owner, signed integer delta, category, reference, resulting balance. Holds are tracked separately.</td>
+</tr>
+<tr>
+<td>Archive</td>
+<td>compact seasonal tables, former champions, family nodes, historical sale prices, career stamps, pinned stories and snapshot labels</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use a separate namespace per project and save slot. Store one record per chicken plus compact parent and transfer links. The owner references the chicken ID. Enforce that active ownership and roster membership agree. Use immutable display snapshots for news at the time of an event, with a link to the current name. Never reuse band IDs.</p>
+<h3 id="repeatable-simulation">Repeatable simulation</h3>
+<p>Use a pinned integer pseudorandom generator for game events, for example Mulberry32 with unsigned 32-bit operations and a versioned deterministic seed mixer. Derive each draw from a stable tuple of world seed, rules version, season, day, domain, entity ID and draw index. Distinguish schedule, generation, planning, heat, tie, hatch and cosmetic draws. Sort numeric IDs before iterating. Specify unbiased integer mapping and fixture orientation in test vectors. No UI action, screen animation or name change consumes a competition draw. Record completed rolls in the fixture.</p>
+<pre><code class="language-text">commit(slot, expectedRevision, phaseCommand)
+  read current committed state and validate phase, seat and revision
+  build every owner’s allowed observations from the same snapshot
+  generate simulated commands without the human’s pending command
+  validate each intention and reserve required funds or capacity
+  compute next state and ordered events on a copy
+  assert balance, roster, league and one-time settlement invariants
+  in one read-write transaction, read the slot revision again
+    reject a stale revision
+    rotate a backup, store the next state and event references
+    advance revision exactly once and close the old phase
+  wait for successful transaction completion
+  render the saved result or resume the next choice
+</code></pre>
+<p>The application can generate the next state outside the database transaction. Only the last revision check and writes belong inside it. Persist a locked lineup and sealed market separately from later decisions. Each payout has a unique ID such as <code>S03-D05-F012-owner17-purse</code>. A duplicate command matching an already settled record returns its receipt or a stale-state warning. It cannot mint another purse.</p>
+</section>
+<section id="13-saves-privacy-and-deployment"><h2><span class="num">Section 13</span>Saves, privacy and deployment</h2>
+<h3 id="survive-a-closed-tab">Survive a closed tab</h3>
+<p>Use <a href="https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API">IndexedDB</a> for transactional local saves. Offer three career slots with two rolling snapshots each. Save on phase commits, before showing results. Keep optional UI preferences separate. Show a saved check and revision only when storage confirms the transaction.</p>
+<ul>
+<li><strong>Interrupted write.</strong> Before commit, the old phase is still playable. After commit, reload shows the exact saved reveal or receipt with a Skip button. Never depend on a tab-close handler. If a write fails, pause the new choice, keep the previous good state and offer retry or export.</li>
+<li><strong>Two tabs.</strong> Use a per-slot <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API">Web Lock</a> where available. Secondary tabs default to read-only. The atomic revision check also protects browsers without the lock. On conflict, refresh the newer state and discard the stale draft with a visible explanation.</li>
+<li><strong>Export.</strong> Download a versioned JSON file containing the current save, including its phase and commitments. Offer an optional reminder after a trophy or every fifth season. The export is a user-owned backup. No online account recovers a cleared browser.</li>
+<li><strong>Import.</strong> Initial input limit 8 MiB. Decode plain JSON only. Validate version, safe integer ranges, field lengths, array limits, ID uniqueness, parent order, roster links, ledger totals, phase legality and bid coverage. Reject future formats. Migrate an older file on a copy, retain a backup and present a preview before choosing an empty slot or confirming replacement. Never execute markup, external URLs or code from a save.</li>
+<li><strong>Storage pressure.</strong> Browser data is <a href="https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria">origin-scoped and normally best-effort</a>. Ask for persistence where available without blocking play. If denied or storage is unavailable, clearly label session-only play and enable download. A repository path alone does not isolate same-origin projects.</li>
+<li><strong>Bounded history.</strong> Keep full ordinary fixtures for the last two seasons and up to 20 pinned replays. Keep compact championship rows, owner totals, retired career summaries and lineage links. Retain the human’s starred stories. Prune unreferenced low-interest NPC detail first. Preserve the identities behind active parents, titles, player-owned alumni and pins. Benchmark before choosing compression. If a save approaches the import cap, warn and offer archival export before it would become unrestorable.</li>
+</ul>
+<p>One league belongs to the current browser profile. A player can move it by exporting and importing. Two copies then diverge. All simulation labels and personal-record disclosures remain visible in imported worlds. Names need no email address and never leave the device unless the player exports or shares them. Ship without trackers. Use local diagnostics and consented playtest exports for tuning.</p>
+<h3 id="release-checklist">Release checklist</h3>
+<ol>
+<li>Build into a clean static output directory containing <code>index.html</code>, versioned local assets, game data and scripts. Keep saves, development reports and private configuration outside the build. Use relative imports and URLs that work under <code>/&lt;repository&gt;/</code>.</li>
+<li>Preview from a nested HTTP path. Check a hard refresh on every hash route, mobile orientation, browser back, asset case sensitivity and a second launch with an old save. No root-level server rewrite or server secret should be needed.</li>
+<li>Publish the static output through a configured Pages source or Actions workflow only when deployment is requested. Smoke-test the actual project URL on a fresh profile and an upgrading profile. Keep the prior build artifact for rollback and never downgrade a newer save in place.</li>
+<li>After first load the open client should resolve all career actions without network calls. Optional offline <strong>relaunch</strong> is a separate feature requiring versioned cache management. If added, scope a <a href="https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers">service worker</a> to this project and activate updates only at a safe save boundary. Losing connectivity must not advance a phase.</li>
+</ol>
+<h3 id="proposed-performance-limits">Proposed performance limits</h3>
+<div class="scroll" role="region" tabindex="0" aria-label="Saves and deployment table"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Target on a midrange phone</th>
+<th>Measure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First playable yard</td>
+<td>Under 3 seconds on a controlled 10 Mbps link</td>
+<td>Cold launch through the starter selection</td>
+</tr>
+<tr>
+<td>Startup bundle</td>
+<td>Under 2 MiB transferred before first input</td>
+<td>Count entry page, code, visible art and data</td>
+</tr>
+<tr>
+<td>County resolution</td>
+<td>Under 100 ms at the 95th percentile, excluding storage and playback</td>
+<td>1,000 turns with 64 owners and full rosters</td>
+</tr>
+<tr>
+<td>Commit</td>
+<td>Under 250 ms at the 95th percentile</td>
+<td>Include revision check, backup and IndexedDB completion</td>
+</tr>
+<tr>
+<td>Save growth</td>
+<td>Under 4 MiB current export after 100 seasons</td>
+<td>Include pins, archive and active lots. Also test 250 seasons.</td>
+</tr>
+<tr>
+<td>Animation</td>
+<td>Target 60 frames per second, usable at 30</td>
+<td>Profile the densest fair scene. Reduce particles before movement quality.</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are engineering targets. The calculations in this document do not measure browser performance of a finished game.</p>
+</section>
+<section id="14-what-to-build-and-when-to-stop"><h2><span class="num">Section 14</span>What to build and when to stop</h2>
+<p>The full design is a direction for v1. Build the smallest version that can prove the emotional premise first. No art pipeline or league size can rescue an uninteresting sale.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Build plan table"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Deliverable</th>
+<th>Exit test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A · Paper trial</td>
+<td>Two starter cards, one course card, one rival, a streak marker and a bill of sale. Play a return fixture with the buyer.</td>
+<td>A player can explain what they sacrificed in the sale and remembers the bird at the rematch.</td>
+</tr>
+<tr>
+<td>B · Headless season</td>
+<td>Pure engine for 64 owners, heat chances, standings, stamina, auto-bank, player and rival commands, ledger, fixture archive, save round trip.</td>
+<td>Same seed and legal inputs reproduce the same records. No invalid roster, duplicate award or missing fixture across 100 automated seasons.</td>
+</tr>
+<tr>
+<td>C · Playable slice</td>
+<td>One eight-team division, seven turns, three courses, two named starters, three rival styles, one day-two auction and one rematch scenario. Include local save, instant results and a compact paper.</td>
+<td>Eight of twelve new testers finish the season unaided. At least half can name their buyer or a rival and describe one event involving them.</td>
+</tr>
+<tr>
+<td>D · Full league</td>
+<td>Switch on all eight divisions, cross-division fair, promotion, six styles, all markets, breeding, retirement, cabinet and recovery rules.</td>
+<td>Ten-season campaigns complete without a manual repair. A homebred bird can win Crown, retire and remain traceable to both parents.</td>
+</tr>
+<tr>
+<td>E · Release candidate</td>
+<td>Final art and audio, import/export, keyboard and phone flows, bounded history, migration fixtures, performance checks and Pages preview.</td>
+<td>Pass the cross-browser, persistence and balancing gates. Fresh and existing profiles can start and resume under a project subpath.</td>
+</tr>
+<tr>
+<td>Later</td>
+<td>Daily Cup, replay codes, alternate starts, new events, expanded family art and optional offline relaunch.</td>
+<td>Add only after testing the core career. No scope depends on a multiplayer service.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Intentional slice exception.</strong> Stage C uses a small curated schedule to make a same-season reunion likely. Pick an explicit test scenario with an interested buyer still on the schedule and let the sale fail if bids miss reserve. Reuse the same rule functions as the full league. The production world never adjusts buyers, odds or fixtures to force a story.</p>
+<h3 id="product-decisions-to-validate">Product decisions to validate</h3>
+<div class="scroll" role="region" tabindex="0" aria-label="Build plan table"><table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Test</th>
+<th>What to change first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A single star plays every day</td>
+<td>Compare star-only, rotation, thrift and specialist policies on matched seed sets. Flag a policy that beats every alternative by more than five win-rate points across three independent batches.</td>
+<td>Adjust Pep recovery or course distribution before increasing random variance.</td>
+</tr>
+<tr>
+<td>Whistling feels automatic</td>
+<td>Count Coast on turns where both orders are legal and ask why the player chose it. If fewer than 15% coast, the rest tradeoff may be invisible.</td>
+<td>Show tomorrow’s projected Pep and relevant matchup next to the whistle.</td>
+</tr>
+<tr>
+<td>Everyone banks immediately</td>
+<td>Measure bank and continuation separately for two-win decisions with a start available. If one exceeds 85% in a substantial sample, compare owner objectives.</td>
+<td>Test the third purse and headline value independently.</td>
+</tr>
+<tr>
+<td>Owner behavior seems fake</td>
+<td>Hide the names on two profiles and ask players which is a collector or a dealer, then have them inspect a specific purchase.</td>
+<td>Improve motive labels and memory links. Avoid additional decorative chatter.</td>
+</tr>
+<tr>
+<td>Markets seize up</td>
+<td>Track owner listings, funded bidders, price versus V, transfer frequency and age of unsold birds. Separate hatchery stock.</td>
+<td>Adjust starter supply, listing friction and cash reserve one at a time.</td>
+</tr>
+<tr>
+<td>A losing farm feels trapped</td>
+<td>Start with zero coins and two loan birds. Test a season with only losses, then one with ordinary results.</td>
+<td>Keep fixtures free to enter and show a low-cost rebuild plan.</td>
+</tr>
+<tr>
+<td>Too many transitions</td>
+<td>Compare time in menus with time spent choosing. Flag a player needing over five minutes for a normal day after onboarding.</td>
+<td>Merge summaries and offer Skip to next decision with an exact preview.</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="15-evidence-and-verification"><h2><span class="num">Section 15</span>Evidence and verification</h2>
+<h3 id="what-has-already-been-checked">What has already been checked</h3>
+<p><a href="./design/league-checks.mjs">Run the accompanying model checks</a> with <code>node design/league-checks.mjs</code> from the project root. The script uses Node’s built-in assertion library. It exercises isolated equations and examples and does not implement the full game.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Model checks table"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Observed result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Calendar and moves</td>
+<td>224 distinct divisional pairings, 32 fair pairings, every owner once per day. A sample promotion and relegation preserves eight groups of eight.</td>
+</tr>
+<tr>
+<td>Worked match</td>
+<td>Exactly 529,784 of the 1,000,000 equally likely roll triples give Mabel two or three heats. The independent count agrees with the formula.</td>
+</tr>
+<tr>
+<td>Bid settlement</td>
+<td>2,601 pairs of maximum bids checked at a reserve of 90, plus solo, tied, below-reserve and worked-sale cases. Payment, fee and returned hold balance.</td>
+</tr>
+<tr>
+<td>Offspring shapes</td>
+<td>All 37 legal base triples and 180 legal ordered one-point moves preserve a total of 15 and the individual bounds.</td>
+</tr>
+<tr>
+<td>Streak economics</td>
+<td>Enumerated all 256 win/loss sequences for two strictly alternating starters in an eight-fixture season under independent 50% outcomes. Results follow.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="what-a-streak-is-worth">What a streak is worth</h3>
+<p>This controlled comparison uses a three-bird roster with two birds alternating and the third resting. Across the model, each appearance is a fair coin toss. This deliberately holds matchup skill, fatigue and momentum constant to isolate the purse design. Use an illustrative average placement reward of 19.25 across the eight ranks. Include feed, fixture income and fair auto-banking. Exclude training, purchases, breeding, relief and dues.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Model checks table"><table>
+<thead>
+<tr>
+<th>Bank on reaching</th>
+<th style="text-align: right;">Mean streak income</th>
+<th style="text-align: right;">Mean change in coins</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two wins</td>
+<td style="text-align: right;">20.25</td>
+<td style="text-align: right;">+63.50</td>
+</tr>
+<tr>
+<td>Three wins</td>
+<td style="text-align: right;">16.50</td>
+<td style="text-align: right;">+59.75</td>
+</tr>
+<tr>
+<td>Four wins</td>
+<td style="text-align: right;">15.50</td>
+<td style="text-align: right;">+58.75</td>
+</tr>
+<tr>
+<td>Five wins</td>
+<td style="text-align: right;">15.50</td>
+<td style="text-align: right;">+58.75</td>
+</tr>
+</tbody>
+</table></div>
+<p>Four and five match because neither alternating bird can appear more than four times and the fair banks surviving runs. A five-run badge requires breaking a strict alternating rotation. The three-bird club banking at two can pay for an egg with little room for drills. A fourth resident adds 72 in operating cost over the eight days, turning that illustrative +63.50 into <strong>−8.50</strong> before optional spending. A larger stable needs a reason to exist. This is the most important economy question for the next simulation.</p>
+<h3 id="acceptance-suite-for-the-actual-game">Acceptance suite for the actual game</h3>
+<ol>
+<li><strong>Reproducibility.</strong> Store canonical action logs for 20 seasons on fixed seeds. Compare gameplay records across Chromium, Firefox and WebKit. Ignore timestamps and cosmetic preferences. Changing replay speed, browsing records and renaming a bird cannot change match draws.</li>
+<li><strong>Equal rules.</strong> Run the same bot policy through a human command path and a simulated seat from the same snapshot. Check legal moves, prices and outcomes. Change only the human maximum bid, then verify all rival maximums stay identical. Change a human whistle and verify the opponent’s commitment stays fixed.</li>
+<li><strong>Calendar.</strong> Test three-way standings ties, the top and bottom boundaries and the first season after simultaneous movements. Check exactly one fixture per owner each day and one new tier champion each fair.</li>
+<li><strong>Assets.</strong> Every active band has one owner. Every wallet change reconciles to the ledger. Owner trades destroy only fees. A failed sale leaves the bird with its owner. A capped roster cannot buy on the assumption of a later sale. Loan replacements and a retired parent’s last egg cannot overfill a coop.</li>
+<li><strong>Persistence.</strong> Terminate the tab before and after lineup, auction and fair commits. Restore the exact phase without re-awarding a purse. Race two tabs. Test a malformed import, a newer schema, a full disk, denied storage and a failed migration. Never overwrite a good slot on failure.</li>
+<li><strong>Away time.</strong> Advance the device clock by thirty days, move it backward and hide the tab mid-match. Time alone must cause no change in money, Pep, standings, age, auction outcome or gameplay draws. Only the recap and independent Daily Cup date may differ.</li>
+<li><strong>Long-run balance.</strong> Simulate at least 100 seeded counties for 100 seasons. Report median and upper-decile money, relief frequency, paying market participants, career lengths, title concentration, favorite strategy, total coin creation minus removal and compressed history size. Investigate if more than 5% of farms need relief in a mature season, fewer than 30% of owner listings clear or over half of owners remain on two loan birds for three consecutive seasons.</li>
+<li><strong>Usability.</strong> Test touch, keyboard, reduced motion, muted playback and 200% text. Confirm a new player can find the risk, next feed bill, SIM disclosure and export action. Check narrow phones, desktop and high-resolution screens.</li>
+</ol>
+<p>The thresholds are design hypotheses. No claim of retention, market equilibrium or real-player preference follows from the arithmetic.</p>
+</section>
+<section id="16-direction-for-the-first-playtest"><h2><span class="num">Section 16</span>Direction for the first playtest</h2>
+<p>Put Mabel’s card on the table with an unclaimed 18 coins and a rival’s published wish list. The farm has three birds and enough cash to cover the operating reserve. Show how a good sale could pay for a fourth perch at the next window. The interested rival is still on the fixture list. Keep their bid hidden. Then wait.</p>
+<p>The most useful question after the return match is <strong>“Who did you want to win?”</strong> If the player is torn between beating Nell and seeing their old hen succeed, the league has earned its next season.</p>
+<h3 id="research-and-design-method">Research and design method</h3>
+<p>Seven specialist sessions ran through Antigravity CLI 1.6.4 with <code>gemini-4-neon-xhigh</code> and <code>--effort xhigh</code>. The roles covered competition, simulated rivals, economy, chicken development, player experience, persistence and critical review. Their proposals were reconciled into the single ruleset above. The document uses a four-tier structure, a user-advanced calendar, local-only state and fictional coins as design choices. Public hosting and browser claims link to the relevant documentation. Prices, characters, event formats and test targets are original proposed content.</p>
+<p>The handoff includes the Markdown source, a browser reading edition and the executable arithmetic checks. It does not include a running league, live multiplayer, a published site or player test results.</p>
+</section></article></div><footer><a href="#top">Back to top ↑</a>Chicken Tycoon League　 /　 Design v0.1　 /　 <a style="float:none" href="./CHICKEN_TYCOON_LEAGUE.md">Markdown source</a></footer></div>
+<script>
+const byId=id=>document.getElementById(id);
+function heat(a,b){
+return [6,5,4].map((m,i)=>Math.max(15,Math.min(85,52+5*(m+3*Number(a===i)-[4,6,5][i]-3*Number(b===i)))));
+}
+function chance([a,b,c]){return ((a*b+a*c+b*c)*100-2*a*b*c)/10000}
+function update(){
+const a=Number(byId("ma").value),b=Number(byId("pl").value),p=heat(a,b),q=chance(p);
+byId('heats').innerHTML=p.map((v,i)=>'<div class="heat"><small>'+['Dash','Forage','Flair'][i]+'</small><b>'+v+'%</b><div class="track"><div style="width:'+v+'%"></div></div></div>').join('');
+byId("percent").textContent=q.toFixed(2)+'%';
+const forecast=[-1,0,1,2].map(j=>chance(heat(a,j)));
+byId("forecast").textContent='Before revealing Plum’s order, Mabel’s forecast ranges from '+Math.min(...forecast).toFixed(2)+'% to '+Math.max(...forecast).toFixed(2)+'%.';
+const rolls=[34,73,59],result=p.map((v,i)=>rolls[i]<=v),wins=result.filter(Boolean).length;
+const left=(chosen,bird)=>chosen<0?2:Number(result[chosen]===bird);
+byId('energy').textContent='Using the same rolls of 34, 73 and 59, '+(wins>1?'Mabel':'Plum')+' wins '+Math.max(wins,3-wins)+'–'+Math.min(wins,3-wins)+'. Mabel finishes with '+left(a,true)+' Pep and Plum with '+left(b,false)+'.';
+}
+for(const id of ['ma','pl'])byId(id).addEventListener('change',update);
+byId('reset').addEventListener('click',()=>{byId('ma').value=2;byId('pl').value=0;update()});
+update();
+byId('jump').addEventListener('change',e=>{location.hash=e.target.value});
+const anchor=Array.from(document.querySelectorAll('aside a')),list=Array.from(document.querySelectorAll('article section'));
+let current=-1;
+function follow(){
+const el=document.documentElement;
+byId('progress').style.width=100*scrollY/Math.max(1,el.scrollHeight-innerHeight)+'%';
+let item=0;list.forEach((s,i)=>{if(s.getBoundingClientRect().top<=132)item=i});
+if(scrollY+innerHeight>=el.scrollHeight-3)item=list.length-1;
+if(item===current)return;
+current=item;
+for(const a of anchor)a.removeAttribute('aria-current');
+const a=anchor[item],nav=a.parentElement;
+a.setAttribute('aria-current','location');
+byId('jump').value=list[item].id;
+if(a.offsetTop<nav.scrollTop||a.offsetTop+a.offsetHeight>nav.scrollTop+nav.clientHeight)nav.scrollTop=Math.max(0,a.offsetTop-nav.clientHeight/2);
+}
+addEventListener('scroll',follow,{passive:true});addEventListener('resize',follow);follow();
+</script></body></html>

@@ -1,0 +1,53 @@
+/* Full-screen cover. Menu sizes follow the short side, including landscape phones. */
+body.inOpening{overflow:hidden;background:#181023}
+.inOpening :is(#county,#app){visibility:hidden}
+.inOpening #toast{z-index:95}
+#opening{position:fixed;inset:0;z-index:90;isolation:isolate;overflow:hidden;background:#160f21;user-select:none;touch-action:manipulation;--rim:#331b24;--rim2:#804327;--u:min(1dvh,.8vw);--gap:clamp(7px,calc(1.65 * var(--u)),17px)}
+#opening[hidden],#opening [hidden]{display:none!important}
+#opening canvas{display:block;image-rendering:pixelated;pointer-events:none}
+#opening .reel{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#opening .wordmark{position:absolute;width:min(53vw,91dvh);left:29%;height:auto;top:calc(34dvh - min(15.85vw,27.23dvh));translate:-50% 0}
+#opening .frontMenu{position:absolute;left:29%;top:65%;translate:-50% 0;width:min(36vw,59dvh);display:grid;grid-template-columns:1fr 1.16fr;gap:var(--gap);text-align:center}
+#opening .frontTools{position:absolute;top:max(env(safe-area-inset-top),2.3dvh,10px);right:max(env(safe-area-inset-right),1.7vw,10px);display:flex;gap:12px}
+#opening button{font:400 clamp(17px,calc(3.05 * var(--u)),39px)/1 var(--display);letter-spacing:.01em;border:solid clamp(2px,.37dvh,5px) var(--rim);background:var(--grain),linear-gradient(#d4853e 0 10%,#a95c29 10% 47%,#904422 47% 88%,#713017 88%);color:#fff4cb;text-shadow:0 2px #4d2018;box-shadow:inset 0 0 0 2px #f4ae57,inset 0 -5px #873e1e,0 3px var(--rim),0 6px #27132166;min-width:0;min-height:clamp(38px,calc(7.5 * var(--u)),90px);padding:5px;gap:clamp(5px,1.2dvh,13px);border-radius:6px;transition:none}
+#opening .ico{width:1em;height:1em;filter:drop-shadow(0 2px #47231677)}
+#opening .frontTools button{min-height:0;width:clamp(38px,6.2dvh,64px);height:clamp(38px,6.2dvh,64px);font-size:clamp(21px,3.3dvh,32px)}
+#opening .beginGame{grid-column:1/-1;position:relative;display:flex;flex-direction:column;gap:2px;min-height:clamp(47px,calc(10.6 * var(--u)),120px);padding:5px 10%;font-size:clamp(26px,calc(5.3 * var(--u)),67px);color:#622913;text-shadow:0 2px #fff29d;background:var(--fibre),linear-gradient(#fff5a6 0 11%,#ffda52 11% 48%,#ffbf26 48% 84%,#ef8424 84%);box-shadow:inset 0 0 0 2px #ffe984,inset 0 0 0 4px #dc7716,0 4px #692919,0 6px #311d23,0 9px #21143055}
+#opening .beginGame::before,#opening .beginGame::after{content:'';position:absolute;width:.34em;height:.34em;background:#b25d1f;box-shadow:inset .09em .09em #f29120,0 .065em #ffef89;transform:rotate(45deg);top:43%}
+#opening .beginGame::before{left:6%}
+#opening .beginGame::after{right:6%}
+#opening .beginGame small{max-width:100%;color:#60230e;text-shadow:0 1px #ffea8d;font:700 clamp(13px,2.25dvh,24px)/1.12 CoopText,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#opening button:hover{filter:brightness(1.11)}
+#opening button:focus-visible{outline:3px solid white;outline-offset:5px}
+#opening button:active{translate:0 3px}
+#opening .filmTools{position:absolute;inset:auto max(env(safe-area-inset-right),2vw,12px) max(1.45dvh,env(safe-area-inset-bottom),10px) max(env(safe-area-inset-left),2vw,12px);display:flex;align-items:center;gap:12px}
+#opening .filmTools button{font-size:clamp(17px,2.6dvh,30px);min-height:clamp(34px,5.5dvh,52px);min-width:38px;padding:5px 11px;box-shadow:inset 0 0 0 2px #ffffff32;color:#fff0c9;background:#21172df2;border:0;border-radius:4px}
+#opening .filmTools button:hover{background:#66352a}
+#opening .filmTools .skipFilm{margin-left:auto}
+#opening .filmTools .filmEnable{background:#ffce4b;color:#422214;text-shadow:0 1px #fff1a4;box-shadow:inset 0 0 0 2px #fff1a4}
+#opening .filmTools .filmEnable:hover{background:#ffdf6c}
+@media(max-width:460px){
+ #opening .filmTools{gap:6px}
+ #opening .filmTools button{font-size:clamp(14px,4.45vw,18px);padding:6px 8px;gap:5px;white-space:nowrap;min-height:40px}
+}
+@media(max-width:345px){#opening .filmTools .ico{display:none}#opening .filmTools .ib .ico{display:block}}
+#opening .progress{height:3px;background:#ffcd52;position:absolute;bottom:0;left:0;width:100%;transform-origin:left}
+#opening .frontReveal{animation:land .34s steps(9,end) both}
+@keyframes land{from{transform:translateY(-8%) scale(1.09);opacity:0}to{transform:none;opacity:1}}
+@media(max-aspect-ratio:11/10){
+ #opening{--u:min(.94dvh,1.82vw)}
+ #opening .wordmark{left:50%;top:calc(20.5dvh - min(28.2vw,15.7dvh));width:min(94vw,52.5dvh)}
+ #opening .frontTools{left:max(env(safe-area-inset-left),12px);right:max(env(safe-area-inset-right),12px);justify-content:space-between;top:max(1.7dvh,env(safe-area-inset-top),10px)}
+ #opening .frontMenu{left:50%;width:min(86vw,55dvh);top:auto;bottom:max(5dvh,calc(env(safe-area-inset-bottom) + 12px));gap:clamp(10px,1.9dvh,20px)}
+ #opening .frontMenu .beginGame{min-height:clamp(52px,9dvh,100px);font-size:clamp(25px,4dvh,56px)}
+ #opening .frontMenu .beginGame small{font-size:clamp(13px,1.9dvh,24px)}
+ #opening .frontTools button{width:clamp(35px,5dvh,56px);height:clamp(35px,5dvh,56px)}
+}
+@media(min-aspect-ratio:11/10) and (max-height:540px){
+ #opening .wordmark{top:1.6dvh;width:min(50vw,88dvh)}
+ #opening .frontMenu{top:57%;width:min(42vw,79dvh);gap:9px}
+ #opening .beginGame{font-size:clamp(21px,6.2dvh,32px);min-height:clamp(43px,13dvh,66px)}
+ #opening .frontMenu button:not(.beginGame){font-size:clamp(14px,4.2dvh,20px);min-height:clamp(31px,9dvh,46px)}
+ #opening .frontMenu button small{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#opening .frontReveal{animation:none}}

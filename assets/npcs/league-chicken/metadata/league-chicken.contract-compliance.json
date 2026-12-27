@@ -1,0 +1,17 @@
+{
+  "unitId": "league-chicken",
+  "contractVersion": "1.0.0",
+  "identityContractRead": true,
+  "requiredPropsVisible": [
+    "ankle band",
+    "scarf"
+  ],
+  "forbiddenDriftAbsent": true,
+  "silhouetteReadableAt1x": true,
+  "topLeftLightingConsistent": true,
+  "allAbilitiesMapped": true,
+  "allRequiredDirectionsPresent": true,
+  "allRequiredBaseAnimationsPresent": true,
+  "allRequiredPortraitsPresent": true,
+  "validationStatus": "animation-draft"
+}

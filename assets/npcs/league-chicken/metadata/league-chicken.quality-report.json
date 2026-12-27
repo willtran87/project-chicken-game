@@ -1,0 +1,18 @@
+{
+  "unitId": "league-chicken",
+  "status": "animation-draft",
+  "bespokeAnimationFrames": false,
+  "poseExpandedFrames": true,
+  "duplicatedFramesPresent": false,
+  "nativeLayeredSourcesPresent": false,
+  "validationPassed": true,
+  "validationCommand": "python validate_character_package.py assets/npcs/league-chicken --id league-chicken --type npc",
+  "checks": {
+    "animationQuality": "procedural",
+    "duplicateFrames": 0
+  },
+  "remainingPaintPasses": [
+    "Hand-painted in-betweens and secondary motion review for a bespoke animation release."
+  ],
+  "warnings": []
+}

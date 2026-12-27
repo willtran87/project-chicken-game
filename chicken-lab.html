@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Six chicken economy concepts, an interactive streak model and a worked decision in One More Fence.">
+<title>Chicken economics · Design study</title>
+<style>
+:root{color-scheme:light;--paper:#faf7ed;--ink:#183c31;--light:#54675c;--line:#c9cfbd;--warm:#b44221;--tint:#e7eddb;--sun:#ffcb59;--white:#fffef8;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html{scroll-padding-top:22px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.54 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--warm)}
+:focus-visible{outline:3px solid #b44221;outline-offset:4px}
+main,header>div,footer{width:min(1120px,91%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+header>div,.brand,nav,.line,.tagline,footer,.options{display:flex;align-items:center;gap:15px}
+header>div,footer,.line{justify-content:space-between}
+.brand{gap:10px;font:700 24px var(--serif);letter-spacing:-.8px;text-decoration:none}
+.brand svg{width:42px;height:42px}
+nav{gap:32px}
+nav a{padding:24px 0 21px;color:var(--light);font-size:15px;font-weight:650;text-decoration:none;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--warm)}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font-family:var(--serif);line-height:1.04;text-wrap:balance;letter-spacing:-.04em}
+h1{font-size:clamp(52px,5.8vw,78px);font-weight:500}
+h2{font-size:clamp(28px,3vw,39px);font-weight:500}
+h3{font-size:25px}
+h1 i{color:var(--warm)}
+.tagline,.eyebrow,th,.num,.micro{font:700 12px/1.4 "Segoe UI",Arial,sans-serif;letter-spacing:1.65px;text-transform:uppercase}
+.tagline{color:var(--warm);margin-bottom:16px;gap:12px}
+.tagline:before{content:"";width:28px;height:2px;background:currentColor}
+.hero{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:22px;padding:32px 0 26px}
+.hero p,.intro{font-size:19px;line-height:1.55;max-width:670px;margin-top:16px;color:#395345}
+.hero svg{display:block;width:100%;max-height:265px}
+.options{justify-content:space-between;padding:20px 0;gap:26px;border-block:1px solid var(--line)}
+fieldset{margin:0;border:0;padding:0;min-width:0}
+legend{padding:0 0 9px;font-size:15px;font-weight:650}
+.toggle{display:flex;gap:6px;flex-wrap:wrap}
+.toggle label{position:relative;cursor:pointer}
+.toggle input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+.toggle span,button{color:var(--ink);background:var(--white);border:1px solid #a7b6a6;border-radius:6px;display:inline-block;padding:9px 15px;font:600 15px/1.32 "Segoe UI",Arial,sans-serif;cursor:pointer}
+.toggle input:checked+span{background:var(--ink);color:#fff;border-color:var(--ink)}
+.toggle input:hover+span,button:hover{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.toggle input:focus-visible+span{outline:3px solid var(--warm);outline-offset:3px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.step{border:1px solid var(--line);background:var(--white);padding:21px;border-radius:12px;position:relative}
+.step.active{background:#fff1cf;border-color:#d4a142}
+.num{color:var(--light);font-size:11px}
+.step h3{font-size:27px;font-weight:500;margin:9px 0 12px}
+.step .line{gap:4px}
+.step .line:first-child{min-height:21px}
+.decision{font-weight:700;color:var(--white);background:var(--ink);padding:4px 10px;border-radius:5px;font-size:13px;letter-spacing:.12px}
+.decision.bank{color:#88351d;background:#f9decc}
+.pill{font-size:13px;font-weight:700;color:#8e3816}
+.pay{font-size:17px;padding-bottom:13px}
+.minor{font-size:14px;color:var(--light)}
+.value{border-top:1px solid var(--line);padding-top:10px}
+.value b{font-size:18px}
+.note{margin:20px 0 14px;background:var(--ink);color:var(--paper);border-radius:10px;padding:19px 23px;display:grid;grid-template-columns:1fr 2.55fr;align-items:center;gap:22px}
+.note h2{color:#ffdb89;font-size:29px}
+.note p{line-height:1.52;font-size:16px}
+.note+div,.end{font-size:15px;color:var(--light);margin-top:12px}
+.end{display:flex;gap:16px;flex-wrap:wrap}
+.end a,.toc a{font-weight:650}
+footer{border-top:1px solid var(--line);margin-top:42px;padding:20px 0 32px;color:var(--light);font-size:14px;flex-wrap:wrap}
+.oddshead{padding:42px 0 26px}
+.oddshead h1{font-size:clamp(46px,5.2vw,68px)}
+.oddshead p{max-width:860px}
+.lab{display:grid;grid-template-columns:315px minmax(0,1fr);gap:32px;align-items:start}
+.settings{background:var(--tint);padding:22px 23px;border-radius:12px}
+.settings .line{font-weight:650;margin-bottom:3px;font-size:16px}
+.settings output{font-size:21px;font-family:var(--serif)}
+.control{margin-bottom:18px}
+input[type=range]{display:block;width:100%;accent-color:var(--ink);height:25px;margin:2px 0;cursor:pointer}
+.settings button{font-size:14px;margin-top:18px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.stat span{font-size:14px;font-weight:650;color:var(--light)}
+.stat b{display:block;font:normal clamp(30px,3vw,43px)/1.2 var(--serif);letter-spacing:-1.2px;overflow-wrap:anywhere}
+.chart{margin-top:20px}
+.chart h2{font-size:28px}
+.chart p{margin:6px 0 15px}
+.bar{display:grid;grid-template-columns:80px 1fr 108px 135px;gap:8px;align-items:center;min-height:34px;font-size:15px}
+.track{background:#e0e5d7;border-radius:3px;overflow:hidden;height:12px}
+.fill{background:#327050;border-radius:3px;height:100%}
+.bar:nth-child(2) .fill{background:#cd562e}
+.percent{text-align:right;font-weight:650}
+.per{text-align:right;font-size:14px;color:var(--light)}
+details{margin-top:20px;background:var(--white);border:1px solid var(--line);border-radius:8px;padding:13px 18px;font-size:15px}
+summary{cursor:pointer;font-weight:650}
+details p{margin-top:8px}
+.report{display:grid;grid-template-columns:215px minmax(0,1fr);gap:48px;align-items:start;margin-top:44px}
+.toc{display:grid;gap:12px;position:sticky;top:18px}
+.toc a{font-size:15px;text-decoration:none;line-height:1.35}
+.toc .eyebrow{color:var(--warm);margin-bottom:6px}
+article{min-width:0;max-width:835px;overflow-wrap:anywhere}
+article h1{font-size:clamp(38px,5vw,60px)}
+article h2{font-size:clamp(31px,3vw,42px);border-top:1px solid var(--line);padding-top:34px;margin-top:40px;margin-bottom:18px;line-height:1.15}
+article h3{margin:32px 0 13px;letter-spacing:-.03em;font-size:27px}
+article p{margin:15px 0;line-height:1.65}
+article a{color:#9d381a}
+article table{border-collapse:collapse;font-size:15px;line-height:1.52;width:100%;hyphens:auto}
+.scroll{margin:22px 0;max-width:100%;overflow-x:auto}
+th,td{padding:12px 13px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--ink);color:var(--white);letter-spacing:.75px;font-size:12px}
+td:first-child{font-weight:600}
+tr:nth-child(even){background:var(--tint)}
+code{font: .89em Consolas,monospace;background:#f1ead9;border-radius:3px;padding:.13em .23em}
+blockquote{margin:20px 0;background:var(--tint);padding:2px 20px;border-left:4px solid var(--ink)}
+@media(max-width:940px){
+ .hero{grid-template-columns:1.25fr 1fr}.hero p,.intro{font-size:17px}.step{padding:16px}.step h3{font-size:23px}.step .line{flex-wrap:wrap}
+ .report{grid-template-columns:1fr;gap:24px}.toc{position:static;display:flex;flex-wrap:wrap;gap:9px 15px}.toc .eyebrow{width:100%}
+ .options{flex-wrap:wrap;gap:14px}.toggle span{padding:8px 12px}.lab{grid-template-columns:1fr}.settings{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;align-items:center}
+ .settings button{margin:0;justify-self:end}.control{margin:0}.stat b{font-size:37px}
+}
+@media(max-width:700px){
+ header>div{flex-direction:column;align-items:flex-start;padding-top:12px;gap:2px}
+ nav{width:100%;justify-content:space-between;gap:10px}nav a{font-size:14px;padding:10px 0}
+ .brand{font-size:22px}.brand svg{height:34px;width:34px}
+ .hero{display:block;padding:22px 0 14px}.hero svg{max-height:182px;margin:12px auto 0}
+ h1{font-size:clamp(42px,10vw,54px)}
+ .hero p,.intro{font-size:16px;margin-top:12px}.tagline{margin-bottom:9px;font-size:11px}
+ .options{padding:15px 0}.toggle span{font-size:14px;padding:9px 11px}
+ .steps,.note{grid-template-columns:1fr;gap:10px}.steps{margin-top:15px}.step h3{margin:6px 0}.pay{padding-bottom:8px;font-size:16px}
+ .step .value{padding-top:6px}.note{padding:17px}.settings{padding:18px;gap:18px 16px}.settings .line{display:block;font-size:14px}
+ .settings output{display:block}.settings .minor{grid-column:1/-1}.settings button{justify-self:start;grid-column:1/-1}
+ .stats{gap:8px;grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}.stat b{font-size:31px}
+ .bar{grid-template-columns:56px 1fr 92px;gap:4px;font-size:14px;padding:6px 0}.per{grid-column:2/4;font-size:12px;line-height:1}
+ .oddshead{padding:24px 0 20px}.report{margin-top:24px}.toc a{font-size:14px}.report article p{font-size:16px}
+ article table{min-width:570px}.scroll{border-right:2px solid var(--line)}footer{margin-top:28px}
+}
+@media print{header,footer,.toc,.settings button,.end{display:none}body{background:white;color:#111;font-size:11pt}main{width:100%}.report{display:block}article table{font-size:9pt}article h2,article h3{break-after:avoid}tr,.step,.note{break-inside:avoid}*{print-color-adjust:exact}.scroll{overflow:visible}}
+</style>
+</head>
+<body>
+<header><div>
+<a class="brand" href="#fences"><svg aria-hidden="true" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="#183c31"/><path fill="#ef6a43" d="M15 18Q9 7 20 10Q24 0 29 10Q42 6 35 20Z"/><path d="M12 36Q10 10 28 14Q37 15 36 26L40 37Q27 46 12 36" fill="#fff9de"/><path d="M35 21L45 26L35 29Z" fill="#ffb735"/><circle cx="30" cy="21" r="2.4" fill="#142d27"/><path d="M35 28Q41 36 35 36Q31 35 35 28" fill="#ce4820"/></svg>Chicken economics</a>
+<nav aria-label="Study sections"><a href="#fences">Fence decisions</a><a href="#odds">Chicken odds</a><a href="#brief">Full brief</a></nav>
+</div></header>
+<main>
+<section id="fences" aria-labelledby="fencetitle">
+<div class="hero">
+<div><div class="tagline">Original concept · 01 of 06</div>
+<h1 id="fencetitle">One More <i>Fence</i></h1>
+<p>Pickle has six stolen carrots. She can take them home or risk the basket to reach the next garden. If she gets caught, she leaves a hole for the next chicken.</p></div>
+<svg viewBox="0 0 520 270" role="img" aria-label="A red hen carries a basket of carrots through a broken garden fence at sunset.">
+<defs>
+<g id="board"><path d="M0 213L0 89L18 68L36 89V213Z" fill="#edb069" stroke="#603c28" stroke-width="3" stroke-linejoin="round"/><path d="M6 202V96L22 78M28 116V198" fill="none" stroke="#ffdb95" stroke-width="4"/><circle cx="18" cy="121" r="3.6" fill="#603c28"/><circle cx="18" cy="181" r="3.6" fill="#603c28"/></g>
+<g id="carrot"><path d="M-3 0Q-24 -27 -4 -15Q-7 -37 3 -31Q8 -28 4 -13Q24 -26 8 -2L4 6Z" fill="#387343" stroke="#183c31" stroke-width="2.5"/><path d="M-12 4Q-6 -6 12 2Q19 14 1 54Q-8 45 -12 4" fill="#f37b26" stroke="#5d321b" stroke-width="3"/><path d="M-11 12H-3M12 21H5" stroke="#8e3a16" stroke-width="2.5"/></g>
+</defs>
+<circle cx="318" cy="118" r="105" fill="#ffcf66"/>
+<path d="M47 133Q140 58 244 116T475 151V207H47Z" fill="#bed19a"/>
+<path d="M59 162Q257 104 475 165L485 206Q383 252 54 211Z" fill="#749963"/>
+<path d="M101 58Q88 41 121 40Q137 7 168 37Q203 35 201 58Z M341 64Q342 50 355 48Q375 24 399 49Q424 43 429 64Z" fill="#fffef8" stroke="#c9cfbd" stroke-width="2"/>
+<ellipse cx="262" cy="219" rx="246" ry="22" fill="#b6ca8d"/><ellipse cx="237" cy="229" rx="161" ry="13" fill="#749963"/>
+<g transform="rotate(-3 240 180)"><path d="M39 110H150L170 120L154 131H39ZM39 170H144L159 181L141 194H39ZM360 107H482V132H358L341 123ZM369 170H484V193H368L346 184Z" fill="#ae683e" stroke="#603c28" stroke-width="3"/>
+<use href="#board" x="48"/><use href="#board" x="99"/><use href="#board" x="158" transform="rotate(-12 158 213)"/>
+<use href="#board" x="326" transform="rotate(15 326 213)"/><use href="#board" x="395"/><use href="#board" x="446"/></g>
+<path d="M35 224l-9 -21 15 10 3 -27 7 20 18 -11 -12 28M450 224l-11 -21 15 10 3 -27 7 20 18 -11 -12 28" fill="#387343"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M199 186L177 215 156 206M177 215L156 218M233 186L251 226H274M251 226L264 236" stroke="#643519" stroke-width="9"/>
+<path d="M199 186L177 215 156 206M177 215L156 218M233 186L251 226H274M251 226L264 236" stroke="#f9a637" stroke-width="5"/>
+<path d="M165 166C125 160 108 137 131 137C95 102 127 98 147 118C136 77 177 92 184 142" fill="#234e40" stroke="#15392d" stroke-width="4"/>
+<path d="M227 87Q194 45 227 54Q228 17 254 46Q288 30 271 73" fill="#d64422" stroke="#562b1c" stroke-width="4"/>
+<path d="M142 133C193 141 199 111 218 80C236 50 279 54 284 97C287 132 303 154 272 187C247 215 156 207 142 133Z" fill="#df5025" stroke="#542d20" stroke-width="4"/>
+<path d="M202 108Q210 90 218 80C240 50 279 54 284 97L289 135L272 125L263 138L253 124L239 133L234 116L218 122L218 106Z" fill="#ffe4a8"/>
+<path d="M218 80C236 50 279 54 284 97" stroke="#542d20" stroke-width="4"/>
+<path d="M281 94L306 104L282 112Z" fill="#ffb735" stroke="#542d20" stroke-width="3"/>
+<path d="M278 110Q260 129 280 129Q292 122 278 110" fill="#bd341c" stroke="#542d20" stroke-width="3"/>
+<ellipse cx="263" cy="91" rx="6.5" ry="8" fill="#183c31"/><circle cx="265" cy="88" r="2" fill="white"/>
+<path d="M225 137Q203 131 166 159Q151 176 185 172Q167 193 203 181Q225 177 230 153" fill="#b93820" stroke="#77351c" stroke-width="3"/>
+<path d="M185 163L201 156M199 170L214 162" stroke="#f27e3f" stroke-width="4"/>
+<path d="M290 171Q301 50 358 166" stroke="#633821" stroke-width="7"/>
+<use href="#carrot" transform="translate(308 153) rotate(-27)"/><use href="#carrot" transform="translate(330 142) rotate(8)"/><use href="#carrot" transform="translate(358 150) rotate(32)"/>
+<path d="M280 164L374 161L365 208Q322 219 293 209Z" fill="#daa052" stroke="#633821" stroke-width="4"/>
+<path d="M289 182L370 179M291 196L366 193M305 172L311 207M326 170V210M349 170L346 208" stroke="#9e5c30" stroke-width="3"/>
+<path d="M279 165L374 162" stroke="#633821" stroke-width="12"/><path d="M279 165L374 162" stroke="#ffc66b" stroke-width="6"/>
+<path d="M122 177L104 179M134 189L114 197M137 205L130 210" stroke="#183c31" stroke-width="4"/>
+</g></svg>
+</div>
+<div class="options">
+<fieldset><legend>Where did Mabel leave a hole?</legend><div class="toggle">
+<label><input type="radio" name="gap" value="-1"><span>None</span></label>
+<label><input type="radio" name="gap" value="0"><span>Picket</span></label>
+<label><input type="radio" name="gap" value="1" checked><span>Mesh</span></label>
+<label><input type="radio" name="gap" value="2"><span>Gate</span></label>
+</div></fieldset>
+<fieldset><legend>Carrots in the final basket</legend><div class="toggle">
+<label><input type="radio" name="prize" value="28"><span>28</span></label>
+<label><input type="radio" name="prize" value="34" checked><span>34</span></label>
+<label><input type="radio" name="prize" value="40"><span>40</span></label>
+</div></fieldset>
+<div class="minor">Each hole adds 10 percentage points<br>to the next bird’s chance at that fence.</div>
+</div>
+<div id="route" aria-live="polite" aria-atomic="true"></div>
+<div class="minor">The suggested move maximizes average carrots. Jump values include the option to continue at later fences. A missed jump pays zero.</div>
+<div class="end"><a href="#5-first-prototype-one-more-fence">Read the rules and playtest plan</a><a href="#6-five-other-games-worth-testing">Explore five other pitches</a></div>
+</section>
+<section id="odds" hidden aria-labelledby="oddstitle">
+<div class="oddshead">
+<div class="tagline">UnbelievaBoat · Probability model</div>
+<h1 id="oddstitle">How far does a <i>chicken</i> get?</h1>
+<p class="intro">Each win adds one percentage point to the next attempt, up to a server cap. See how many birds reach each streak and how the shop price changes the average result.</p>
+</div>
+<div class="lab">
+<div class="settings">
+<div class="control"><label class="line" for="start">Starting chance <output id="startv" for="start"></output></label><input type="range" id="start" min="35" max="70" value="50"></div>
+<div class="control"><label class="line" for="cap">Maximum chance <output id="capv" for="cap"></output></label><input type="range" id="cap" min="35" max="85" value="70"></div>
+<div class="control"><label class="line" for="stake">Fixed stake <output id="stakev" for="stake"></output></label><input type="range" id="stake" min="25" max="2000" value="100" step="25"></div>
+<div class="control"><label class="line" for="cost">Bird price <output id="costv" for="cost"></output></label><input type="range" id="cost" min="0" max="200" value="25" step="1"></div>
+<p class="minor">The default odds start at 50% and cap at 70%. The usual minimum bet is 100. A bird costing 25 is an example. The sliders let you try other settings.</p>
+<button type="button" id="reset">Reset example</button>
+</div>
+<div>
+<div class="stats" role="status">
+<div class="stat"><span>Plays per bird</span><b id="plays"></b></div>
+<div class="stat"><span>Reach two wins</span><b id="two"></b></div>
+<div class="stat"><span>Mean net per bird</span><b id="net"></b></div>
+</div>
+<div class="chart">
+<h2>Chances of a streak</h2>
+<p class="minor">Percentage of fresh birds reaching at least this many wins. Bars use a linear scale.</p>
+<div id="bars"></div>
+</div>
+</div></div>
+<div class="note" aria-live="polite"><h2 id="capline"></h2><p id="capnote"></p></div>
+<details><summary>How the model works</summary>
+<p>The chance of a streak is the product of each required win probability. At default settings the first two chances multiply to 0.50 × 0.51 = 25.5%. The starting chance and cap move together if you cross them.</p>
+<p>Add the probability of reaching each win, including the geometric tail once the cap is reached, to get the mean wins. Each bird ends with one loss. Multiply mean wins minus one by the fixed stake, then subtract one bird price. This assumes even-money net wins, enough cash to keep playing and no other fees or bonuses. The estimates describe a model, not observed server results.</p>
+<p>Check the <a href="https://faq.unbelievaboat.com/games/chicken-fight/">chicken rules</a> and <a href="https://faq.unbelievaboat.com/dashboard/games/">server controls</a>, or read the <a href="#2-how-long-the-fantasy-lasts">worked examples in the brief</a>.</p>
+</details>
+</section>
+<section class="report" id="brief" hidden aria-label="Research and design brief">
+<aside class="toc"><span class="eyebrow">In the brief</span>
+<a href="#brief">Concept shortlist</a>
+<a href="#1-how-the-reference-game-works">01　Rules and economy</a>
+<a href="#2-how-long-the-fantasy-lasts">02　Streak math</a>
+<a href="#3-what-players-actually-said">03　Player accounts</a>
+<a href="#4-what-adjacent-games-already-do">04　Other games</a>
+<a href="#5-first-prototype-one-more-fence">05　One More Fence</a>
+<a href="#6-five-other-games-worth-testing">06　Five more pitches</a>
+<a href="#7-what-to-test-first">07　Playtests and method</a></aside>
+<article><h1>What UnbelievaBoat’s chicken game can teach us</h1>
+<p><strong>Game research and concept brief · December 2026</strong></p>
+<p>A chicken gets better at winning every time it survives. That is the hook. The more capable the chicken becomes, the more its owner has to lose. The surprising part is how rarely the player gets to experience that tension. Under the documented defaults, <strong>74.5% of new chickens fail before their second win</strong>.</p>
+<p><strong>Prototype One More Fence first.</strong> A chicken steals vegetables from a prize garden. Each fence is a chance to go home with the loot or risk it for a bigger haul. If she gets caught, the hole she tore in the fence stays open for someone else. The next player can see who made it and exactly how much it helps. A bad run can become the first half of a good story.</p>
+<p><a href="#odds">Explore UnbelievaBoat’s odds</a> or <a href="#fences">test the fence decisions</a>.</p>
+<h3 id="what-to-make-depending-on-the-audience">What to make, depending on the audience</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Working title</th>
+<th>The decision a player will talk about</th>
+<th>Format</th>
+<th>Main uncertainty</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>One More Fence</strong></td>
+<td>Do I take 10 carrots home, or trust the hole Mabel left?</td>
+<td>Solo or asynchronous, 15–40 seconds</td>
+<td>Does the handoff matter after the joke wears off?</td>
+</tr>
+<tr>
+<td><strong>The Last Dozen</strong></td>
+<td>Does everyone else think the hotel is the best customer too?</td>
+<td>Secret orders, 3–8 players</td>
+<td>Will quiet groups have enough rivals?</td>
+</tr>
+<tr>
+<td><strong>Quit While You’re a Hen</strong></td>
+<td>Retire the star and teach her trick, or let her attempt one last stunt?</td>
+<td>Solo career and asynchronous rivalry, 3–6 minutes</td>
+<td>Can a loss feel fair when a career ends?</td>
+</tr>
+<tr>
+<td><strong>Night Shift at Henhouse 9</strong></td>
+<td>Do I warm my rare egg or spend our last fuel getting a teammate home?</td>
+<td>Co-op, 2–4 players, 8–12 minutes</td>
+<td>Can one player dictate every move?</td>
+</tr>
+<tr>
+<td><strong>The Incredible Reappearing Hen</strong></td>
+<td>Put the real star on stage or dye a double and hope the inspector misses her limp?</td>
+<td>Single-player management comedy, 20–30 minutes</td>
+<td>Will the audience learn to spot a fake?</td>
+</tr>
+<tr>
+<td><strong>Secondhand Hens</strong></td>
+<td>Is that blue ribbon evidence of talent or just a lucky bird?</td>
+<td>Negotiation game, 4–6 players, 10 minutes</td>
+<td>Will anyone buy once the worst birds hit the market?</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are original proposals and working titles. The timings are targets for prototypes. I assumed fictional currency, free entry and no cash-out. Discord is a useful starting audience, and the longer concepts could stand alone.</p>
+<h2 id="1-how-the-reference-game-works">1 · How the reference game works</h2>
+<p><a href="https://unbelievaboat.com/">UnbelievaBoat</a> lets Discord communities run their own economy. Members build a cash balance through chat, jobs and other activities. They can bank funds, buy items or roles, and compare balances on a leaderboard. A chicken sits at the intersection of three systems. The shop sells it, the inventory remembers it and the game puts earned cash at risk.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Documented behavior</th>
+<th>What the player decides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Set up</td>
+<td>A server manager creates a store item with “chicken” in the name and sets its price. Chickens go into inventory and cannot be used like consumables, resold or sold back. <a href="https://faq.unbelievaboat.com/dashboard/store/">Store guide</a></td>
+<td>Is entry affordable in this server’s economy?</td>
+</tr>
+<tr>
+<td>Acquire</td>
+<td>Use <code>/item buy chicken</code> or <code>!buy chicken</code>. The fight command can select a chicken item if several types are owned. The guide gives them the same initial strength. <a href="https://faq.unbelievaboat.com/games/chicken-fight/">Chicken guide</a></td>
+<td>Which bird will represent me? A premium name alone gives no documented odds advantage.</td>
+</tr>
+<tr>
+<td>Play</td>
+<td>Use <code>/cockfight &lt;bet&gt; [item]</code> or <code>!chicken-fight &lt;bet&gt;</code>. The wager comes from cash. The games guide permits a number, <code>half</code> or <code>all</code>. <a href="https://faq.unbelievaboat.com/games/overview/">Betting rules</a></td>
+<td>How much cash should I expose? There is no opponent-selection step in the documented chicken flow.</td>
+</tr>
+<tr>
+<td>Win</td>
+<td>The player gains the wager amount, keeps the chicken and increases its win chance by one percentage point, up to the cap. <a href="https://faq.unbelievaboat.com/games/chicken-fight/">Chicken guide</a></td>
+<td>Risk this improved bird again or leave it in inventory?</td>
+</tr>
+<tr>
+<td>Lose</td>
+<td>The player loses that wager and the chicken dies. A replacement begins at the starting chance. Winnings already collected survive. <a href="https://faq.unbelievaboat.com/dashboard/games/">Game settings</a></td>
+<td>Is another bird worth buying?</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Defaults are local settings.</strong> A fresh bird starts at 50% and tops out at 70%. The default minimum bet is 100 cash with no configured maximum. The default allowance is four plays per game every five minutes. Managers can adjust chance bounds, bet limits and cooldowns. The shop sets the bird price separately. For scale, the <a href="https://faq.unbelievaboat.com/getting-started/configuring/">configuration guide</a> lists a default work payout of 20–250 on an hourly cooldown and chat income of 5–15 on a one-minute cooldown. A minimum wager can represent several ordinary chat rewards.</p>
+<p><strong>Example ledger.</strong> Assume 500 cash, a store price of 25 and three bets of 100. Buying leaves 475. Two wins take the player to 575 and then 675, with the next chance at 52%. A loss leaves 575 and no bird. The net for that bird is +75. The cost of the next chicken belongs to the next run.</p>
+<h3 id="three-different-animal-systems">Three different animal systems</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>What carries forward</th>
+<th>Social format</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://faq.unbelievaboat.com/games/chicken-fight/">Chicken fighting</a></td>
+<td>Increasing probability on a surviving bird</td>
+<td>A member stakes cash on a result. The guide describes no head-to-head matchmaking.</td>
+</tr>
+<tr>
+<td><a href="https://faq.unbelievaboat.com/games/animal-racing/">Animal racing</a></td>
+<td>Nickname, age, health, energy and experience over a finite life</td>
+<td>Same-species entries can race together, with computer runners filling a six-animal field.</td>
+</tr>
+<tr>
+<td><a href="https://faq.unbelievaboat.com/pets/overview/">Pets</a> and <a href="https://faq.unbelievaboat.com/pets/racing/">pet races</a></td>
+<td>Named, trainable companions with levels and income perks</td>
+<td>One pet races five house runners. Other members may back individual runners.</td>
+</tr>
+</tbody>
+</table></div>
+<p>That makes “give the chicken a name and let friends watch a race” a weak point of difference. A stronger idea changes what <strong>one person’s result lets the next person do</strong>.</p>
+<h2 id="2-how-long-the-fantasy-lasts">2 · How long the fantasy lasts</h2>
+<p>The following are exact model calculations rounded for display. They describe a newly purchased chicken played until its first loss. They are independent of the stake size and price. Each outcome is assumed to use the stated conditional probability for the current streak.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Wins reached on one bird</th>
+<th style="text-align: right;">Chance of getting this far</th>
+<th style="text-align: right;">Approximate frequency</th>
+<th style="text-align: right;">Chance on the next play</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">1 in 2</td>
+<td style="text-align: right;">51%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">25.50%</td>
+<td style="text-align: right;">1 in 4</td>
+<td style="text-align: right;">52%</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">13.26%</td>
+<td style="text-align: right;">1 in 8</td>
+<td style="text-align: right;">53%</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">7.0278%</td>
+<td style="text-align: right;">1 in 14</td>
+<td style="text-align: right;">54%</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3.7950%</td>
+<td style="text-align: right;">1 in 26</td>
+<td style="text-align: right;">55%</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.2280%</td>
+<td style="text-align: right;">1 in 439</td>
+<td style="text-align: right;">60%</td>
+</tr>
+<tr>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">0.02086%</td>
+<td style="text-align: right;">1 in 4,794</td>
+<td style="text-align: right;">65%</td>
+</tr>
+<tr>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0.002813%</td>
+<td style="text-align: right;">1 in 35,547</td>
+<td style="text-align: right;">70%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Getting to 70% takes 20 consecutive wins.</strong> The twentieth win uses 69% odds. The twenty-first play would be the first at 70%. A chicken can keep winning at the cap. For a design team, the practical milestone is the second win. Even the five-win milestone is too rare to carry a basic tutorial.</p>
+<p><strong>A win pays twice.</strong> It immediately pays cash and it improves the next opportunity. With a stake of 100, that next play’s expected change goes from zero at 50% to +2 at 51%, before the cost of losing the bird. The improvement has economic value even if the original wager was tiny. If later stake sizes can rise, admins cannot predict overall currency flow from the starting chance alone.</p>
+<h3 id="the-shop-can-reverse-the-result">The shop can reverse the result</h3>
+<p>Assume a fixed stake, sufficient cash to finish each bird, one purchase per life, even-money net wins and no fees, bonuses or balance caps. Each completed life has exactly one losing bet. The default model yields <strong>1.04487 wins and 2.04487 plays per bird</strong> on average.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Starting chance</th>
+<th style="text-align: right;">Cap</th>
+<th style="text-align: right;">Five wins</th>
+<th style="text-align: right;">Mean net per bird at 100 per play, before purchase</th>
+<th style="text-align: right;">After a 25 purchase</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">45%</td>
+<td style="text-align: right;">70%</td>
+<td style="text-align: right;">2.29%</td>
+<td style="text-align: right;">−15.22</td>
+<td style="text-align: right;">−40.22</td>
+</tr>
+<tr>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">70%</td>
+<td style="text-align: right;">3.80%</td>
+<td style="text-align: right;">+4.49</td>
+<td style="text-align: right;">−20.51</td>
+</tr>
+<tr>
+<td style="text-align: right;">55%</td>
+<td style="text-align: right;">70%</td>
+<td style="text-align: right;">6.01%</td>
+<td style="text-align: right;">+29.23</td>
+<td style="text-align: right;">+4.23</td>
+</tr>
+<tr>
+<td style="text-align: right;">60%</td>
+<td style="text-align: right;">70%</td>
+<td style="text-align: right;">9.15%</td>
+<td style="text-align: right;">+61.14</td>
+<td style="text-align: right;">+36.14</td>
+</tr>
+</tbody>
+</table></div>
+<p>At default chances, a shop price of about <strong>4.49% of the fixed stake</strong> breaks even on average. At a price of 25 and stake of 100, the model removes about 20.51 per bird. At the same price and a stake of 1,000 it adds about 19.87. This is a balance sensitivity test, with plenty of room for individual losses. At both stakes, only 25.5% of birds finish with a strictly positive net because that takes two wins. A positive average can coexist with a large majority of losing runs.</p>
+<p><strong>Which setting matters most?</strong> At a stake of 100, lowering the cap from 70% to 60% cuts average winnings before purchase from 4.487 to 4.462 per bird, a difference of just 0.025. Raising the starting chance by a single point from 50% to 51% with a 70% cap nearly doubles that same average to 8.974. Adjust the opening odds or the shop price to change ordinary play. Save the rarest streak for a record.</p>
+<h3 id="reproducing-the-figures">Reproducing the figures</h3>
+<p>Let <code>s</code> and <code>c</code> be the start and cap as decimals. After <code>k</code> wins, set <code>p[k] = min(s + 0.01 × k, c)</code>. Let <code>S[0] = 1</code> and <code>S[k+1] = S[k] × p[k]</code>. Then <code>S[k]</code> is the probability of reaching at least k wins. For example, <code>S[2] = 0.50 × 0.51 = 0.255</code>.</p>
+<p>The mean win count is the sum of <code>S[k]</code> for k ≥ 1. With the default cap, sum through <code>S[20]</code> and add the remaining geometric tail <code>S[20] × 0.70 / 0.30</code>. Mean cash change per completed life is <code>stake × (mean wins − 1) − price</code>. Divide that by expected plays to get the long-run net per play. For a changing wager <code>b[k]</code>, the equivalent expected net per bird is the sum over k ≥ 0 of <code>S[k] × b[k] × (2p[k] − 1)</code>, less the price, assuming the sum converges. Cash constraints and voluntary stops change the model.</p>
+<h2 id="3-what-players-actually-said">3 · What players actually said</h2>
+<p>These are isolated public examples. They show questions worth testing. They cannot establish how common a behavior is, how representative a server is or why people return.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Public evidence</th>
+<th>Design response to test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A <a href="https://www.reddit.com/r/UnbelievaBoat/comments/13nwum3/">2023 setup question</a> asks how to obtain the chicken and begin. The answer depends on creating the store entry.</td>
+<td>Give each player an immediately playable bird. Leave store customization for later.</td>
+</tr>
+<tr>
+<td>Two friends tried to calculate the odds of a <a href="https://www.reddit.com/r/UnbelievaBoat/comments/12y98tp/">perfect chicken</a>. Their premise misses the default cap.</td>
+<td>Show the cap, current streak and rarity of a personal best together. A five-win bird already deserves a story.</td>
+</tr>
+<tr>
+<td>A <a href="https://www.reddit.com/r/UnbelievaBoat/comments/fpty0s/">2020 probability discussion</a> explicitly distinguishes the starting bet, improved odds and cost of the chicken. A <a href="https://www.youtube.com/watch?v=xOjYC_wXMns">2021 video description</a> pitches a strategy around the leaderboard.</td>
+<td>Put lifetime cost, cash won and the current amount at risk on the same receipt. No claim here that a betting system guarantees a profit.</td>
+</tr>
+<tr>
+<td>A <a href="https://www.reddit.com/r/UnbelievaBoat/comments/1o2peoy/">2025 commenter</a> recalled six chickens dying in succession during a wider losing streak.</td>
+<td>Make the cause of a loss visible. Six independent first-play losses at 50% have probability 1/64 for a <strong>specified</strong> block. The commenter’s actual server settings and sequence are unknown.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The most useful tension is between curiosity and distrust. The same random process can inspire two friends to do the math and another player to wonder whether the rules changed. Show the inputs before the choice, the outcome afterward and what survives the setback.</p>
+<h2 id="4-what-adjacent-games-already-do">4 · What adjacent games already do</h2>
+<p>The middle column summarizes the linked products. The right column is a design inference.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Reference</th>
+<th>Relevant mechanic</th>
+<th>What to borrow or avoid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://iellogames.com/jeux/diamant/">Diamant · IELLO</a></td>
+<td>An explorer can return to camp to secure treasure or continue into danger.</td>
+<td>Make the safe alternative concrete. A basket containing 10 carrots is easier to understand than a running multiplier.</td>
+</tr>
+<tr>
+<td><a href="https://oinkgames.com/en/games/analog/deep-sea-adventure/">Deep Sea Adventure · Oink Games</a></td>
+<td>Divers share oxygen. Carrying treasure hastens depletion.</td>
+<td>Let one player’s greed change the next player’s situation. Use a positive handoff in asynchronous play to reduce blame.</td>
+</tr>
+<tr>
+<td><a href="https://dankmemer.lol/tutorials/pet-basics">Dank Memer · Pet Basics</a></td>
+<td>A daily report describes pet activity. Neglect can cost levels and lead to sickness.</td>
+<td>Remember what the bird did. Let a returning player enjoy the story without a care chore.</td>
+</tr>
+<tr>
+<td><a href="https://store.steampowered.com/app/1714040/Super_Auto_Pets/">Super Auto Pets · Team Wood Games</a></td>
+<td>Arena offers asynchronous competition with a bounded win goal and limited hearts.</td>
+<td>A rival’s saved score can create stakes when nobody else is online.</td>
+</tr>
+<tr>
+<td><a href="https://www.koeitecmoamerica.com/manual/mrdx/mr1/en/2100.html">Monster Rancher · Koei Tecmo manual</a></td>
+<td>The lab combines two frozen monsters and displays possible results with probabilities.</td>
+<td>Preview a legacy choice. Keep inherited traits as trade-offs so a veteran family cannot buy permanent superiority.</td>
+</tr>
+<tr>
+<td><a href="https://apps.apple.com/us/app/egg-inc/id993492744">Egg, Inc. · Auxbrain</a></td>
+<td>Farm expansion connects chickens, housing, transport and research.</td>
+<td>A new chicken economy could focus on demand. Ask which diner wants eggs when everyone can produce them.</td>
+</tr>
+<tr>
+<td><a href="https://store.steampowered.com/app/4551300/">Panic Heist · Steam listing</a></td>
+<td>Its premise already features a crew of chicken thieves in a physics-based museum raid.</td>
+<td>The distinctive idea in One More Fence is the footprint of a <strong>previous</strong> player’s failure. Chicken theft by itself is familiar.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-first-prototype-one-more-fence">5 · First prototype — One More Fence</h2>
+<p><strong>The pitch.</strong> A red hen named Mabel is halfway out of the county fair vegetable garden with ten prize carrots. She has one foot on a rotten rail. Nobody is online. She jumps, a dog barks and an hour later a stranger squeezes through a Mabel-shaped hole.</p>
+<p><strong>Start in the middle of the decision.</strong> A run opens with six carrots in the basket, a bird with a name and a picture of three fences. A player can always take the current basket home. Clearing a fence replaces the basket total with the next number. A miss sends the chicken home empty, with a new entry in her scrapbook. Everything previously banked and the chicken herself are safe.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Fence</th>
+<th style="text-align: right;">Bank now</th>
+<th style="text-align: right;">Basket on success</th>
+<th style="text-align: right;">Clear chance</th>
+<th style="text-align: right;">Mean if you jump and immediately bank</th>
+<th style="text-align: right;">With a gap at this fence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>White picket</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">80%</td>
+<td style="text-align: right;">8.0</td>
+<td style="text-align: right;">9.0 at 90%</td>
+</tr>
+<tr>
+<td>Wire mesh</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">60%</td>
+<td style="text-align: right;">9.6</td>
+<td style="text-align: right;">11.2 at 70%</td>
+</tr>
+<tr>
+<td>Judge’s gate</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">45%</td>
+<td style="text-align: right;">15.3</td>
+<td style="text-align: right;">18.7 at 55%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The handoff.</strong> A miss leaves one named opening at that fence for the next different player who tries it. It adds ten percentage points to that attempt. Only one opening can exist per fence. It cannot stack, be sold or help its creator. A miss replaces it with the new bird’s opening. Unused openings disappear when the garden changes the next day. Banked runs leave the openings ahead untouched. In a solo playtest a scripted neighbor can leave one clearly marked practice gap.</p>
+<p><strong>What a player sees</strong></p>
+<blockquote>
+<p><strong>Pickle · Wire mesh · 10 carrots in the basket</strong><br />
+Mabel knocked two boards loose. Your chance went from 60% to 70%.<br />
+<strong>Go home with 10</strong>　 <strong>Jump for 16</strong><br />
+A miss drops the basket. Pickle comes home either way.</p>
+</blockquote>
+<p>If Pickle banks the 16, the shared garden log reads, <em>“Pickle brought home 16 through Mabel’s hole. The judge is counting fence boards.”</em> Mabel gets a scrapbook credit. The economy issues the 16 once. This gives the first player recognition without paying friends to lose on purpose.</p>
+<h3 id="why-the-numbers-matter">Why the numbers matter</h3>
+<p>Without a gap, a player maximizing average carrots should clear the first fence and go home with 10. At the second fence, 60% of 16 is only 9.6. <strong>Mabel changes the decision.</strong> With her help it becomes 11.2. Even a gap one fence farther ahead can matter. With an opening only at the judge’s gate, the last jump is worth 18.7, making the preceding jump worth 0.60 × 18.7 = 11.22. A player can read the whole route and plan ahead.</p>
+<p>Every fixed board can eventually be solved. For the first test, rotate a visible last prize between 28, 34 and 40 and compare behavior with and without an opening. At 40, even the ordinary last jump is worth 18. The board should invite a second look. Keep the odds visible and never change them mid-run. Reserve a shown opening for that run so two players cannot both consume it. Release it on exit or timeout.</p>
+<p><strong>An economy with a ceiling.</strong> Let the first three runs per day pay carrots, then allow free practice without payouts or shared openings. The largest proposed board pays at most 120 per player daily. On the standard board without gaps, playing for the highest average pays 8 per run, or 24 in three. Try a 20-carrot kerchief and an 80-carrot hand-painted coop sign. Both are cosmetic. Keep a lifetime scrapbook, a weekly list of successful assists and a personal best. Watch the median time to the first cosmetic and the percentage of stock bought by the most active players before adding more items.</p>
+<p><strong>Failure cases.</strong> A popular server might reward people who wait for prepared routes. A quiet one might never see a handoff. Run solo and four-person tests separately. Put the best stories in one editable garden log to keep chat readable. Give everyone the same unfenced starting choice and let players hide their name in public credits.</p>
+<h2 id="6-five-other-games-worth-testing">6 · Five other games worth testing</h2>
+<h3 id="the-last-dozen">The Last Dozen</h3>
+<p><strong>A breakfast market where the best customer is the one everyone forgot.</strong> Each farm gets one crate of twelve eggs per morning. Three restaurants announce their budgets. Players secretly choose one destination. Halfway through the order window, one restaurant reveals how many crates are headed there. Each player may reroute once. At the bell, suppliers at each restaurant split its budget equally, rounding down. Empty venues keep their budgets and loose change expires. The richest farm after five mornings wins.</p>
+<p>Six farms create a total budget of 180 breakfast tickets, split 90 at the hotel, 60 at the diner and 30 at the cart. If four chase the hotel, each earns 22. A lone cart supplier earns 30 and the lone diner supplier takes 60. The hotel could have been the best choice if everyone had fled it. The result screen draws delivery routes over a sleepy town map.</p>
+<p><strong>Economy and test.</strong> Scale the total budget to 30 tickets per participating farm. Give everyone identical production each morning. Tickets are the match score and cannot buy more crates. Try a round with a live count and one without it. If nobody changes orders or argues over the leak, the middle phase is dead weight. Best choice if the group enjoys reading one another more than rolling dice.</p>
+<h3 id="quit-while-youre-a-hen">Quit While You’re a Hen</h3>
+<p><strong>A traveling stunt show where retirement is a move.</strong> Every chicken has five bookings. Choose a safe, bold or outrageous trick each night. An ordinary miss scores zero and uses a booking. After the fourth performance, retire and teach a chick one signature move, or play the sold-out finale. A botched finale forfeits the teaching opportunity. The career score and poster survive.</p>
+<p>Your star has 125 applause and the local record is 165. The safe finale pays 25 at 80%, so it cannot take the record. A flaming hoop pays 60 at 45%. Retirement instead passes down <em>Spring Legs</em>, which adds ten percentage points on aerial tricks and costs ten on ground tricks. A chick can carry only one trait. The weekly program is visible before selection.</p>
+<p><strong>Economy and test.</strong> Spend tour receipts on costumes, props and poster frames. Let new birds compete against saved shows on the same program with the same scoring rules. Compare whether players retire when five points behind versus fifty behind. If inheritance always wins, give the finale an exclusive poster and measure again.</p>
+<h3 id="night-shift-at-henhouse-9">Night Shift at Henhouse 9</h3>
+<p><strong>A tiny winter rescue game played by lantern light.</strong> A blackout hits the hatchery. Each player knows a different part of the weather forecast. The group has six turns to hatch three communal eggs and get everyone indoors. Each turn, secretly pick one job, then reveal together. Stoke adds two fuel. Incubate spends one fuel to advance an egg. Escort spends two to bring a stranded hen inside. Resolve jobs in that order. Unfunded jobs fail. A turn ends with a one-fuel heating bill. An unpaid bill costs one point of warmth on the coldest egg.</p>
+<p>On the last turn, four players have two fuel, one hen outside and one communal egg a step from hatching. You can stoke the furnace or incubate a rare personal egg. If a teammate stokes, you can afford both eggs and the escort. If nobody stokes, someone stays outside. Two stokers guarantee enough fuel but leave only two workers to finish the rescue. A fully hatched egg is safe from the heating bill.</p>
+<p><strong>Economy and test.</strong> Rare shell patterns go into a shared collection only on a team victory. Start communal eggs two steps from hatching, with one hen outside and six fuel. A forecast can warn that a coming turn will double the heating bill or block an escort route. Test whether players volunteer their forecast clues and whether the quietest person makes a choice that changes the result. Simplify the jobs if one voice starts playing everyone’s turn.</p>
+<h3 id="the-incredible-reappearing-hen">The Incredible Reappearing Hen</h3>
+<p><strong>A management comedy about maintaining the illusion that one chicken has performed every night for 30 years.</strong> Run a seven-night county fair. Sell tickets, service props and decide who steps into the spotlight. Audiences remember the celebrity’s comb, plumage and walk. The real star tires. A rested double can keep the show going, but each visible mismatch raises suspicion. Every night the newspaper prints a clue that the next inspector will check.</p>
+<p>On night four, the star is exhausted. She has a 45% chance to nail the high wire. A rested understudy has 80%, but her white tail would raise suspicion from 70 to 105 and close the show at 100. Spend 12 of tonight’s 40 potential ticket coins on dye, reducing the increase to 10, or rewrite the act as a silhouette show for 20 guaranteed coins. Then the double gets a standing ovation and demands top billing.</p>
+<p><strong>Economy and test.</strong> Pay a fixed tent rental each night. Unspent coins fund tomorrow’s disguise and prop choices. Test with three paper portraits and a newspaper clipping. If players learn to identify doubles and start protecting a favorite understudy, the premise has legs. If every choice is arithmetic, make an inspector remember one specific tell across nights. This is the strongest standalone pitch.</p>
+<h3 id="secondhand-hens">Secondhand Hens</h3>
+<p><strong>A used-car lot for prize poultry.</strong> Every farmer privately learns their bird’s talent. The public sees only show results. A chicken may compete once per owner and cannot return to an earlier owner. To get another performance out of a promising bird, sell it. Every seller can offer a warranty that refunds half the agreed price if the next show flops. The market reserves the refund before listing.</p>
+<p>A hen has one ribbon. She could be a novice with a 30% chance of winning the next 60-token prize or a natural with a 70% chance. Ignoring resale, those outcomes are worth 18 and 42 on average. A seller asks 32 and offers a 16-token refund on failure. The novice would then return 29.2 on average and the natural 46.8. Is the seller confident, bluffing or just trying to pay barn rent?</p>
+<p><strong>Economy and test.</strong> Start each player with equal purchasing power, cap the number of shows and publish all traits at the end. Sales move tokens between farmers. Show prizes come from a finite fair budget. Try the warranty rule after an initial market without it. Watch the number of completed sales and whether returning buyers trust the same sellers. If trade collapses, test a shared inspection voucher before adding more bird types.</p>
+<h2 id="7-what-to-test-first">7 · What to test first</h2>
+<p><strong>First session.</strong> Put the three-fence route in front of eight pairs. Each person plays four short decisions, with board order alternated across pairs. Include a clean route, a gap on the current fence, one farther ahead and a high final prize. Then let one player’s actual miss create the next player’s opening. Record what people choose before asking them to explain. These are proposed checks for an early prototype, without statistical claims.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Early signal worth pursuing</th>
+<th>If it fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Is the risk clear?</td>
+<td>At least 13 of 16 can say what a miss costs before their second turn.</td>
+<td>Show the basket physically falling and the hen walking home. Shorten the prompt.</td>
+</tr>
+<tr>
+<td>Do players notice the opening?</td>
+<td>At least 8 of 16 change their wire-mesh decision between 60% and 70% on otherwise identical boards.</td>
+<td>Display the two possible totals more prominently. Ask whether they were pursuing a record.</td>
+</tr>
+<tr>
+<td>Does the named handoff add something?</td>
+<td>At least four pairs spontaneously mention, thank or tease the bird that helped. Compare a named opening with an anonymous one.</td>
+<td>Try an illustrated replay. If only the odds matter, switch to a solo route puzzle.</td>
+</tr>
+<tr>
+<td>Can it last?</td>
+<td>After the four decisions, at least half voluntarily try a new garden without another prize.</td>
+<td>Vary the route structure once. If choice remains flat, move to the stunt-show pitch.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Smallest build.</strong> One bird portrait, three fences in one view, two buttons, a visible basket, one result log and an optional named opening. A browser mockup is enough. A later Discord test could use <a href="https://docs.discord.com/developers/interactions/overview">application commands and message buttons</a>. Keep the prototype’s carrots in a separate ledger. <a href="https://api-docs.unbelievaboat.com/reference/reference">UnbelievaBoat’s API</a> exposes economy and inventory data if a separate integration becomes desirable. Its <a href="https://unbelievaboat.com/terms/">terms</a> keep the economy virtual and prohibit macros and self-bots. The test needs no connection to a live server.</p>
+<p><strong>Research scope.</strong> Six independent Antigravity CLI sessions ran with <code>gemini-4-neon-xhigh</code> and <code>--effort xhigh</code> across mechanics, player reports, comparable games, economics, concept development and design criticism. The research agents worked from search summaries. I checked claims against the linked pages and recalculated the probabilities separately. The main official rules page was updated October 30, 2026 and the game settings page November 15, 2026. Older player posts illustrate experiences. Current first-party documentation takes priority for rules.</p>
+<p><strong>Still unknown.</strong> No live Discord account, private server settings, bot source code or player telemetry were used. The public guides do not settle how multiple identical copies track strength, exactly how switching item types affects a streak, or extreme custom caps. Server-specific prices, actual betting patterns, return rates and the popularity of each feature remain unknown. Neither the proposed concepts nor the test thresholds have been validated with players.</p>
+</article></section>
+<noscript>This study needs JavaScript for the calculators. <a href="RESEARCH.md">Open the text brief</a> to read the research and concepts.</noscript>
+</main>
+<footer><span>Chicken economics　/　Design study　·　December 2026</span><a href="#7-what-to-test-first">Research scope and limitations</a></footer>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const fmt = (x,n=2) => x.toLocaleString('en-US',{maximumFractionDigits:n,minimumFractionDigits:n});
+const signed = x => (x>0.005?'+':x<-.005?'−':'')+fmt(Math.abs(x));
+const pct = x => x < 1e-7 ? (100*x).toExponential(2)+'%' : fmt(x*100,x<.0001?6:x<.01?4:2)+'%';
+const oneIn = x => x===1?'All birds':'1 in '+(1/x>1e8?(1/x).toExponential(2):fmt(1/x,x>0.1?1:0));
+function showPage(){
+  let id=location.hash.slice(1), node=get(id);
+  const current=node?.closest('main>section')?.id || 'fences';
+  for(const page of document.querySelectorAll('main>section')) page.hidden=page.id!==current;
+  for(const a of document.querySelectorAll('nav a')){
+    if(a.hash==='#'+current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  }
+  document.title=({fences:'One More Fence',odds:'Chicken odds',brief:'Research and concepts'})[current]+' · Chicken economics';
+  if(node&&node.id!==current)node.scrollIntoView({block:'start'});else window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',showPage);
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+  if(location.hash===a.hash){e.preventDefault();showPage()}
+}));
+function garden(){
+  const gap=+document.querySelector('input[name=gap]:checked').value;
+  const prize=+document.querySelector('input[name=prize]:checked').value;
+  const baskets=[6,10,16,prize],names=['White picket','Wire mesh','Judge’s gate'];
+  function solve(hole){
+    const rows=[];
+    let after=prize;
+    for(let i=2;i>=0;i--){
+      const chance=[80,60,45][i]+(i===hole?10:0);
+      const jump=chance*after/100;
+      const take=jump>baskets[i]?'Jump':jump<baskets[i]?'Go home':'Either';
+      const before=Math.max(jump,baskets[i]);
+      rows[i]={chance,jump,take,before};after=before;
+    }
+    return rows;
+  }
+  const rows=solve(gap),base=solve(-1);
+  const cards=rows.map((r,i)=>`<div class="step${gap===i?' active':''}">
+  <div class="line"><span class="num">Fence 0${i+1}</span>${gap===i?'<span class="pill">Mabel’s hole</span>':''}</div>
+  <div class="line"><h3>${names[i]}</h3><span class="decision ${r.take==='Go home'?'bank':''}">${r.take}</span></div>
+  <p class="pay">Keep <b>${baskets[i]}</b> or try for <b>${baskets[i+1]}</b></p>
+  <div class="line value"><span class="minor">Success <b>${r.chance}%</b></span><span class="minor">Jump value <b>${fmt(r.jump)}</b></span></div></div>`).join('');
+  const effect=rows[0].before-base[0].before;
+  const changed=rows.map((r,i)=>r.take===base[i].take?'':names[i].toLowerCase()).filter(Boolean);
+  let detail='';
+  if(gap===-1)detail=rows[1].take==='Jump'?'A full basket at the end is valuable enough to justify all three jumps. Reduce the final prize to see when the route changes.':'With the fence intact, the second jump is worth '+fmt(rows[1].jump)+'. Walking home with 10 is the better deal. Put a hole in the mesh to see what changes.';
+  else if(changed.length)detail='Mabel changes the best move at the '+changed.join(' and ')+'. The opening adds '+fmt(effect)+' carrots on average to a new run. '+(gap===2&&changed.length>1?'A safer last jump makes the middle jump worthwhile too.':'Compare this with the same garden without a hole.');
+  else if(effect>0)detail='The best moves stay the same, but Mabel’s hole improves the average harvest by '+fmt(effect)+' carrots per run. Try a different final basket or move the hole.';
+  else detail='The opening is too far along the route to help. A player maximizing the average harvest would go home before reaching it. Change the prize or move the hole.';
+  get('route').innerHTML='<div class="steps">'+cards+'</div><div class="note"><h2>'+fmt(rows[0].before)+' carrots per run</h2><p>'+detail+'</p></div>';
+}
+const ids=['start','cap','stake','cost'];
+function odds(changed){
+  if(+get('start').value>+get('cap').value){
+    if(changed==='cap')get('start').value=get('cap').value;
+    else get('cap').value=get('start').value;
+  }
+  let [start,cap,b,cost]=ids.map(id=>+get(id).value);
+  ids.forEach((id,i)=>get(id+'v').textContent=fmt(+get(id).value,0)+(i<2?'%':''));
+  const steps=cap-start,S=[1];
+  for(let i=1;i<=Math.max(steps,20);i++)S[i]=S[i-1]*Math.min(cap,start+i-1)/100;
+  const wins=S.slice(1,steps+1).reduce((sum,x)=>sum+x,0)+S[steps]*cap/(100-cap);
+  const gross=b*(wins-1);
+  get('plays').textContent=fmt(1+wins,3);
+  get('two').textContent=pct(S[2]);
+  get('net').textContent=signed(gross-cost);
+  get('net').style.color=gross-cost<-.005?'#a4361d':'#1b6948';
+  get('bars').innerHTML=[1,2,3,4,5,10,15,20].map(i=>
+    `<div class="bar"><span>${i} win${i===1?'':'s'}</span><div class="track"><div class="fill" style="width:${100*S[i]}%"></div></div>
+    <span class="percent">${pct(S[i])}</span><span class="per">${oneIn(S[i])}</span></div>`).join('');
+  get('capline').textContent=steps===0?'At the cap from day one':oneIn(S[steps])+' reaches '+cap+'%';
+  get('capnote').textContent=(steps===0?'Every play has the same odds. ':'It takes '+steps+' straight win'+(steps===1?'':'s')+' to reach the cap. ')+
+    'The average bird wins '+fmt(wins,3)+' times before its loss. '+(gross>=-.00000001?'The break-even price is '+fmt(Math.max(0,gross))+' at this stake.':'Even a free bird averages a loss of '+fmt(-gross)+' at this stake.');
+}
+document.querySelectorAll('.toggle input').forEach(el=>el.addEventListener('change',garden));
+ids.forEach(id=>get(id).addEventListener('input',()=>odds(id)));
+get('reset').addEventListener('click',()=>{ids.forEach(id=>get(id).value=get(id).defaultValue);odds()});
+garden();odds();showPage();
+</script>
+</body></html>

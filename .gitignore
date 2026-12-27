@@ -1,0 +1,32 @@
+# OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store
+._*
+
+# Dependencies & caches
+node_modules/
+npm-debug.log*
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Logs & scratch/temp files
+*.log
+*.tmp
+*.bak
+scratch/
+tmp/
+temp/
+
+# Playwright output artifacts
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Editor metadata
+.vscode/
+.idea/
+*.swp
+*~

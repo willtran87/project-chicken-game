@@ -1,0 +1,133 @@
+/* The farm book shares the county's timber, paper, sprite and type assets. */
+#app .roster .openBook{font:400 15px/1 var(--display);padding:4px 8px;min-height:24px;color:#fff4ba;background:var(--fibre),#754025;border:2px solid #4f2818;box-shadow:inset 0 1px #dda14c}
+#popup:has(.farmBook){width:min(674px,96vw)}
+#popup .farmBook{color:#502e1b}
+.farmBook .bookNav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 14px}
+#popup .bookNav button{font:400 18px/1 var(--display);min-width:0;padding:10px 1px}
+#popup .farmBook h3,.projectRow h3,.eggChoice h3,.breedShelf h3,.hatchCard h3{font:400 20px/1.1 var(--display);margin:0 0 4px}
+.bookFlock{display:flex;gap:7px;flex-wrap:wrap;align-items:stretch;margin:7px 0 11px}
+#app .bookFlock button,#popup .bookFlock button{min-width:72px;max-width:124px;flex:1;display:flex;flex-direction:column;gap:0;overflow-wrap:anywhere;font:400 16px/1.12 var(--display);padding:0 5px 6px}
+#app .bookFlock .portrait,#popup .bookFlock .portrait{width:min(80px,100%)}
+.bioTraits,.eggChoice{display:grid;gap:5px;background:var(--fibre),#f4e2b6;padding:10px 12px;border:2px solid #c38e4b;font-size:15px;line-height:1.25;margin:8px 0}
+.bioTraits b{color:#743212;margin-right:4px}
+.bookRow,.projectRow,.breedTile,.hatchCard{display:flex;align-items:center;gap:12px;background:var(--fibre),#fff1c8;border:2px solid #d0a15e;padding:10px 12px;margin:6px 0;overflow-wrap:anywhere}
+.bookRow,.projectRow{justify-content:space-between}
+.bookRow>div,.projectRow>div,.hatchCard>div:not(.portrait){flex:1;min-width:0}
+#popup .bookRow small,.projectRow small,.breedTile small,.hatchCard small,.eggChoice small{display:block;font-size:14px;line-height:1.2;margin:3px 0}
+.bookRow .ico{vertical-align:middle}
+.inUse{background:var(--fibre),#e6f0b4;color:#29551e;border-color:#82a14a}
+.projectRow .itemIcon{width:53px}
+.duel .crest{width:40px}
+.breedShelf{display:grid;gap:7px}
+.breedTile,.hatchCard{margin:0;border-left:7px solid var(--accent);background:var(--fibre),var(--paperTint,#ffefc0);padding:6px 9px}
+#popup .breedTile .portrait,#app .hatchCard .portrait{width:104px;flex:none}
+.breed1{--accent:#157c72;--paperTint:#d0eed2}
+.breed2{--accent:#b64463;--paperTint:#ffe0cb}
+.breed3{--accent:#318aac;--paperTint:#d9f2ef}
+.breed4{--accent:#4c4998;--paperTint:#e3e3ff}
+.breed5{--accent:#bf4924;--paperTint:#ffe49d}
+.breed6{--accent:#527f9c;--paperTint:#d3f6ec}
+.breed7{--accent:#966034;--paperTint:#ffe3ac}
+.breed8{--accent:#157f91;--paperTint:#c4edf2}
+.breed9{--accent:#895bb5;--paperTint:#f4ddff}
+.breed10{--accent:#9b234b;--paperTint:#ffcfd3}
+.breed11{--accent:#a7461e;--paperTint:#ffe0bf}
+.breed12{--accent:#535cb5;--paperTint:#e0e6ff}
+.breed13{--accent:#27716c;--paperTint:#fbe8bb}
+.breed14{--accent:#684991;--paperTint:#eedafe}
+.breed15{--accent:#633858;--paperTint:#ffdbb1}
+.eggChoice .bookFlock{margin:1px 0 6px}
+#app .hatchCard .link,.breedTile .link{display:flex;margin:4px 0}
+#app .hatchCard h3 .link{display:inline;font:inherit}
+#popup .trainBuild{flex-wrap:wrap;gap:5px}
+#popup .trainBuild small{margin:0}
+#app .raceReview .progressLine{grid-column:1/-1;justify-content:flex-start;text-align:left;background:none;border:0;box-shadow:none;padding:0;min-height:22px;font:700 14px/1.16 CoopText,sans-serif;color:#1f6241}
+#app .progressLine .ico{flex-shrink:0}
+@media(max-width:600px){
+ #popup .bookNav button{font-size:15px;padding:9px 0}
+ #popup .bookNav{gap:3px}
+ #app .roster .openBook{font-size:13px;padding:2px 4px;min-height:20px}
+ #app .roster .sectionTitle{gap:4px}
+ .bookRow,.projectRow,.breedTile,.hatchCard{padding:7px;gap:7px}
+ #popup .breedTile .portrait,#app .hatchCard .portrait{width:74px}
+ .bioTraits,.eggChoice{font-size:14px;padding:7px}
+ #popup .bookRow small,.projectRow small,.breedTile small,.hatchCard small,.eggChoice small{font-size:13px}
+ #popup .projectRow .itemIcon{width:36px}
+ #popup .projectRow button,#popup .bookRow button:not(.link){font-size:14px;padding:8px}
+ #app .raceReview .progressLine{font-size:12px}
+}
+@media(max-width:380px){
+ #app .sectionTitle h3{font-size:14px}
+ #popup .projectRow .itemIcon{display:none}
+ #popup .bookNav button{font-size:13px}
+ #popup .breedTile .portrait{width:56px}
+}
+#app .roster .sectionTitle:has(.flockNav:not([hidden]))>small{display:none}
+#app .roster .sectionTitle h3,#app .roster .openBook{white-space:nowrap}
+#app .roster .sectionTitle:has(.flockNav:not([hidden])){gap:5px}
+#app .roster .sectionTitle:has(.flockNav:not([hidden])) h3{font-size:16px}
+#app .roster .sectionTitle:has(.flockNav:not([hidden])) .openBook{font-size:13px;padding:3px 5px}
+#app .roster .sectionTitle:has(.ib) .trayCount{display:none}
+#app .exhibition{max-width:680px;margin:auto}
+.farmBook .rivalWords{display:flex;align-items:center;gap:9px;border-left:4px solid #a95929;background:#f8dda4;padding:6px 10px}
+.farmBook .rivalWords .crest{width:40px;flex:none}
+.farmBook .rivalWords small{font-size:14px;display:block}
+@media(max-width:380px){
+ #app .roster .sectionTitle:has(.ib) h3{display:none}
+}
+
+/* The race colors dialog is a close view of the same two track layers. */
+#popup:has(.plumePanel){width:min(568px,96vw)}
+#popup .plumeHead{text-align:center;justify-content:center;gap:10px;margin:0 0 10px}
+#popup .plumeHead>div{flex:1}
+#popup .plumeHead h3{font:400 23px/1.05 var(--display);margin:0 0 4px}
+#popup .plumeHead small,#popup .plumeTitle small{font-size:14px;color:#63391c;line-height:1.18}
+#popup .plumeHead button{padding:6px}
+.previewMode{display:flex;justify-content:center;gap:6px}
+#popup .previewMode button{font:400 16px/1 var(--display);flex:1;padding:6px}
+#popup .previewMode button[aria-pressed=true]{background:#ffda77;box-shadow:inset 0 0 0 2px #fff2ba}
+.plumePanel canvas{display:block;width:100%;image-rendering:pixelated;box-shadow:0 0 0 2px #5a301b,0 0 0 4px #dca558;margin:15px auto}
+#popup .plumeTitle{margin:4px 0 8px;gap:6px;flex-wrap:wrap}
+#popup .plumeTitle b{font:400 19px/1.1 var(--display)}
+#popup .plumeGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#popup .plumeGrid button{display:flex;flex-direction:column;justify-content:flex-start;min-width:0;gap:0;background:var(--fibre),#ffefc3;padding:1px 0 7px;font:400 16px/1.05 var(--display);color:#502910;white-space:normal}
+#popup .plumeGrid button[aria-pressed=true]{background:var(--fibre),#ffe17c;box-shadow:inset 0 0 0 2px #fffcbd,0 0 0 2px #a6531d;border-color:#bf6b1a}
+#popup .plumeGrid img{width:100%;height:auto;image-rendering:pixelated}
+#popup .plumeActions{gap:8px;flex-wrap:wrap;margin:14px 0 1px}
+#popup .plumeActions button{overflow-wrap:anywhere;white-space:normal;max-width:100%}
+#popup .breedTile .seeEffect{font:400 16px/1.1 var(--display);padding:4px 7px;min-height:29px;margin-top:4px}
+#app .effectNote{display:block;font-size:13px;line-height:1.2;color:#175940;white-space:normal}
+@media(max-width:480px){
+ #popup .plumeGrid{gap:4px}
+ #popup .plumeGrid button{font-size:clamp(11px,3.5vw,15px);letter-spacing:-.2px}
+ #popup .plumeHead h3{font-size:19px}
+ #popup .plumeActions button{font-size:14px;padding:7px}
+}
+/* Limit the new controls to their own strip so the track stays in view. */
+#app .roster .openDesk{background:var(--fibre),#376747;color:#ffefb7;max-width:100px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#app .gateActions .moreCalls{display:inline-flex;vertical-align:middle;min-height:23px;gap:2px;flex-direction:row;padding:1px 7px;background:var(--fibre),#336640;color:#fff2bd;border:2px solid #193521;font:400 15px/1 var(--display)}
+#popup .deskNav{grid-template-columns:repeat(5,minmax(0,1fr))}
+#popup .deskChoices,.moveChoices{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:flex-end}
+#popup .deskChoices button{flex:1}
+#popup .moveChoices{flex:0 1 auto}
+#popup .pastureView{display:grid;grid-template-columns:55% 1fr;align-items:center;gap:12px;background:var(--fibre),#e5edba;border:3px solid #8d6235;margin:8px 0;padding-right:12px;overflow-wrap:anywhere}
+.pastureView canvas{width:100%;image-rendering:pixelated}
+#popup .pastureView small{display:block}
+#popup .pastureView button{padding:6px}
+#popup .alumni{max-height:179px;overflow-y:auto}
+#popup .alumni button{padding:7px}
+@media(max-width:520px){
+  #popup .deskNav{gap:3px;grid-template-columns:repeat(6,minmax(0,1fr))}
+  #popup .deskNav button{grid-column:span 2;padding:7px 1px;font-size:16px}
+  #popup .deskNav button:nth-child(n+4){grid-column:span 3}
+  #popup .pastureView{grid-template-columns:1fr;gap:5px;text-align:center;padding:0 0 8px}
+  #popup .deskChoices button{padding-inline:6px}
+  #popup .moveChoices{max-width:96px}
+  #app .roster .openBook{padding-inline:4px;font-size:14px}
+  #app .roster .openDesk{max-width:62px}
+}
+#app .roster .sectionTitle>small{white-space:nowrap;padding-inline:4px}
+#app .roster .sectionTitle:has(.flockNav:not([hidden])) h3{display:none}
+#app .roster .sectionTitle{gap:4px}
+#popup .farmBook :is(.bookRow,.notice,.item)+h3{margin-top:15px}
+

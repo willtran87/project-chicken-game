@@ -1,0 +1,123 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path').resolve('index.html')).href;
+(async()=>{
+  const browser=await chromium.launch(),errors=[];
+  try{
+    const pg=await browser.newPage({viewport:{width:1366,height:900},hasTouch:true,reducedMotion:'no-preference'});
+    pg.on('pageerror',e=>errors.push(e.message));
+    pg.setDefaultTimeout(5000);
+    const hit=async key=>{
+      const node=pg.locator('button[data-do="'+key+'"]:visible').first();
+      await node.click();
+      await pg.waitForFunction(()=>!CTL.ui.busy);
+    };
+    const game=()=>pg.evaluate(()=>JSON.parse(render_game_to_text()));
+    const save=()=>pg.evaluate(()=>JSON.stringify(CTL.ui.s));
+    const skip=ms=>pg.evaluate(ms=>advanceTime(ms),ms);
+    // The pasture and all moving layers must stay on one native pixel grid,
+    // including when extra birds join the yard or its CSS size changes.
+    await pg.addInitScript(()=>{
+      const original=CanvasRenderingContext2D.prototype.drawImage;
+      window.layersChecked=0;
+      CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+        if(this.canvas.id==='range'){
+          const {a,d}=this.getTransform(),[x,y,w,h]=args;
+          if(image.width!==w*a||image.height!==h*d||!Number.isInteger(x*a)||!Number.isInteger(y*d))
+            throw Error('Resampled or off-grid yard layer '+image.width+' × '+image.height);
+          window.layersChecked++;
+        }
+        return original.call(this,image,...args);
+      };
+    });
+    await pg.goto(url.includes('#')?url:url+'#/play');
+    await pg.waitForSelector('.walker');
+    const original=await save(),start=await game();
+    assert.equal(start.yard.actors.length,2);
+    await skip(2800);
+    const moved=await game();
+    assert.ok(moved.yard.actors.some((a,i)=>a.x!==start.yard.actors[i].x||a.y!==start.yard.actors[i].y));
+    assert.ok(moved.yard.actors.every(a=>a.footsteps===0));
+    await pg.locator('#treat').click();
+    assert.ok((await game()).yard.grain);
+    await skip(6000);
+    assert.equal((await game()).yard.grain,null);
+    const initialZoom=(await game()).county.zoom;
+    await hit('zoom:in');assert.ok((await game()).county.zoom>initialZoom);
+    await hit('zoom:out');
+    await pg.keyboard.press('Home');
+    const ready=()=>pg.waitForFunction(()=>!CTL.county.describe().travelling);
+    await ready();
+    await pg.setViewportSize({width:390,height:844});
+    await pg.waitForTimeout(300);await ready();
+    const tap=await pg.evaluate(()=>{
+      const r=document.querySelector('.pastureWorld').getBoundingClientRect();
+      for(const y of [210,230,178])for(let x=194;x<360;x+=12){
+        const u=r.x+x*r.width/544,v=r.y+y*r.height/320;
+        if(document.elementFromPoint(u,v)?.id==='range')return [u,v];
+      }
+    });
+    assert.ok(tap);await pg.touchscreen.tap(...tap);
+    assert.ok((await game()).yard.grain);
+    await skip(2400);
+    const tapBird=async id=>{
+      const r=await pg.locator('[data-band="'+id+'"]').boundingBox();
+      await pg.touchscreen.tap(r.x+r.width/2,r.y+r.height*.58);
+      await pg.waitForFunction(()=>!CTL.ui.busy);
+    };
+    await tapBird(2);
+    assert.equal((await game()).decision.bird,2);
+    await tapBird(2);
+    assert.match(await pg.locator('#dialog-title').innerText(),/Barnaby/);
+    await hit('close');
+    await pg.locator('.barnPlace').tap();
+    await pg.waitForSelector('main.nest');await ready();
+    assert.equal((await game()).yard,null);
+    const home=async()=>{await pg.locator('.radar [data-do="tab:yard"]').click();await ready()};
+    await home();await pg.locator('.millPlace').tap();await pg.waitForSelector('main.market');await ready();
+    await home();
+    assert.equal(await save(),original);
+    await hit('settings');await hit('pref:calm');await hit('close');
+    const idle=await game();assert.equal(idle.yard.motion,false);
+    await skip(17000);
+    assert.deepEqual((await game()).yard.actors,idle.yard.actors);
+    await hit('settings');await hit('pref:calm');await hit('close');
+    // Exercise a fully occupied pasture using an in-memory test fixture only.
+    const stress=await pg.evaluate(()=>{
+      const s=CTL.ui.s,o=s.owners[0];
+      o.slots=5;o.decor=[0,1,2];
+      for(const id of [3,4,5]){s.birds[id].owner=0;o.roster.push(id)}
+      const moves=new Set(),collisions=[],seen=new Set();
+      for(let start=1;start<CTL.breeds.length;start+=5){
+      for(const id of o.roster)Object.assign(s.birds[id],{breed:start+id-1,plume:id%4});
+      CTL.ui.render();
+      const snapshot=JSON.stringify(s);
+      for(let t=0;t<150;t++){
+        if(t===30||t===90)document.querySelector('#treat').click();
+        advanceTime(150);
+        const actors=CTL.yardScene.describe().actors;
+        for(const a of actors){
+          moves.add(a.action);
+          if(a.footsteps>4)throw Error('Excess marks '+a.footsteps);
+          if(a.footsteps)seen.add(s.birds[a.id].breed);
+          if(a.x<110||a.x>411||a.y<140||a.y>268||Math.abs(a.x-264)+Math.abs(a.y-194)*2>185)throw Error('Left pasture');
+          for(const b of actors)if(a.id<b.id&&Math.hypot((a.x-b.x)/59,(a.y-b.y)/66)<.96)collisions.push(t);
+        }
+      }
+      // A stationary, inspected bird must lose its trail.
+      const held=document.querySelector('.walker');
+      held.dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse'}));
+      advanceTime(1400);
+      if(CTL.yardScene.describe().actors.find(a=>a.id===+held.dataset.band).footsteps)throw Error('Persistent marks');
+      held.dispatchEvent(new PointerEvent('pointerleave',{pointerType:'mouse'}));
+      if(snapshot!==JSON.stringify(s))throw Error('Walking changed career state');
+      }
+      return {moves:[...moves].sort(),collisions,seen:seen.size,count:document.querySelectorAll('.walker').length};
+    });
+    assert.deepEqual(stress,{moves:['idle','interact','walk'],collisions:[],seen:15,count:5});
+    await hit('settings');await hit('pref:calm');await hit('close');
+    await skip(3000);assert.ok((await game()).yard.actors.every(a=>!a.footsteps&&a.action==='still'));
+    assert.ok(await pg.evaluate(()=>window.layersChecked>2000));
+    assert.deepEqual(errors,[]);
+    console.log('PASS native pixel alignment, movement, grain, touch selection and inspection, zoom, Nest and Market, save isolation, reduced motion, five-bird enclosure, all 15 walking effects and trail expiry');
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

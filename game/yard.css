@@ -1,0 +1,271 @@
+/* A single playfield with a fixed projection and a responsive camera. */
+main.frame.yard{width:100%;max-width:none;padding:0}
+.yardgrid{display:block;position:relative;height:max(620px,100dvh);margin:0;isolation:isolate;overflow:hidden;--side:clamp(332px,26.5vw,414px);--gutter:clamp(16px,1.55vw,32px);color:var(--bark)}
+.yardgrid .pasture{display:block;position:absolute;inset:0;min-height:0;aspect-ratio:auto;width:100%;height:100%;overflow:hidden;background:#64993e;border-radius:0;box-shadow:none;isolation:isolate}
+.pasture.hero:after{content:"";display:block;position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(#1d1b1c48,transparent 19%,transparent 71%,#11211354);box-shadow:inset 0 0 65px #15251154}
+.pastureWorld{position:absolute;container-type:inline-size}
+.pasture canvas{display:block;image-rendering:pixelated;touch-action:manipulation}
+.walker,.yardPlace{position:absolute;display:block;padding:0;transition:none;touch-action:manipulation;outline-offset:0}
+.walker{transform:translateX(-50%);width:8.5%;height:13.5%;border-radius:50%;min-width:36px;min-height:36px;cursor:pointer}
+.walker:is(:focus-visible,:hover){outline:none}
+button.walker:active{transform:translateX(-50%)}
+button.yardPlace:active{transform:none}
+.birdTag{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;background:#122f40f5;color:white;border:1.5px solid #fff9df;box-shadow:0 2px 3px #32291149;border-radius:30px;font:900 clamp(12px,1.28cqw,16px)/1.2 CoopText,system-ui,sans-serif;padding:2px 7px;white-space:nowrap}
+.birdTag b{max-width:12cqw;overflow:hidden;text-overflow:ellipsis}
+.birdTag:after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#fff9df}
+.walker.chosen .birdTag{background:#ffda59;color:#342713;border-color:#54340f}
+.walker.chosen .birdTag:after{border-top-color:#54340f}
+.walker:is(:hover,:focus-visible) .birdTag{box-shadow:0 0 0 3px #fff,0 3px 10px #2228;z-index:1}
+.walker:focus-visible{outline:3px solid white;box-shadow:0 0 0 5px #122f40}
+.yardPlace{border-radius:30%;z-index:2}
+.yardPlace span{position:absolute;left:50%;bottom:86%;transform:translateX(-50%);padding:4px 10px;border-radius:8px;background:var(--ink);color:white;font-size:13px;white-space:nowrap;opacity:0}
+.barnPlace{top:10%;left:15%;width:20%;height:30%}
+.millPlace{top:7%;left:68.6%;width:12%;height:28%}
+.yardPlace:is(:hover,:focus-visible) span{opacity:1}
+
+.yardTools{position:absolute;inset:0;z-index:4;pointer-events:none}
+.yardTools button{pointer-events:auto;position:absolute;display:flex;flex-direction:column;gap:0;left:22px}
+.yardTools .sideKey,.yardTools #treat{width:63px;height:64px;border-radius:19px;background:linear-gradient(#ffda85,#edaa51);box-shadow:inset 0 0 0 2px #ffe69a,inset 0 -6px #ac592a,0 3px #3c231e,0 6px 10px #42261255}
+.yardTools .sideKey{top:123px}
+.yardTools .sideKey+.sideKey{top:211px}
+.sideKey span,#treat span{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:#6b3621;color:#fff5d9;border:2px solid var(--bark);border-radius:7px;font:400 14px var(--display);padding:1px 7px 3px;white-space:nowrap}
+.sideKey .itemIcon,#treat .itemIcon{width:50px;margin-bottom:8px}
+.yardTools .ib{height:42px;width:42px;min-height:0;left:auto;right:22px;bottom:26px;border-radius:12px}
+.yardTools .sideHelp{right:74px}
+.yardTools #treat{top:299px}
+.yardTools .ib{bottom:32px}
+.yardTools .sideHelp{right:auto;left:22px}
+
+/* Matchday. Scouting, team selection and the next action share a single board. */
+.yardgrid .ticket{
+  --ink:#40261a;--muted:#764525;--green:#19643e;--line:#d8b071;
+  color:var(--ink);position:absolute;inset:0 var(--gutter) 0 auto;z-index:4;
+  height:max-content;margin:auto;width:var(--side);padding:5px;overflow:visible;
+  border-radius:22px;border:3px solid #351b13;background:linear-gradient(#c6823e,#844021 60%,#71381f);
+  box-shadow:inset 0 0 0 2px #e4a354,inset 0 3px 0 #ffea9f,0 4px #431e13,0 12px 20px #1c190f64
+}
+.matchInfo,.matchPlan{background:#ffefc6;border:2px solid #68371f;box-shadow:inset 0 0 14px #a9672330}
+.matchInfo{border-radius:15px 15px 0 0;border-bottom:0}
+.matchPlan{border-top:0;border-radius:0 0 15px 15px;padding:0 11px 12px}
+.courseHeading{display:block;position:relative;width:100%;height:clamp(92px,13vh,150px);overflow:hidden;isolation:isolate;color:white;border-radius:13px 13px 0 0;background:#81512d}
+.courseHeading:after,.courseView{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;z-index:-1}
+.courseHeading:after{content:"";background:linear-gradient(#29170344,transparent 35%,#180b04e6)}
+.courseHeading strong{position:absolute;bottom:9px;left:14px;right:13px;display:flex;align-items:center;justify-content:space-between;font:400 clamp(23px,2vw,31px)/1.1 var(--display);text-align:left;text-shadow:0 2px #2b1510,0 0 5px #2b1510}
+.courseHeading strong .ico{stroke-width:3}
+.matchRibbon,.groundBadge{position:absolute;top:10px;display:flex;align-items:center;gap:5px;line-height:1;box-shadow:0 2px 3px #27160c70}
+.matchRibbon{left:0;border:2px solid #84231a;border-left:0;border-radius:0 7px 7px 0;padding:5px 10px;background:linear-gradient(#f96438,#bb2d21);color:#fffbdb;font:800 16px/1 CoopText,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;text-shadow:0 1px #7a2917}
+.groundBadge{right:10px;background:#3c211ce8;border:1px solid #f9d58a;border-radius:9px;padding:5px 8px;color:#ffefd0;font-size:13px}
+.yardgrid .matchInfo .versus{margin:0;padding:11px 13px;gap:7px;align-items:center}
+.yardgrid .versus button{display:grid;grid-template-columns:auto 1fr;gap:2px 6px;line-height:1.08;font-size:13px;text-align:left;min-width:0}
+.yardgrid .versus button:last-child{grid-template-columns:1fr auto;text-align:right}
+.yardgrid .versus span.crest{width:37px;height:41px;grid-row:1/3;filter:drop-shadow(0 2px #81442f40)}
+.yardgrid .versus button:last-child .crest{grid-column:2}
+.yardgrid .versus button small{font-size:12px;align-self:start}
+.yardgrid .versus strong{align-self:end}
+.yardgrid .sim{font-size:12px;color:#784526;background:#e9c899;padding:1px 5px}
+.yardgrid .versus em{margin:0;font:italic 21px var(--display);color:#cb4c28;text-shadow:1px 2px #fff7dc}
+.rivalTag{text-align:center;font-size:12px;font-weight:900;color:#ac3020;padding-bottom:4px}
+.matchInfo .heats{padding:8px 2px;margin:0 12px;border-block:1px dashed #bc8845}
+.matchInfo .heats span{font-size:14px;gap:3px}
+.matchInfo .heats>.ico{width:13px;color:#ae7139}
+.sectionTitle{display:flex;align-items:center;gap:8px;padding:12px 3px 3px}
+.sectionTitle h3{font-size:21px}
+.sectionTitle small,.trayCount{font-size:12px;font-weight:900;color:#82512d}
+.sectionTitle .ib{width:22px;height:22px}
+.trayNav{margin-left:auto;display:flex;gap:5px;align-items:center;white-space:nowrap}
+.trayNav:has(button:not([hidden])) .trayCount{font-size:12px}
+@media(max-width:370px){.sectionTitle{gap:4px}.sectionTitle .trayCount{display:none}}
+.flockTray{position:relative}
+.flockStrip{display:flex;gap:8px;overflow:auto;scrollbar-width:none;padding:5px 3px 6px;scroll-snap-type:x mandatory}
+.flockStrip::-webkit-scrollbar{display:none}
+.flockRow{position:relative;flex:0 0 calc(50% - 4px);min-width:0;scroll-snap-align:start;background:linear-gradient(#fffbee,#fff5db);border-radius:13px;border:2px solid #be8b52;box-shadow:0 2px #a9683e}
+.flockRow:only-child{margin:auto}
+.flockRow.active{background:linear-gradient(#fff7a5,#ffe799 54%,#ffedb5);border-color:#88511e;box-shadow:0 0 0 3px #ffbe28,inset 0 0 0 2px #fffac0,0 4px #81401a}
+.flockPick{display:flex;width:100%;padding:4px 5px 8px;flex-direction:column;gap:4px;border-radius:10px;min-height:100%}
+.flockRow:has(.streakRow) .flockPick{min-height:0}
+.flockPick .portrait{width:clamp(72px,10vh,104px);margin:-2px 0 -5px}
+.flockPick .identity{display:block;max-width:100%;text-align:center}
+.flockPick strong{font:400 20px/1.06 var(--display);display:block}
+.flockPick .identity small{display:block;margin-top:2px;font-weight:850;font-size:12px;color:#784923}
+.bonus{display:inline-flex;align-items:center;gap:1px}
+.pickMark{position:absolute;left:6px;top:7px;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;border:2px solid #c69555;background:#fae6ba}
+.active .pickMark{background:#389548;color:white;border-color:#266536;box-shadow:inset 0 2px #8bd05e}
+.pickMark .ico{stroke-width:3.5}
+.rosterOps{position:absolute;right:4px;top:4px;display:grid;gap:3px}
+.rosterOps .ib{width:29px;height:29px;border-radius:8px;color:#6e4324}
+.rosterOps .ib:last-child{background:#ffdf91;border:1px solid #d39547;box-shadow:0 1px #985227}
+.rosterOps .ico{width:17px}
+.drilling .rosterOps .ib:last-child{background:#23694d;color:white}
+.flockPick .stats{width:100%;padding:4px 0 0;border-top:1px solid #d8b07185}
+.flockPick .stats>div{font-size:15px;gap:2px;border:0;flex-wrap:nowrap}
+.flockPick .stats small{display:none}
+.flockPick .stats svg{width:15px}
+.flockPick .energy{display:flex;align-items:center;gap:6px;margin:1px 0}
+.flockPick .pips{flex:0 0 46px;gap:2px}
+.flockPick .pips i{height:7px;width:10px}
+.flockPick .pips i:not(.lit){background:#d7b988}
+.flockPick .energy small{font-size:12px;font-weight:900}
+.streakRow{display:flex;align-items:center;justify-content:center;gap:4px;padding:1px 1px 5px;font-size:12px;font-weight:900;color:#9b411c}
+.streakRow .link{font-size:12px;color:#246540}
+.trayNav .flockNav:not([hidden]){display:flex;width:30px;height:26px;background:#ffcf5c;color:#462315;border:2px solid #613317;box-shadow:inset 0 2px #fff4b5,0 2px #613317}
+.flockNav .ico{stroke-width:3}
+.purseLine{display:flex;justify-content:space-between;align-items:center;padding:9px 2px 12px;font-size:13px;font-weight:850;gap:4px}
+.purseLine small{display:inline;font-size:12px}
+.purseLine>span:last-child{color:#82542f}
+.planNote{text-align:center;color:#9b3721;font-size:12px;font-weight:850;padding-bottom:5px}
+.matchActions button,.startHeat{
+  font:400 22px/1.1 var(--display);background:linear-gradient(#8fcf3c,#59b035 50%,#369833 51%,#338932);
+  border:2px solid #2d591b;border-radius:12px;box-shadow:0 3px #5d3516,inset 0 2px #beed78,inset 0 -3px #28722b;
+  color:#fffce5;text-shadow:0 2px #296022;min-height:49px;padding:6px 10px;width:100%
+}
+.matchActions button span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.matchActions button:only-child{margin-top:8px}
+@media(hover:hover){
+ .flockPick:hover{background:#ffc43826}
+ .rosterOps .ib:hover,.matchActions button:hover,.courseHeading:hover,.startHeat:hover{filter:brightness(1.09)}
+ .rosterOps .ib:hover{outline:2px solid #b97a31}
+}
+.yardgrid.farmWide .ticket{display:none}
+/* Short desktops and compact screens use the same controls with less framing. */
+@media(max-height:820px),(max-width:919px){
+ .courseHeading{height:80px}
+ .courseHeading strong{font-size:22px;bottom:6px}
+ .matchRibbon,.groundBadge{top:6px;padding-block:3px}
+ .yardgrid .matchInfo .versus{padding-block:7px}
+ .matchInfo .heats{padding:5px 0}
+ .sectionTitle{padding-top:6px}
+ .sectionTitle h3{font-size:18px}
+ .flockPick{gap:3px;padding:3px 3px 5px}
+ .flockPick .portrait{width:68px;margin:0 0 -6px}
+ .flockPick strong{font-size:17px}
+ .flockPick .identity small{font-size:12px}
+ .flockPick .stats>div{font-size:14px}
+ .purseLine{padding:5px 2px 8px}
+ .matchActions button{font-size:20px;min-height:42px}
+}
+@media(max-width:919px),(max-aspect-ratio:1/1) and (max-width:1250px){
+ .yardgrid{height:auto;display:flex;flex-direction:column;gap:0;overflow:visible;align-items:center}
+ body.atFarm{background:linear-gradient(#603621,#372317)}
+ main.frame.yard{padding-bottom:calc(var(--dock) + 24px + env(safe-area-inset-bottom))}
+ .yardgrid .pasture{position:relative;height:clamp(342px,calc(100dvh - var(--plan-size,294px) - var(--dock) - 13px - env(safe-area-inset-bottom)),756px)}
+ .yardgrid.farmWide .pasture{height:calc(100svh - var(--dock) - 15px)}
+ .yardgrid .ticket{position:relative;inset:auto;width:calc(100% - 22px);margin:-15px auto 0;display:grid;grid-template-columns:.88fr 1fr;gap:4px}
+ .matchPlan,.matchInfo{border:1px solid #68371f;border-radius:14px;min-width:0}
+ .matchPlan{padding:0 9px 10px}
+ .matchInfo{display:flex;flex-direction:column}
+ .courseHeading{flex:1}
+ .matchInfo .heats{margin-bottom:10px;border-bottom:0}
+ .yardgrid .matchInfo .versus{gap:4px;padding-inline:9px}
+ .yardgrid .versus button{font-size:12px}
+ .yardgrid .versus span.crest{width:31px;height:35px}
+ .yardTools .sideKey,.yardTools #treat{width:45px;height:46px;border-radius:13px;left:12px}
+ .yardTools .sideKey .itemIcon,.yardTools #treat .itemIcon{width:37px;margin-bottom:4px}
+ .yardTools .sideKey{top:90px}
+ .yardTools .sideKey+.sideKey{top:156px}
+ .sideKey span,#treat span{font-size:12px;padding:2px 4px}
+ .yardTools .ib{right:10px;bottom:36px;width:37px;height:37px}
+ .yardTools .sideHelp{left:auto;right:54px}
+ .yardTools #treat{top:auto;bottom:42px;left:21px}
+ .flockPick .portrait{width:63px}
+}
+@media(max-width:680px){
+ .yardgrid .ticket{width:calc(100% - 16px);display:block;margin-top:-16px;max-width:500px;padding:3px}
+ .yardgrid .pasture{height:clamp(292px,calc(100dvh - var(--plan-size,392px) - var(--dock) - 4px - env(safe-area-inset-bottom)),570px)}
+ .matchInfo{border-radius:15px 15px 0 0;border-bottom:0}
+ .matchPlan{border-radius:0 0 15px 15px;border-top:0;padding-inline:10px}
+ .courseHeading{display:grid;grid-template-columns:auto 1fr auto;align-items:center;flex:none;height:50px;gap:7px;padding:0 9px 0 0}
+ .courseHeading:after{background:#2b170792}
+ .courseHeading strong,.matchRibbon,.groundBadge{position:static}
+ .courseHeading strong{font-size:19px;justify-content:center}
+ .courseHeading strong svg{display:none}
+ .groundBadge{grid-column:3;grid-row:1;font-size:12px;padding:4px}
+ .matchRibbon{font-size:13px;padding:5px}
+ .matchInfo .heats{margin-bottom:0;border-bottom:1px dashed #bc8845;padding:4px 0}
+ .matchInfo .heats span{font-size:13px}
+ .yardgrid .matchInfo .versus{padding:5px 12px}
+ .yardgrid .versus span.crest{width:29px;height:33px}
+ .yardTools .sideKey,.yardTools #treat{width:39px;height:40px;border-width:2px;left:9px}
+ .yardTools .sideKey{top:71px}
+ .yardTools .sideKey+.sideKey{top:71px;left:auto;right:9px}
+ .yardTools .ib{width:32px;height:32px;min-height:0;right:9px;bottom:28px}
+ .yardTools .sideHelp{right:47px}
+ .yardTools #treat{left:20px;bottom:37px}
+ .yardTools .sideKey .itemIcon,.yardTools #treat .itemIcon{width:32px}
+ .flockPick{gap:2px}
+ .flockPick .portrait{width:60px}
+ .sectionTitle{padding:5px 3px 0}
+ .sectionTitle h3{font-size:17px}
+ .purseLine{font-size:12px}
+}
+@media(max-width:370px){
+ .courseHeading{gap:4px}
+ .courseHeading strong{font-size:16px}
+ .matchRibbon .ico{display:none}
+ .matchPlan{padding-inline:7px}
+ .flockPick .stats>div{font-size:13px}
+ .flockPick .identity small{font-size:12px}
+ .matchInfo .heats span,.purseLine,.purseLine small{font-size:12px}
+}
+
+/* Keep names, selection markers and the two portrait shortcuts apart. */
+.roster .sectionTitle{margin-bottom:2px}
+.roster .sectionTitle small{font-size:12px;padding:2px 8px;background:#efcf93}
+.rosterOps .ib{min-height:0}
+.rosterOps{gap:1px}
+.yardgrid .versus strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.flockPick{justify-content:start}
+@media(min-width:920px) and (max-width:1120px){
+ .yardTools #treat{top:auto;bottom:136px}
+ .yardTools .sideKey,.yardTools #treat{width:51px;height:52px;left:15px}
+ .yardTools .sideKey+.sideKey{top:198px}
+ .yardTools .sideKey .itemIcon,.yardTools #treat .itemIcon{width:42px}
+ .sideKey span,#treat span{font-size:12px}
+ .yardTools #treat{left:19px}
+}
+@media(min-width:920px) and (max-height:719px){
+ .yardgrid .courseHeading{height:57px}
+ .courseHeading strong{bottom:5px;font-size:20px}
+ .courseHeading .matchRibbon,.courseHeading .groundBadge{top:3px;font-size:12px}
+ .yardgrid .matchInfo .versus{padding:4px 10px}
+ .yardgrid .versus span.crest{height:31px;width:28px}
+ .yardgrid .versus button{font-size:12px}
+ .roster .sectionTitle{padding-top:4px}
+ .matchPlan{padding-bottom:9px}
+ .flockPick .portrait{width:62px}
+ .yardgrid .ticket{top:1px}
+}
+@media(min-width:920px) and (aspect-ratio>1/1), (min-width:1251px){
+ .atFarm:not(:has(.farmWide)) .gameDock{left:calc(50% - clamp(105px,10vw,165px))}
+}
+@media(max-width:680px){
+ .rosterOps .ib{width:27px;height:27px}
+ .rosterOps{top:2px;right:2px}
+ .flockPick .identity small{line-height:1.2}
+ .flockPick .portrait{margin-bottom:-1px}
+ .farmName>div button{white-space:nowrap}
+ .hudInner .dayPlate{padding-inline:6px}
+ .hudInner .editFarm{font-size:15px}
+ .hudInner .goldCount{padding-inline:6px}
+ .matchPlan .planNote{margin-top:-3px;font-size:12px}
+}
+@media(max-width:680px) and (max-height:790px){
+ .flockPick{display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;column-gap:0;row-gap:2px;padding:3px 5px 5px}
+ .flockPick .portrait{width:54px}
+ .flockPick .identity{grid-area:2/1/3/3}
+ .flockPick .identity strong{font-size:15px}
+ .flockPick .identity small{font-size:12px}
+ .flockPick .energy{grid-column:2;grid-row:1;margin:0;display:block;transform:translateY(5px)}
+ .flockPick .pips{width:42px;margin:0 auto 3px}
+ .flockPick .stats{grid-column:1/3}
+ .flockPick .stats>div{font-size:13px}
+ .flockPick .pickMark{left:3px;top:4px;width:16px;height:16px}
+ .flockPick .pickMark .ico{width:12px}
+ .rosterOps{position:absolute;left:3px;right:3px;top:56px;display:flex;justify-content:space-between;pointer-events:none}
+ .rosterOps .ib{pointer-events:auto;width:25px;height:25px}
+ .flockPick .identity strong{max-width:calc(100% - 43px);margin:auto}
+ .flockPick .identity{width:100%}
+ .roster .sectionTitle{padding-top:3px}
+ .matchInfo .courseHeading{height:39px}
+ .matchInfo .heats{padding:2px 0}
+ .matchInfo .heats svg{width:16px}
+}

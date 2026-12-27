@@ -1,0 +1,117 @@
+// Usage: node tests/county.cjs <local URL or index.html file URL>
+const assert=require('node:assert/strict'),{chromium}=require('playwright');
+const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path').resolve('index.html')).href;
+(async()=>{
+  const browser=await chromium.launch();
+  try{
+    const p=await browser.newPage({viewport:{width:1440,height:900},hasTouch:true,reducedMotion:'no-preference'});
+    const errors=[],images=new Set();
+    p.on('pageerror',e=>errors.push(e.message));
+    p.on('response',r=>{
+      if(r.status()>=400)errors.push(r.url());
+      if(r.url().includes('/assets/county.png'))images.add(r.url());
+    });
+    p.setDefaultTimeout(9000);
+    const view=()=>p.evaluate(()=>JSON.parse(render_game_to_text()).county);
+    const save=()=>p.evaluate(()=>JSON.stringify(CTL.ui.s));
+    const ready=()=>p.waitForFunction(()=>!CTL.ui.busy&&CTL.county.describe()?.ready&&!CTL.county.describe().travelling);
+    const click=async selector=>{await p.locator(selector).first().click();await ready()};
+    const act=k=>click('[data-do="'+k+'"]:visible');
+    const pin=k=>click('.mapPin[data-do="fly:'+k+'"]');
+    const beacon=k=>click('.radar [data-do="tab:'+k+'"]');
+    const press=async key=>{await p.keyboard.press(key);await ready()};
+    const near=(a,b)=>assert.ok(Math.abs(a-b)<.05,a+' != '+b);
+    const drag=async(x,y,dx,dy)=>{
+      await p.mouse.move(x,y);await p.mouse.down();
+      await p.mouse.move(x+dx,y+dy,{steps:7});await p.mouse.up();await ready();
+    };
+    await p.goto(url.includes('#')?url:url+'#/play');await ready();
+    const initial=await save();
+    await p.evaluate(()=>window.originalTerrain=document.getElementById('terrain'));
+    await act('choose:2');
+    const first=await view();
+    assert.equal(first.mode,'focus');
+    const barn=await p.locator('.barnPlace').boundingBox();
+    await drag(barn.x+barn.width/2,barn.y+barn.height/2,140,55);
+    const moved=await view();
+    assert.equal(moved.mode,'free');
+    assert.equal(await p.evaluate(()=>CTL.ui.tab),'yard','drag must not activate the barn');
+    near(moved.center[0],first.center[0]-140/first.zoom);
+    near(moved.center[1],first.center[1]-55/first.zoom);
+    await p.mouse.move(560,360);await p.mouse.wheel(0,-150);
+    await p.waitForFunction(k=>CTL.county.describe().zoom>k,moved.zoom);
+    const zoom=await view();
+    near(moved.center[0]-160/moved.zoom,zoom.center[0]-160/zoom.zoom);
+    near(moved.center[1]-90/moved.zoom,zoom.center[1]-90/zoom.zoom);
+    await press('ArrowUp');assert.ok((await view()).center[1]<zoom.center[1]);
+    await press('Home');assert.equal((await view()).mode,'focus');
+    // Pan from the farm all the way to the Market and go straight into a
+    // building without using the mini-map or a destination sign.
+    const t=first.towns.market.screen;
+    await drag(345,710,Math.round(720-t.x),Math.round(450-t.y));
+    assert.equal(await p.evaluate(()=>CTL.ui.tab),'yard');
+    await click('[data-town="market"] .siteSign:nth-of-type(2)');
+    assert.equal(await p.evaluate(()=>CTL.locations.describe().station),'Yard supplies');
+    await press('m');assert.equal((await view()).mode,'all');
+    await press('m');assert.equal(await p.locator('#counter').isVisible(),true);
+    await act('station:-1');
+    for(const key of ['nest','club','league','match','yard']){
+      await act('more');
+      assert.equal(await p.locator('.mapPin:visible').count(),6);
+      await pin(key);assert.equal(await p.evaluate(()=>CTL.ui.tab),key);
+      if(key==='match'){
+        await click('.trackGate');assert.ok(await p.locator('main.match').isVisible());
+      }
+    }
+    assert.equal(await p.evaluate(()=>CTL.ui.plan.bird),2);
+    assert.equal(await save(),initial);
+    assert.equal(await p.evaluate(()=>originalTerrain===document.getElementById('terrain')),true);
+    assert.equal(images.size,1);
+    await p.setViewportSize({width:390,height:844});await p.waitForTimeout(180);
+    const session=await p.context().newCDPSession(p);
+    const touch=(type,points)=>session.send('Input.dispatchTouchEvent',{
+      type,touchPoints:points.map(([x,y],id)=>({id,x,y}))
+    });
+    const before=await view();
+    await touch('touchStart',[[155,170],[235,170]]);
+    await touch('touchMove',[[130,170],[260,170]]);
+    await touch('touchMove',[[115,170],[275,170]]);
+    await touch('touchEnd',[]);
+    await p.waitForFunction(k=>CTL.county.describe().zoom>k*1.7,before.zoom);
+    near((await view()).zoom,before.zoom*2);
+    assert.equal(await p.evaluate(()=>visualViewport.scale),1);
+    await touch('touchStart',[[165,275]]);
+    await touch('touchMove',[[205,245]]);
+    await touch('touchEnd',[]);
+    assert.ok((await view()).center[0]<before.center[0]);
+    assert.equal(await save(),initial);
+    await act('more');
+    for(const [width,height] of [[320,640],[844,390],[768,1024],[2560,1600]]){
+      await p.setViewportSize({width,height});await p.waitForTimeout(150);
+      const unreachable=await p.locator('.mapPin').evaluateAll(pins=>pins.filter(pin=>{
+        const r=pin.getBoundingClientRect();
+        return r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight||
+          document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')!==pin;
+      }).map(pin=>pin.textContent));
+      assert.deepEqual(unreachable,[],width+' map');
+    }
+    await p.setViewportSize({width:1280,height:800});await p.waitForTimeout(120);
+    await beacon('yard');await act('settings');await act('pref:calm');await act('close');
+    await p.locator('.overviewKey').click();
+    assert.equal((await view()).travelling,false);
+    await pin('yard');
+    for(let day=1;day<=2;day++){
+      await act('lock');await act('tactic:1');await act('more');await pin('nest');
+      await act('continue');assert.equal(await p.evaluate(()=>CTL.ui.tactic),1);
+      await act('compete');await act('next');
+    }
+    await act('list');await click('[data-do^="bidId:"]:enabled');
+    await p.locator('#bid').fill('150');
+    const auction=await save();
+    await act('more');await pin('club');await beacon('market');
+    assert.equal(await p.locator('#bid').inputValue(),'150');
+    assert.equal(await save(),auction);
+    assert.deepEqual(errors,[]);
+    console.log('PASS one county, anchored zoom, drag from barn, pan into shop, six destinations, keyboard, pinch, responsive map, pending entrant, tactics and bid');
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
