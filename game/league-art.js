@@ -87,21 +87,17 @@ function hall(s,{planter,steps}){
   s.box(P.iron,0,3,32,37,6,12);
   steps(s.sub(0,0,38),34,P.wine);
 }
-function terraces(s,{deck}){
-  // The spectators are fixed local models. Two interactive entrants use the
-  // foreground pass and can be inspected separately without revealing picks.
+function terraces(s,{deck,county}){
+  // Leave the two inspectable entrants to the foreground pass.
   deck(s,83,56,4);
   for(let i=0;i<2;i++){
-    const z=i*23-12,y=23-i*15;
+    const z=i*23-12,y=25-i*17;
     s.box(P.oak,0,y/2,z,80,y,22);
     s.box(P.wood,0,y,z,81,2,23);
     for(const h of [y-1,y-5])s.box(P.cream,0,h,z+11,80,1.5,2);
     for(let j=0;j<3;j++){
       const n=i*3+j;
-      const f={id:700+n,owner:n+1,sex:n%2?'H':'R',tail:n%3,comb:n%4,
-        color:[0,3,2,1,0,3][n],stripe:n===2?1:0};
-      s.sub((j-1)*25,y+1,z,.1+sin(n*1.9)*.55,iso.birdScale)
-        .chicken(f,{action:'idle',frame:n,scarf:true});
+      A.spectator(s.sub((j-1)*26,y+1,z,.05+sin(n*1.9)*.36),n,county?.crowdFrame);
     }
   }
   for(const k of sides){

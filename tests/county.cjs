@@ -21,6 +21,29 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     const beacon=k=>click('.radar [data-do="tab:'+k+'"]');
     const press=async key=>{await p.keyboard.press(key);await ready()};
     const near=(a,b)=>assert.ok(Math.abs(a-b)<.05,a+' != '+b);
+    // Compare the actual seats in the composite. Require enough strongly
+    // changed pixels to exclude passing clouds, rain and distant birds.
+    const checkCrowd=async (regions,moving)=>{
+      const {center:[x,y],zoom:k}=await view(),{width,height}=p.viewportSize();
+      for(const [cx,cy] of regions){
+        const clip={x:width/2+(cx-x-18)*k,y:height/2+(cy-y-12)*k,width:36*k,height:24*k};
+        const shot=async()=>(await p.screenshot({clip})).toString('base64');
+        const a=await shot();await p.evaluate(()=>advanceTime(650));
+        const b=await shot();
+        if(!moving){assert.equal(a===b,true,'Reduced motion moved the crowd');continue}
+        const changed=await p.evaluate(async frames=>{
+          const pixels=await Promise.all(frames.map(async frame=>{
+            const img=new Image();img.src='data:image/png;base64,'+frame;await img.decode();
+            const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+            const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+            return ctx.getImageData(0,0,c.width,c.height).data;
+          }));
+          return pixels[0].reduce((n,v,j)=>n+Number(Math.abs(v-pixels[1][j])>48),0)/pixels[0].length;
+        },[a,b]);
+        assert.ok(changed>.025,'Still crowd at '+[cx,cy]+' ('+changed+')');
+      }
+    };
+    const terrace=[[145,-293]],stands=[[695,-102],[785,-58]];
     const drag=async(x,y,dx,dy)=>{
       await p.mouse.move(x,y);await p.mouse.down();
       await p.mouse.move(x+dx,y+dy,{steps:7});await p.mouse.up();await ready();
@@ -59,7 +82,9 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
       await act('more');
       assert.equal(await p.locator('.mapPin:visible').count(),6);
       await pin(key);assert.equal(await p.evaluate(()=>CTL.ui.tab),key);
+      if(key==='league')await checkCrowd(terrace,true);
       if(key==='match'){
+        await checkCrowd(stands,true);
         await click('.trackGate');assert.ok(await p.locator('main.match').isVisible());
       }
     }
@@ -99,6 +124,8 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     await beacon('yard');await act('settings');await act('pref:calm');await act('close');
     await p.locator('.overviewKey').click();
     assert.equal((await view()).travelling,false);
+    await pin('league');await checkCrowd(terrace,false);
+    await act('more');
     await pin('yard');
     for(let day=1;day<=2;day++){
       await act('lock');await act('tactic:1');await act('more');await pin('nest');

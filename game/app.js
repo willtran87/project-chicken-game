@@ -15,10 +15,12 @@ U.savePrefs=savePrefs;
 function toast(text){
   const el=$('toast');(popup.open?popup:document.body).append(el);
   el.textContent=text;el.classList.add('visible');clearTimeout(timer);
+  C.a11y?.announce?.(text);
   timer=setTimeout(()=>el.classList.remove('visible'),3800);
 }
 function close(){if(popup.open)popup.close();if(popup.contains($('toast')))document.body.append($('toast'))}
-popup.addEventListener('close',()=>C.signatureAudio.stop('preview'));
+// A queued close from the confirmation can arrive after the hatch opens.
+popup.addEventListener('close',()=>{if(!popup.open)C.signatureAudio.stop('preview')});
 popup.onclose=()=>{if(!popup.open&&popup.contains($('toast')))document.body.append($('toast'))};
 popup.onclick=e=>{if(e.target===popup&&!(e.clientX>=popup.offsetLeft&&e.clientX<popup.offsetLeft+popup.offsetWidth))close()};
 function dialog(name,body){
@@ -28,6 +30,7 @@ function dialog(name,body){
   popup.innerHTML='<div class="row dialogHead"><h2 id="dialog-title">'+esc(name)+'</h2>'+ib('close','x','Close')+'</div>'+body;
   U.polish(popup);
   C.bindViewer(popup);
+  C.a11y?.bind?.(popup);
   if(!popup.open)popup.showModal();
   popup.scrollTop=0;
 }
@@ -179,7 +182,6 @@ async function commit(type,fields={}){
   const prev=U.s;
   const phase=U.s.phase;U.s=next;
   if(type==='hatch'){
-    C.soundscape?.stinger?.('hatch-fanfare');
     if(next.seasonReport?.to<next.seasonReport?.div)C.soundscape?.stinger?.('promotion-chime');
   }else if(type==='settle'&&next.sales.some(l=>l.winner===0)){
     C.soundscape?.stinger?.('gavel-sold');
@@ -192,6 +194,7 @@ async function commit(type,fields={}){
   }
   if(type==='hold')return U.play(C.liveRace(next),false,from,true);
   if(type==='hatch'&&(next.seasonReport.title||next.season%5===0||JSON.stringify(next).length>6000000))toast('Back up your career from Settings → Export.');
+  if(type==='wormCall'&&next.board.worms.orders.length<C.worms.rounds)return;
   if(phase!==next.phase){
     const target=U.pairBreed;
     resetPlan();
@@ -229,6 +232,7 @@ function help(){
   <h3>Earn an All-Rounder rosette</h3><p>Win a Dash, Forage and Flair heat with the same bird in one season. Even a lost fixture can earn a new mark. Gold marks on the yard card follow that chicken through the season. Yard ratings include ground and fatigue. The scorecard suggests a starter by comparing all three of tomorrow’s heats and momentum. You can change the pick before locking in.</p>
   <h3>Risk a streak</h3><p>Consecutive wins by the same bird build a purse. Bank it before a match or carry it for a small odds boost. A loss wipes it out. Five wins or the end of day eight banks it automatically.</p>
   <div class="row item">${[2,3,4,5].map(n=>'<b>'+n+'W '+coin(C.pots[n])+'</b>').join('')}</div>
+  <h3>Chicken Olympics</h3><p>Open Olympics in the yard to coach a chicken in Worm Wars. Enter before lineup lock for 1 Pep once per season, or practice for free. Bank worms to protect them from thieves. The final whistle banks every remaining load.</p>
   <h3>Farm book</h3><p>Open Farm book beside Your flock to equip racing builds, see breeding recipes and improve your farm. A chicken develops a personality after repeating a race tactic or training. A rematch costs 1 Pep once per season. Win it for a pennant and 3 prestige.</p>
   <h3>Farm desk</h3><p>Open Desk from Your flock to assign a shift, sign a season contract or enter the Harvest Cup before lock. Hatchery recruits rotate daily. Put extra birds in pasture and bring breeders back for the fair. Complete the goals under Work to choose a chick’s sex.</p>
   <h3>Market Stars &amp; Heritage</h3><p>From season 3, use Pairs at auction to find a compatible mate and save a recipe when you win. Win a league race with that recruit and breed it with an active partner by the end of the following season. Your first qualifying egg costs 20 less and earns 5 prestige. One award per purchase and one per egg.</p><p>A Heritage hatch at the breeding lab uses a retired parent once and costs 70 extra. Afterward, only active parents can breed for the next two fairs.</p>
@@ -455,6 +459,9 @@ async function action(el){
       U.egg=id;render();toast(C.breeds[id][0]+' egg selected for fair night.');return;
     case 'dates':return dialog('Fair calendar',U.dates());
     case 'daily':return U.openCup();
+    case 'olympics':return U.wormCoach.open(id);
+    case 'wormEnter':case 'wormPractice':case 'wormCall':case 'wormSkip':
+      return U.wormCoach.act(act,key,commit);
     case 'cup':return U.cupAction(key,other);
     case 'more':return C.county.whole();
     case 'story':await commit('story',{id:key});if(popup.open)dialog('The Daily Cluck',U.newspaper());return;
@@ -524,6 +531,32 @@ async function action(el){
       if(out&&out.error)return toast(out.error);
       return;
     }
+    case 'watchSpar':
+      if(!C.social?.lastSpar)return toast('Run an exhibition spar first.');
+      close();return go('match',false,C.social.lastSpar);
+    case 'replayCode':
+      return C.social?.replayDialog?.();
+    case 'loadReplayCode':{
+      const code=String($('social-replay-code')?.value||'').trim();
+      const out=C.social?.runReplayCode?.(code);
+      if(out&&out.error)return toast(out.error);
+      return;
+    }
+    case 'watchReplayCode':
+      if(!C.social?.lastReplay)return toast('Paste and load a CLR1 replay code first.');
+      close();return go('match',false,C.social.lastReplay);
+    case 'exportChronicle':
+      return C.chronicle?.download?.(s);
+    case 'simBreed':
+      U.simBreed=id||null;
+      U.simDrills=null;
+      close();go('nest',true,null,null,0);
+      requestAnimationFrame(()=>{
+        const sim=app.querySelector('.ctl-breed-sim');
+        const target=sim?.closest('details')||sim;
+        target?.scrollIntoView?.({behavior:U.prefs.calm?'auto':'smooth',block:'nearest'});
+      });
+      return;
     case 'podium':
       return C.ceremony?.podium?.(s,s.seasonReport||{season:s.season,div:o.div,to:o.div,golden:o.golden});
     case 'simDrill':{
@@ -715,6 +748,7 @@ window.render_game_to_text=()=>{
     replay:U.playing()?{coordinates:'Percentages from top left on the oval, lane 1 inside and lane 2 outside',heat:$('heatlabel').textContent,signatures:(app.querySelector('.trackAction')?.dataset.signatures||'0/0').split('/').map(n=>C.signatures[+n]||null),score:$('score').textContent,x:[0,1].map(i=>$('runner'+i).style.left),y:[0,1].map(i=>$('runner'+i).style.top)}:null,
     auction:s.phase==='bid'?{sort:U.lotSort,hasPair:C.farmHasPair(s),target:U.pairBreed,pairs:C.pairLots(s,U.pairBreed).map(({bird,mate,breed,reserve})=>({bird,mate,breed,reserve}))}:null,
     farmBook:{heritageOpens:C.heritageOpens(s),marketStars:o.roster.filter(id=>C.marketEntry(s,s.birds[id])).map(id=>({id,...C.marketEntry(s,s.birds[id])})),board:C.board(s),pasture:o.pasture||[],relay:C.relay(s),shields:o.shields||0,stamps:o.stamps||0,cups:o.cups||0,projects:o.projects||[],discoveries:s.discoveries||{},pennants:C.pennants(s),series:s.series?.[C.opponent(m)]||null,rematch:s.runback?.season!==s.season,egg:U.tab==='nest'?C.breeds[U.egg][0]:null,eggPlan:s.eggPlan||null},
+    olympics:U.wormCoach.describe(),
     gate:app.querySelector('.gatePanel')?U.callState():null,
     review:app.querySelector('.raceReview')?{impact:C.callImpact(C.recordFor(s,s.last)),tomorrow:U.scout(),marks:Object.fromEntries([...C.seasonMarks(s)].filter(([id])=>o.roster.includes(id)))}:null,
     text:(popup.open?popup:app).innerText.slice(0,1250),actions:[...(popup.open?popup:app).querySelectorAll('[data-do]:enabled')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility==='visible').slice(0,45).map(el=>el.dataset.do)});

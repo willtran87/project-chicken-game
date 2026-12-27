@@ -234,3 +234,35 @@ Added three modular client layers plus audio/seasonal polish and two-tier offlin
 - **Two-tier offline PWA & branding sweep**: `design/build-pages.py` splits `sw.js` into eager `CORE_ASSETS` (81 entries, zero MP3s) and on-demand `AUDIO_ASSETS` (47 MP3s) warmable via `CACHE_AUDIO` → `AUDIO_CACHED` (wired to Settings → Cache audio). Updated `.github/workflows/ci-pages.yml` and added `tests/pwa-offline.cjs`. Zero `"Chicken Tycoon League"` strings remain in `game/*.js`.
 
 Verified build `f7f65357fb77` (129 files, 10,654,966 bytes, 9,728,437 compressed, deterministic ZIP SHA256 `D1FEB52BFF7F736C8DB1452419A14C395DD680E146F6BCC612CC17F9C671929D`, 129/129 HTTP 200 over an extracted static server). All 52 `game/*.js` files passed `node --check`, along with all pure Node suites (`ceremony.cjs`, `planner-ui.cjs`, `social-hotkeys.cjs`, `pwa-offline.cjs`, `compaction.cjs`), `loop.cjs 200`, `season.cjs 40`, and `opening.cjs 100`. No remote push.
+
+## 2026-12-27 · Animated title screen
+
+Separated the sun, three drifting cloud layers, distant flock, shafts of light, perch and four rows of meadow plants. The grass uses a cached sheet of curved blades. Wheat and flowers follow the same wind, and two butterflies return to the swaying flower heads. All layers use the opening clock and stay still in reduced motion.
+
+Checked the three cloud wraps pixel by pixel and inspected phone, tablet, landscape and desktop layouts. The packaged Chromium front-door tests passed at 1366 and 390 pixels, including the new motion and stillness checks. The web game client reached the yard. Refreshed the opening preview and title image, and recorded a 12-second title preview.
+
+## 2026-12-27 · County spectators
+
+The old map baked small ball models into the grandstands and a single pose into the Rivals terrace. Both now use the flock's articulated rig and world scale. The 2560 × 1600 check exposed a tower through the rear seats and birds hidden by the near trees. Moved the tower behind the stands, raised the shade, and kept the trackside groups in open areas.
+
+Added a 40-frame loop of glances, nods, calls and wing lifts to the map clock. The exporter renders the actual seats at full depth and stores only changes from the still map. Reduced motion uses the still map, and fair night applies the terrain tint. Raised the racetrack camera framing and shifted phone nameplates clear of Fixtures. Rebuild both PNGs together with `node design/export-county.cjs` after changing the poses or seating.
+
+## Chicken Olympics · Worm Wars
+
+Added a four-farm, six-call coaching event. The seasonal entry saves the starting field and each call, using the same career transaction and revision checks as the league. Early tests exercised a complete match, validated every save and passed the homestead suite. Building the garden, coaching view and practice mode next.
+
+## 2026-12-27 · Fair Night hatches and racing footprints
+
+The new game/hatch-art.js renders the SDF nest, egg and chick with 15 breed sequences and four palettes each. One timed clip per special hatch replaces the duplicate generic fanfare. Farm book → Types → Hatch previews any type. The Fair Night reveal allows skip and replay. Race footprints use progress along the oval, with a short contact sound in each lane after the obstacle. The ability masks remain unchanged. Collapsing Lookahead to a calendar alongside the coach restores access to the barn and Farm book on small screens.
+
+The hatch suite passed from the archive in Chromium and WebKit and locally in Firefox. All 60 egg, chick and trail combinations passed. The Frost season test exercised a saved hatch, replay, skip, muted reduced motion and reload. Yard, ability, county, ceremony, planner, signature audio, season and offline checks passed. The CACHE_AUDIO check saved 62 tracks and effects. Preview files are design/hatching.mp4 and design/race-footprints.png.
+
+## 2026-12-27 · Commentary, Dynasty Chronicle, oval replays, a11y, Crown AI and live browser polish
+
+Added the final polish pass while preserving all external animated title, county spectator, Fair Night hatch, and Worm Wars updates intact:
+- **Commentary, outbid banter & Dynasty Chronicle** (`game/commentary.js`, `game/chronicle.js`): deterministic trait-aware heat beat commentary (matching quirks, builds, moods, all 15 signatures + dual-sig collisions, Counter/rival signals), style-specific auction outbid banter, and self-contained print-friendly HTML keepsake export (`buildHtml` / `download`, aligned with `C.plannerUI.computeRecords`).
+- **Oval playback & accessibility** (`game/social.js`, `game/social.css`, `game/arena.js`, `game/a11y.js`): live 3D isometric oval playback for `CLB1` Exhibition Spars (`lastSpar`) and `CLR1` imported replays (`lastReplay`) without mutating `U.s`; dialog focus trapping, opener restoration, and polite `aria-live` announcements via `CTL.a11y`; Farm Book → `Test in simulator` bridge (`simBreed` auto-scroll).
+- **Tier-scaled County/Crown AI tactics** (`game/planner.js`, `game/engine.js`, `game/storage.js`): pure `C.aiSignal` recorded on human-vs-rival matches as optional `m.rivalSignal` (`0..5`, strictly `0` for Backyard/Market `div >= 4`).
+- **Live browser verification & polish**: 8/8 checks passed at `1366×850` and `390×844` (0 console errors, 0/50 failed requests, 0 horizontal overflow), plus 3 UI fixes (`simBreed` `scrollIntoView` respecting `calm`, `.social-field select` and `.nestPlan .parentPick select` caret alignment, `#/match` card bottom padding).
+
+Verified build `ee33c5d7c5f2` (153 files, 12,547,452 bytes, 11,462,135 compressed, deterministic ZIP SHA256 `CC5053BAF77A429D31BB7BC93F122890FC12D53285AD4CE046A677A767500D8C`, 153/153 HTTP 200). Passed `tests/pwa-offline.cjs` (90 core / 62 audio), `tests/balance-crown.cjs 20 20` (102,400 matches, `lowerTierSignals: 0`, `ownerClearancePct: 84.86%`, `prolongedAllLoanPct: 0.47%`, `matureRelief: 0`, 20/20 valid saves), `tests/loop.cjs 200`, and `tests/season.cjs 40`. No remote push.

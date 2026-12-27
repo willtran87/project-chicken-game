@@ -177,11 +177,17 @@
   // Holding the whistle commits one unboosted leg. Reconstruct the completed
   // prefix from the same seeds as settlement, without paying out or revealing
   // the rival's future order. No duplicate match or separate RNG to persist.
-  function raceLegs(s,m,wa,wb,count,signal=0){
+  function rivalSignal(s,o,wh){
+    if(!o||!o.id||o.div>=4||wh<0||typeof C.aiSignal!=='function')return 0;
+    const m=matchOf(s.fixtures,o.id);
+    const bird=s.birds[s.lineups[o.id].bird],opp=s.birds[s.lineups[opponent(m,o.id)].bird];
+    return C.aiSignal(s,o,bird,opp,m.course,wh,tom(s,o.id))||0;
+  }
+  function raceLegs(s,m,wa,wb,count,sa=0,sb=0){
     const {a,b,course}=m;
     const x=s.birds[s.lineups[a].bird],y=s.birds[s.lineups[b].bird];
     check(tactics(x).includes(wa)&&tactics(y).includes(wb),'A whistle needs at least three Pep.');
-    const p=chances(x,y,course,wa,wb,a?0:signal,b?0:signal).slice(0,count),rolls=p.map((_,k)=>1+int(s,100,'heat',a,b,k));
+    const p=chances(x,y,course,wa,wb,sa,sb).slice(0,count),rolls=p.map((_,k)=>1+int(s,100,'heat',a,b,k));
     const heats=p.map((pc,k)=>rolls[k]<=pc?a:b), score=heats.filter(h=>h===a).length;
     return {p,rolls,heats,score};
   }
@@ -238,7 +244,10 @@
     const {a,b,course}=m,A=s.owners[a],B=s.owners[b];
     const x=s.birds[s.lineups[a].bird],y=s.birds[s.lineups[b].bird];
     const wa=orders[a],wb=orders[b];
-    const {p,rolls,heats,score}=raceLegs(s,m,wa,wb,3,signal);
+    const isHuman=!a||!b;
+    const sa=a?(isHuman?rivalSignal(s,A,wa):0):signal;
+    const sb=b?(isHuman?rivalSignal(s,B,wb):0):signal;
+    const {p,rolls,heats,score}=raceLegs(s,m,wa,wb,3,sa,sb);
     const win=score>=2?A:B,lose=win===A?B:A,star=win===A?x:y,fallen=win===A?y:x;
     const record={...m,id:[s.season,s.day,a].join('-'),season:s.season,day:s.day,x:x.id,y:y.id,wa,wb,p,rolls,heats,score,
       names:[x.name,y.name],farms:[A.farm,B.farm],div:A.div,tier:Math.floor(A.div/2),banked:s.lineups[0].banked||0,
@@ -246,24 +255,32 @@
       ratings:[x,y].map((bird,lane)=>courses[course].heats.map((k,h)=>
         skill(bird,k,courses[course].ground,h,lane?wb:wa,lane?wa:wb,lane?x:y))),
       homecoming:x.transfers.some(t=>t.from===b)||y.transfers.some(t=>t.from===a)};
+    const rivalSig=isHuman?(a?sa:sb):0;
+    if(rivalSig>0&&A.div<4)record.rivalSignal=rivalSig;
+    if(sa===5||sb===5){
+      const look=C.raceLook(x,y,m.course,wa,wb,true);
+      record.triggers=look.triggers;
+      if(sa===5&&wa>=0)record.triggers[0]|=1<<wa;
+      if(sb===5&&wb>=0)record.triggers[1]|=1<<wb;
+    }
     if(!a||!b){
       record.temper=[C.mood(x),C.mood(y)];
       // Coasting also removes Clockwork's boost or the rival Crystal's counter.
-      const call=a?wb:wa;
+      const call=a?wb:wa,rCall=a?wa:wb;
       if(signal){
         const lane=Number(!!a),bird=a?y:x,foe=a?x:y,c=courses[course];
         record.signal=signal;
-        const baseline=chances(bird,foe,course,-1,a?wa:wb);
+        const baseline=chances(bird,foe,course,-1,rCall,0,rivalSig);
         record.coastWins=baseline.filter((v,i)=>(a?101-rolls[i]:rolls[i])<=v).length;
-        record.boosts=c.heats.map((k,h)=>C.boost(signal,h,call,a?wa:wb,bird,k,c.ground,foe));
+        record.boosts=c.heats.map((k,h)=>C.boost(signal,h,call,rCall,bird,k,c.ground,foe));
         if(signal===5){
-          const look=C.raceLook(x,y,m.course,wa,wb,true);
+          const look=record.triggers?record:C.raceLook(x,y,m.course,wa,wb,true);
           record.triggers=look.triggers;
           record.triggers[lane]|=1<<call;
         }
       }
-      if(call>=0&&(signal||(a?y:x).breed===7||(a?x:y).breed===9))
-        record.coast=chances(a?y:x,a?x:y,course,-1,a?wa:wb)[call];
+      if(call>=0&&(signal||rivalSig||(a?y:x).breed===7||(a?x:y).breed===9))
+        record.coast=chances(a?y:x,a?x:y,course,-1,rCall,0,rivalSig)[call];
     }
     highlights(s,record,star,fallen,win,lose);
     if(s.day<8){win.wins++;A.heats+=score;B.heats+=3-score}
@@ -287,9 +304,9 @@
     star.wins++;star.run++;star.best=Math.max(star.best,star.run);fallen.run=0;
     record.streak=star.run;
     if(star.run===5)bank(s,win,star);
-    for(const [o,bird,w] of [[A,x,wa],[B,y,wb]]){
+    for(const [o,bird,w,sig] of [[A,x,wa,sa],[B,y,wb,sb]]){
       o.played++;bird.starts++;
-      const costPep=C.signalCost(bird,w,heats[w]===o.id,o.id?0:signal);
+      const costPep=C.signalCost(bird,w,heats[w]===o.id,sig);
       bird.pep=Math.max(0,bird.pep-costPep);
       const change=C.learn(bird,w<0?'C':'W');
       if(!o.id&&change)record.personality=change;
@@ -423,6 +440,8 @@
     }
     if(report.to<report.div)milestone(s,'promotion',null);
     C.endBoard(s,report);
+    const worms=C.worms.result(s);
+    if(worms)report.worms=worms;
     s.archive.unshift(report);
     s.seasonReport=report;
     s.next=next;
@@ -478,6 +497,7 @@
         s.birds[cmd.bird].build=cmd.build;break;
       }
       case 'relay':case 'vet':case 'legacy':C.invest(s,cmd);break;
+      case 'wormEnter':case 'wormCall':C.worms.action(s,cmd);break;
       case 'trade':case 'job':case 'contract':case 'cup':case 'move':case 'recruit':case 'genes':C.homeAction(s,cmd);break;
       case 'project':C.construct(s,cmd.project);break;
       case 'runback':C.runback(s,cmd.rival,cmd.bird,cmd.tactic);break;
@@ -563,4 +583,4 @@
   Object.assign(C,{courses,courseNames:courses.map(c=>c.name),tiers,styles,skills,tier,division,pots,awards,int,shuffle,bill,spendable,money,bank,grudge,total,skill,chances,majority,tactics,forecast,standings,matchOf,opponent,recordFor,liveRace,callImpact,seasonMarks,awardRosettes,create,transact});
 })();
 // Browser scripts are deferred in index order. Headless seasons load the same rules.
-if(typeof module!=='undefined'&&module.exports){require('./dynasty.js');require('./homestead.js')}
+if(typeof module!=='undefined'&&module.exports){require('./dynasty.js');require('./homestead.js');require('./worms.js')}

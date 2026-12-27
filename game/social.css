@@ -37,10 +37,15 @@
   padding: 8px 10px;
   border: 2px solid #9d6836;
   border-radius: 0;
-  background: var(--paper, #fff5d8);
+  background-color: var(--paper, #fff5d8);
   color: var(--ink, #173346);
   font: 700 14px/1.35 CoopText, system-ui, sans-serif;
   box-shadow: inset 0 2px #d8b57c55;
+}
+
+.social-field select {
+  padding-right: 30px;
+  background-position: right 10px center;
 }
 
 .social-code {
@@ -105,6 +110,16 @@
   background: #effae9;
 }
 
+.social-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.social-actions button {
+  min-height: 44px;
+}
+
 .social-heat.is-loss {
   border-color: #c25b3d;
   background: #fff1eb;
@@ -158,6 +173,11 @@
   .social-heat strong {
     grid-column: 1 / -1;
   }
+}
+
+@media (max-width: 420px) {
+  .social-panel, .hotkey-row { padding: 8px; }
+  .social-actions { flex-wrap: wrap; }
 }
 
 body.calm .social-banner,

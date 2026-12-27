@@ -216,7 +216,10 @@ function paint(el,m,birds,tier,day,heat,leader,pct,reaction,time,stage){
   const lanes=birds.map((b,j)=>C.raceFX.inWindow(pct)&&C.raceFX.active(m,b,j,heat));
   const now=lanes.map((on,j)=>on?birds[j].breed:0).join('/');
   if(canvas.dataset.signatures!==now)canvas.dataset.signatures=now;
-  if(pct>0&&pct<1)trail(ctx,poses.filter(p=>!lanes[p.lane]),c.heats[heat],c.ground==='Mud',time);
+  if(pct>0&&pct<1)trail(ctx,poses.filter(p=>!birds[p.lane].breed),c.heats[heat],c.ground==='Mud',time);
+  if(stage==='heat'&&pct>0)for(const p of poses){
+    C.yardFX.racing(ctx,birds[p.lane],p,heat,lanes[p.lane],max(0,1-4*reaction));
+  }
   for(const p of poses)if(lanes[p.lane])C.raceFX.draw(ctx,birds[p.lane],p,heat,pct);
   for(const p of poses){
     C.countyArt.ring(ctx,p.x,p.y,13,color[p.lane]);
@@ -252,6 +255,7 @@ function still(m,birds,tier,day,heat,leader){
   ctx.drawImage(field,-border.left*density,-border.top*density);
   const lanes=birds.map((b,j)=>C.raceFX.active(m,b,j,heat));
   ctx.save();ctx.scale(density,density);
+  for(const p of poses)C.yardFX.racing(ctx,birds[p.lane],p,heat,lanes[p.lane]);
   for(const p of poses)if(lanes[p.lane])C.raceFX.draw(ctx,birds[p.lane],p,heat,.5);
   ctx.restore();
   paintBirds(ctx,birds,poses,day===8);
@@ -266,6 +270,7 @@ function preview(canvas,b,pct){
     distance:field.period*pct,action:'run',frame:floor(pct*50)%10,lift:0};
   ctx.drawImage(field.canvas,round((p.x-field.x0-offset)*density),round((p.y-field.y0-offset*.5)*density));
   ctx.save();ctx.scale(density,density);
+  C.yardFX.racing(ctx,b,p,-1,C.raceFX.inWindow(pct),min(1,(1-pct)*9));
   C.raceFX.draw(ctx,b,p,-1,pct);
   ctx.restore();
   paintBirds(ctx,[b],[p],false);

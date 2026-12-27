@@ -14,10 +14,13 @@ const TAU=PI*2,snap=n=>round(n*2)/2;
 const el=document.getElementById('living'),ctx=el.getContext('2d');
 
 // Reusable scratch buffers for Fair-night tinting and viewport-masked water compositing.
-const scratch=document.createElement('canvas');scratch.width=420;scratch.height=260;
+const scratch=document.createElement('canvas');
+scratch.width=max(420,...M.crowd.tiles.map(r=>r[2]*C.countyArt.iso.density));
+scratch.height=max(260,...M.crowd.tiles.map(r=>r[3]*C.countyArt.iso.density));
 const sctx=scratch.getContext('2d');
 const wbuf=document.createElement('canvas');wbuf.width=720;wbuf.height=480;
 const wctx=wbuf.getContext('2d');
+const spectators=new Image();
 
 let time=0,raf=0,last=0,getView=null,worldData=null,cache=null,waterAssets=null,softAssets=null;
 
@@ -536,14 +539,22 @@ function prepareTinted(src,x0,y0,w,h,ix,iy){
   const sx=max(0,(x0-left)*ix),sy=max(0,(y0-top)*iy);
   const sw=min(src.width-sx,w*ix),sh=min(src.height-sy,h*iy);
   if(sw<=0||sh<=0||sw>scratch.width||sh>scratch.height)return false;
+  tintCrop(src,sx,sy,sw,sh);
+  return true;
+}
+function tintCrop(src,sx,sy,sw,sh,masked=false){
   sctx.globalCompositeOperation='source-over';
   sctx.clearRect(0,0,sw,sh);
   sctx.drawImage(src,sx,sy,sw,sh,0,0,sw,sh);
   sctx.globalCompositeOperation='multiply';
   sctx.fillStyle='#adb8ed';
   sctx.fillRect(0,0,sw,sh);
+  // Restore the transparent gaps in the crowd so the track shows through.
+  if(masked){
+    sctx.globalCompositeOperation='destination-in';
+    sctx.drawImage(src,sx,sy,sw,sh,0,0,sw,sh);
+  }
   sctx.globalCompositeOperation='source-over';
-  return true;
 }
 
 function init(){
@@ -784,6 +795,25 @@ function paintWater(vx0,vx1,vy0,vy1,fair){
   ctx.globalAlpha=1;
 }
 
+// Only changed pixels are in the sheet. The terrain holds a complete still
+// crowd for reduced motion, initial loading and offline image fallback.
+function paintSpectators(inView,fair,pixelScale){
+  const {tiles,frames,columns,w,h}=M.crowd,d=C.countyArt.iso.density;
+  const f=floor(time*10)%frames,ox=f%columns*w,oy=floor(f/columns)*h;
+  for(const [x,y,sw,sh,u,v] of tiles){
+    if(!inView(x+sw/2,y+sh/2,max(sw,sh)/2))continue;
+    if(!spectators.src)spectators.src='./assets/spectators.png';
+    if(!spectators.naturalWidth)return;
+    const sx=(ox+u)*d,sy=(oy+v)*d,pw=sw*d,ph=sh*d;
+    ctx.imageSmoothingEnabled=pixelScale<1.65;
+    if(fair){
+      tintCrop(spectators,sx,sy,pw,ph,true);
+      ctx.drawImage(scratch,0,0,pw,ph,x,y,sw,sh);
+    }else ctx.drawImage(spectators,sx,sy,pw,ph,x,y,sw,sh);
+    ctx.imageSmoothingEnabled=false;
+  }
+}
+
 function paint(cam,w,h,scale,srcImage){
   if(!cam||!el)return;
   if(el.width!==round(w*scale)||el.height!==round(h*scale)){
@@ -867,6 +897,8 @@ function paint(cam,w,h,scale,srcImage){
       drawSprite((right?S.dflyR:S.dflyL)[fr],x,y,.65);
     }
   }
+
+  paintSpectators(inView,fair,k*scale);
 
   // 3. Smooth multi-lobe cumulus cloud shadows (no blocky staircase ovals).
   if(!fair){

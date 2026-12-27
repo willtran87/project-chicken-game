@@ -5,8 +5,111 @@
 const C=globalThis.CTL,rate=24000;
 const {sin,cos,PI,min,max,round,exp,sqrt}=Math,tau=2*PI;
 
-function samples(breed,walk=false){
-  const out=new Float32Array(rate);
+// The shell begins to crack at 340 ms and bursts at 800 ms. Every layer
+// gets rendered into one clip so skip, mute and replay act on the whole take.
+function hatchSound(id,{air,wing,call,sparks,ping}){
+  const pitch=[0,674,1130,1290,980,1450,800,937,870,1520,1040,665,1370,890,1190,745][id];
+  for(const t of [.061,.328,.577]){
+    call(t,.079,.32,pitch*.78,pitch*.42,.002,2,.34);
+    air(t,.059,.48,2150,520,.002);
+  }
+  sparks(.34,.21,5,.58);sparks(.67,.16,8,.74);
+  air(.795,.17,1.14,3170,730,.003);
+  call(.8,.145,.4,315,89,.005,2,1.62);
+  // A chick answering the sound of its own shell. Distinct inflection,
+  // timing and breath for each breed, independent of the race and walk.
+  function peep(at,scale=1,len=.16){
+    const hz=pitch*scale;
+    call(at,len*.53,.26,hz*.78,hz*1.19,.017,.84,.36);
+    call(at+len*.38,len*.78,.25,hz*1.22,hz*.82,.014,1.41,.23);
+    air(at,len,.16,hz,2*hz,.033);
+  }
+  switch(id){
+    case 1: // Two hollow puffs become a tiny fire roar.
+      for(const t of [.83,1.03]){
+        air(t,.49,1.35,330,1610,.053,27);
+        call(t,.38,.38,229,89,.03,1.3,2.2);sparks(t,.39,10,.42);
+      }
+      peep(1.46,1.18,.24);break;
+    case 2: // Staggered buds and fluttering leaf tips.
+      for(let i=0;i<6;i++){
+        const t=.78+i*.093,hz=293+i*107;
+        call(t,.084,.49,hz,hz*2.1,.01,2,.2);
+        air(t,.23,.43,810,3100,.035,39);
+      }
+      peep(1.45);peep(1.64,1.09,.105);break;
+    case 3: // Ice crazes from side to side.
+      for(let i=0;i<7;i++){
+        const t=.728+.077*i;
+        air(t,.08,.6,3900,1400,.002);
+        ping(t,.29,.24,1690+(i*691)%1599,1.64);
+      }
+      peep(1.44,1,.22);break;
+    case 4: // A static snap, answering bolt and muffled thunder.
+      for(const t of [.69,.834,.93,1.01]){
+        call(t,.093,.47,2010,174,.002,2,3.7);air(t,.083,.83,3500,690,.001);
+      }
+      air(.93,.74,2.06,454,96,.025,14);peep(1.32,.93);peep(1.52,1.14);break;
+    case 5: // Big wingbeats open into an ascending cry.
+      wing(.72,.42,1.1);wing(1.02,.53,.95);
+      call(.92,.65,.27,396,1455,.124,1.18,.32);peep(1.48,1,.29);break;
+    case 6: // Receding, detuned calls.
+      for(let i=0;i<4;i++){
+        const t=.68+i*.21;
+        call(t,.58,.34*(1-.19*i),388,680-41*i,.134,1.4);
+        call(t,.56,.23*(1-.17*i),397,692-41*i,.145,1.4);
+      }
+      peep(1.09,.9,.23);break;
+    case 7: // Wind up, click into place, then release a coiled spring.
+      for(let i=0;i<8;i++){
+        const t=.24+i*.096;
+        ping(t,.049,.32,i%2?858:1570,2.1);air(t,.041,.83,2350,760,.001);
+      }
+      call(.96,.47,.51,251,943,.004,2.2,1.16);
+      ping(1.288,.38,.32,659,2.71);peep(1.54,1,.09);break;
+    case 8: // The shell bubbles up through a breaking wave.
+      for(let i=0;i<14;i++){
+        const hz=306+(i*311)%533;
+        call(.46+i*.067,.078,.37,hz,hz*1.72,.006,1.98);
+      }
+      air(.79,.87,1.14,2340,370,.155,6);peep(1.49,1.19,.18);break;
+    case 9: // The two halves ring like different thicknesses of glass.
+      for(const hz of [1042,1051])ping(.81,.83,.32,hz,2.5);
+      ping(1.09,.62,.19,1778,1.91);peep(1.28,.86,.22);break;
+    case 10: // A heartbeat, a squeak, then bats leaving the rafters.
+      for(const t of [.34,.47,.81,.94])call(t,.18,.52,171,66,.014,2.1,.52);
+      for(let j=0;j<5;j++)wing(.9+j*.102,.145,1.6-j*.16);
+      peep(1.08,1.43,.097);peep(1.44,.83,.19);break;
+    case 11: // A soft hollow plop for each cap, with a dusty last puff.
+      for(let j=0;j<5;j++){
+        const hz=[303,243,416,331,197][j];
+        call(.81+j*.095,.18,.6,hz*1.67,hz,.007,2,.54);
+      }
+      air(1.19,.49,.94,930,2740,.088,21);peep(1.47,1.18,.25);break;
+    case 12: // Pinpricks joining up to form the constellation.
+      for(let j=0;j<11;j++)ping(.67+j*.073,.36,.19,1396+(j*863)%1177,1.74);
+      air(.59,1.18,.4,530,3200,.246,11);peep(1.41,1,.27);break;
+    case 13: // Rubber chirp, reflection and an answering pair.
+      peep(.76,.81,.21);peep(.997,1.18,.165);
+      peep(1.256,.84,.115);peep(1.39,1.22,.115);
+      call(1.54,.21,.33,1120,391,.009,2,.96);break;
+    case 14: // Crossing comet tails.
+      for(const t of [.771,1.05]){
+        air(t,.61,1.21,2680,207,.13);
+        call(t,.45,.25,1730,130,.073,1.6,.61);
+        sparks(t+.19,.26,10,.41);
+      }
+      peep(1.53,1,.24);break;
+    case 15: // Eclipse sweeps in and out, leaving one low call.
+      call(.46,.63,.38,433,98,.174,1.16,1.37);
+      air(.48,.64,.97,2270,167,.198,12);
+      wing(1.1,.61,1.49);call(1.088,.64,.39,96,760,.112,1.55,.57);
+      peep(1.53,.84,.26);break;
+  }
+}
+function samples(breed,mode=false){
+  const hatch=mode==='hatch',walk=mode===true;
+  const out=new Float32Array(rate*(hatch?2:1));
   let end=0,seed=9497*breed+1327;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 
@@ -61,7 +164,8 @@ function samples(breed,walk=false){
     air(at,len,amp,540,2750,len*.33);
     air(at+len*.16,len,amp*1.1,1100,300,len*.18);
   }
-  switch(breed){
+  if(hatch)hatchSound(breed,{air,wing,call,sparks,ping});
+  else switch(breed){
     case 1: // Dragon, fast ignition and two streams of flame.
       jet();
       break;
@@ -200,10 +304,10 @@ function samples(breed,walk=false){
 
 const buffers=new Map(),voices=new Set(),lastStep=new WeakMap();
 let nextStep=0;
-function buffer(ac,breed,walk){
-  const key=breed*2+Number(walk);
+function buffer(ac,breed,mode){
+  const key=breed+'/'+mode;
   if(!buffers.has(key)){
-    const data=samples(breed,walk);
+    const data=samples(breed,mode);
     if(!data)return null;
     const b=ac.createBuffer(1,data.length,rate);
     b.getChannelData(0).set(data);
@@ -249,16 +353,18 @@ function sync(scene){
     else v.gain.gain.setTargetAtTime(vol*v.level,v.source.context.currentTime,.014);
   }
 }
-function play(kind,breed,walk,pan=0,scale=1,speed=1,delay=0){
+function play(kind,breed,mode,pan=0,scale=1,speed=1,delay=0,offset=0){
   const volume=level(kind)*scale;
   if(!volume||!breed)return false;
   const ac=C.soundscape.context();
   if(!ac){
     if(typeof Audio==='undefined')return false;
     // Pre-rendered from samples() for media-only browsers.
-    const url='./assets/'+(walk?'footstep':'power')+'-'+breed+'.mp3';
+    const file=mode==='hatch'?'hatch':mode?'footstep':'power';
+    const url='./assets/'+file+'-'+breed+'.mp3';
     const media=new Audio(url),voice={kind,media,level:scale};
     media.volume=min(1,volume);
+    if(offset)media.currentTime=offset;
     media.preservesPitch=false;media.playbackRate=speed;
     media.onended=media.onerror=()=>release(voice);
     voices.add(voice);
@@ -268,7 +374,7 @@ function play(kind,breed,walk,pan=0,scale=1,speed=1,delay=0){
     return true;
   }
   if(ac.state==='closed'||(kind==='yard'&&ac.state!=='running'))return false;
-  const clip=buffer(ac,breed,walk);
+  const clip=buffer(ac,breed,mode);
   if(!clip)return false;
   const source=ac.createBufferSource(),gain=ac.createGain(),stereo=ac.createStereoPanner?.();
   const voice={source,gain,stereo,kind,level:scale};
@@ -281,7 +387,7 @@ function play(kind,breed,walk,pan=0,scale=1,speed=1,delay=0){
   }else gain.connect(ac.destination);
   source.onended=()=>release(voice);
   voices.add(voice);
-  source.start(ac.currentTime+delay);
+  source.start(ac.currentTime+delay,offset);
   return true;
 }
 // Use the recorded heat masks, including on replays. A slight separation
@@ -308,9 +414,12 @@ function step(actor,breed,index){
     lastStep.set(actor,now+5.1+((actor.id+index)%6)*.48);
   }
 }
-function preview(breed,walk){
+function preview(breed,walk,offset=0){
   stop('preview');
-  return play('preview',breed,walk);
+  return play('preview',breed,walk,0,1,1,0,offset);
 }
-C.signatureAudio={samples,rate,race,step,preview,stop,sync};
+function trackStep(breed,lane,heat){
+  return play('race',breed,true,lane?.32:-.32,.92,1.04+heat*.025);
+}
+C.signatureAudio={samples,rate,race,step,trackStep,preview,stop,sync};
 })();

@@ -106,6 +106,26 @@ function paint(ctx,b,actor,time){
     blit(ctx,mark.x,mark.y,.93*min(1,t*6,(1-t)*3));
   }
 }
+// Reconstruct planted steps from distance, never from the frame count.
+// On a bend each mark keeps the heading of its own point on the oval.
+function racing(ctx,b,p,heat,active,fade=1){
+  if(!b.breed||fade<=0)return;
+  const {position,leg}=C.trackArt,dist=p.distance??leg*p.progress;
+  const interval=spacing[b.breed]*17,span=active?99:85;
+  const ground=[2,3,11].includes(b.breed);
+  for(let n=max(0,Math.ceil((dist-span)/interval));n*interval<dist;n++){
+    const d=n*interval,behind=dist-d,t=behind/span;
+    if(p.jump&&Math.abs(d/leg-.5)<.112)continue;
+    const q=heat<0?p:position(heat,d/leg,p.lane);
+    const dx=sin(q.yaw),dz=cos(q.yaw),side=(n+p.lane)%2?1:-1;
+    const lateral=side*(active?15:10);
+    const x=q.x+dz*lateral-(heat<0?dx*behind:0);
+    const y=q.y-.5*(dx*lateral+(heat<0?dz*behind:0));
+    pixels.fill(0);
+    renderMark(b,{side,dx,dz},t);
+    blit(ctx,snap(x),snap(y+(ground?0:3)),fade*(active?.78:.96)*min(1,t*7,(1-t)*3));
+  }
+}
 // A sample walk for the Farm book. Reconstruct only recent contacts from
 // distance along the path. Scrubbing or changing colors needs no live actor.
 function preview(canvas,b,fraction){
@@ -145,5 +165,5 @@ function preview(canvas,b,fraction){
   ctx.drawImage(image,snap(a.x)-footX,snap(a.y)-footY,image.width/D,image.height/D);
   ctx.restore();
 }
-C.yardFX={step,paint,preview};
+C.yardFX={step,paint,preview,racing};
 })();

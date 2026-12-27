@@ -13,6 +13,9 @@
   const VALID_MODES = Object.freeze(['standard', 'struggling', 'ironman', 'crown']);
 
   const hasCtrlChars = s => /[\x00-\x1F\x7F]/.test(s);
+  let lastSpar = null;
+  let lastReplay = null;
+
   const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
@@ -314,7 +317,7 @@
           C.skill(bird, sk, cInfo.ground, h, lane ? wb : wa, lane ? wa : wb, lane ? a : b)))
       : [[0, 0, 0], [0, 0, 0]];
 
-    return {
+    const match = {
       id: 'spar-' + resolvedSeed + '-' + courseIdx,
       exhibition: true,
       seed: resolvedSeed,
@@ -338,8 +341,11 @@
       stopped: 0,
       ratings,
       ...look,
-      birds: [a, b]
+      birds: [a, b],
+      guestBirds: [a, b]
     };
+    lastSpar = match;
+    return match;
   }
 
   function compactLook(bird) {
@@ -504,7 +510,8 @@
       runs: [0, 0],
       stopped: 0,
       energy: [4, 4],
-      birds: [birdA, birdB]
+      birds: [birdA, birdB],
+      guestBirds: [birdA, birdB]
     };
   }
 
@@ -532,10 +539,106 @@
         <span>Zero stakes · 0 Pep · 0 coins</span>
       </div>
       <div class="social-heats">${rows}</div>
+      <div class="social-actions">
+        <button type="button" class="green primary wide" data-do="watchSpar">Watch on the oval</button>
+      </div>
       ${guest ? `<small class="social-note">Guest champion from ${esc(guest.farm)} (${guest.wins}W · ${guest.titles}T)</small>` : ''}
       ${replayCode ? `<label class="social-field"><span>Match replay code (CLR1)</span>
         <textarea readonly rows="2" class="social-code">${esc(replayCode)}</textarea></label>` : ''}
     </div>`;
+  }
+
+  function renderReplaySummary(match) {
+    const course = C.courses[match.course];
+    const skills = C.skills || ['Dash', 'Forage', 'Flair'];
+    const tactName = t => (t < 0 ? 'Coast' : 'Whistle ' + (skills[t] || t));
+    const won = match.winner === 0;
+    const rows = course.heats.map((sk, i) => {
+      const winnerName = match.names[match.heats[i]];
+      return `<div class="social-heat ${match.heats[i] === 0 ? 'is-win' : 'is-loss'}">
+        <span><b>Heat ${i + 1}</b> · ${esc(skills[sk])}</span>
+        <span>${match.p[i]}% (roll ${match.rolls[i]})</span>
+        <strong>${esc(winnerName)}</strong>
+      </div>`;
+    }).join('');
+    return `<div class="social-panel social-replay-result">
+      <div class="social-banner ${won ? 'is-win' : 'is-loss'}">
+        <strong>${esc(match.names[match.winner])} won ${Math.max(match.score, 3 - match.score)}–${Math.min(match.score, 3 - match.score)}</strong>
+        <span>${esc(course.name)} (${esc(course.ground)}) · S${match.season} D${match.day}</span>
+      </div>
+      <div class="social-meta">
+        <span>${esc(match.names[0])} (${esc(match.farms[0])}): <b>${esc(tactName(match.wa))}</b></span>
+        <span>${esc(match.names[1])} (${esc(match.farms[1])}): <b>${esc(tactName(match.wb))}</b></span>
+      </div>
+      <div class="social-heats">${rows}</div>
+      <div class="social-actions">
+        <button type="button" class="green primary wide" data-do="watchReplayCode">Watch on the oval</button>
+      </div>
+    </div>`;
+  }
+
+  function renderReplayForm() {
+    return `<div class="social-panel social-replay">
+      <p class="social-note">Paste a Chicken League match replay code (CLR1-…) to inspect its heats and watch it on the oval. Zero impact on your career save.</p>
+      <label class="social-field"><span>Match replay code (CLR1-…)</span>
+        <textarea id="social-replay-code" rows="3" maxlength="${MAX_REPLAY_CODE_LEN}" class="social-code" placeholder="Paste a CLR1-... replay code"></textarea>
+      </label>
+      <div class="social-actions">
+        <button type="button" class="gold primary wide" data-do="loadReplayCode">Load replay</button>
+      </div>
+      <div id="social-replay-output" class="social-output" aria-live="polite"></div>
+    </div>`;
+  }
+
+  function replayDialog() {
+    const html = renderReplayForm();
+    if (C.ui && typeof C.ui.dialog === 'function') {
+      C.ui.dialog('Watch replay code', html);
+    }
+    return html;
+  }
+
+  function ensureGuestBird(raw, id, owner, fallbackName, fallbackFarm) {
+    return {
+      id: raw?.id ?? id,
+      name: String(raw?.name || fallbackName),
+      sex: raw?.sex === 'R' ? 'R' : 'H',
+      base: Array.isArray(raw?.base) ? raw.base.slice(0, 3) : [5, 5, 5],
+      drill: Array.isArray(raw?.drill) ? raw.drill.slice(0, 3) : [0, 0, 0],
+      quirk: isIntIn(raw?.quirk, 0, 5) ? raw.quirk : 0,
+      breed: isIntIn(raw?.breed, 0, 15) ? raw.breed : 0,
+      plume: isIntIn(raw?.plume, 0, 3) ? raw.plume : 0,
+      build: isIntIn(raw?.build, 0, 3) ? raw.build : 0,
+      color: isIntIn(raw?.color, 0, 3) ? raw.color : 0,
+      mist: isIntIn(raw?.mist, 0, 2) ? raw.mist : 0,
+      stripe: isIntIn(raw?.stripe, 0, 2) ? raw.stripe : 0,
+      comb: isIntIn(raw?.comb, 0, 2) ? raw.comb : 0,
+      tail: isIntIn(raw?.tail, 0, 2) ? raw.tail : 0,
+      pep: isIntIn(raw?.pep, 0, 4) ? raw.pep : 4,
+      run: isIntIn(raw?.run, 0, 99) ? raw.run : 0,
+      owner: raw?.owner ?? owner,
+      farm: String(raw?.farm || fallbackFarm),
+      status: raw?.status || 'active'
+    };
+  }
+
+  function runReplayCode(code) {
+    const imported = importReplay(code);
+    const birdA = ensureGuestBird(imported.birds?.[0], 1, 0, imported.names[0], imported.farms[0]);
+    const birdB = ensureGuestBird(imported.birds?.[1], 2, 1, imported.names[1], imported.farms[1]);
+    const ovalMatch = {
+      ...imported,
+      birds: [birdA, birdB],
+      guestBirds: [birdA, birdB],
+      exhibition: true
+    };
+    lastReplay = ovalMatch;
+    const html = renderReplaySummary(ovalMatch);
+    if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
+      const out = document.getElementById('social-replay-output');
+      if (out) out.innerHTML = html;
+    }
+    return { ok: true, match: ovalMatch, html };
   }
 
   function renderSparForm(birdId) {
@@ -610,16 +713,22 @@
     maxBirdCodeLen: MAX_BIRD_CODE_LEN,
     maxReplayCodeLen: MAX_REPLAY_CODE_LEN,
     validModes: VALID_MODES,
+    get lastSpar() { return lastSpar; },
+    get lastReplay() { return lastReplay; },
     exportBird,
     importBird,
     spar,
     sparDialog,
     runSpar,
+    replayDialog,
+    runReplayCode,
     challengeUrl,
     parseChallengeUrl,
     exportReplay,
     importReplay,
     renderSparForm,
-    renderSparSummary
+    renderSparSummary,
+    renderReplayForm,
+    renderReplaySummary
   };
 })();

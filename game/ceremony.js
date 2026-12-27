@@ -8,17 +8,6 @@
   const STYLE_NAMES = ['Tactician', 'Streak chaser', 'Breeder', 'Dealer', 'Collector', 'Thrifty'];
   const SKILL_NAMES = ['Dash', 'Forage', 'Flair'];
   const TIER_NAMES = ['Crown', 'County', 'Market', 'Backyard'];
-  const BREED_ACCENTS = [
-    '#8c5b2b', '#157c72', '#b64463', '#318aac', '#4c4998', '#bf4924',
-    '#527f9c', '#966034', '#157f91', '#895bb5', '#9b234b', '#a7461e',
-    '#535cb5', '#27716c', '#684991', '#633858'
-  ];
-  const BREED_TINTS = [
-    '#fff1c8', '#d0eed2', '#ffe0cb', '#d9f2ef', '#e3e3ff', '#ffe49d',
-    '#d3f6ec', '#ffe3ac', '#c4edf2', '#f4ddff', '#ffcfd3', '#ffe0bf',
-    '#e0e6ff', '#fbe8bb', '#eedafe', '#ffdbb1'
-  ];
-
   // --- Safe browser + Node helpers ---
 
   const ui = () => C.ui || {};
@@ -110,7 +99,7 @@
     return typeof document !== 'undefined' && typeof document.createElement === 'function' && typeof ui().dialog === 'function';
   }
 
-  function scheduleAnim(durationMs, drawFrame, onDone) {
+  function scheduleAnim(durationMs, drawFrame, onDone, present) {
     let cancelled = false;
     let rafId = 0;
     const nowFn = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
@@ -131,7 +120,7 @@
     }
 
     const tick = now => {
-      if (cancelled) return;
+      if (cancelled || (present && !present())) return;
       const t = Math.min(1, Math.max(0, (now - start) / durationMs));
       drawFrame(t);
       if (t >= 1) {
@@ -191,91 +180,6 @@
     return out;
   }
 
-  function drawHatchFrame(canvas, bird, t, accent, tint) {
-    const W = 360, H = 220;
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.imageSmoothingEnabled = false;
-
-    // Warm barn backdrop
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#3e231c');
-    bg.addColorStop(0.62, '#693c23');
-    bg.addColorStop(0.63, tint);
-    bg.addColorStop(1, '#c89144');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    // Shimmer rays during reveal
-    if (t >= 0.55) {
-      const alpha = Math.min(0.45, (t - 0.55) * 1.1);
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = '#fff5b8';
-      for (let i = 0; i < 6; i++) {
-        const angle = (i / 6) * Math.PI * 2 + t * 0.6;
-        ctx.beginPath();
-        ctx.moveTo(W / 2, 118);
-        ctx.lineTo(W / 2 + Math.cos(angle - 0.14) * 160, 118 + Math.sin(angle - 0.14) * 160);
-        ctx.lineTo(W / 2 + Math.cos(angle + 0.14) * 160, 118 + Math.sin(angle + 0.14) * 160);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    // Straw nest
-    ctx.fillStyle = '#8b5220';
-    ctx.fillRect(102, 166, 156, 28);
-    ctx.fillStyle = '#d39b3e';
-    ctx.fillRect(110, 160, 140, 16);
-    ctx.fillStyle = '#f3cd6d';
-    for (let x = 116; x < 244; x += 18) ctx.fillRect(x, 158 + (x % 6), 12, 4);
-
-    if (t < 0.6) {
-      // Wobbling egg + crack phase
-      const wobble = t < 0.38 ? Math.sin(t * Math.PI * 10) * 6 : Math.sin(t * Math.PI * 18) * 9;
-      const ex = W / 2 + wobble, ey = 128;
-      ctx.fillStyle = '#3c1d12';
-      ctx.fillRect(Math.round(ex - 36), Math.round(ey - 44), 72, 86);
-      ctx.fillStyle = '#fff6dc';
-      ctx.fillRect(Math.round(ex - 32), Math.round(ey - 40), 64, 78);
-      ctx.fillStyle = accent;
-      ctx.fillRect(Math.round(ex - 18), Math.round(ey - 22), 12, 12);
-      ctx.fillRect(Math.round(ex + 10), Math.round(ey - 6), 14, 14);
-      ctx.fillRect(Math.round(ex - 10), Math.round(ey + 16), 10, 10);
-      if (t >= 0.36) {
-        // Zigzag crack line
-        ctx.fillStyle = '#3c1d12';
-        ctx.fillRect(Math.round(ex - 32), Math.round(ey - 4), 16, 4);
-        ctx.fillRect(Math.round(ex - 16), Math.round(ey - 10), 14, 4);
-        ctx.fillRect(Math.round(ex - 2), Math.round(ey - 2), 16, 4);
-        ctx.fillRect(Math.round(ex + 14), Math.round(ey - 10), 18, 4);
-        ctx.fillStyle = '#fff6a0';
-        ctx.fillRect(Math.round(ex - 12), Math.round(ey - 5), 24, 3);
-      }
-    } else {
-      // Shell burst + rising chick sprite
-      const pop = Math.min(1, (t - 0.6) / 0.25);
-      const lift = Math.round((1 - pop) * 18);
-      const burst = (t - 0.6) * 110;
-      ctx.fillStyle = '#fff6dc';
-      ctx.fillRect(Math.round(138 - burst), Math.round(138 - burst * 0.4), 22, 16);
-      ctx.fillRect(Math.round(202 + burst), Math.round(134 - burst * 0.35), 22, 16);
-      ctx.fillRect(Math.round(156 - burst * 0.5), Math.round(112 - burst * 0.8), 16, 12);
-      ctx.fillRect(Math.round(190 + burst * 0.5), Math.round(110 - burst * 0.75), 16, 12);
-
-      drawBirdSprite(ctx, bird, W / 2, 182 - lift, Math.round(118 + pop * 28));
-
-      // Pixel sparkles
-      drawSparkle(ctx, 114, 62 + lift * 0.3, 5, '#fff4a6');
-      drawSparkle(ctx, 248, 56 + lift * 0.4, 6, '#ffd659');
-      drawSparkle(ctx, 180, 32, 4, '#ffffff');
-    }
-  }
-
   function hatch(birdInput, opts = {}) {
     const s = opts.state || getState();
     const bird = typeof birdInput === 'object' && birdInput ? birdInput : s?.birds?.[Number(birdInput)];
@@ -298,31 +202,14 @@
       durationMs
     };
 
-    let fanfarePlayed = false;
-    const playFanfare = () => {
-      if (fanfarePlayed || opts.silent) return;
-      fanfarePlayed = true;
-      safeStinger('hatch-fanfare');
-    };
+    if (!hasDomDialog()) return { ...meta, ok: false, reason: 'no-dom' };
 
-    if (!opts.silent) {
-      safeDuck(1200);
-      if (instant) playFanfare();
-      else safeStinger('egg-crack');
-    }
-
-    if (!hasDomDialog()) {
-      return { ...meta, ok: false, reason: 'no-dom' };
-    }
-
-    const accent = BREED_ACCENTS[bird.breed || 0] || BREED_ACCENTS[0];
-    const tint = BREED_TINTS[bird.breed || 0] || BREED_TINTS[0];
     const ribbonHtml = ribbons.length
       ? `<div class="cerRibbons">${ribbons.map(r => `<span class="cerRibbon cerRibbon-${esc(r.key)}">${esc(r.label)}</span>`).join('')}</div>`
       : '';
     const statsHtml = `<div class="cerStats">${stats.map(st => `<div><b>${st.value}</b><small>${esc(st.name)}</small></div>`).join('')}</div>`;
     const body = `<section class="cerHatch" aria-label="Egg hatch reveal for ${esc(bird.name)}">
-      <div class="cerStage"><canvas width="360" height="220" role="img" aria-label="${esc(bird.name)} hatching"></canvas></div>
+      <div class="cerStage"><canvas width="392" height="224" role="img" aria-label="${esc(bird.name)} hatching"></canvas></div>
       <div class="cerInfo">
         <span class="cerBand">${esc(meta.band)} · ${esc(bird.sex === 'H' ? 'Hen' : 'Rooster')}</span>
         <h3>${esc(bird.name)}</h3>
@@ -339,28 +226,44 @@
     ui().dialog('Egg Hatch · ' + bird.name, body);
     const canvas = document.querySelector('#popup .cerHatch canvas');
     const skipBtn = document.querySelector('#popup .cerSkip');
-    let timer = 0;
-
     if (canvas) {
-      const render = t => drawHatchFrame(canvas, bird, t, accent, tint);
-      if (instant) {
-        render(1);
-      } else {
-        if (!opts.silent && typeof setTimeout === 'function') {
-          timer = setTimeout(playFanfare, 780);
+      const special = !!(bird.breed && C.signatureAudio);
+      const present = () => canvas.isConnected !== false && (!canvas.closest || !!canvas.closest('dialog[open]'));
+      function reveal() {
+        let played = false;
+        const render = t => {
+          if (!present()) return;
+          if (C.hatchArt) C.hatchArt.render(canvas, bird, t);
+          else drawBirdSprite(canvas.getContext('2d'), bird, 196, 172, 140);
+          if (!special && !played && t >= .4 && !opts.silent) {
+            played = true;
+            safeStinger('hatch-fanfare');
+          }
+        };
+        // Build the static stage before starting either clock on slower devices.
+        render(instant ? 1 : 0);
+        if (!opts.silent) {
+          if (!special || (!ui().prefs?.mute && ui().prefs?.birds !== 0)) safeDuck(instant ? 1200 : durationMs);
+          if (special) C.signatureAudio.preview(bird.breed, 'hatch', instant ? .8 : 0);
+          else if (!instant) safeStinger('egg-crack');
         }
+        if (instant) return;
+        if (skipBtn) skipBtn.textContent = 'Skip reveal';
         const finish = scheduleAnim(durationMs, render, () => {
-          if (timer) { clearTimeout(timer); timer = 0; }
-          playFanfare();
-          if (skipBtn) skipBtn.style.display = 'none';
-        });
-        const doSkip = () => {
-          if (timer) { clearTimeout(timer); timer = 0; }
+          if (skipBtn) {
+            skipBtn.textContent = 'Replay hatch';
+            skipBtn.onclick = reveal;
+          }
+          canvas.onclick = reveal;
+        }, present);
+        const skip = () => {
+          if (special) C.signatureAudio.stop('preview');
           finish();
         };
-        if (skipBtn) skipBtn.onclick = doSkip;
-        canvas.onclick = doSkip;
+        if (skipBtn) skipBtn.onclick = skip;
+        canvas.onclick = skip;
       }
+      reveal();
     }
     return meta;
   }
@@ -724,7 +627,7 @@
         owner: o.id,
         bird: b.id,
         title: `${b.name} hits ${b.run} straight wins`,
-        text: `${o.farm}'s runner (${band(b)}) is chasing a gold band in ${divName(o.div)}.`
+        text: `${o.farm}'s runner (${band(b)}) is chasing a gold medal in ${divName(o.div)}.`
       });
     }
 

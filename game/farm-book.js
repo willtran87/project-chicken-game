@@ -40,7 +40,7 @@ function colorsButton(b){
   if(!b.breed)return '';
   return btn('effects:'+b.breed+':'+b.id,icon('sparkles',16)+' Race colors · '+C.plumes[b.breed][b.plume||0],'outline wide');
 }
-let walkMode=false;
+let previewMode=0;
 function effects(i,id){
   const live=U.s.birds[id],b=live||sampleBird(i);
   const owned=live&&me().roster.includes(id),canEquip=owned&&U.s.phase==='yard';
@@ -55,13 +55,14 @@ function effects(i,id){
     <div class="previewMode" role="group" aria-label="Choose a preview">
       <button type="button" class="outline">Race ability</button>
       <button type="button" class="outline">Farm walk</button>
+      <button type="button" class="outline">Hatch</button>
       <button type="button" class="outline previewSound">${icon(U.prefs.mute||!U.prefs.birds?'volume-x':'volume-2',19)}</button>
     </div>
     <canvas width="392" height="224" role="img" aria-label="${title}"></canvas>
     <div class="row plumeTitle"><b>Race colors</b><small>${canEquip?'Free · Cosmetic only':owned?'Equip in the yard before lock':'Preview only'}</small></div>
     <div class="plumeGrid">${C.plumes[i].map((name,j)=>
       btn('swatch:'+j,C.chicken({...b,plume:j})+'<span>'+name+'</span>','outline',false,name)).join('')}</div>
-    <div class="row plumeActions">${back}${C.guide?.trackControl?.(i)||''}${canEquip?'<button type="button" class="green equipPlume"></button>':
+    <div class="row plumeActions">${back}${C.guide?.trackControl?.(i)||''}${btn('simBreed:'+i,'Test in simulator','outline')}${canEquip?'<button type="button" class="green equipPlume"></button>':
       !live&&hatch?btn('effects:'+i+':'+hatch.id,'Customize '+esc(hatch.name),'green'):''}</div>
   </section>`);
   const panel=document.querySelector('#popup .plumePanel'),canvas=panel.querySelector('canvas');
@@ -70,35 +71,36 @@ function effects(i,id){
   let start,previous=-100;
   const modes=panel.querySelectorAll('.previewMode button:not(.previewSound)');
   const speaker=panel.querySelector('.previewSound');
-  const duration=()=>walkMode?6400:2000;
-  const paint=t=>(walkMode?C.yardFX:C.racing).preview(canvas,selected,t);
+  const duration=()=>previewMode===1?6400:previewMode===2?C.hatchArt.duration:2000;
+  const paint=t=>previewMode===2?C.hatchArt.render(canvas,selected,t):
+    (previewMode===1?C.yardFX:C.racing).preview(canvas,selected,t);
   function choose(j){
+    C.signatureAudio.stop('preview');
     selected.plume=j;
     panel.querySelectorAll('.plumeGrid button').forEach((el,k)=>el.setAttribute('aria-pressed',String(k===j)));
     const name=C.plumes[i][j];
-    canvas.setAttribute('aria-label',name+' '+title+'. '+(walkMode?'Walking on the farm.':breed(b)[1]));
-    modes.forEach((el,k)=>el.setAttribute('aria-pressed',String(k===Number(walkMode))));
-    speaker.title=walkMode?'Play '+breed(b)[0]+' footsteps':'Play '+C.signatures[i]+' sound';
+    canvas.setAttribute('aria-label',name+' '+title+'. '+[breed(b)[1],'Walking on the farm.','Hatching in the nest.'][previewMode]);
+    modes.forEach((el,k)=>el.setAttribute('aria-pressed',String(k===previewMode)));
+    speaker.title=['Play '+C.signatures[i]+' sound','Play '+breed(b)[0]+' footsteps','Play '+breed(b)[0]+' hatching sound'][previewMode];
     speaker.setAttribute('aria-label',speaker.title);
     if(equip){
       equip.disabled=j===(b.plume||0);
       equip.dataset.do='plume:'+id+':'+j;
       equip.textContent=equip.disabled?'Equipped':'Equip '+name;
     }
-    const pose=walkMode ? .31 : .51;
+    const pose=[.51,.31,U.prefs.calm?1:0][previewMode];
     paint(pose);
     start=performance.now()-duration()*pose;
   }
   modes.forEach((el,k)=>el.onclick=()=>{
-    C.signatureAudio.stop('preview');
-    walkMode=!!k;choose(selected.plume);
+    previewMode=k;choose(selected.plume);
   });
   speaker.onclick=()=>{
     if(U.prefs.mute||!U.prefs.birds)return U.toast(U.prefs.mute?'Unmute sound to listen.':'Turn up Chickens in Sound levels.');
-    if(!C.signatureAudio.preview(i,walkMode))return U.toast('Audio unavailable in this browser.');
+    if(!C.signatureAudio.preview(i,[false,true,'hatch'][previewMode]))return U.toast('Audio unavailable in this browser.');
     if(!U.prefs.calm){
       // Start on a fresh footfall or the first flare, once per button press.
-      start=performance.now()-duration()*(walkMode?.02:.16);
+      start=performance.now()-duration()*[.16,.02,0][previewMode];
     }
   };
   panel.pickPlume=choose;
@@ -107,7 +109,8 @@ function effects(i,id){
   function tick(now){
     if(!panel.isConnected||!panel.closest('dialog[open]'))return;
     if(now-previous>=1000/30-1){
-      paint(((now-start)%duration())/duration());
+      const t=Math.max(0,(now-start)/duration());
+      if(previewMode!==2||previous-start<duration())paint(previewMode===2?Math.min(1,t):t%1);
       previous=now;
     }
     requestAnimationFrame(tick);

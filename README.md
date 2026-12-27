@@ -115,17 +115,21 @@ A special parent also unlocks its own type. Rival farms breed special chickens, 
 
 ### Race effects, sounds and colors
 
-Open **Farm book → Types** and choose a special chicken. Select **Race ability** or **Farm walk**, then tap the speaker to hear that sound once. You can try all 15 breeds before hatching them. Use the arrows to change types. To dress one of your own birds before lineup lock, go to **Farm book → Flock**, pick a special chicken, open **Race colors**, and equip a color for free. You can also open the color picker from the bird’s profile.
+Open **Farm book → Types** and choose a special chicken. Select **Race ability**, **Farm walk** or **Hatch**, then tap the speaker to hear that sound once. You can try all 15 breeds before hatching them. Use the arrows to change types. To dress one of your own birds before lineup lock, go to **Farm book → Flock**, pick a special chicken, open **Race colors**, and equip a color for free. You can also open the color picker from the bird’s profile.
 
 [Watch and hear all 15 pairs of sounds](./design/chicken-sounds.mp4). Each power plays once when it activates in a heat. If both runners activate, you hear two slightly staggered cues, with stereo separation in Web Audio. A special chicken walking nearby occasionally makes a softer, shorter sound when its footprint appears. The whole flock shares a short cooldown. Classic chickens retain their usual calls.
 
-**Settings → Sound levels → Chickens** adjusts both versions. **Ambience** also controls automatic farm sounds. The speaker in the book works with reduced motion and with ambience turned off. Mute silences every version.
+[Watch the 15 hatches with sound](./design/hatching.mp4). The Fair Night reveal shows the breed emblem on the egg before it cracks. Each breed has its own animation and call. Choose **Skip reveal** to see the result immediately or **Replay hatch** to watch it again. Reduced motion shows the final pose. Regenerate this video with `node design/export-hatches.cjs` while the local server is running.
+
+**Settings → Sound levels → Chickens** adjusts all three sounds. **Ambience** also controls automatic farm sounds. The speaker in the book works with reduced motion and with ambience turned off. Mute silences every version.
 
 The effects in [signature-audio.js](./game/signature-audio.js) use procedural noise, filtered air, changing pitch and short resonances. Web Audio renders them on first use. Browsers without Web Audio use small local MP3s generated from the same code. After editing the sounds, run `node design/export-signatures.cjs --audio` with FFmpeg installed before building the archive. To refresh the video, run `node design/export-signatures.cjs http://127.0.0.1:8563/project-chicken-game/` with the local server, Playwright and Chromium available.
 
 [Founding breeds’ effects](./design/race-effects.gif) · [New race effects](./design/new-race-effects.gif) · [Walking effects](./design/farm-footsteps.gif)
 
 Effects appear automatically in the heats that earn a type bonus. Dragon’s **Afterburn** sends twin streams of flame backward from the wings. Bloom leaves flowers at its footsteps, Frost raises crystal clusters, Storm trails forked lightning and Phoenix unfurls fiery feathers. When [Clockwork and Crystal race each other](./design/clockwork-crystal.png), a whistle from Clockwork can trigger both birds in the same heat. A +1 beside the racer identifies the bonus. The scorecard names the effect for each heat. Replays keep the original color sets, starting Pep and ability triggers. Reduced motion uses stills.
+
+[On the track](./design/race-footprints.png), special breeds leave their usual farm trails in every heat. You can hear a quiet step per runner after the obstacle. The larger power effect and +1 marker appear only when the breed earns its bonus.
 
 In the yard, each step can leave a small sign of that ability. A Ghost sheds wisps, a Clockwork drops gears, and a Mushroom sprouts tiny caps. The marks fade after the bird stops. They are cosmetic and disappear in Reduced motion.
 
@@ -221,7 +225,8 @@ Saves use IndexedDB with a local storage fallback. A warning appears when only t
 - **Audio and race feedback** use `game/score.js` for music and location tracks (with `hasAmbience()` and smooth `duck()` dips on big moments), `game/soundscape.js` for procedural details and event cues (skipping duplicate procedural ambient beds when recorded MP3 ambience is active), and `game/ambience.js` for a purely cosmetic 4-season weather cycle (Spring blossoms, Summer fireflies, Autumn leaves, Winter snow). Race banners and the yard cheer respect reduced motion.
 - **Ceremonies & rival identity** (`game/ceremony.js`, `game/ceremony.css`): skippable Egg-Hatch reveal, Crown/Golden Egg & promotion podium, Auction Hammer reveal, 6 distinct pixel-art rival archetype badges with grounded banter quotes, and Daily Cluck dynasty headlines.
 - **Strategic planning** (`game/planner-ui.js`, `game/planner-ui.css`): 3-day Week-Ahead lookahead strip in the yard, pure What-If Breeding Simulator in the Nest (`0→1→2→0` drill cycle without spending coins), Clubhouse Hall of Records, and contextual attention pips.
-- **Async social & hotkeys** (`game/social.js`, `game/social.css`, `game/hotkeys.js`): checksummed `CLB1` Champion Codes with deterministic zero-stakes Exhibition Spar, `CLR1` single-match replay codes, shareable `#/?seed=&mode=` challenge links, and desktop power hotkeys (`1–5` flock, `b` Farm book, `d` Desk, `?` legend, `h`/`w`/`c` live coaching gates).
+- **Async social, oval replays & hotkeys** (`game/social.js`, `game/social.css`, `game/hotkeys.js`, `game/a11y.js`): checksummed `CLB1` Champion Codes with deterministic zero-stakes Exhibition Spar, `CLR1` single-match replay codes, live 3D isometric **Watch on the oval** playback for both spars and imported replays, shareable `#/?seed=&mode=` challenge links, desktop power hotkeys (`1–5` flock, `b` Farm book, `d` Desk, `?` legend, `h`/`w`/`c` live coaching gates), and modal focus trapping with polite `aria-live` status announcements.
+- **Commentary, Chronicle & Crown AI** (`game/commentary.js`, `game/chronicle.js`, `game/planner.js`): deterministic trait-aware heat commentary (quirks, builds, moods, all 15 breed signatures, dual collisions, Counter/rival signals), style-specific auction outbid banter, **Export Dynasty Book** print-friendly offline HTML keepsake in the Clubhouse, and tier-scaled County/Crown rival signals (`C.aiSignal`: `Focus`, `Sprint`, `Counter`, `Signature`; Backyard/Market stay `0`).
 - **Onboarding & recipe tracking** (`game/guide.js`, `game/guide.css`): collapsible, dismissible Season-1 Day 1–8 coach banner, one-time Season-3 and advanced-breed milestones, and a pinned breed target tracker in **Farm book → Types** that highlights needed drill skills during training and matching auction **Pairs**.
 - **Career modes & customization** (`game/modes.js`, `game/modes.css`): choose among four starting presets when creating a new farm — **Founding Farm** (`standard`), **Struggling Coop** (`struggling`), **Breeder’s Ironman** (`ironman`, fixed-price Hatchery closed), and **Crown Survival** (`crown`). Pick an 8-color team scarf in farm rename, toggle **Fast graphics** in Settings to cap portrait render resolution at 128 px, view deterministic **Daily Cup** theme headers, and display a pinned Hall of Fame legend badge in the pasture.
 
@@ -233,11 +238,13 @@ Rebuild the archive from the project root with `python design/build-pages.py`. T
 
 ## Procedural pixel art
 
-The opening uses the same 3D chicken, building and trophy models as the game. The sky, moving scenery, pixel lettering and effects are generated in the browser. The preview MP4 stays outside the release. Regenerate it and the title image with `node design/export-opening.cjs` using Playwright, Chromium and FFmpeg.
+The opening uses the same 3D chicken, building and trophy models as the game. On the [animated title screen](./design/title-preview.mp4), three cloud layers drift across the sunrise. Gusts ripple through four rows of grass, wheat and flowers, and butterflies land on the swaying blooms. The browser draws the scene in real time. Both preview videos stay outside the release. Regenerate the opening film preview and title image with `node design/export-opening.cjs` using Playwright, Chromium and FFmpeg.
 
 [League Square](./game/league-art.js) and the other [village models](./game/village.js) share the farm’s 3D primitives, camera, light, materials and chicken scale. [The county model](./game/county-model.js) combines all six places, farmland, roads, bridges, river and shore in one 3D scene. The [camera](./game/county.js) draws the visible area of a 3360 × 2080 pixel terrain image. Live layers draw the flock, visitors, windmill, purchases, course obstacles and scoreboard. The browser can regenerate missing terrain from the model.
 
-After changing static scenery, run `node design/export-county.cjs` with Playwright and Chromium installed, then `python design/build-pages.py`. Both tools are for development only. The terrain file and its matching scripts share a version in the archive.
+The racetrack and Rivals terrace use the same articulated chickens as the yard. The map keeps a still crowd for reduced motion. A 40-frame sheet adds the moving birds and their shadows, with the seats, railings and canopies included in the depth calculation.
+
+After changing static scenery or spectator poses, run `node design/export-county.cjs` with Playwright and Chromium installed, then `python design/build-pages.py`. The exporter uses FFmpeg for lossless PNG compression when available. The terrain, spectator sheet and matching scripts share a version in the archive.
 
 [The yard](./design/yard-preview.png) and [race](./design/race-preview.png) are rendered locally. [pixels.js](./game/pixels.js) builds a jointed 3D bird from its inherited appearance, team scarf and pose. [sdf.js](./game/sdf.js) ray marches its signed distance fields in JavaScript, shades visible surfaces and outputs a pixel grid. The [profile viewer](./game/model-view.js) uses the same model as the yard, career races and Daily Cup. No model files, external art service or 3D engine are required. 
 
@@ -276,6 +283,10 @@ node tests/modes-guide.cjs
 node tests/ceremony.cjs
 node tests/planner-ui.cjs
 node tests/social-hotkeys.cjs
+node tests/commentary-chronicle.cjs
+node tests/social-replay-a11y.cjs
+node tests/rival-tactics.cjs
+node tests/balance-crown.cjs 20 20
 node tests/compaction.cjs
 node tests/pwa-offline.cjs
 node tests/auction-pairs.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 390
@@ -287,6 +298,7 @@ node tests/abilities.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 12
 node tests/live.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 390
 node tests/soundtrack.cjs http://127.0.0.1:8563/project-chicken-game/ chromium
 node tests/signature-audio.cjs http://127.0.0.1:8563/project-chicken-game/ chromium
+node tests/hatch-effects.cjs http://127.0.0.1:8563/project-chicken-game/ chromium
 node tests/front-door.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 1366
 node tests/opening-audio.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 390
 node tests/browser.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 390

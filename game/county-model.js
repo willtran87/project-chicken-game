@@ -14,6 +14,12 @@ const towns={
   club:{x:332,y:284,name:'Clubhouse'}
 };
 const villages=['market','nest','club','league'];
+// Each frame packs the Rivals terrace, both grandstands and four trackside
+// groups. Rectangles are [world x, y, width, height, sheet x, y] in map units.
+const crowd={frames:A.crowdFrames,columns:5,w:348,h:186,tiles:[
+  [96,-338,120,92,0,0],[640,-152,228,138,120,0],
+  [356,-2,68,48,120,138],[424,43,100,90,0,92],[800,69,68,48,188,138]
+]};
 const routes=[
   [-246,-228,-137,-173,16],[-137,-173,-92,-198,15],[-92,-198,143,-81,16],
   [-90,-198,27,-257,14],[27,-257,178,-181,14],[178,-181,298,-241,15],
@@ -77,7 +83,7 @@ function sea(x,z){
   const grain=hash(u,v,571);
   return P.lake[grain>.984?4:grain>.886?3:2];
 }
-function build(){
+function build(crowdFrame){
   const rng=makeRng(10581),grounds=[];
   function ground(x,z,bank,drop){
     const speck=hash(floor(x*.78),floor(z*.75),64);
@@ -111,7 +117,7 @@ function build(){
   function region(x,y){
     return {
       at:(u,v,...args)=>at(x+u,y+v,...args),
-      list:g.list,
+      list:g.list,crowdFrame,
       ok:(lx,ly,ps,pr)=>ok(x+lx,y+ly,ps,pr),
       okWorld:(wx,wy,ps,pr)=>ok(wx,wy,ps,pr),
       shore:(lx,ly)=>shore(x+lx,(y+ly)*2)
@@ -315,5 +321,5 @@ function decor(owner,tier,day,flags=0){
   }
   return extras.image;
 }
-C.countyModel={sea,decor,towns,villages,width,height,left,top,build,draw,shore,riverX,plots,road,ok};
+C.countyModel={sea,decor,towns,villages,width,height,left,top,build,draw,crowd,shore,riverX,plots,road,ok};
 })();

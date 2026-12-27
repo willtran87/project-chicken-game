@@ -89,6 +89,25 @@ function bunting(s,n,length,m,lantern=false){
     }
   }
 }
+// The same rig and planted feet as the flock. Seat numbers, not career
+// owners or the simulation RNG, determine team colours and reactions.
+const crowdFrames=40;
+function spectator(seat,n,tick){
+  const bird={owner:n%8,scarf:(n*3+1)%8,sex:n%2?'H':'R',tail:n%3,comb:n%3,
+    color:[0,3,2,1,3,0,1,2,3,2,0,3,1,3,2,0][n%16],stripe:n%3===2?1:0};
+  let turn=0,action='idle',frame=n%5;
+  if(tick!=null){
+    const beat=(tick+n*17)%crowdFrames,t=beat/crowdFrames;
+    // Glance down the straight, then call, nod or lift the wings. Stagger
+    // both the gesture and the quieter idle cycle across neighbouring seats.
+    turn=.28*sin(t*2*PI)+.1*sin(4*PI*t);
+    if(beat<8){
+      action=['emote','quest-give','talk','emote','talk','quest-give'][n%6];
+      frame=beat;
+    }else frame=((beat-8)/2)%8;
+  }
+  seat.sub(0,0,0,turn,A.iso.birdScale).chicken(bird,{action,frame,frames:8});
+}
 function windowPane(s,w=10,h=12){
   s.box(P.oak,0,0,0,w+2,h+2,2);
   s.box(P.night,0,0,1,w,h,1.5);
@@ -97,5 +116,5 @@ function windowPane(s,w=10,h=12){
   for(const y of [-1,0,1])s.box(P.cream,0,y*h*.5,2,w+1.4,h*.09,1.3);
   s.box(P.white,0,-h/2-1,1.6,w+4,1.6,4);
 }
-Object.assign(A,{tree,hedge,fence,hay,barrel,flower,bunting,windowPane});
+Object.assign(A,{tree,hedge,fence,hay,barrel,flower,bunting,spectator,crowdFrames,windowPane});
 })();

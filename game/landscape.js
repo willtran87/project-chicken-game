@@ -90,51 +90,45 @@ function skyline(g,tier,fair){
     h.ball(i?P.moss:P.hill,0,-2,0,63+r()*47,10+r()*15-i*5,14,-.1);
   }
 }
-function spectator(s,seed){
-  const {ball}=s;
-  const mat=[P.white,P.amber,P.cream,P.wine,P.slate,P.cream,P.white][seed%7];
-  ball(mat,0,2,0,4.5,5,4.7,.7);
-  ball(mat,0,5,1,4.2,4.2,4.2,.85);
-  ball(P.wine,0,9,1,1.55,1.95,2.35,1);
-  ball(P.wine,0,9,-1.1,1.05,1.46,1.3,1);
-  ball(P.amber,0,4.5,5,1.9,1.2,1.95,1);
-  for(const side of [-1,1])ball(P.night,side*2,6.4,4.4,.7,.95,.7);
-}
-function grandstand(s,n,tier,r){
+function grandstand(s,n,tier,first,tick,fair){
   const {box,beam,sub}=s,w=n*12+6,m=tiers[tier],trim=tier===0?P.amber:P.cream;
-  const rows=tier<2?3:2;
-  const top=26+rows*11;
-  for(let j=0;j<rows;j++){
-    const h=6+j*6,z=3-j*11;
-    box(P.oak,0,h*.5,z,w,h,12);
-    box(P.wood,0,h,z,w,2,12);
-    for(let k=0;k<n;k++){
-      if(r()<tier*.045)continue;
-      spectator(sub((k-(n-1)*.5)*12,h+r()*2,z,r()-.5,.9+r()*.22),floor(r()*99));
+  // Two full-depth tiers. Pull the shade back so that the rear row has
+  // headroom in the projected view as well as in the physical model.
+  const top=77;
+  for(let j=0;j<2;j++){
+    const h=6+j*11,z=10-j*23;
+    box(P.oak,0,h*.5,z,w,h,23);
+    box(P.wood,0,h,z,w,2,23);
+    for(let k=0;k<4;k++){
+      const seat=first+j*4+k,x=(k-1.5)*(w-8)/4;
+      A.spectator(sub(x,h+1,z,.23*sin(seat*1.7)),seat,tick);
     }
   }
-  box(P.oak,0,5,10,w,10,2.7);
-  box(m,0,6,11.7,w-1,9,1);
-  for(let i=-1;i<=1;i++){
+  box(P.oak,0,7,22,w,14,2.7);
+  box(m,0,7,23.7,w-1,13,1);
+  for(const i of [-1,1]){
     const x=i*(w/2-1.5);
-    box(P.oak,x,top*.48,9,3,top,3);
-    box(trim,x,top-3,9,4.5,3,4.5);
-    beam(P.wood,[x,top-11,9],[x-(i||1)*11,top,9],2.5);
+    for(const z of [-25,-7]){
+      box(P.oak,x,top*.49,z,3,top,3);
+      box(trim,x,top-5,z,4.5,3,4.5);
+      beam(P.wood,[x,top-15,z],[x-i*11,top,z],2.5);
+    }
+    bunting(sub(i<0?-w/2:0,14,25),6,w/2,m,fair);
   }
-  for(let k=0;k<=n;k++)box(trim,(k-n*.5)*12,6,12,1.7,9,1.8);
-  box(trim,0,10,12,w+2,1.7,2);
-  // Sunshade with canvas stripes and rolled scallops over the front rail.
-  box(P.oak,0,top,0,w+10,3,36,.55,0,.23);
+  for(let k=0;k<=n;k++)box(trim,(k-n*.5)*12,7,24,1.7,13,1.8);
+  box(trim,0,14,24,w+2,1.7,2);
+  // Sunshade with canvas stripes and rolled scallops.
+  box(P.oak,0,top,-12,w+10,3,36,.55,0,.23);
   for(let j=0;j<n+1;j++){
     const x=(j-n/2)*12,col=j%2?P.cream:m;
-    box(col,x,top+2,0,12.2,3,36,.6,0,.23);
-    box(col,x-5,top+3.6,0,1,1,36,.45,0,.23,0,-1.2);
-    s.ball(col,x,top-4,17,6.3,4.7,2,1);
+    box(col,x,top+2,-12,12.2,3,36,.6,0,.23);
+    box(col,x-5,top+3.6,-12,1,1,36,.45,0,.23,0,-1.2);
+    s.ball(col,x,top-4,5,6.3,4.7,2,1);
   }
-  box(trim,0,top+6.5,-17,w+14,2.5,3.2);
-  box(trim,0,top-1.8,17,w+14,2.3,3.2);
+  box(trim,0,top+6.5,-29,w+14,2.5,3.2);
+  box(trim,0,top-1.8,5,w+14,2.3,3.2);
   for(const k of [-1,1]){
-    const post=sub(k*w*.5,top+6,-14);
+    const post=sub(k*w*.5,top+6,-26);
     post.drum(P.oak,0,7,0,16,.9);
     post.ball(P.amber,0,15,0,1.8);
     post.box(m,k*7,10.2,0,14,7,1);
@@ -231,19 +225,12 @@ function venue(tier=3,day=1,mode='Neutral',scale=density,county){
   };
   // The county fair overlooks the back straight and the scoring pylon.
   const stands=tier<2?[-105,0,105]:[-63,63];
-  for(const u of stands)grandstand(local(u,-180,-Q,.96),tier<2?8:9,tier,r);
+  stands.forEach((u,i)=>grandstand(local(u,-188),tier<2?8:9,tier,8+i*9,county?.crowdFrame,fair));
   for(const sign of [-1,1]){
     if(tier<2)tower(local(168*sign,-162,-Q+.29*sign),m,tier);
     else tent(local(153*sign,-166,-Q+.2*sign,1.05),sign===1?m:P.amber);
   }
-  if(tier>=2)tower(local(0,-188,-Q,.83),m,tier);
-  for(const k of [-1,0]){
-    const poles=local(k*132,-158);
-    poles.drum(P.oak,0,18,0,36,1.1);
-    poles.ball(P.amber,0,37,0,2.2);
-    bunting(poles.sub(0,35,0),13,132,m,fair);
-  }
-  local(132,-158).drum(P.oak,0,18,0,36,1.1);
+  if(tier>=2)tower(local(0,-232,-Q,.83),m,tier);
   rail(g,outer+5,tier===0?P.amber:P.white);
   rail(g,inner-5,P.cream);
   for(let gate=0;gate<3;gate++)for(const sign of [-1,1]){
@@ -271,13 +258,14 @@ function venue(tier=3,day=1,mode='Neutral',scale=density,county){
     if(x===76)tower(at(x,y,yaw,scale),m,tier);
     else tent(at(x,y,yaw,scale),x===473?P.teal:m);
   }
-  for(const [x,y,n] of [[99,240,4],[161,271,5],[193,315,4],[356,300,5],[465,260,3],[47,196,3]]){
-    for(let j=0;j<n;j++){
-      const s=at(x+11*j,y+sin(j)*4,r()-.5,1+r()*.24);
-      spectator(s,floor(r()*91));
+  const pens=[[52,196],[120,241],[151,276],[496,267]];
+  for(const [i,[x,y]] of pens.entries()){
+    const yaw=x<272?PI*.58:-PI*.58;
+    for(const side of [-1,1]){
+      A.spectator(at(x+side*12,y+side*2,yaw+side*.13),32+i*2+(side+1)/2,county?.crowdFrame);
     }
-    fence(at(x-7,y+9),2,6*n);
-    if(!county||county.ok(x-14,y+12,7,5))barrel(at(x-14,y+12,Q));
+    fence(at(x-25,y+9),2,25);
+    if(!county||county.ok(x-32,y+12,7,5))barrel(at(x-32,y+12,Q));
   }
   for(const [x,y] of [[101,258],[130,281],[215,305],[409,292],[450,269],[33,177],[94,54],[523,244]]){
     if(county&&!county.ok(x,y,7,5))continue;

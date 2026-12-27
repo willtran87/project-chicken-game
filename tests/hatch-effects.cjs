@@ -1,0 +1,111 @@
+// node tests/hatch-effects.cjs <project URL> [chromium|webkit|firefox]
+const assert=require('node:assert/strict');
+const [url,engine='chromium']=process.argv.slice(2);
+globalThis.CTL={};require('../game/signature-audio.js');
+const {samples,rate}=CTL.signatureAudio;
+const clips=new Set();
+for(let id=1;id<=15;id++){
+  const clip=samples(id,'hatch');
+  assert.ok(clip.length>1.3*rate&&clip.length<=2*rate);
+  assert.ok(clip.every(n=>Number.isFinite(n)&&Math.abs(n)<.37));
+  assert.ok(clip.some(n=>n>.09));
+  clips.add(Buffer.from(clip.buffer).toString('base64'));
+}
+assert.equal(clips.size,15);
+(async()=>{
+  const browser=await require('playwright')[engine].launch(),errors=[];
+  try{
+    const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'});
+    p.setDefaultTimeout(12000);
+    p.on('pageerror',e=>errors.push(e.message));
+    p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
+    const hit=async a=>{
+      await p.locator('[data-do="'+a+'"]:visible').first().click();
+      await p.waitForFunction(()=>!CTL.ui.busy);
+    };
+    const save=()=>p.evaluate(()=>JSON.stringify(CTL.ui.s));
+    await p.goto(url+'#/play');await p.waitForSelector('.walker');
+    await hit('book:0');await hit('book:1');await hit('effects:8');
+    await p.getByRole('button',{name:'Hatch',exact:true}).click();
+    await p.locator('.previewSound').click();
+    assert.equal(await p.locator('.previewSound').getAttribute('aria-label'),'Play Tide hatching sound');
+    await hit('close');
+    const before=await save();
+    const counts=await p.evaluate(()=>{
+      const C=CTL,cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+      const poses=new Set(),eggs=new Set(),trails=new Set(),base=C.ui.s.birds[1];
+      cv.width=392;cv.height=224;
+      for(let i=1;i<C.breeds.length;i++)for(let j=0;j<4;j++){
+        const b={...base,breed:i,plume:j};
+        C.hatchArt.render(cv,b,.1);eggs.add(cv.toDataURL());
+        C.hatchArt.render(cv,b,.69);poses.add(cv.toDataURL());
+        ctx.clearRect(0,0,392,224);
+        const p={x:121,y:78,yaw:.6,distance:113,lane:0,progress:.5};
+        ctx.save();ctx.scale(2,2);C.yardFX.racing(ctx,b,p,-1,false);ctx.restore();
+        trails.add(cv.toDataURL());
+      }
+      // Exercise a real bend with one bonus and one ordinary lane.
+      const root=document.createElement('div');root.innerHTML=C.racing.markup();
+      const birds=[1,2].map(breed=>({...base,breed}));
+      const m={course:0,rolls:[40,20,30],p:[60,70,70],triggers:[0,1],heats:[0,1,0]};
+      const paint=pct=>C.racing.paint(root,m,birds,0,1,0,0,pct,0,850,'heat');
+      const original=C.yardFX.racing,seen=[];
+      C.yardFX.racing=(ctx,b,p,h,active,...args)=>{
+        seen.push([b.breed,active]);return original(ctx,b,p,h,active,...args);
+      };
+      paint(.34);const layer=root.querySelector('.trackAction'),frame=layer.toDataURL();
+      C.yardFX.racing=()=>{};paint(.34);
+      if(layer.toDataURL()===frame)throw Error('No race trails');
+      C.yardFX.racing=original;paint(.67);paint(.34);
+      if(layer.toDataURL()!==frame)throw Error('Replay retained stale steps');
+      return [eggs.size,poses.size,trails.size,seen,layer.dataset.signatures];
+    });
+    assert.deepEqual(counts,[60,60,60,[[1,false],[2,true]],'0/2']);
+    assert.equal(await save(),before);
+    // Drive the real eight days in a disposable browser career. A frost
+    // parent guarantees the available type without changing the egg rules.
+    await p.evaluate(async()=>{
+      const C=CTL,U=C.ui,s=C.create('FairNight'),o=s.owners[0];
+      s.birds[1].breed=3;
+      const run=(type,fields={})=>C.transact(s,{type,...fields});
+      for(let day=1;day<=8;day++){
+        const f=C.matchOf(s.fixtures),foe=s.owners[C.opponent(f)];
+        run('lock',{plan:C.aiMorning(s,o,foe,f.course,day<7?C.matchOf(s.schedule[day]).course:6)});
+        run('compete',{tactic:-1});run('next');
+        if(s.phase==='sell'){run('list',{list:null});run('settle',{bid:null});run('leave')}
+      }
+      await C.storage.write(U.slot,s,U.s.revision);
+    });
+    await p.goto(url+'#/nest');await p.reload();await p.waitForFunction(()=>CTL.ui.s?.phase==='fair');
+    await p.evaluate(()=>{
+      const A=CTL.signatureAudio;
+      const play=A.preview,oldStop=A.stop;
+      window.hatchEvents=[];
+      A.preview=(...args)=>{const ok=play(...args);hatchEvents.push([args[0],args[1],ok]);return ok};
+      A.stop=kind=>{oldStop(kind);if(hatchEvents.length)hatchEvents.push(kind)};
+    });
+    await hit('egg:3');await hit('fairEgg');await hit('confirm');
+    await p.waitForSelector('.cerHatch');await p.waitForTimeout(250);
+    assert.deepEqual(await p.evaluate(()=>hatchEvents),[[3,'hatch',true]]);
+    const saved=await save();
+    const captured=JSON.parse(saved);
+    assert.equal(captured.birds[captured.seasonReport.chick].breed,3);
+    await p.locator('.cerSkip').click();
+    assert.equal(await p.locator('.cerSkip').innerText(),'Replay hatch');
+    await p.locator('.cerSkip').click();
+    await p.waitForFunction(()=>document.querySelector('.cerSkip')?.innerText==='Replay hatch');
+    assert.equal(await p.evaluate(()=>hatchEvents.filter(Array.isArray).length),2);
+    assert.equal(await save(),saved);
+    await hit('close');
+    const check=await p.evaluate(()=>{
+      const C=CTL,U=C.ui;
+      U.prefs.calm=true;U.prefs.mute=true;
+      const m=C.ceremony.hatch(U.s.seasonReport.chick);
+      return [m.instant,m.durationMs,document.querySelectorAll('.cerSkip').length,hatchEvents.at(-1)];
+    });
+    assert.deepEqual(check,[true,0,0,[3,'hatch',false]]);
+    await hit('close');await p.reload();await p.waitForFunction(()=>CTL.ui.s?.phase==='recap');
+    assert.equal(await save(),saved);assert.deepEqual(errors,[]);
+    console.log('PASS',engine,'15 hatch sounds, 60 eggs, reveals and footprints, two lanes, seek, Fair Night, skip, replay, quiet still and reload');
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

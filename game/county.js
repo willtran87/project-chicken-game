@@ -98,7 +98,9 @@ function target(id){
     k=min((w-right)/(compact?435:488),available/(wide?335:compact?337:356));
     if(!wide)document.body.style.setProperty('--yard-width',544*k+'px');
   }else if(id==='match'){
-    k=min(w/569,(h-125)/333);
+    // Frame the flags over the back straight as well as the near turn.
+    k=min(w/569,(h-125)/333,h/372);
+    cy+=14*k;
   }else{
     const map=document.querySelector('.fieldSpace'),r=map?.getBoundingClientRect();
     const content=r&&r.width&&r.height?r:{width:w,height:h-172,left:0,top:86};

@@ -10,13 +10,13 @@ entries = [root / 'index.html', root / '.nojekyll']
 entries.extend(sorted(p for p in (root / 'game').iterdir() if p.suffix in {'.js', '.css'} and p.is_file()))
 # Bundle the generated county, original typefaces, opening track and seal used in play. Older reference
 # artwork, fonts and their notices stay together in the project.
-entries.extend(root / 'assets' / name for name in ('county.png', 'mark.svg', 'coop.woff2', 'coop-text.woff2', 'coop-bold.woff2', 'first-flight.mp3'))
+entries.extend(root / 'assets' / name for name in ('county.png', 'spectators.png', 'mark.svg', 'coop.woff2', 'coop-text.woff2', 'coop-bold.woff2', 'first-flight.mp3'))
 # Keep each location's music and ambience in the same offline cache as the game.
 for scene in ('title', 'yard', 'match', 'race', 'market', 'nest', 'league', 'club'):
     entries.extend(root / 'assets' / f'{kind}-{scene}.mp3' for kind in ('music', 'ambience'))
 # Media-only browsers use the same sounds rendered by export-signatures.cjs.
 for breed in range(1, 16):
-    entries.extend(root / 'assets' / f'{kind}-{breed}.mp3' for kind in ('power', 'footstep'))
+    entries.extend(root / 'assets' / f'{kind}-{breed}.mp3' for kind in ('power', 'footstep', 'hatch'))
 payload = {p.relative_to(root).as_posix(): p.read_bytes() for p in entries}
 
 manifest = {
@@ -61,6 +61,7 @@ payload['index.html'] = html
 
 for file in ('index.html', 'game/county.js', 'game/county.css'):
     payload[file] = payload[file].replace(b'assets/county.png', b'assets/county.png?v=' + vb)
+payload['game/ambience.js'] = payload['game/ambience.js'].replace(b'assets/spectators.png', b'assets/spectators.png?v=' + vb)
 
 # Two-tier offline caching:
 # - CORE_ASSETS: precached eagerly on install (HTML, JS, CSS, fonts, county.png, mark.svg, manifest).
@@ -75,8 +76,8 @@ for name in sorted(payload):
         continue
     if name == 'index.html':
         url = './index.html'
-    elif name == 'assets/county.png':
-        url = f'./assets/county.png?v={version}'
+    elif name in ('assets/county.png', 'assets/spectators.png'):
+        url = f'./{name}?v={version}'
     elif name.startswith('game/') and f'./{name}?v={version}' in versioned_game:
         url = f'./{name}?v={version}'
     else:

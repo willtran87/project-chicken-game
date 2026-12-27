@@ -189,6 +189,18 @@ function fallbackBird(id, ownerId, name) {
 function matchBird(m, side) {
   const id = side ? m.y : m.x;
   const ownerId = side ? m.b : m.a;
+  const guest = Array.isArray(m.guestBirds) ? m.guestBirds[side] : null;
+  if (guest) {
+    const gName = String(guest.name || m.names?.[side] || 'Guest');
+    return {
+      id: guest.id ?? id,
+      ownerId: guest.owner ?? ownerId,
+      live: null,
+      name: gName,
+      renamed: false,
+      bird: { ...guest, owner: guest.owner ?? ownerId, name: gName, plume: m.plumes?.[side] ?? guest.plume ?? 0, pep: m.energy?.[side] ?? guest.pep ?? 4 }
+    };
+  }
   const live = U.s.birds[id];
   const snapName = Array.isArray(m.names) && m.names[side] ? String(m.names[side]) : null;
   const name = snapName || live?.name || ('Bird B' + String(id ?? 0).padStart(3, '0'));
@@ -205,6 +217,11 @@ function matchBird(m, side) {
 }
 
 function matchFarm(m, side) {
+  if (m.exhibition) {
+    const g = Array.isArray(m.guestBirds) ? m.guestBirds[side] : null;
+    const name = String(g?.farm || m.farms?.[side] || (side ? 'Guest Farm' : 'Your Farm'));
+    return { id: side ? m.b : m.a, live: null, name, renamed: false };
+  }
   const id = side ? m.b : m.a;
   const live = U.s.owners[id];
   const snapFarm = Array.isArray(m.farms) && m.farms[side] ? String(m.farms[side]) : null;
@@ -355,8 +372,9 @@ function lineup() {
   const pepMiss = tactic < 0 ? pepWin : projectedPep(4);
   const confirmLabel = tactic < 0 ? 'Coast' : 'Whistle H' + (tactic+1);
 
+  const rivalryBanter = (riv >= 30 || homecoming) && C.ceremony?.banter ? `<p class="notice">${C.ceremony.banter(them, { favorite: them.favorite })}</p>` : '';
   return title('Matchday ' + s.day + ' of 8 · ' + C.division(o.div), m.rank === 1 ? 'Tier final · ' + c.name : c.name, ib('help', 'circle-help', 'Match rules')) +
-    `${C.story?.marquee?.(m,a,b)||''}<section class="lineup-panel" aria-label="Lineup reveal and tactics">
+    `${C.story?.marquee?.(m,a,b)||''}${rivalryBanter}<section class="lineup-panel" aria-label="Lineup reveal and tactics">
       <div class="matchPreview panel">
       <button type="button" class="moreMatch outline" aria-expanded="false">${esc(a.name)} vs ${esc(b.name)} · Details ${icon('chevron-right',14)}</button>
       <div class="match-pills">
@@ -600,11 +618,20 @@ function step(ms) {
     if (!finished) {
       setStamp('');
       for(let j=0;j<2;j++){
-        const v=callValue(m,j,k),mode=(j?m.b:m.a)?0:m.signal||0;
+        const isHuman=!(j?m.b:m.a);
+        const v=callValue(m,j,k),mode=isHuman?(m.signal||0):(m.rivalSignal||0);
         setCue(j,v?C.signals[mode][0]+' '+(v>0?'+':'')+v:'');
       }
+      const richLine=C.commentary?.beat?C.commentary.beat({
+        heat:k,skill,ground:c.ground,beatLabel:c.beats[k],a:sideA.bird,b:sideB.bird,winnerLane:leader,
+        sigA:C.raceFX.active(m,sideA.bird,0,k)?sideA.bird.breed:0,
+        sigB:C.raceFX.active(m,sideB.bird,1,k)?sideB.bird.breed:0,
+        callA:m.wa,callB:m.wb,
+        signalA:!m.a?m.signal:m.rivalSignal,signalB:!m.b?m.signal:m.rivalSignal,
+        rivalSignal:m.rivalSignal||0,roll:m.rolls[k],seed:m.id||m.course
+      }).replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'):'';
       const wList = [waHere ? sideA.name : '', wbHere ? sideB.name : ''].filter(Boolean);
-      $('comment').textContent = c.beats[k] + (wList.length ? ' · Whistle for ' + wList.join(' & ') + '!' : '!');
+      $('comment').textContent = richLine || (c.beats[k] + (wList.length ? ' · Whistle for ' + wList.join(' & ') + '!' : '!'));
       $('beat-sub').textContent = `Heat ${k + 1} · ${C.skills[skill]} · ${sideA.name} ${m.p[k]}% odds`;
       const arenaEl=document.querySelector('main .arena');
       const isCounterHit=m.signal===4&&waHere&&wbHere&&((m.a===0&&waHere)||(m.b===0&&wbHere));
@@ -669,6 +696,17 @@ function step(ms) {
     }
   }
 
+  // Let each lane leave one quiet footfall after the obstacle, even on
+  // heats without a power. Never queue missed steps when skipping.
+  if(!finished&&pct<.96){
+    for(const [j,side] of [sideA,sideB].entries()){
+      const key=k*2+j;
+      if(side.bird.breed&&pct>=.66+j*.135&&!(anim.contacts&(1<<key))){
+        anim.contacts|=1<<key;
+        C.signatureAudio.trackStep(side.bird.breed,j,k);
+      }
+    }
+  }
   // Mid-beat foley cue once per heat around prop interaction.
   if (!finished && !anim.midCue && pct >= 0.44) {
     anim.midCue = true;
@@ -769,7 +807,7 @@ function scorecard(m) {
   const winSide = aWonMatch ? sideA : sideB;
   const hi = Math.max(m.score, 3 - m.score), lo = 3 - hi;
   const current = m.id === s.last && s.phase === 'results';
-  const isHumanMatch = m.a === 0 || m.b === 0;
+  const isHumanMatch = !m.exhibition && (m.a === 0 || m.b === 0);
   const humanSideIdx = m.a === 0 ? 0 : 1;
   const humanWon = isHumanMatch && m.winner === 0;
   const humanLost = isHumanMatch && m.winner !== 0;
@@ -877,7 +915,7 @@ function scorecard(m) {
       ${birdPic(side.bird, flip)}
       ${birdBtn}
       ${side.renamed ? `<small>(now ${esc(side.live.name)})</small>` : ''}
-      <small>${farmBtn}</small><small>${!farm.id&&m.signal?C.signals[m.signal][0]+' · Heat '+(w+1):orderText(w)}</small>
+      <small>${farmBtn}</small><small>${!farm.id&&m.signal?C.signals[m.signal][0]+' · Heat '+(w+1):farm.id&&m.rivalSignal&&w>=0?C.signals[m.rivalSignal][0]+' · Heat '+(w+1):orderText(w)}</small>
       <div class="result-pep-line num">${pepDelta(idx)}</div>
     </div>`;
   };
@@ -908,10 +946,10 @@ function scorecard(m) {
 
     <div class="row foot">
       <div class="row compact">
-        ${replayBtn}
-        ${btn('keep:' + m.id, icon('pin') + (s.replays.some(t => t.id === m.id) ? 'Unpin' : 'Pin'), 'outline')}
+        ${m.exhibition?'':replayBtn}
+        ${m.exhibition?'':btn('keep:' + m.id, icon('pin') + (s.replays.some(t => t.id === m.id) ? 'Unpin' : 'Pin'), 'outline')}
       </div>
-      ${current ? btn('next', gameNext + ' ' + icon('arrow-right'), 'primary gold') : backToDay()}
+      ${m.exhibition?btn('tab:club','Back to Clubhouse','gold'):current ? btn('next', gameNext + ' ' + icon('arrow-right'), 'primary gold') : backToDay()}
     </div>
 
     <details class="heatSummary">

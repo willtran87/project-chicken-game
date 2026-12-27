@@ -86,6 +86,7 @@ function pasture(){
     <div class="yardTools">
     ${btn('daily',C.itemIcon('daily')+'<span>Daily Cup</span>','sideKey',false,'Daily Cup')}
     ${btn('news',C.itemIcon('news')+'<span>News</span>','sideKey',false,'The Daily Cluck')}
+    ${btn('olympics',C.itemIcon('olympics')+'<span>Olympics</span>','sideKey olympicsKey',false,'Chicken Olympics · Worm Wars')}
     ${ib('help','circle-help','How to play','sideHelp')}
     ${!U.prefs.calm?'<button id="treat" type="button" title="Call the flock over for free">'+C.itemIcon('grain')+'<span>Scatter grain</span></button>':''}
     ${ib('pastureSize',U.farmWide?'minimize':'maximize',U.farmWide?'Restore yard':'Expand yard')}

@@ -118,10 +118,10 @@ function weekAhead(s) {
       ${fit}
     </article>`;
   }).join('');
-  return `<section class="ctl-week-ahead" aria-label="Three-day lookahead">
-    <div class="ctl-wa-head"><span>Lookahead</span><small>Read-only course &amp; flock fit</small></div>
+  return `<details class="ctl-week-ahead" aria-label="Three-day lookahead">
+    <summary class="ctl-wa-head" aria-label="Lookahead" title="Lookahead">${C.ui?.icon?.('calendar-days',19)||''}<span>Lookahead</span><small>Courses &amp; flock fit</small></summary>
     <div class="ctl-wa-grid">${cards}</div>
-  </section>`;
+  </details>`;
 }
 
 // ---------------------------------------------------------------------------

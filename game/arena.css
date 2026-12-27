@@ -86,6 +86,16 @@
 }
 
 /* --- Lineup Reveal enhancements --- */
+.lineup-panel,
+.report {
+  padding-bottom: 14px;
+}
+
+.lineup-panel .matchNotes,
+.report .heatSummary {
+  margin-bottom: 4px;
+}
+
 .lineup-panel .pair {
   align-items: stretch;
   max-width: 100%;

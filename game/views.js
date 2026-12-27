@@ -268,8 +268,11 @@ function market(){
     const rows=s.sales.slice().sort((a,b)=>Number(involved(b))-Number(involved(a)));
     return marketSquare('Day '+s.day+' · Market closed','Auction receipts',btn('leave',(s.day===8?'Fair night':'Next matchday')+icon('arrow-right'),'gold primary'),
       `<section class="panel pad receipts">${wallet}${mate?pairingHint({...mate,bird:won.bird}):''}${won?starHint(s.birds[won.bird]):''}<p>${rows.filter(t=>t.winner>=0).length} of ${rows.length} lots sold. Open a receipt to see the bid order.</p>${rows.map(l=>{
-        const b=s.birds[l.bird];return `<details ${involved(l)&&l.winner!==0?'open':''}><summary>${esc(b.name)} · ${l.winner<0?'Unsold':(l.winner?oname(l.winner):'You won')+' · '+l.price+' coins'}</summary>
-        <p>${named(b)} · ${farmLink(l.seller)} · Reserve ${l.reserve} · ${l.seller>=0?'Seller proceeds '+(l.price-l.fee)+' · Fee '+l.fee:'Hatchery lot'}</p>
+        const b=s.birds[l.bird];
+        const myBid=l.bids.find(v=>v.owner===0);
+        const outbid=myBid&&l.winner>=0&&l.winner!==0&&C.commentary?.outbidBanter?`<p class="notice">${C.commentary.outbidBanter(l,s.owners[l.winner],myBid.max)}</p>`:'';
+        return `<details ${involved(l)&&l.winner!==0?'open':''}><summary>${esc(b.name)} · ${l.winner<0?'Unsold':(l.winner?oname(l.winner):'You won')+' · '+l.price+' coins'}</summary>
+        ${outbid}<p>${named(b)} · ${farmLink(l.seller)} · Reserve ${l.reserve} · ${l.seller>=0?'Seller proceeds '+(l.price-l.fee)+' · Fee '+l.fee:'Hatchery lot'}</p>
         ${l.bids.slice(0,3).map(v=>'<div class="row item">'+farmLink(v.owner)+'<small>'+esc(v.reason)+'</small>'+coin(v.max)+'</div>').join('')}</details>`
       }).join('')}</section>`);
   }
@@ -307,7 +310,7 @@ function nest(){
     <h3>Possible skill combinations</h3>${C.breedOptions(s,a,b).map(x=>'<div class="row item">'+x.base.map((v,k)=>'<span>'+skillIcon(k)+' '+v+'</span>').join('')+'<b>'+nicePct(x.chance*100)+'</b></div>').join('')}</details>`:''}
     <p class="notice">${esc(err||(star?'Award from '+s.birds[star].name:hint)+' · '+C.eggPrice(s,o,U.dam,U.sire)+' coins for one egg.')}</p>
     <details><summary>Next season’s budget</summary>${forecastEgg(!err)}</details>
-    ${a&&b&&C.plannerUI?.breedSim?'<details><summary>What-If Breeding Simulator</summary>'+C.plannerUI.breedSim(s,U.dam,U.sire,U.simDrills)+'</details>':''}
+    ${a&&b&&C.plannerUI?.breedSim?'<details'+(U.simBreed?' open':'')+'><summary>What-If Breeding Simulator'+(U.simBreed?' · '+esc(C.breeds[U.simBreed]?.[0]||''):'')+'</summary>'+C.plannerUI.breedSim(s,U.dam,U.sire,U.simDrills)+'</details>':''}
     ${live?'':'<small>Hatch after the day-eight auction.</small>'}</section>`,
     `<section class="panel pad"><h3>Retirement porch</h3><p>At five, a chicken retires to the Hall. Age three and four birds can retire early, even after one last egg.</p>
     ${roster.map(b=>listRow(b,b.age>=5?'<b>Retiring</b>':b.age>=3&&live?btn('retire:'+b.id,U.retire.includes(b.id)?'Undo':'Retire','outline'):'')).join('')}
@@ -333,13 +336,15 @@ function club(){
       <small>${earned?icon('check',13)+' Earned':icon('lock-keyhole',13)+' Locked'}</small></div>`).join('')}</div>
     <p class="notice">${o.golden?'Golden Egg won! Your homebred champion conquered Crown.':'Win the Crown final with a chicken you bred to earn the Golden Egg.'}</p>
     ${[['Prestige',o.prestige],['Relay Shields',o.shields||0],['Tier titles',o.titles],['Career wins',o.career+' / '+o.played],['Raised Here',o.raised],['Farm value',coin(worth(o))]].map(([k,v])=>'<div class="row item">'+k+'<b>'+v+'</b></div>').join('')}
-    ${btn('desk:0','Season goals & contracts','green wide item')}${btn('desk:4','Harvest Cup · '+(o.cups||0)+' trophies','gold wide item')}${btn('book:1','Chicken types · '+Object.keys(s.discoveries||{}).length+'/'+(C.breeds.length-1),'green wide item')}${U.cabinet()}${titlesAt(0)}${milestones()}
+    ${btn('desk:0','Season goals & contracts','green wide item')}${btn('desk:4','Harvest Cup · '+(o.cups||0)+' trophies','gold wide item')}
+    ${btn('olympics',icon('medal')+' Chicken Olympics · '+C.worms.records(s).medals.reduce((a,b)=>a+b,0)+' medals','gold wide item')}
+    ${btn('book:1','Chicken types · '+Object.keys(s.discoveries||{}).length+'/'+(C.breeds.length-1),'green wide item')}${U.cabinet()}${titlesAt(0)}${milestones()}
     ${o.golden?btn('credits','View honors','gold'):''}${recap&&C.ceremony?.podium?btn('podium','View podium','outline wide item'):''}<div class="row compact foot">${btn('wallet','Ledger','outline')}${btn('rename:0','Edit farm','outline')}${btn('settings','Saves','outline')}</div>${C.plannerUI?.records?C.plannerUI.records(s):''}</section>`,
     `<section class="panel pad"><h3>Hall of Fame</h3>${btn('desk:5','Heritage pairing','outline wide')}<div class="hallList">${hall.map(b=>listRow(b,b.wins+' wins')).join('')||'<p>This porch awaits your first retiree.</p>'}</div>
     <h3>Follow your alumni</h3>${Object.values(s.birds).filter(b=>b.owner>0&&b.status==='active'&&(b.breeder===0||b.transfers.some(t=>t.from===0))).map(b=>listRow(b,farmLink(b.owner))).join('')||'<p>Sell a chicken to follow its next chapter here.</p>'}
     </section>`,
     `<section class="panel pad"><div class="row"><h3>Pinned replays</h3>${btn('daily',icon('medal')+'Daily Cup','outline')}</div>
-    <div class="row compact foot">${C.social?.sparDialog?btn('spar',icon('flag')+'Exhibition Spar','outline'):''}${C.social?.challengeUrl?btn('copyChallenge',icon('scroll-text')+'Copy challenge link','outline'):''}</div>
+    <div class="row compact foot">${C.social?.sparDialog?btn('spar',icon('flag')+'Exhibition Spar','outline'):''}${C.social?.replayDialog?btn('replayCode',icon('circle-play')+'Watch replay code','outline'):''}${C.chronicle?.download?btn('exportChronicle',icon('download')+'Export Dynasty Book','outline'):''}${C.social?.challengeUrl?btn('copyChallenge',icon('scroll-text')+'Copy challenge link','outline'):''}</div>
     ${s.replays.map(m=>gameRow(m)+(C.social?.exportReplay?'<div class="row compact">'+btn('copyReplayCode:'+m.id,icon('scroll-text',14)+'Copy replay code','link')+'</div>':'')).join('')||'<p>Pin up to 20 matches from a scorecard.</p>'}
     <details><summary>Season archive</summary>${s.archive.map(v=>'<p>Season '+v.season+' · '+C.division(v.div)+' · #'+v.rank+' · '+v.wins+' wins '+(v.title?'· Champion':'')+'</p>').join('')}</details></section>`
   ]);

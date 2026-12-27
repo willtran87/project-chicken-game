@@ -491,6 +491,7 @@
       validateBird(s.birds[key], id, s, rostered);
     }
     C.validateHome(s);
+    C.worms.validate(s);
     for (const [bid, oid] of rostered.entries()) {
       const key = String(bid);
       if (!hasOwn(s.birds, key)) {
@@ -531,6 +532,9 @@
       }
       if (m.course !== undefined && !isIntInRange(m.course, 0, 6)) {
         fail(`matches[${i}].course invalid`);
+      }
+      if (m.rivalSignal !== undefined && !isIntInRange(m.rivalSignal, 0, 5)) {
+        fail(`matches[${i}].rivalSignal invalid`);
       }
     }
 

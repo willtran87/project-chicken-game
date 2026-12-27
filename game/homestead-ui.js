@@ -11,6 +11,7 @@ function work(){
   const s=U.s,r=C.board(s),locked=s.phase!=='yard',p=locked?s.lineups?.[0]:U.plan;
   const order=C.contracts[r.contract];
   return '<div class="row"><h3>Day '+s.day+' · Reserve shift</h3>'+btn('book:3','Projects '+icon('chevron-right',14),'link')+'</div>'+
+    btn('olympics',icon('medal',20)+' Chicken Olympics · Worm Wars','gold wide item')+
     '<p>'+(locked?'Change shifts before the next lock.':'One free reserve works and rests each race. Training takes priority.')+'</p>'+
     '<div class="shiftGrid">'+C.jobs.map((name,i)=>{
       const t=C.shift(s,p?.bird,p?.drill?.bird||p?.drill,i),selected=r.job===i;

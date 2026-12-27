@@ -1059,10 +1059,75 @@
     return { pair: null, retire: chooseDistressRetirement(o, birds) };
   }
 
+  // Pure tier-scaled coaching signal selector for County (div 2-3) and Crown (div 0-1) AI rivals.
+  // Backyard (6-7) and Market (4-5) owners always return 0 (standard Whistle).
+  // Never reads uncommitted human orders or future rolls.
+  function aiSignal(s, o, bird, oppBird, courseIndex, whHeat, _tomorrowIndexOrNull) {
+    if (!Number.isInteger(whHeat) || whHeat < 0 || whHeat > 2) return 0;
+    if (!o || !Number.isInteger(o.div) || o.div >= 4) return 0;
+    if (!bird || !oppBird) return 0;
+    if (!validCourseIndex(courseIndex)) return 0;
+    if (typeof C.canSignal !== 'function') return 0;
+
+    const course = C.courses[courseIndex];
+    const ground = course.ground;
+    const heatSkill = course.heats[whHeat];
+    if (heatSkill === undefined) return 0;
+
+    const effA = C.skill(bird, heatSkill, ground, whHeat, whHeat, -1, oppBird);
+    const effB = C.skill(oppBird, heatSkill, ground, whHeat, -1, whHeat, bird);
+    const diff = effA - effB;
+
+    // 1. Crown special-breed owners: trigger Signature (5) on high-leverage heats when not already active.
+    if (
+      o.div <= 1 &&
+      bird.pep === 4 &&
+      (bird.breed || 0) >= 1 &&
+      C.canSignal(bird, whHeat, 5) &&
+      typeof C.signatureActive === 'function' &&
+      !C.signatureActive(bird, heatSkill, ground, bird.pep, whHeat, whHeat, -1, oppBird) &&
+      (Math.abs(diff) <= 3 || s.day === 8 || (bird.run || 0) >= 2)
+    ) {
+      return 5;
+    }
+
+    // 2. Tacticians: Counter (4) in Crown when rival can whistle & heat is close; else Focus (3) before close next heat.
+    if (o.style === STYLE.TACTICIAN) {
+      if (
+        o.div <= 1 &&
+        (oppBird.pep || 0) >= 3 &&
+        C.canSignal(bird, whHeat, 4) &&
+        Math.abs(diff) <= 2 &&
+        C.int(s, 100, 'ai-sig', o.id, whHeat) < 65
+      ) {
+        return 4;
+      }
+      if (whHeat < 2 && C.canSignal(bird, whHeat, 3)) {
+        const nextSkill = course.heats[whHeat + 1];
+        const nextA = C.skill(bird, nextSkill, ground, whHeat + 1, whHeat, -1, oppBird);
+        const nextB = C.skill(oppBird, nextSkill, ground, whHeat + 1, -1, whHeat, bird);
+        if (Math.abs(nextA - nextB) <= 2) return 3;
+      }
+    }
+
+    // 3. Streak Chasers: Sprint (1) at full Pep on decisive heats, streaks, or Fair Day.
+    if (
+      o.style === STYLE.CHASER &&
+      bird.pep === 4 &&
+      C.canSignal(bird, whHeat, 1) &&
+      (whHeat === 2 || (bird.run || 0) >= 2 || s.day === 8)
+    ) {
+      return 1;
+    }
+
+    return 0;
+  }
+
   Object.assign(C, {
     identity,
     aiMorning,
     aiWhistle,
     aiFair,
+    aiSignal,
   });
 })();

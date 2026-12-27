@@ -26,6 +26,16 @@ function render(id){
       box((i+j)%2?P.cream:P.night,-10+i*5.6,31-j*5.65,sin(i)*2,5.9,5.8,2,.2);
     box(P.wine,-12,22,0,3,25,4);
     drum(P.amber,-14,1,0,3,6);
+  }else if(id==='olympics'){
+    for(const side of [-1,1]){
+      beam(side===1?P.lake:P.tile,[0,15,0],[side*12,37,0],9,3);
+      beam(P.white,[0,15,2],[side*12,37,2],1.6,1);
+    }
+    ball(P.oak,0,12,2,14,14,3);
+    ball(P.amber,0,12,3,13.4,13.4,3,1);
+    ball(P.wood,0,12,5,10.4,10.4,2);
+    ball(P.amber,0,12,6,9.4,9.4,2,.8);
+    ball(P.cream,0,11,8,4.3,5.8,1.4,2);
   }else if(id==='league'||id==='daily'){
     const m=id==='league'?P.amber:P.iron;
     for(const a of [-1,1]){

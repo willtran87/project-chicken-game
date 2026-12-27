@@ -126,6 +126,10 @@ console.log('PASS 30 distinct, non-silent effects with quieter, shorter footstep
     assert.ok(dual[1].at>dual[0].at);
     await hit('skip');await hit('call:1');await jump(900);
     assert.deepEqual((await take()).map(e=>e.id),[4]);
+    // Only Storm got the bonus above. Both runners still leave a quiet
+    // footfall on the way back from the obstacle, once per lane.
+    await jump(640);await jump(35);
+    assert.deepEqual((await take()).map(e=>e.id),[-1,-4]);
     await hit('skip');
     const id=await p.evaluate(()=>CTL.ui.s.last),after=await save();
     await hit('watch:'+id);await hit('speed');await jump(905);await jump(30);

@@ -14,6 +14,22 @@
   box-shadow: 0 3px 0 #5b38181f, inset 0 1px 0 #fffdf4;
 }
 
+.yardCoach .ctl-week-ahead { margin: 2px 0 0; padding: 0 8px; }
+.yardCoach .ctl-wa-head { gap: 6px; min-height: 32px; padding: 5px 2px; align-items: center; margin: 0; justify-content: flex-start; }
+.yardCoach .ctl-wa-head span { font-size: 15px; }
+.yardCoach .ctl-week-ahead[open] { padding-bottom: 8px; }
+.yardCoach .ctl-week-ahead:not([open]) small { display: none; }
+.yardCoach:not(:has(details[open],.ctl-milestone)) {
+  display:flex; align-items:flex-start; justify-content:center; gap:4px; pointer-events:none;
+}
+.yardCoach > details { pointer-events:auto; }
+.yardCoach .ctl-guide-card { flex:1; min-width:0; }
+.yardCoach .ctl-week-ahead:not([open]) { margin-top:0; padding:0; }
+.yardCoach .ctl-week-ahead:not([open]) summary { min-height:36px; padding:4px 8px; }
+.yardCoach .ctl-week-ahead:not([open]) summary:before { display:none; }
+@media(max-width:640px){
+  .yardCoach:has(.ctl-guide-card) .ctl-week-ahead:not([open]) span { display:none; }
+}
 .ctl-wa-head,
 .ctl-sim-head,
 .ctl-rec-head {
@@ -446,6 +462,12 @@
     grid-template-columns: 60px 1fr auto;
     font-size: 11px;
   }
+}
+
+/* Ensure nest select text never overlaps the custom right-aligned caret. */
+#app .nestPlan .parentPick select {
+  padding-right: 28px;
+  background-position: right 9px center;
 }
 
 body.calm .ctl-sim-drill {

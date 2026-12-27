@@ -46,6 +46,10 @@ jobs:
           node tests/ceremony.cjs
           node tests/planner-ui.cjs
           node tests/social-hotkeys.cjs
+          node tests/commentary-chronicle.cjs
+          node tests/social-replay-a11y.cjs
+          node tests/rival-tactics.cjs
+          node tests/balance-crown.cjs 10 15
           node tests/compaction.cjs
 
       - name: Run simulations

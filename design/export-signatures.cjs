@@ -10,10 +10,10 @@ const {samples,rate}=CTL.signatureAudio;
 const fps=20,length=2.5;
 (async()=>{
   if(process.argv[2]==='--audio'){
-    for(let i=1;i<=15;i++)for(const walk of [false,true]){
-      const file='assets/'+(walk?'footstep':'power')+'-'+i+'.mp3';
+    for(let i=1;i<=15;i++)for(const mode of [false,true,'hatch']){
+      const file='assets/'+(mode==='hatch'?'hatch':mode?'footstep':'power')+'-'+i+'.mp3';
       execFileSync('ffmpeg',['-v','error','-y','-f','f32le','-ar',String(rate),'-ac','1',
-        '-i','pipe:0','-ar','48000','-b:a','96k',file],{input:Buffer.from(samples(i,walk).buffer)});
+        '-i','pipe:0','-ar','48000','-b:a','96k',file],{input:Buffer.from(samples(i,mode).buffer)});
     }
     return;
   }

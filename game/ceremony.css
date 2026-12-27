@@ -4,6 +4,14 @@
 .cerHatch,.cerPodium,.cerHammer{display:grid;gap:12px;color:#4a2615;text-align:center;min-width:0}
 .cerStage{background:#331914;border:3px solid #7d4721;box-shadow:inset 0 0 0 2px #f0c975,0 3px #2e1510;padding:4px;display:grid;place-items:center}
 .cerStage canvas{display:block;width:100%;max-width:400px;height:auto;image-rendering:pixelated;cursor:pointer}
+#popup:has(.cerHatch){width:min(470px,96vw)}
+.cerHatch .cerStage canvas{max-width:none}
+.cerHatch .cerActions{margin-top:0}
+@media(max-height:700px){
+  .cerHatch{gap:6px}
+  .cerHatch .cerStats>div{padding:3px}
+  .cerHatch .cerInfo{gap:2px}
+}
 .cerInfo{display:grid;gap:4px;justify-items:center}
 .cerBand{font:800 12px/1.2 CoopText,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#8e411a;background:#f7e2b2;border:1px solid #c9944e;padding:2px 8px}
 .cerInfo h3{margin:2px 0 0;font:400 28px/1.05 var(--display);color:#3a1c10}

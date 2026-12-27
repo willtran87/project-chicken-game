@@ -1,5 +1,23 @@
 # Release checks
 
+## Commentary, Dynasty Chronicle, oval replays, a11y, Crown AI and live browser polish
+
+Build `ee33c5d7c5f2` packages **153 files** (**12,547,452 bytes** uncompressed, **11,462,135 bytes** compressed; deterministic ZIP SHA256 `CC5053BAF77A429D31BB7BC93F122890FC12D53285AD4CE046A677A767500D8C`). Disk `index.html` stayed untouched (SHA256 `074EA515DF0C1BA334C0B660FC22C0F7150FF3891E530F841D24FE0F6D53C465`). Extracting the ZIP to a temporary directory and serving it locally returned **HTTP 200** with non-empty bodies on **153/153** checked routes (`/`, `/index.html`, `/manifest.webmanifest`, `/sw.js`, all **90** zero-MP3 `CORE_ASSETS`, and all **62** `AUDIO_ASSETS` MP3s).
+
+Verified suites (all exit 0):
+- [Offline PWA test](./pwa-offline.cjs): `ctl-pages-ee33c5d7c5f2`, 90 `CORE_ASSETS`, 62 `AUDIO_ASSETS`, 89/89 `index.html` refs matched verbatim, `manifest.webmanifest` `"Chicken League"`, `node --check` on `sw.js`, and VM sandbox `CACHE_AUDIO` → `AUDIO_CACHED` check.
+- [Commentary & Chronicle tests](./commentary-chronicle.cjs): 6 quirks (+ suppression), 3 builds, 3 moods, 15 signatures, dual-sig collision, Counter +6, 6 outbid banter styles, XSS escaping, zero external URLs, 3-gen lineage + compacted ancestor, and `C.plannerUI.computeRecords` alignment.
+- [Social oval replays & a11y tests](./social-replay-a11y.cjs): all 19 renderer fields on `lastSpar`/`lastReplay`, `Watch on the oval`, zero `U.s` mutation, `CTL.a11y` focus trap/opener restore/double-bind guard/disconnected opener/polite live announce.
+- [Rival tactics test](./rival-tactics.cjs): `div >= 4` strictly `0`, County/Crown Tacticians/Chasers/Specials pick `1`/`3`/`4`/`5`, `C.canSignal` enforced, sealed against uncommitted human state.
+- `node tests/balance-crown.cjs 20 20`: **102,400 matches**, `signalSource: "recorded"`, `lowerTierSignals: 0`, `countySignals: 4,678`, `crownSignals: 14,399` (`Sprint: 4,638`, `Pace: 0`, `Focus: 2,882`, `Counter: 1,734`, `Signature: 9,823`), `ownerLots: 9,815`, `ownerSold: 8,329` (**84.86%** clearance), `prolongedAllLoanPct: 0.47%`, `matureRelief: 0`, `validSaves: 20/20`.
+- `node tests/loop.cjs 200`: 200 farms, 1,600 matches, 685 wins (84 opening), 1,057 live, 549 whistles (78 decisive), 915 losses (340 with new skill mark), 175 farms with rosette, 79 both starters, first award by day `[0, 0, 44, 36, 36, 23, 20, 16]`.
+- `node tests/season.cjs 40`: 40 seasons in 5.155 s, 10,240 matches, 2,380 listed, 1,783 sold, 1,346 born, 4 loans, max JSON 1,003,226 bytes, slowest `compete` 10.27 ms.
+- Live browser verification: 8/8 checks passed at `1366×850` and `390×844` (0 console errors, 0/50 failed requests, 0 horizontal overflow), followed by 3 UI polish fixes (`simBreed` `scrollIntoView` honoring `calm`, select caret alignment in `social.css`/`planner-ui.css`, `#/match` bottom padding in `arena.css`).
+
+## Fair Night hatches and racing footprints
+
+The [hatch tests](./hatch-effects.cjs) passed from the archive in Chromium and WebKit, and in Firefox on the local site. Checks cover all 60 color and breed combinations, separate activation and trail layers, a backwards seek, and a saved Frost hatch with skip, replay, muted reduced motion and reload. WebKit played all 15 fallback clips. The offline test cached all 62 MP3s before disconnecting.
+
 ## Ceremonies, planner UI, social codes, weather, ducking and two-tier PWA
 
 Build `f7f65357fb77` packages **129 files** (**10,654,966 bytes** uncompressed, **9,728,437 bytes** compressed; deterministic ZIP SHA256 `D1FEB52BFF7F736C8DB1452419A14C395DD680E146F6BCC612CC17F9C671929D`). Disk `index.html` stayed untouched (SHA256 `9E41D5B3C2E4F9E0AFD489E9D31581F5E81B93269D17E6344503ACBCC2464CD3`). Extracting the ZIP to a temporary directory and serving it locally returned **HTTP 200** with non-empty bodies on **129/129** checked routes (`/`, `/index.html`, `/manifest.webmanifest`, `/sw.js`, all 81 `CORE_ASSETS` entries, and all 47 `AUDIO_ASSETS` MP3s).
