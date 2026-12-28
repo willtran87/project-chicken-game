@@ -6,7 +6,7 @@
 const C=CTL,A=C.countyArt,{P,iso,world,makeRng,noise,hash,tree,hedge,fence,flower,
   barrel,hay,bunting,windowPane}=A,{garden,bridge}=C.farmArt;
 const {sin,cos,abs,PI,hypot,floor,max,min,atan2}=Math,Q=PI/4,signs=[-1,1];
-const wide={width:840,height:500,fit:[468,262],sites:[[0,-25],[-153,34],[153,34]],walk:[52,81]};
+const wide={width:840,height:500,fit:[424,232],sites:[[0,-25],[-153,34],[153,34]],walk:[52,81]};
 const tall={width:468,height:620,fit:[272,384],sites:[[0,-90],[-64,65],[63,136]],walk:[34,-4]};
 const layout=(portrait,id)=>id==='league'?C.leagueArt.layout(portrait):portrait?tall:wide;
 function lamp(s){
@@ -468,7 +468,7 @@ function square(id,portrait,county){
     return iso.grass[d<2?6:floor(1.8+broad*3+fine*1.75+tex*.6)];
   }
   const g=county||world(width,height,{ground,shore:bank,scale:iso.density,elevation:iso.elevation}),at=g.at;
-  const hub=at(...main,village ? .5 : club ? .46 : .34),l=at(...left,Q),t=at(...right,-Q);
+  const hub=at(...main,village ? .5 : club ? .46 : .34,county?.landmark),l=at(...left,Q),t=at(...right,-Q);
   if(league)C.leagueArt.build(g,portrait,{deck,steps,planter,canopy,barrel,lamp,county});
   else if(village){stall(hub,true,county);stall(l,false,county);ledger(t)}
   else if(club){lodge(hub);monument(l,g);cinema(t)}

@@ -96,10 +96,16 @@ function site(list,center,basis,size){
 
 // Rays start at the first possible ground hit. Cut the bank out of the soil
 // with a signed shoreline field and union the result with a lower water plane.
+// An optional beach width replaces the upright bank with a slope to the water.
 function terrain(dst,opt){
   const {scale,W,H,px,py,z}=dst;
-  const {ground,shore,elevation,yaw=0}=opt;
+  const {ground,shore,beach,elevation,yaw=0}=opt;
   const s=sin(elevation),c=cos(elevation),a=cos(yaw),b=sin(yaw);
+  // A sprite's flat plane only catches its shadow and is never coloured in.
+  if(opt.shadowPlane&&!shore&&opt.horizon===undefined){
+    for(let j=0;j<H;j++)z.fill((j+.5-py)/scale/s*c,j*W,j*W+W);
+    return;
+  }
   const colors=dst.colors=new Uint32Array(W*H);
   for(let j=0,p=0;j<H;j++){
     const v=(j+.5-py)/scale/s;
@@ -107,13 +113,16 @@ function terrain(dst,opt){
       const u=(i+.5-px)/scale;
       let x=a*u-b*v,d=b*u+a*v,t=0,bank=shore?shore(x,d):99;
       if(d<opt.horizon)continue;
-      if(bank<0){
+      let lip=beach&&bank<48?beach(x,d,bank):0;
+      if(bank<lip||bank<0){
         for(let step=0;step<32;step++){
-          const dist=min(7-s*t,max(-s*t,-bank*.72));
+          const drop=s*t,slope=lip>0?(7-drop-7*bank/lip)*.9:-drop;
+          const dist=min(7-drop,max(slope,-bank*.72));
           if(dist<.055)break;
           t+=dist;
           x=a*u-b*(v-t*c);d=b*u+a*(v-t*c);
           bank=shore(x,d);
+          if(lip)lip=beach(x,d,bank);
         }
       }
       z[p]=v*c-t;
@@ -121,66 +130,156 @@ function terrain(dst,opt){
     }
   }
 }
-function illuminate(dst,objects,pixels,opt){
-  const {W,H,scale,z,part,tone,nx,ny,nz,colors}=dst;
-  const {sky,night}=opt;
-  const delta=[];
-  // Closely spaced taps keep fine crests and wing tips from breaking up
-  // on a bird's shadow plane. Scenery keeps its wider sampling interval.
-  const fine=opt.fineShadow,step=1/(.71*scale),contactSteps=fine?9:5;
-  for(let d=.95;d<74;d=fine?d+step:d*1.24+.62){
-    const dx=round(.65*d*scale),dy=round(.71*d*scale);
-    delta.push([dx+W*dy,dx,d*.29+.47]);
+// Shading runs a row at a time over flat arrays. The browser compiles small
+// functions like these once, where it kept recompiling one long nested loop.
+const GLINT=1,SKY=2,SOFT=4,LEAFY=8;
+function materials(objects){
+  const n=objects.length+1,colors=new Uint32Array(n*9),traits=new Uint8Array(n),noCast=new Uint8Array(n);
+  for(let i=1;i<n;i++){
+    const o=objects[i-1],m=o.color;
+    for(let j=0;j<9;j++)colors[i*9+j]=m[j];
+    traits[i]=(m===P.iron||m===P.amber||m===P.lake?GLINT:0)|(m===P.sky?SKY:0)|
+      (m===P.sky||m===P.hill?SOFT:0)|(m===P.leaf||m===P.moss||m===P.pine||m===P.hay?LEAFY:0);
+    noCast[i]=o.noCast?1:0;
   }
-  const offsets=[-1,1,-W,W];
-  for(let y=0,p=0;y<H;y++)for(let x=0;x<W;x++,p++){
+  return {colors,traits,noCast};
+}
+// Closely spaced taps keep fine crests and wing tips from breaking up
+// on a bird's shadow plane. Scenery keeps its wider sampling interval.
+const rays=new Map();
+function ray(scale,W,fine){
+  const key=scale+'/'+W+'/'+!!fine;
+  let r=rays.get(key);
+  if(!r){
+    const right=[],down=[],rise=[],step=1/(.71*scale);
+    for(let d=.95;d<74;d=fine?d+step:d*1.24+.62){
+      right.push(round(.65*d*scale));down.push(round(.71*d*scale));rise.push(d*.29+.47);
+    }
+    const dx=Int32Array.from(right),dy=Int32Array.from(down);
+    r={taps:rise.length,dx,dy,lift:Float64Array.from(rise),back:Int32Array.from(dx,(v,j)=>v+W*dy[j]),contact:fine?9:5};
+    if(rays.size>=48)rays.clear();
+    rays.set(key,r);
+  }
+  return r;
+}
+// Mark where the model lies, and the highest point on or above each row.
+function survey(y,W,z,part,bounds,crest){
+  let top=y?crest[y-1]:-1000,left=W,east=-1;
+  for(let x=0,p=y*W;x<W;x++,p++){
+    if(z[p]>top)top=z[p];
+    if(part[p]){if(x<left)left=x;east=x}
+  }
+  crest[y]=top;
+  if(east>=0){
+    if(left<bounds[0])bounds[0]=left;
+    if(east>bounds[1])bounds[1]=east;
+    if(y<bounds[2])bounds[2]=y;
+    bounds[3]=y;
+  }
+}
+// 1 marks a contact shadow and 2 a longer one. The light climbs as it leaves
+// a pixel while the rows it crosses run out, so once it clears everything
+// drawn on them nothing can shade that pixel.
+function shadowRow(y,W,first,end,from,upto,r,z,part,traits,noCast,skip,crest,shadow){
+  const {dx,dy,lift,back,contact}=r;
+  for(let x=0,p=y*W;x<W;x++,p++){
+    const Z=z[p];
+    shadow[x]=0;
+    if(Z===-1000||traits[part[p]]&SKY)continue;
+    const n=min(end,upto[x]);
+    for(let j=max(first,from[x]);j<n;j++){
+      const need=Z+lift[j];
+      if(x<dx[j]||need>=crest[y-dy[j]])break;
+      const q=p-back[j];
+      if(z[q]>need){
+        if(skip&&noCast[part[q]])continue;
+        shadow[x]=j<contact?1:2;
+        break;
+      }
+    }
+  }
+}
+function lightRow(y,dst,mat,shadow,pixels,opt){
+  const {W,scale,z,part,tone,nx,ny,nz,colors}=dst,{sky,night,accent,shadowPlane}=opt;
+  const {colors:palette,traits}=mat;
+  for(let x=0,p=y*W;x<W;x++,p++){
     const Z=z[p];
     if(Z===-1000){
       if(sky)pixels[p]=sky(x/scale,y/scale);
       continue;
     }
-    const o=objects[part[p]-1];
-    let cast=0,ao=0,rim=0;
-    if(!o||o.color!==P.sky){
-      for(let j=0;j<delta.length;j++){
-        const test=delta[j],q=p-test[0];
-        if(q<0||x<test[1])break;
-        if(z[q]>Z+test[2]){
-          if(fine&&objects[part[q]-1]?.noCast)continue;
-          cast=j<contactSteps?1:.87;
-          break;
-        }
-      }
-    }
-    for(let k=0;k<4;k++){
-      const diff=z[p+offsets[k]]-Z;
-      if(diff>1.8)ao++;
-      if(diff<-3.5)rim++;
-    }
+    const o=part[p],cast=shadow[x]===1?1:shadow[x]?.87:0;
+    let ao=0,rim=0,diff=z[p-1]-Z;
+    if(diff>1.8)ao++;
+    if(diff<-3.5)rim++;
+    diff=z[p+1]-Z;
+    if(diff>1.8)ao++;
+    if(diff<-3.5)rim++;
+    diff=z[p-W]-Z;
+    if(diff>1.8)ao++;
+    if(diff<-3.5)rim++;
+    diff=z[p+W]-Z;
+    if(diff>1.8)ao++;
+    if(diff<-3.5)rim++;
     let color;
     if(o){
-      const u=nx[p],v=ny[p],w=nz[p];
+      const u=nx[p],v=ny[p],w=nz[p],trait=traits[o];
       const key=-.65*u-.71*v+.29*w;
-      const glint=max(0,-.39*u-.45*v+.79*w);
       let value=4.15+2.98*key-.45*v+tone[p]-cast*(key<0? .6:1.53)-ao*.48;
-      if(o.color===P.iron||o.color===P.amber||o.color===P.lake)value+=glint**10*1.7;
-      if(o.color!==P.sky&&o.color!==P.hill)value-=min(2.5,rim*1.35);
-      if(o.color===P.leaf||o.color===P.moss||o.color===P.pine||o.color===P.hay)
-        value+=hash(x>>1,y>>1,4)*1.2-.55;
-      color=o.color[max(0,min(8,floor(value)))];
+      if(trait&GLINT)value+=max(0,-.39*u-.45*v+.79*w)**10*1.7;
+      if(!(trait&SOFT))value-=min(2.5,rim*1.35);
+      if(trait&LEAFY)value+=hash(x>>1,y>>1,4)*1.2-.55;
+      color=palette[o*9+max(0,min(8,floor(value)))];
     }else{
       const shade=cast*.27+ao*.055;
       // A moving model casts onto the same ground plane as the static
       // world. Keep only its shadow so the grass and path show through.
-      if(opt.shadowPlane){
+      if(shadowPlane){
         if(shade)pixels[p]=(round(255*shade*1.32)<<24)|0x421a1b;
         continue;
       }
       color=colors[p];
-      if(shade)color=tint(color,1-shade*1.32,1-shade,1-shade*.49);
+      // Open water around an islet stays clear, even under a shadow.
+      if(shade&&color)color=tint(color,1-shade*1.32,1-shade,1-shade*.49);
     }
     if(night&&!(o&&tone[p]>3))color=tint(color,.68,.72,.93);
+    // Light from a signature catches exposed feather edges. Do not
+    // tint the projected shadow or the transparent area of a sprite.
+    if(o&&accent&&nz[p]<.65&&ao<2){
+      const k=min(.84,accent.intensity*floor((.65-nz[p])*7)*.24);
+      if(k>0)color=glow(color,accent.light,k);
+    }
     pixels[p]=color;
+  }
+}
+function glow(color,light,k){
+  const channel=n=>{
+    const a=(color>>>n)&255;
+    return a+round((255-a)*k*((light>>>n)&255)/255);
+  };
+  return 0xff000000|channel(0)|(channel(8)<<8)|(channel(16)<<16);
+}
+function illuminate(dst,objects,pixels,opt){
+  const {W,H,scale,z,part}=dst,mat=materials(objects),r=ray(scale,W,opt.fineShadow),{taps,dx,dy}=r;
+  const crest=new Float32Array(H),bounds=[W,-1,H,-1],shadow=new Uint8Array(W);
+  for(let y=0;y<H;y++)survey(y,W,z,part,bounds,crest);
+  // A flat plane never shades anything, so a sprite only has to look at the
+  // taps that land within the bounds of its own model.
+  const [left,east,north,south]=bounds,flat=opt.shadowPlane&&!opt.shore;
+  const from=new Int32Array(W),upto=new Int32Array(W).fill(taps);
+  if(flat)for(let x=0,a=0,b=0;x<W;x++){
+    while(a<taps&&x-dx[a]>east)a++;
+    while(b<taps&&x-dx[b]>=left)b++;
+    from[x]=a;upto[x]=b;
+  }
+  for(let y=0,b=0;y<H;y++){
+    let first=0,end=taps;
+    const edge=flat?north:0;
+    while(b<taps&&y-dy[b]>=edge)b++;
+    end=b;
+    if(flat)while(first<end&&y-dy[first]>south)first++;
+    shadowRow(y,W,first,end,from,upto,r,z,part,mat.traits,mat.noCast,opt.fineShadow,crest,shadow);
+    lightRow(y,dst,mat,shadow,pixels,opt);
   }
 }
 function world(width,height,opt={}){
@@ -191,7 +290,10 @@ function world(width,height,opt={}){
     const origin=settings.origin||[width/2,0,height/(2*s)];
     return C.sdf.scene(list,{width,height,origin,...settings,
       base:opt.ground?dst=>terrain(dst,settings):null,
-      shade:(dst,objects,pixels)=>illuminate(dst,objects,pixels,settings)});
+      shade(dst,objects,pixels){
+        illuminate(dst,objects,pixels,settings);
+        settings.depth?.(dst);
+      }});
   }
   return {at,draw,list};
 }
@@ -202,6 +304,7 @@ const iso={density:2,elevation:PI/6,birdScale:.36,grass,path};
 // Integer scanlines keep the marker on the same pixel grid as a bird's feet.
 function ring(ctx,x,y,r,color){
   const d=iso.density,rx=round(r*d),ry=round(rx/2),stroke=round(1.5*d);
+  if(ry<=0)return;
   const cx=round(x*d),cy=round(y*d);
   ctx.fillStyle=color;
   for(let i=-ry;i<=ry;i++){

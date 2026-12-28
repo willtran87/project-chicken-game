@@ -10,14 +10,30 @@ entries = [root / 'index.html', root / '.nojekyll']
 entries.extend(sorted(p for p in (root / 'game').iterdir() if p.suffix in {'.js', '.css'} and p.is_file()))
 # Bundle the generated county, original typefaces, opening track and seal used in play. Older reference
 # artwork, fonts and their notices stay together in the project.
-entries.extend(root / 'assets' / name for name in ('county.png', 'spectators.png', 'mark.svg', 'coop.woff2', 'coop-text.woff2', 'coop-bold.woff2', 'first-flight.mp3'))
+entries.extend(root / 'assets' / name for name in ('county.png', 'landmarks.png', 'isles.png', 'cover.png', 'spectators.png', 'mark.svg', 'coop.woff2', 'coop-text.woff2', 'coop-bold.woff2', 'first-flight.mp3'))
 # Keep each location's music and ambience in the same offline cache as the game.
-for scene in ('title', 'yard', 'match', 'race', 'market', 'nest', 'league', 'club'):
+for scene in ('title', 'yard', 'match', 'race', 'market', 'nest', 'league', 'club', 'grounds'):
     entries.extend(root / 'assets' / f'{kind}-{scene}.mp3' for kind in ('music', 'ambience'))
-# Media-only browsers use the same sounds rendered by export-signatures.cjs.
+# Media-only browsers use the same sounds rendered by the preview exporters.
+entries.extend(sorted((root / 'assets' / 'olympics').glob('*.mp3')))
 for breed in range(1, 16):
     entries.extend(root / 'assets' / f'{kind}-{breed}.mp3' for kind in ('power', 'footstep', 'hatch'))
 payload = {p.relative_to(root).as_posix(): p.read_bytes() for p in entries}
+
+# Strip standalone developer notes only where a line starting with // is
+# unambiguous. Skip entire scripts with templates, block comments, continued
+# strings, Unicode line separators or attribution notices. Keep line numbers,
+# inline comments and directives intact. No third-party JS parser is required.
+def compact_script(source):
+    if any(marker in source for marker in (b'`', b'/*', b'\\\n', b'\\\r', b'\xe2\x80\xa8', b'\xe2\x80\xa9')):
+        return source
+    if re.search(rb'copyright|licen[cs]e|@preserve', source, re.I):
+        return source
+    return re.sub(rb'(?m)^[ \t]*//[ \t]+[A-Za-z][^\r\n]*', b'', source)
+
+for name in payload:
+    if name.endswith('.js'):
+        payload[name] = compact_script(payload[name])
 
 manifest = {
     'name': 'Chicken League',
@@ -38,7 +54,17 @@ payload['manifest.webmanifest'] = (json.dumps(manifest, indent=2) + '\n').encode
 
 # Version the terrain, runtime scripts/styles, manifest, and service worker cache together.
 # A stale background would put the buttons in the wrong place after a change to the model.
-version = sha256(b''.join(payload[k] for k in sorted(payload))).hexdigest()[:12]
+# A verified lossless encoding reduces the first terrain request. Always
+# fall back to the source if the county artist has exported a newer map.
+terrain = 'assets/county.png'
+packed_map = root / 'design' / 'county-lossless.webp'
+if (sha256(payload[terrain]).hexdigest() == 'b47e47c3687ce37743fcd6bedae68601edb91dac2e21d43c165ab76ff2cf94e4'
+        and packed_map.exists()
+        and sha256(packed_map.read_bytes()).hexdigest() == '442a457dbd63c10c426d03a98925ace8a1ef7a17542c42f697f71ac766de9893'):
+    del payload[terrain]
+    terrain = 'assets/county.webp'
+    payload[terrain] = packed_map.read_bytes()
+version = sha256(b'pages-bundles-v2\0' + b''.join(payload[k] for k in sorted(payload))).hexdigest()[:12]
 vb = version.encode('ascii')
 
 # Inject manifest link and service worker registration into the packaged index.html ONLY.
@@ -60,8 +86,29 @@ if b"serviceWorker.register('./sw.js')" not in html:
 payload['index.html'] = html
 
 for file in ('index.html', 'game/county.js', 'game/county.css'):
-    payload[file] = payload[file].replace(b'assets/county.png', b'assets/county.png?v=' + vb)
-payload['game/ambience.js'] = payload['game/ambience.js'].replace(b'assets/spectators.png', b'assets/spectators.png?v=' + vb)
+    payload[file] = payload[file].replace(b'assets/county.png', terrain.encode() + b'?v=' + vb)
+for file, name in (('ambience', 'spectators'), ('ambience', 'landmarks'), ('county', 'isles'), ('county-life', 'cover')):
+    file, name = f'game/{file}.js', f'assets/{name}.png'.encode()
+    payload[file] = payload[file].replace(name, name + b'?v=' + vb)
+
+# Preserve the order of classic deferred scripts and the CSS cascade. Only
+# the Pages build is bundled. Relative CSS URLs still resolve under game/.
+def bundle(pattern, name, tag, separator):
+    files = [f.decode() for f in re.findall(pattern, payload['index.html'])]
+    if not files or len(files) != len(set(files)):
+        raise ValueError(f'Missing or duplicate inputs for {name}')
+    payload[name] = separator.join(b'/* ' + f.encode() + b' */\n' + payload.pop(f) for f in files)
+    page = re.sub(pattern, b'', payload['index.html'])
+    payload['index.html'] = page.replace(b'</head>', tag + b'\n</head>', 1)
+
+foley = b'./game/olympic-foley.js?v=' + vb
+payload['index.html'] = payload['index.html'].replace(
+    b'<script src="' + foley + b'" defer></script>',
+    b'<meta name="league-foley" content="' + foley + b'">')
+bundle(rb'<link rel="stylesheet" href="\./(game/[\w.-]+\.css)\?v=\w+">\s*',
+       'game/league.css', b'<link rel="stylesheet" href="./game/league.css?v=' + vb + b'">', b'\n')
+bundle(rb'<script src="\./(game/[\w.-]+\.js)\?v=\w+" defer></script>\s*',
+       'game/league.js', b'<script src="./game/league.js?v=' + vb + b'" defer></script>', b'\n;\n')
 
 # Two-tier offline caching:
 # - CORE_ASSETS: precached eagerly on install (HTML, JS, CSS, fonts, county.png, mark.svg, manifest).
@@ -76,7 +123,7 @@ for name in sorted(payload):
         continue
     if name == 'index.html':
         url = './index.html'
-    elif name in ('assets/county.png', 'assets/spectators.png'):
+    elif name in (terrain, 'assets/landmarks.png', 'assets/isles.png', 'assets/cover.png', 'assets/spectators.png'):
         url = f'./{name}?v={version}'
     elif name.startswith('game/') and f'./{name}?v={version}' in versioned_game:
         url = f'./{name}?v={version}'
@@ -90,22 +137,24 @@ for name in sorted(payload):
 sw_source = f"""/* Chicken League offline service worker (build {version}) */
 'use strict';
 const CACHE = 'ctl-pages-{version}';
+const SCOPE = new URL(self.registration.scope);
+const STORE = SCOPE.pathname + ':' + CACHE;
 const CORE_ASSETS = {json.dumps(core_assets, indent=2)};
 const AUDIO_ASSETS = {json.dumps(audio_assets, indent=2)};
+const MEDIA = new Set(AUDIO_ASSETS.map(path => new URL(path, SCOPE).href));
+const FILES = new Set(CORE_ASSETS.map(path => new URL(path, SCOPE).href));
 
 self.addEventListener('install', event => {{
-  event.waitUntil(
-    caches.open(CACHE)
-      .then(cache => cache.addAll(CORE_ASSETS))
-      .then(() => self.skipWaiting())
-  );
+  // Let existing games finish with the assets they opened. An update
+  // activates once all tabs still using the previous version have closed.
+  event.waitUntil(caches.open(STORE).then(cache => cache.addAll(CORE_ASSETS)));
 }});
 
 self.addEventListener('activate', event => {{
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key.startsWith('ctl-pages-') && key !== CACHE)
+        keys.filter(key => key.startsWith(SCOPE.pathname + ':ctl-pages-') && key !== STORE)
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -115,7 +164,7 @@ self.addEventListener('activate', event => {{
 self.addEventListener('message', event => {{
   if (!event.data || event.data.type !== 'CACHE_AUDIO') return;
   event.waitUntil((async () => {{
-    const cache = await caches.open(CACHE);
+    const cache = await caches.open(STORE);
     let cached = 0;
     for (const asset of AUDIO_ASSETS) {{
       try {{
@@ -141,31 +190,41 @@ self.addEventListener('message', event => {{
   }})());
 }});
 
+// Media elements can request individual byte ranges while offline.
+async function partialAudio(hit, range) {{
+  const parts = /^bytes=([0-9]*)-([0-9]*)$/.exec(range);
+  if (!parts || !(parts[1] || parts[2])) return hit;
+  const blob = await hit.blob();
+  const first = parts[1] ? Number(parts[1]) : Math.max(0, blob.size - Number(parts[2]));
+  const last = parts[1] && parts[2] ? Math.min(blob.size - 1, Number(parts[2])) : blob.size - 1;
+  if (first > last) return new Response(null, {{status: 416, headers: {{'Content-Range': 'bytes */' + blob.size}}}});
+  return new Response(blob.slice(first, last + 1), {{status: 206, headers: {{
+    'Content-Type': blob.type || 'audio/mpeg', 'Accept-Ranges': 'bytes',
+    'Content-Length': String(last - first + 1),
+    'Content-Range': 'bytes ' + first + '-' + last + '/' + blob.size
+  }}}});
+}}
+
 self.addEventListener('fetch', event => {{
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-  if (req.mode === 'navigate') {{
-    event.respondWith(
-      caches.match('./', {{ ignoreSearch: true }})
-        .then(hit => hit || caches.match('./index.html', {{ ignoreSearch: true }}))
-        .then(hit => hit || fetch(req).catch(() => caches.match('./')))
-    );
-    return;
-  }}
-  event.respondWith(
-    caches.match(req).then(hit => {{
-      if (hit) return hit;
-      return fetch(req).then(res => {{
-        if (res && res.status === 200 && res.type === 'basic') {{
-          const copy = res.clone();
-          caches.open(CACHE).then(cache => cache.put(req, copy)).catch(() => {{}});
-        }}
-        return res;
-      }});
-    }})
-  );
+  if (url.origin !== SCOPE.origin) return;
+  const entry = req.mode === 'navigate' &&
+    (url.pathname === SCOPE.pathname || url.pathname === SCOPE.pathname + 'index.html');
+  const audio = MEDIA.has(url.href);
+  if (!entry && !audio && !FILES.has(url.href)) return;
+  let write;
+  const response = (async () => {{
+    const cache = await caches.open(STORE).catch(() => null);
+    const hit = cache && await cache.match(entry ? './' : req);
+    if (hit) return audio && req.headers.has('range') ? partialAudio(hit, req.headers.get('range')) : hit;
+    const res = await fetch(req);
+    if (cache && audio && res.status === 200 && res.type === 'basic') write = cache.put(req, res.clone()).catch(() => {{}});
+    return res;
+  }})();
+  event.respondWith(response);
+  if (audio) event.waitUntil(response.then(() => write, () => {{}}));
 }});
 """
 payload['sw.js'] = sw_source.encode('utf-8')
@@ -174,7 +233,7 @@ payload['sw.js'] = sw_source.encode('utf-8')
 for file, data in payload.items():
     if file.endswith(('.html', '.css', '.js')):
         text = data.decode('utf-8')
-        for ref in re.findall(r'(?:src="|href="|url\()([.][^)" \']+)', text):
+        for ref in re.findall(r'''(?:src=["']|href=["']|url\(\s*["']?)([.][^)"'\s]+)''', text):
             raw = ref.split('?')[0].split('#')[0]
             base = (root / file).parent if file.endswith('.css') else root
             target = (base / raw).resolve().relative_to(root).as_posix()

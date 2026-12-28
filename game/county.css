@@ -10,7 +10,13 @@ html,body{overscroll-behavior:none}
 #county button,#county #range{pointer-events:auto;touch-action:none}
 #county #range{clip-path:inset(15% 16%);cursor:grab}
 #county.dragging,#county.dragging *{cursor:grabbing}
-#county .villageField{position:absolute}
+#county .villageField{position:absolute;container-type:inline-size}
+/* A sign and its model share one button. When the sign occupies a grid
+   cell, its transparent target stays attached to the projected building. */
+#county :is(.siteSign,.venue),#county .phoneSites :is(.siteSign,.venue):before{
+  left:var(--site-x);top:var(--site-y);width:var(--site-w);height:var(--site-h);
+  translate:var(--site-shift,none)
+}
 #county .outlying button:not(:hover,:focus-visible) span{opacity:0}
 #county .outlying .savedShelf{visibility:hidden}
 #county.roaming:not(.distant) .outlying .visitor{pointer-events:none}
@@ -36,11 +42,44 @@ html,body{overscroll-behavior:none}
   background:#3d221c;clip-path:polygon(0 0,100% 0,100% 33%,80% 33%,80% 66%,65% 66%,65% 100%,35% 100%,35% 66%,20% 66%,20% 33%,0 33%)
 }
 .mapPin b{font-weight:400}
+.mapModel,.cupTarget{position:absolute;left:var(--anchor,50%);top:50%;translate:-50% -78%;border-radius:28%;cursor:pointer}
+.cupTarget{translate:-50% -50%}
+/* Side signs keep their tap regions centred on the models. */
+#county.sideLabels .mapPin{translate:calc(-1 * var(--anchor,50%)) -50%;padding:5px;font-size:13px}
+#county.sideLabels .mapPin img{display:none}
+#county.sideLabels .mapPin:is([data-do="fly:nest"],[data-do="fly:market"],[data-do="fly:club"]){--anchor:100%}
+#county.sideLabels .mapPin:is([data-do="fly:grounds"],[data-do="fly:match"],[data-do="fly:yard"]){--anchor:0%}
+#county.sideLabels .mapPin:not([data-do="fly:league"]):after{
+  left:var(--anchor);bottom:calc(50% - 4px);translate:calc(var(--anchor) - 100%) 0;
+  width:9px;height:9px;clip-path:none;rotate:45deg
+}
+/* Short posts keep names off the buildings when the island is narrow. */
+#county.coastLabels .mapPin:is([data-do="fly:nest"],[data-do="fly:league"]):after,
+#county.coastLabels .mapPin:is([data-do="fly:club"],[data-do="fly:market"],[data-do="fly:grounds"]):after{
+  width:4px;height:var(--post);left:calc(50% - 2px);top:100%;clip-path:none;
+  background:#e6a959;box-shadow:inset 1px 0 #56251a,inset -1px 0 #56251a,0 1px #552516;pointer-events:none
+}
+#county.coastLabels .mapPin:is([data-do="fly:club"],[data-do="fly:market"],[data-do="fly:grounds"]):after{
+  bottom:100%;top:auto
+}
+#county.coastLabels .mapPin:not([data-do="fly:yard"],[data-do="fly:match"]):before{
+  content:"";position:absolute;left:calc(50% - 4px);width:8px;height:8px;
+  background:#ffcf53;border:2px solid #512719;box-sizing:border-box;z-index:1;
+  bottom:calc(100% + var(--post) - 4px);pointer-events:none
+}
+#county.coastLabels .mapPin:is([data-do="fly:nest"],[data-do="fly:league"]):before{
+  top:calc(100% + var(--post) - 4px);bottom:auto
+}
+#county.coastLabels .mapPin{min-height:35px;padding-inline:5px}
+#county.coastLabels .mapPin img{display:none}
+#county.coastLabels .mapPin[data-do="fly:grounds"] b{max-width:59px}
+#county.coastLabels .mapPin[data-do="fly:club"]{margin-left:-4px}
 .mapPin img{width:31px;height:28px}
 .mapPin.due,#county :is(.trackGate,.farmGate,.mapPin):is(:hover,:focus-visible){
   background:var(--honey);text-shadow:0 1px #fff6cc;color:#402014;
   box-shadow:inset 0 2px #fff9c4,inset -2px -3px #db8028,0 3px #391714ad
 }
+#county :is(.trackGate,.farmGate,.mapPin):focus-visible{outline:3px solid #fffcec;outline-offset:2px}
 .farmGate{left:50%;top:86%}
 body:not(.exploring) .farmGate,body:not(.exploring,.trackOnly) .trackGate{display:none}
 body.atFarm #app,body:not(.atFarm) #app{
@@ -57,14 +96,19 @@ body.exploring #app{height:100dvh;overflow:hidden}
 :is(.exploring,.trackOnly) .mapPrompt{display:flex}
 .mapPrompt .itemIcon{width:27px}
 .mapHint{display:none}
-@media(max-aspect-ratio:3/4) and (pointer:coarse){
+@media(max-aspect-ratio:3/4) and (pointer:coarse) and (min-height:calc(58vw + 410px)){
   body.overview .mapHint{
-    display:block;position:fixed;left:0;right:0;top:calc(50% + 32vw + 20px);
+    display:block;position:fixed;left:0;right:0;top:calc(50% + 29vw + 59px);pointer-events:none;
     text-align:center;font:400 17px/1.25 var(--display);color:#fff5cc;text-shadow:0 2px #0c3956
   }
 }
 .mapPrompt .gold{font:400 18px var(--display);gap:8px;padding:9px 13px}
 
+/* Exhibition backdrop. Reuse the terrain already decoded on the title screen. */
+body.quickGuest #county{display:none}
+body.quickGuest{background:#16324a linear-gradient(#11223938,#14132c80) fixed}
+body.quickGuest #app{background:linear-gradient(#19122642,#250f2194),url(../assets/county.png) center 70%/cover}
+#carnival .cvMap{background:linear-gradient(#15243638,#25113770),url(../assets/county.png) center/cover}
 /* Miniature of the actual terrain. The outline tracks the visible ground. */
 #app .gameDock.countyNav{
   position:fixed;left:18px;bottom:calc(12px + env(safe-area-inset-bottom));transform:none;
@@ -84,8 +128,11 @@ body.exploring #app{height:100dvh;overflow:hidden}
   border:1px solid #311c17;box-shadow:0 1px #311c17;background:#563226
 }
 #app .gameDock.countyNav .beacon img{width:21px;height:19px;transform:none}
-#app .gameDock.countyNav .beacon:is(.due,:hover,:focus-visible){
+#app .gameDock.countyNav .beacon:is(.due,:hover){
   background:#ffc345;outline:1px solid #ffe792;z-index:1
+}
+#app .gameDock.countyNav .beacon:focus-visible{
+  background:#ffc345;outline:3px solid #ffea8a;outline-offset:1px;z-index:2
 }
 .mapKeys{display:grid;grid-template-columns:repeat(2,36px);gap:3px;grid-template-rows:repeat(2,1fr)}
 #app .countyNav .mapKeys button{width:100%;padding:1px;min-height:0;font:400 21px/1 var(--display)}
@@ -112,6 +159,12 @@ body.exploring #app{height:100dvh;overflow:hidden}
   .mapPin{padding:6px;font-size:14px;gap:3px}
   .mapPin img{width:23px;height:21px}
 }
+@media(max-width:720px),(max-height:460px){
+  .mapPin[data-do="fly:grounds"] b{max-width:60px;white-space:normal}
+}
+@media(min-width:510px) and (max-width:725px) and (max-height:540px){
+  body.exploring #app .gameDock.countyNav{left:8px;transform:none}
+}
 @media(max-width:590px){
   .mapPin{padding:6px;font-size:13px}
   .mapPin img{display:none}
@@ -127,29 +180,166 @@ body.exploring #app{height:100dvh;overflow:hidden}
   #app .gameDock.countyNav .beacon{height:14px}
   #app .gameDock.countyNav .beacon img{height:14px}
 }
-@media(max-width:355px){
-  #county .nest .siteSign:nth-of-type(2) span{translate:10px 0}
+/* The open counter can leave less room for a sign than the viewport
+   suggests. Scale to the projected field, including when the map zooms. */
+@container (max-width:930px){
+  #county .siteSign span{gap:4px;padding-inline:6px}
+  #county .siteSign span .ico:last-child{display:none}
+}
+@container (max-width:540px){
+  #county .nest:not(.phoneSites) .siteSign:nth-of-type(2) span{translate:9px 0}
+}
+/* The field is centred on the town. Its grid can extend past both sides
+   of the artwork without moving the canvas or the walking birds. */
+#county .phoneSites:not([hidden]){
+  --panel:min(100vw - 16px,520px);
+  display:grid;justify-content:center;align-content:start;column-gap:5px;z-index:1;
+  grid-template-columns:repeat(3,calc((var(--panel) - 10px)/3));
+  grid-template-rows:calc(50% + var(--sign-offset)) 54px 6px 54px
+}
+#county .phoneSites.league{grid-template-columns:repeat(4,calc((var(--panel) - 15px)/4))}
+#county .phoneSites :is(.siteSign,.venue){
+  position:static;transform:none;translate:none;width:auto;height:auto;min-width:0;
+  grid-row:2;align-items:stretch;justify-content:center;padding:0
+}
+#county .phoneSites :is(.siteSign,.venue):before{content:"";position:absolute}
+#county .phoneSites :is(.siteSign:nth-of-type(2),.worms){order:-1}
+#county .phoneSites :is(.relayRace,.tug,.obstacles){grid-row:4}
+#county .phoneSites .relayRace{order:-1}
+#county .phoneSites :is(.obstacles,.league .siteSign:nth-of-type(3)){order:1}
+#county .phoneSites :is(.siteSign,.venue)>span{
+  position:relative;translate:none;justify-content:center;gap:4px;flex:1;
+  min-width:0;padding:3px 4px;white-space:normal;text-wrap:balance;
+  font-size:clamp(13px,3.65vw,15px);line-height:1.05;text-align:center
+}
+#county .phoneSites :is(.siteSign,.venue)>span:before{display:none}
+#county .phoneSites .siteSign span{flex-direction:column;gap:2px}
+#county .phoneSites .siteSign span .ico:first-child{display:block;width:16px;height:16px;flex:none}
+#county .phoneSites .siteSign span .ico:last-child{display:none}
+#county .phoneSites .venueSign b{max-width:none}
+#county .phoneSites .venueSign .ico{display:none}
+#county .phoneSites .venueSign small{display:block;font-size:12px;line-height:1.05;margin-top:2px}
+@media(max-width:369px){
+  #county .phoneSites [data-state=open] .venueSign small{display:none}
+}
+#county .phoneSites .savedShelf{margin-top:-38px}
+#county.travelling .phoneSites :is(.siteSign,.venue),body.trackOnly #county.travelling .trackGate{
+  opacity:0;pointer-events:none
+}
+@media(max-width:680px) and (min-height:541px),(max-width:499px){
+  body.trackOnly:not(.exploring) .mapPrompt{
+    right:8px;bottom:calc(min(var(--dock),70px) + 16px + env(safe-area-inset-bottom));width:calc(56vw - 11px)
+  }
+  body.trackOnly:not(.exploring) .mapPrompt .gold{width:100%;padding:4px;gap:4px;height:44px;font-size:15px}
+  body.trackOnly:not(.exploring) .trackGate{width:calc(44vw - 11px);height:44px;padding:4px;font-size:15px;gap:4px}
+}
+@media(max-width:499px) and (max-height:540px){
+  body.atLocation .villageBar{position:relative;inset:auto;margin:4px 8px 0}
+  body.trackOnly:not(.exploring) .mapPrompt{bottom:calc(71px + env(safe-area-inset-bottom))}
+}
+@media(max-width:680px),(max-width:1019px) and (max-height:540px){
+  :is(body.atLocation,body.trackOnly) #app .gameHud{padding-top:env(safe-area-inset-top)}
+  body.trackOnly:not(.exploring) .trackGate:after{display:none}
+  body.trackOnly:not(.exploring) .trackGate{z-index:1}
+}
+@media(max-height:540px) and (min-width:500px) and (max-width:1019px){
+  #county .phoneSites:not([hidden]){
+    grid-template-columns:21vw calc(58vw - 26px) 21vw;
+    grid-template-rows:calc(50% + var(--sign-offset)) 40px 6px 40px 6px 40px
+  }
+  #county .phoneSites :is(.siteSign,.venue){order:0;grid-column:1;grid-row:2}
+  #county .phoneSites :is(.siteSign:nth-of-type(2),.worms){grid-row:4}
+  #county .phoneSites :is(.siteSign:nth-of-type(3),.flight){grid-column:3}
+  #county .phoneSites :is(.siteSign:nth-of-type(4),.obstacles){grid-column:3;grid-row:4}
+  #county .phoneSites :is(.relayRace,.tug){grid-row:6}
+  #county .phoneSites .tug{grid-column:3}
+  #county .phoneSites :is(.siteSign,.venue)>span{font-size:14px;flex-direction:row}
+  #county .phoneSites .siteSign span .ico:first-child{display:none}
+  #county .phoneSites .venueSign small{display:none}
+  #county .phoneSites .venue:not([data-state=open],.pavilion) small{display:block}
+  #county .phoneSites .venue:not([data-state=open]) .venueSign{font-size:13px}
+  #county .phoneSites .venue:not([data-state=open]) .venueSign small{margin-top:0}
+  #county .phoneSites .venue b{white-space:nowrap}
+  #county .phoneSites .obstacles b{font-size:clamp(12px,2.2vw,14px)}
+  body.trackOnly:not(.exploring) .mapPrompt{right:8px;bottom:auto;top:50%;translate:0 -50%;width:21vw}
+  body.trackOnly:not(.exploring) :is(.mapPrompt .gold,.trackGate){font-size:14px;gap:4px;padding:6px;width:21vw;min-height:42px}
+  body.trackOnly:not(.exploring) .mapPrompt .itemIcon{display:none}
+  body.trackOnly:not(.exploring) .trackGate .ico:last-of-type{display:none}
+}
+@media(min-width:500px) and (max-width:559px) and (max-height:540px){
+  body.trackOnly:not(.exploring) .trackGate .ico{display:none}
+}
+/* The barn fills the upper left of the stacked farm. Keep the tools in
+   pairs below it and to the right, with room between them for the flock. */
+@media(max-width:919px),(max-height:540px){
+  #app .yardgrid{
+    --key:clamp(38px,11vw,44px);
+    --edge:9px;
+    --row:calc(65px + env(safe-area-inset-top))
+  }
+  .atFarm #app:has(.yardgrid) .gameHud{padding-top:env(safe-area-inset-top)}
+  #app .yardgrid:not(.farmWide) .pasture{min-height:calc(var(--row) + 180px)}
+  #app .yardgrid .yardTools{
+    display:grid;gap:6px;padding:var(--row) var(--edge) 27px;
+    grid-template-columns:var(--key) var(--key) 1fr var(--key) var(--key);
+    grid-template-rows:var(--key) var(--key) 1fr var(--key);
+    grid-template-areas:". . . . news" ". . . . games" ". . . . ." "cup grain . help expand"
+  }
+  #app .yardgrid .yardTools :is(.sideKey,#treat),#app .yardgrid .yardTools .ib{
+    position:relative;inset:auto;width:var(--key);height:var(--key)
+  }
+  .yardTools [data-do="daily"]{grid-area:cup}
+  .yardTools [data-do="news"]{grid-area:news}
+  .yardTools .olympicsKey{grid-area:games}
+  .yardTools #treat{grid-area:grain}
+  .yardTools .sideHelp{grid-area:help}
+  .yardTools [data-do="pastureSize"]{grid-area:expand}
+  #app .yardgrid .yardTools :is(.sideKey,#treat) span{display:none}
+  #app .yardgrid .yardTools :is(.sideKey,#treat) .itemIcon{width:calc(var(--key) - 6px);margin:0}
+  #app .yardgrid .yardCoach:not(:has(details[open],.ctl-milestone)){
+    transform:none;top:var(--row);left:41%;right:calc(var(--edge) + var(--key) + 6px);width:auto
+  }
+  #app .yardCoach .ctl-guide-tag,#app .yardCoach:has(.ctl-guide-card) .ctl-week-ahead:not([open]) .ctl-wa-head span{display:none}
+  #app .yardCoach details:not([open]) .ctl-guide-head{padding:3px 4px;gap:2px}
+  #app .yardCoach details:not([open]) .ctl-guide-title{
+    flex:1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+    font-size:clamp(12px,3.6vw,15px);white-space:normal;line-height:1.1
+  }
+}
+@media(max-width:350px){
+  #app .yardCoach .ctl-week-ahead:not([open]) summary{padding-inline:7px}
+  #app .yardCoach .ctl-guide-chevron{font-size:12px}
+}
+@media(min-width:641px) and (max-width:800px){
+  #app .yardgrid{--row:calc(80px + env(safe-area-inset-top))}
+}
+@media(min-width:801px) and (max-width:919px),(min-width:920px) and (max-height:540px){
+  #app .yardgrid{--row:calc(88px + env(safe-area-inset-top))}
 }
 /* Short, wide screens can still reach the ticket and keep dragging the farm. */
 @media(min-width:660px) and (max-height:540px){
   body.atFarm main.frame.yard{padding:0}
-  #app .yardgrid{height:100dvh;display:block;overflow:hidden}
-  #app .yardgrid .pasture{position:absolute;height:100dvh}
-  #app .yardgrid .ticket{
+  #app .yardgrid{height:100dvh;display:block;overflow:hidden;--key:clamp(32px,9.5dvh,40px)}
+  #app .yardgrid .pasture,#app .yardgrid:not(.farmWide) .pasture{position:absolute;height:100dvh}
+  #app .yardgrid:not(.farmWide) .yardCoach:not(:has(details[open],.ctl-milestone)){
+    left:auto;right:calc(40vw + 20px);width:26vw
+  }
+  #app .yardgrid:not(.farmWide) .ticket{
     width:40vw;min-width:273px;display:block;position:absolute;inset:88px 8px 10px auto;
     max-height:calc(100dvh - 98px);overflow:auto;margin:0;scrollbar-width:thin
   }
   #app .yardgrid .matchInfo .courseHeading{flex:none;height:49px}
   #app .yardgrid .ticket .matchInfo .heats{margin:0}
   #app .yardgrid .flockPick{padding-top:3px}
-  #app .yardgrid .yardTools .sideKey,#app .yardgrid .yardTools #treat{width:35px;height:35px;left:21px;top:90px}
-  #app .yardgrid .yardTools .sideKey span{display:none}
-  #app .yardgrid .yardTools .sideKey .itemIcon{width:31px;margin:0}
-  #app .yardgrid .yardTools #treat span{display:none}
-  #app .yardgrid .yardTools .sideKey+.sideKey{top:136px;left:21px;right:auto}
-  #app .yardgrid .yardTools #treat{top:182px;left:21px}
-  #app .yardTools .ib{right:calc(40vw + 22px);bottom:12px;width:34px;height:34px}
-  #app .yardTools .sideHelp{left:21px;right:auto;top:228px}
-  #app .farmWide .yardTools .ib{right:14px}
+  #app .yardgrid .yardTools{
+    display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:var(--row) var(--edge) 0
+  }
+  #app .yardgrid .yardTools #treat{order:1}
+  #app .yardgrid .yardTools .sideHelp{order:2}
+  #app .yardgrid .yardTools .ib[data-do="pastureSize"]{
+    position:absolute;right:calc(40vw + 22px);bottom:12px
+  }
+  #app .yardgrid.farmWide .yardCoach:not(:has(details[open],.ctl-milestone)){left:52%}
+  #app .yardgrid.farmWide .yardTools .ib[data-do="pastureSize"]{right:14px}
   .atFarm #app .gameDock.countyNav{left:9px;transform:none}
 }

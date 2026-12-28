@@ -15,6 +15,8 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     const hit=async a=>{await page.locator('[data-do="'+a+'"]:visible').first().click();await page.waitForFunction(()=>!CTL.ui.busy)};
     const width=await page.locator('.pastureWorld').evaluate(el=>el.getBoundingClientRect().width);
     await hit('lock');await hit('tactic:1');await hit('compete');
+    // The track is laid in the background, and the race waits for it.
+    await page.waitForFunction(()=>document.querySelector('.trackSurface').width===1600);
     const before=await page.evaluate(()=>JSON.stringify(CTL.ui.s));
     const check=await page.evaluate(()=>{
       const {position}=CTL.trackArt;

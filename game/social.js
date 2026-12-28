@@ -212,8 +212,22 @@
   }
 
   function cloneForSpar(bird, ownerId, fallbackName, fallbackFarm) {
-    const base = Array.isArray(bird.base) ? [bird.base[0], bird.base[1], bird.base[2]] : [5, 5, 5];
-    const drill = Array.isArray(bird.drill) ? [bird.drill[0], bird.drill[1], bird.drill[2]] : [0, 0, 0];
+    let base = [5, 5, 5];
+    if (bird.base !== undefined) {
+      if (!Array.isArray(bird.base) || bird.base.length !== 3 || !bird.base.every(v => isIntIn(v, 2, 8)) ||
+          bird.base[0] + bird.base[1] + bird.base[2] !== 15) {
+        throw new Error('Spar bird has invalid base stats.');
+      }
+      base = [bird.base[0], bird.base[1], bird.base[2]];
+    }
+    let drill = [0, 0, 0];
+    if (bird.drill !== undefined) {
+      if (!Array.isArray(bird.drill) || bird.drill.length !== 3 || !bird.drill.every(v => isIntIn(v, 0, 2)) ||
+          bird.drill[0] + bird.drill[1] + bird.drill[2] > 3) {
+        throw new Error('Spar bird has invalid drill stats.');
+      }
+      drill = [bird.drill[0], bird.drill[1], bird.drill[2]];
+    }
     return {
       id: ownerId === 0 ? 1 : 2,
       name: cleanText(String(bird.name ?? fallbackName), 26, false, 'Bird name'),
@@ -376,8 +390,8 @@
 
     const aId = match.a ?? 0;
     const bId = match.b ?? 1;
-    const birdA = (match.birds && match.birds[0]) || (state && state.birds && state.birds[match.x]) || null;
-    const birdB = (match.birds && match.birds[1]) || (state && state.birds && state.birds[match.y]) || null;
+    const birdA = (match.birds && match.birds[0]) || (match.guestBirds && match.guestBirds[0]) || (state && state.birds && state.birds[match.x]) || null;
+    const birdB = (match.birds && match.birds[1]) || (match.guestBirds && match.guestBirds[1]) || (state && state.birds && state.birds[match.y]) || null;
 
     const nameA = cleanText(String((match.names && match.names[0]) || birdA?.name || 'Lane A'), 26, false, 'Lane A name');
     const nameB = cleanText(String((match.names && match.names[1]) || birdB?.name || 'Lane B'), 26, false, 'Lane B name');
@@ -518,7 +532,7 @@
   function renderSparSummary(match, guest, replayCode) {
     const course = C.courses[match.course];
     const skills = C.skills || ['Dash', 'Forage', 'Flair'];
-    const tactName = t => (t < 0 ? 'Coast' : 'Whistle ' + (skills[t] || t));
+    const tactName = t => (t < 0 ? 'Coast' : 'Whistle ' + skills[course.heats[t]] + ' · Heat ' + (t+1));
     const won = match.winner === 0;
     const rows = course.heats.map((sk, i) => {
       const winnerName = match.names[match.heats[i]];
@@ -551,7 +565,7 @@
   function renderReplaySummary(match) {
     const course = C.courses[match.course];
     const skills = C.skills || ['Dash', 'Forage', 'Flair'];
-    const tactName = t => (t < 0 ? 'Coast' : 'Whistle ' + (skills[t] || t));
+    const tactName = t => (t < 0 ? 'Coast' : 'Whistle ' + skills[course.heats[t]] + ' · Heat ' + (t+1));
     const won = match.winner === 0;
     const rows = course.heats.map((sk, i) => {
       const winnerName = match.names[match.heats[i]];

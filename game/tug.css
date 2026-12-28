@@ -1,0 +1,71 @@
+#popup:has(.tugWar){width:min(875px,96vw,106dvh);max-height:96dvh;padding-bottom:10px}
+#popup:has(.tugWar) .dialogHead{margin-bottom:6px}
+.tugWar{color:#472a20;line-height:1.12}
+.twField canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border:3px solid #613522;background:#8cb835}
+.twTeams{display:grid;grid-template-columns:1fr 1fr;border:2px solid #502a20;border-top:0}
+.twTeams>div{display:flex;align-items:center;gap:6px;min-width:0;justify-content:space-between;padding:6px 9px;background:#145582;color:#fff5cf;font:400 17px/1.12 var(--display);box-shadow:inset 0 2px #ffffff44,inset 0 -2px #2c181c55}
+.twTeams>div+div{background:#9d3025;flex-direction:row-reverse;border-left:2px solid #542517}
+.twTeams b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.twTeams span,.twTeams i{display:flex;flex:none;align-items:center;gap:5px}
+.twTeams i{gap:2px}
+.twTeams em{width:13px;height:15px;background:#402b29;border:1px solid #271a20}
+.twTeams em.full{background:#ffcb41;box-shadow:inset 0 2px #fff6bc,inset 0 -2px #cb6422}
+.twForecast{text-align:center;font-size:16px;margin:9px 0 7px}
+.twForecast b{color:#90271f}
+.twTip{text-align:center;font-size:14px;color:#285534}
+#popup .tugWar .ocCalls button{gap:4px;padding-block:6px 9px}
+#popup .tugWar .ocCalls button small{color:#734123}
+#popup .tugWar .ocCalls button:disabled strong{color:#8c2d20}
+.tugWar .ocScores{margin-top:8px}
+.tugWar .wwResult{margin-top:6px}
+.tugWar .wwTicker,.tugWar .wwSkip,.tugWar .wwFoot,.twDetails{overflow-wrap:anywhere}
+.twDetails:not(:has([open])){display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.twFixture{background:#f5d294;padding:4px 6px;margin-top:3px}
+.twSplit{padding:3px 6px}
+body.calm .tugWar button{transition:none;animation:none}
+@media(prefers-reduced-motion:reduce){.tugWar button{transition:none;animation:none}}
+@media(min-width:621px) and (max-height:800px){
+  #popup:has(.tugWar){width:min(96vw,98dvh)}
+  #popup:has(.tugWar) .dialogHead{padding-block:3px;margin-bottom:3px}
+  #popup .tugWar .ocCalls button{gap:2px;padding-block:4px 6px}
+  .twForecast{margin:6px 0}
+}
+@media(max-width:760px),(max-height:720px){
+  .twTeams>div,.twTeams>div+div{flex-direction:column;gap:2px;font-size:15px;padding:4px 3px}
+  .twTip{font-size:13px}
+  .twTeams span{font-size:14px}
+  .twTeams em{height:12px;width:11px}
+}
+@media(max-width:620px){
+  #popup:has(.tugWar){width:97vw}
+  #popup:has(.tugWar) .dialogHead h2{font-size:19px}
+  .twForecast{font-size:14px}
+  .twDetails:not(:has([open])){display:block}
+  .tugWar .wwSkip{gap:4px;font-size:15px}
+  .tugWar .ocCalls b{min-height:20px}
+  #popup .tugWar .ocCalls button{gap:3px}
+  #popup .tugWar .ocCalls button small{font-size:12px}
+}
+@media(max-width:365px){
+  #popup .tugWar .ocCalls button{font-size:14px}
+  .twForecast{font-size:13px}
+  .tugWar .ocCalls strong{font-size:16px}
+}
+@media(max-width:620px) and (max-height:655px){
+  #popup:has(.tugWar) .dialogHead{padding-block:2px;margin-bottom:3px}
+  .tugWar .wwTitle{padding-bottom:2px}
+  .twForecast,.tugWar .wwButtons,.tugWar .wwIntro{margin:4px 0}
+  #popup .tugWar .wwButtons button{font-size:15px}
+  #popup .tugWar .ocCalls button{gap:1px;padding-block:3px 5px}
+}
+@media(max-height:540px) and (min-width:660px){
+  #popup:has(.tugWar){width:96vw}
+  .tugWar{display:grid;grid-template-columns:45% 1fr;gap:0 9px;align-content:start}
+  .tugWar .wwTitle{grid-column:1/-1}
+  .twForecast{margin:2px 0;font-size:14px}
+  .twDetails:not(:has([open])){display:block}
+  .tugWar .ocCalls strong{font-size:16px}
+  .tugWar .rrPair,.tugWar .wwButtons,.tugWar .wwIntro{margin:3px 0}
+  #popup .tugWar .ocCalls button small{font-size:12px}
+  #popup .tugWar .wwButtons button{font-size:15px}
+}

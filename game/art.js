@@ -138,6 +138,18 @@
   function crest(ownerId) {
     const id = ownerNum(ownerId);
 
+    // Moonwing sits outside the 64 generated league shields.
+    if (id === 64) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="crest" role="img" aria-label="Moonwing crest">
+        <path d="${SHIELD_OUTER}" fill="#ffc54a" stroke="#44213a" stroke-width="3.6"/>
+        <path d="${SHIELD_INNER}" fill="#242750" stroke="#fff3a4" stroke-width="1.6"/>
+        <path d="M15 23L15 13Q32 9 49 13L49 22L15 35Z" fill="#413878"/>
+        <path d="M34 16A16 16 0 1 0 48 33A14 14 0 0 1 34 16Z" fill="#ffbd32"/>
+        <path d="M34 16Q13 22 25 39Q24 33 28 32Q33 39 44 35Q31 31 34 16Z" fill="#fff2ac"/>
+        <path d="${starPath(41,22,7,2.6)}${starPath(32,50,3.5,1.3)}${starPath(20,17,3,1.1)}" fill="#fffbe2"/>
+      </svg>`;
+    }
+
     // Special emblem for hatchery / unowned (-1)
     if (id < 0) {
       return (

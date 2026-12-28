@@ -108,8 +108,8 @@ function coachStep(s) {
     }
     return {
       tag: 'Day 1 · First Race',
-      title: dbl && dbl.skill >= 0 ? `Play the doubled ${dbl.name} heat` : 'Enter your best rested bird',
-      body: `${courseNote} Pick your lead runner and drill the resting reserve — one drill unlocks a Build and starts a special breed recipe.`
+      title: dbl && dbl.skill >= 0 ? `Two ${dbl.name} heats` : 'Pick a rested bird',
+      body: `${courseNote} Select a bird to see its starting skill for each heat. Keep 3 Pep for a whistle. You can also drill a reserve to unlock a Build and start a breed recipe.`
     };
   }
   if (d === 2) {
@@ -171,7 +171,7 @@ function coachStep(s) {
   }
   return {
     tag: 'Day 8 · Fair Day',
-    title: 'Finale, auction, then Fair Night egg',
+    title: 'Fair Night plans',
     body: 'Race the County Medley finale, browse the Day 8 auction, and set your pairing tonight to hatch a Season 2 chick.'
   };
 }
@@ -202,6 +202,7 @@ function banner(s) {
       <p>${esc(step.body)}</p>
       ${trackNote}
       <div class="ctl-guide-actions">
+        <button type="button" class="link" data-do="journey">Road to the Golden Egg</button>
         <button type="button" class="ctl-guide-dismiss" data-do="guideDismiss">Hide coach</button>
       </div>
     </div>

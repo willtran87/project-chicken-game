@@ -1,0 +1,98 @@
+/* Flock alumni — compact pixel-farm ledger, high contrast, 320px ready. */
+#popup:has(.alWrap){width:min(560px,96%);padding-bottom:18px}
+#popup:has(.alWrap) .dialogHead{margin-bottom:8px}
+.alWrap,.alCard,.alInfo,.alShelf,.alGrp,.alFeed,.alArt{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.alWrap{color:#3b1f12;line-height:1.28}
+.alEmpty,.alShelf,.alSpot{background:var(--fibre),#fff5d8;border:2px solid #b58044}
+.alEmpty{text-align:center;justify-items:center;padding:14px 10px 8px}
+.alEmpty p,.alBond,.alHero h3{margin:0}
+.alEmpty p{color:#54321c;max-width:44ch}
+.alEmb{display:flex;gap:10px;padding:9px 13px;background:var(--honey);border:2px solid #6b3516}
+.alWhen{color:#1f5224;font-weight:850}
+.alGroups,.alBadges,.alActs,.alSkills,.alTop,.alMet,.alStep{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#popup .alGroups button{flex:1 1 auto;min-height:36px;padding:5px 7px;font-size:13px;gap:4px}
+#popup .alGroups small,.alSkills small{display:inline;color:inherit;font-size:12px}
+#popup .alGroups [aria-pressed="true"]{background:var(--honey);border-color:#683110;color:#3d1b0c;box-shadow:inset 0 -3px #d98824,0 2px #683110}
+.alShelf{gap:6px;max-height:136px;overflow-y:auto;padding:7px;background:var(--fibre),#f8e6bd}
+.alGrp,.alArt{gap:4px}
+.alGH{display:flex;justify-content:space-between;font-size:12px;text-transform:uppercase;color:#5e3416}
+.alGH small{color:inherit;font-size:12px}
+.alChips{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:5px}
+#popup .alChip{display:grid;justify-items:start;text-align:left;gap:1px;padding:5px 7px;min-height:38px;background:var(--fibre),#fffaf0;border:2px solid #b37e43;color:#3a1d10;font-size:13px}
+#popup .alChip b,#popup .alChip small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#popup .alChip small,.alArt small,.alSkills small{font-size:11px}
+#popup .alChip small{color:#5e371a}
+#popup .alChip.rem{border-color:#266d37;background:var(--fibre),#e8f5cf}
+#popup .alChip[aria-current="true"]{background:var(--honey);border-color:#5b2810;box-shadow:0 0 0 2px #5b2810}
+.alCard{padding:10px;background:var(--fibre),#fff8e5;border:2px solid #8a5024;box-shadow:0 2px #673619}
+.alHero{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;align-items:center;padding:8px;background:var(--grain),#4b271a;border:2px solid #2e150e;color:#fff6dc}
+.alArt{justify-items:center;text-align:center}
+.alArt .portrait{width:86px;height:86px;background:var(--fibre),#ffe8b0;border:2px solid #2e150e}
+.alArt small{color:#ffe6ad;line-height:1.15}
+.alFall{display:grid;place-items:center;font:400 32px/1 var(--display);color:#422112}
+.alInfo{gap:5px}
+.alHero h3{font:400 23px/1.05 var(--display);color:#ffdf73;text-shadow:0 2px #240f0a}
+.alStep{margin-left:auto;gap:4px}
+.alStep small{color:#ffe6ad;font-size:12px}
+#popup .alStep button{min-height:28px;min-width:28px;padding:2px 4px}
+.alHB,.alTag{padding:2px 6px;font-size:11px;font-weight:900;text-transform:uppercase}
+.alHB{background:#267942;border:1.5px solid #0e381c;color:#fff8d6}
+.alTag{background:#ffda6b;color:#3c1b0c}
+.alSub,.alHome small{color:#f8dfa8;font-size:12px}
+.alHome{display:flex;align-items:center;gap:7px;padding:4px 7px;background:#26120bb8;border:1.5px solid #c98f3f}
+.alHome>div{min-width:0}
+.alHome .crest{width:28px;height:28px}
+.alHome .link{color:#ffe58f;font-size:14px;padding:0}
+.alMet{justify-content:space-between;gap:8px}
+.alSkills span{display:inline-flex;align-items:center;gap:3px;font-size:13px}
+.alSkills b{font:400 17px/1 var(--display);color:#ffea9e}
+.alSkills small{color:#f5d89c}
+.alMet .pips{width:60px;flex:none}
+.alBond{padding:7px 9px;background:#f7e8c0;border-left:4px solid #8a4b1f;font-size:14px;font-weight:750}
+.alSpot{display:flex;align-items:center;gap:8px;padding:7px 9px}
+.alSpot.alRem{background:var(--fibre),#e3f4c8;border-color:#2c7338;color:#17451d}
+.alSpot>div,.alFeed>li>div{min-width:0;flex:1}
+.alSpot b,.alFeed b{display:block;font-size:13px}
+.alSpot small{color:inherit;font-size:12px}
+#popup .alSpot button{min-height:34px;padding:4px 10px;font-size:13px;flex:none}
+#popup .alRep{justify-content:flex-start;text-align:left;padding:7px 10px;min-height:42px}
+#popup .alRep span{display:grid;min-width:0}
+#popup .alRep small{color:#ecffe0;font-size:12px}
+.alFacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.alFacts>div{padding:6px 4px;background:#fffdf4;border:2px solid #c99a56;text-align:center}
+.alFacts small,.alFeed>li>span{font-size:11px;color:#623b1c;text-transform:uppercase}
+.alFacts b{display:block;margin-top:2px;font-size:14px;color:#361c0f}
+.alBadges span{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;background:#f4e3b8;border:1.5px solid #a87539;color:#4a2713;font-size:12px;font-weight:850}
+.alBadges .post{background:#e1f2c9;border-color:#3a7d3c;color:#1a4b1d}
+.alTime h4{margin:0 0 6px;display:flex;justify-content:space-between;font:400 18px/1.1 var(--display);color:#422112}
+.alTime h4 small{font:750 12px/1 CoopText,system-ui,sans-serif;color:#623b1c}
+.alFeed{list-style:none;margin:0;padding:0;gap:5px}
+.alFeed li{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:6px;padding:6px 7px;background:#fffdf4;border:1.5px solid #d5b278;border-left:4px solid #a56e35}
+.alFeed .al-sale{border-left-color:#c6761b;background:#fff7dc}
+.alFeed .al-reunion{border-left-color:#1e7a48;background:#edf7e4}
+.alFeed .al-honor{border-left-color:#d49818;background:#fff4c4}
+.alFeed>li>span{font-weight:900}
+.alFeed small,.alNote{font-size:12px;color:#5c371d}
+#popup .alMini{min-height:32px;padding:3px 8px;font-size:12px;gap:4px}
+.alNote{margin-top:6px}
+#popup .alActs button{flex:1 1 90px;min-height:38px;padding:6px 8px;font-size:13px}
+#popup .alWrap button:focus-visible{outline:3px solid #0c7782;outline-offset:2px}
+#popup .alWrap .alHero button:focus-visible{outline:3px solid #ffea8a;outline-offset:2px}
+@media(max-width:460px){
+  #popup:has(.alWrap){padding-bottom:14px}
+  .alHero{grid-template-columns:78px minmax(0,1fr);gap:8px;padding:7px}
+  .alArt .portrait{width:70px;height:70px}
+  .alHero h3{font-size:20px}
+  .alChips{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .alFacts{gap:4px}
+  .alFacts>div{padding:5px 3px}
+  .alFacts b{font-size:13px}
+  .alFeed li{grid-template-columns:48px minmax(0,1fr)}
+  #popup .alMini{grid-column:2;justify-self:start;margin-top:3px}
+}
+@media(max-width:350px){
+  .alHero{grid-template-columns:1fr;text-align:center}
+  .alInfo,.alHome,.alMet,.alSkills,.alTop{justify-content:center}
+  .alStep{margin:0}
+  .alFacts,.alChips{grid-template-columns:1fr}
+}

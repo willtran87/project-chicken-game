@@ -1,0 +1,70 @@
+/* The 544 x 320 field uses the same projected centre as every other town. */
+.groundsField{position:absolute;container-type:inline-size}
+.groundsField canvas{position:absolute;left:15.07353%;top:6.25%;width:69.85294%;height:81.25%}
+.venue{
+  --site-w:19.8%;--site-shift:-50% -100%;
+  position:absolute;display:flex;justify-content:center;
+  align-items:end;outline:0;padding:0;border:0;background:none;box-shadow:none
+}
+.venue.pavilion{--site-w:22%;z-index:1}
+/* A two-line medal plaque can extend into the hit area of the row below. */
+.groundsField.mini :is(.worms,.flight){z-index:2}
+.venueSign{
+  display:flex;flex:none;align-items:center;gap:8px;white-space:nowrap;translate:0 50%;
+  border:2px solid #451d19;padding:6px 13px 8px 10px;background:var(--chestnut);
+  box-shadow:inset 0 2px #efb161,inset 2px 0 #c07439,inset -2px -3px #612d21,0 3px #391714ad;
+  color:#fff6d9;text-shadow:0 2px #401809;font:400 clamp(16px,1.55cqw,26px)/1.1 var(--display)
+}
+.venueSign:before{
+  content:"";position:absolute;top:-8px;left:calc(50% - 7px);width:14px;height:7px;
+  background:#451d19;clip-path:polygon(0 100%,0 65%,22% 65%,22% 33%,40% 33%,40% 0,60% 0,60% 33%,78% 33%,78% 65%,100% 65%,100% 100%)
+}
+.venueSign b,.venueSign small{display:block;font-weight:400}
+.venueSign small{font:600 clamp(12px,1.06cqw,17px)/1.15 CoopText,sans-serif;color:#ffdf9d;margin-top:2px}
+.venueSign .ico{color:#ffe297}
+.venue[data-state=active] .venueSign{
+  background:#136666;box-shadow:inset 0 2px #8ce1af,inset -2px -3px #053d44,0 3px #311916a3
+}
+.venue:is(.pavilion,:hover,:focus-visible) .venueSign{
+  color:#48220e;background:var(--honey);text-shadow:0 1px #fff4b6;
+  box-shadow:inset 0 2px #fff9c4,inset -2px -3px #db8028,0 3px #391714ad
+}
+.venue:is(.pavilion,:hover,:focus-visible) .venueSign :is(small,.ico){color:inherit}
+.venue:is(:hover,:focus-visible) .venueSign{outline:3px solid #fffcec;outline-offset:1px}
+.parkTally,.parkTally span{display:flex;align-items:center}
+.parkTally{margin-top:3px;gap:9px;line-height:1}
+.parkTally span{gap:2px;font-size:15px}
+.groundsField.compact .venueSign{padding:5px 8px 6px;font-size:15px;gap:4px}
+.groundsField.compact .venueSign .ico{width:15px;height:15px}
+.groundsField.compact .venueSign small{font-size:12px}
+.groundsField.tiny .venueSign{font-size:13px;padding:5px 4px 6px;translate:0 55%}
+.groundsField.tiny .venueSign .ico{display:none}
+.groundsField.tiny .pavilion b{max-width:76px;white-space:normal}
+.groundsField.tiny .pavilion small,.groundsField.mini [data-state=open] small{display:none}
+.groundsField.tiny .venueSign small{font-size:11px;line-height:1;margin-top:2px}
+.groundsField.mini .venueSign{font-size:12px;padding:4px}
+.groundsField.mini .obstacles b{white-space:normal;max-width:68px}
+@media(max-width:590px){
+  .grounds .villageBar{margin-inline:6px}
+  .grounds .villageSign h1{font-size:19px}
+  .grounds .villageSign img{display:none}
+  .parkTally{gap:4px}
+  .parkTally span{gap:0;font-size:13px}
+  .parkTally .ico{width:15px;height:16px}
+  .grounds .villageBar button{padding:5px;min-width:0}
+}
+@media(max-height:540px){
+  .parkTally{display:none}
+  .grounds .villageSign h1{font-size:16px}
+  .grounds .villageBar{top:4px}
+}
+@media(max-height:540px) and (min-width:500px){
+  /* Use the space out to each side of the Pavilion on a short screen. */
+  .groundsField.mini :is(.worms,.relayRace) .venueSign{translate:-42% 50%}
+  .groundsField.mini :is(.flight,.obstacles) .venueSign{translate:42% 50%}
+  .groundsField.mini .pavilion b{max-width:none;white-space:nowrap}
+}
+@media(max-width:355px){
+  .mapPin{padding:5px 3px;font-size:12px}
+  .grounds .villageBar button .ico{display:none}
+}

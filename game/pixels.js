@@ -119,7 +119,7 @@ const raceInks=[null,
   [bolt,mint,flame,acid],[flame,marigold,lagoon,orchid],
   ...families.slice(6).map(row=>row.map(set=>set[2]))
 ].map(row=>row?.map(inkRamp));
-C.raceInk=b=>raceInks[b.breed]?.[b.plume||0];
+C.raceInk=b=>raceInks[b?.breed]?.[(b?.plume||0)&3];
 
 // Render the parts in local joint coordinates. All views including extreme
 // profile angles use this geometry and the same depth and lighting pass.
@@ -526,19 +526,29 @@ function dress({species,set,rooster,tail,comb,pose,hp,orient,wingAt,shape,link,b
   }
 }
 
+// Crouch on the approach, gather the toes in flight, then reach and
+// absorb the landing. The course moves the root along the jump arc.
+function leap(frame){
+  const t=(frame-3)/14,u=max(0,min(1,t)),air=sin(PI*u);
+  const squat=max(0,1-Math.abs(frame-2)/2)+max(0,1-Math.abs(frame-18)/3);
+  return {rise:-5.5*squat,feet:air*9,pitch:.24*(2*u-1)*air+.09*squat,
+    spread:.38+air*(.52+.34*cos(PI*(u*3-.4))),bank:.08*sin(PI*u*2),
+    dip:.17*(.5-u)*air,look:0,tilt:0,tuck:2.5*squat,gape:1.4*air};
+}
 function sculpt(b={},opt={}){
   const rooster=b.sex==='R',pattern=b.stripe|0,comb=b.comb|0,tail=b.tail|0;
-  const species=b.breed||0;
-  const family=families[species]?.[b.plume||0];
+  const rawSpecies=Number(b.breed)|0,species=rawSpecies>=0&&rawSpecies<=15?rawSpecies:0;
+  const plumeIdx=((Number(b.plume)||0)&3);
+  const family=families[species]?.[plumeIdx]||families[species]?.[0];
   // Isolate the new materials from the source rig's remapping by identity.
-  const set=species>=14?family.map(r=>r.slice()):family;
+  const set=species>=14&&family?family.map(r=>r.slice()):family;
   const plumage=set?.[0]||coats[species]||[buff,russet,night,snow,lilac][b.mist===2?4:b.color]||buff;
   const headColor=species?(set?.[1]||faces[species]):rooster?(plumage===night?king:plumage===buff?russet:plumage):
     plumage===buff?down:plumage;
   const fan=rooster?(plumage===lilac?night:teal):plumage;
   const ownerScarf=b.scarf??(b.owner!=null?C.ui?.s?.owners?.[b.owner]?.scarf:undefined);
   const scarf=teams[(ownerScarf??(b.owner||0))&7],items=[];
-  const dyes=set?lineageDyes(species,set):wardrobes[species]?.[(b.plume||0)-1];
+  const dyes=set?lineageDyes(species,set):wardrobes[species]?.[plumeIdx-1];
   let tint=false;
   function shape(color,center,radii,opts={}){
     if(tint&&dyes)color=dyes.get(color)||color;
@@ -554,26 +564,33 @@ function sculpt(b={},opt={}){
     shape(color,m,[w,h,Math.hypot(...d)*.5],{...opts,axes});
   }
   const action=opt.action||'idle',i=opt.frame||0;
-  const n=opt.frames||({walk:10,run:10,interact:6,'quest-give':10}[action]||8);
+  const n=opt.frames||({walk:10,run:10,leap:21,interact:6,'quest-give':10}[action]||8);
   const cycle=i/n*2*PI,stride=sin(cycle),step=cos(cycle),pulse=sin(PI*i/max(n-1,1));
   const run=action==='run',walk=run||action==='walk',peck=action==='interact',talk=action==='talk';
   const joy=action==='emote',bow=action==='quest-give',nod=(peck?pulse**1.6:bow?pulse*.36:0);
-  const lift=walk?(run?3.4:1.85)*abs(stride):joy?4.3*pulse:stride*.85;
+  // Cinematic joint tracks are in model units. Both the feet and the
+  // head can counter the torso's motion without stretching the sprite.
+  const motion=action==='leap'?leap(i):opt.motion;
+  const accent=opt.accent;
+  // The cold open runs harder than the league does: a deeper lean, a longer
+  // reach, time off the ground, beating wings and a scarf that streams.
+  const gait=run&&opt.gait,wind=opt.wind;
+  const lift=motion?.rise??(walk?(run?gait?gait.bob:3.4:1.85)*abs(stride):joy?4.3*pulse:stride*.85);
   const bounce=[0,-1.65,walk?3*abs(stride)-1:-1.3,.6,run?-3:-1.8,1.15,1.6*step,0,-1,.4,-1.7,-1.9,.8,-.6,-1.65,1.15][species];
-  const base=31.6+lift-(peck?3*pulse:0)+bounce*(1-nod);
+  const base=31.6+lift-(peck?3*pulse:0)+(bounce+(accent?.rise||0))*(1-nod);
   // Pitch the body about the hips in 3D. The planted toes stay on the ground.
-  const pitch=run? [ .146,.201,.11,.072,.232,.095,.14,.12,.21,.065,.225,.105,.085,.151,.201,.095][species]+.028*step:joy?-.095*pulse:0;
+  const pitch=(motion?.pitch??(run? [ .146,.201,.11,.072,.232,.095,.14,.12,.21,.065,.225,.105,.085,.151,.201,.095][species]+.028*step+(gait?gait.lean+.05*cos(2*cycle+.6):0):joy?-.095*pulse:0))+(accent?.pitch||0)*(1-nod);
   const pose=(x,y,z)=>[x,base+y*cos(pitch)-z*sin(pitch),z*cos(pitch)+y*sin(pitch)];
   // The supporting foot travels backwards while the reaching foot lifts.
   for(const side of [-1,1]){
     const swing=walk?side*stride:0;
-    const y=2.2+(walk?max(0,side*step)*(run?8:5):joy?pulse*4:0);
-    const z=1+swing*(run?14:8),x=side*9;
+    const y=2.2+(motion?motion.feet*(1+.18*side)+(side>0&&motion.step||0):walk?max(0,side*step)*(run?gait?gait.lift:8:5)+(gait?gait.air*stride*stride:0):joy?pulse*4:0);
+    const z=1+swing*(run?gait?gait.reach:14:8)+(motion?motion.feet*(side*.57-.28)-(motion.trail||0):0),x=side*9,back=motion?.trail?1:0;
     const ankle=[x,y,z],knee=pose(x,-6,1);
     link(boots,ankle,knee,2.05,2.2,{up:[1,0,0],v:-.4});
     shape(boots,ankle,[2.8,2.2,3.2]);
     for(let j=-1;j<=1;j++){
-      const tip=[x+j*5.4+side,y-.85,z+10-abs(j)*2.7];
+      const tip=back?[x+j*4.2+side,y-7,z-7+abs(j)*2]:[x+j*5.4+side,y-.85,z+10-abs(j)*2.7];
       link(boots,[x,y,z-1],tip,1.65,1.45,{curve:.24,taper:.23,shine:.95});
     }
     link(boots,[x,y,z+1],[x+side*1.7,y-1,z-4.2],1.45,1.1);
@@ -613,15 +630,38 @@ function sculpt(b={},opt={}){
   }
   // Wings pivot at the shoulders. Lower flight feathers trail the smaller coverts.
   function wingAt(side){
-    const open=joy ? .32+pulse*(species ? .42 : 1.05)
+    const rest=motion ? motion.spread+side*motion.bank
+      : joy ? .32+pulse*(species ? .42 : 1.05)
+      : gait ? gait.wing+gait.beat*sin(2*cycle)+.08*side*stride
       : walk ? (run ? .4 : .12)+.1*side*stride
       : bow ? .24*pulse : .03+.05*step;
+    const open=accent?min(1.31,rest+accent.spread+side*accent.tilt):rest;
     const shift=side*(walk?2*stride:1.05*step);
     const wing=(depth,drop,z)=>pose(side*(19+depth*cos(open)+drop*sin(open)),7+depth*sin(open)-drop*cos(open)+shift,z-3);
     wing.normal=[side*cos(open),sin(open),0];
     return wing;
   }
+  // The cold open can throw a wing wide: one arm, long flight feathers and a
+  // row of coverts, all hinged at the shoulder.
+  function openWing(side,angle,reach){
+    const c=cos(angle),q=sin(angle),up=[-side*q,c,0];
+    const at=(o,back,n=0)=>pose(side*(15+c*o-q*n),9+q*o+c*n,3-back);
+    link(plumage,at(-6,2),at(16*reach,-1),5.6,3.4,{up,taper:.55,v:.6});
+    link(plumage,at(1,8),at(15*reach,8),9.5,3,{up,v:-.7});
+    for(let j=0;j<7;j++){
+      const a=.12+j*.235,o=20*reach-j*2.7,b=j*1.3-2,long=(46-j*3.2)*reach;
+      link(plumage,at(o,b),at(o+cos(a)*long,b+sin(a)*long,-j*.35),4.7,1.9,{up,curve:.5,rib:true,taper:.16,v:.7-j*.32,bars:pattern});
+    }
+    for(let j=0;j<6;j++){
+      const a=.3+j*.25,o=19*reach-j*3,b=-2+j*.7,long=(24-j*1.4)*reach;
+      link(plumage,at(o,b,1.6),at(o+cos(a)*long,b+sin(a)*long,2.2),4.1,2.1,{up,rib:true,taper:.3,v:1.1-j*.15});
+    }
+  }
   for(const side of [-1,1]){
+    // In profile the far wing only muddles the outline of the head and chest.
+    if(opt.profile&&side>0&&!species)continue;
+    if(motion?.soar!==undefined&&!species){openWing(side,motion.soar,motion.reach??1);continue}
+    if(gait?.open&&!species){openWing(side,gait.soar+gait.beat*sin(2*cycle+.5),gait.open);continue}
     const wing=wingAt(side),normal=wing.normal;
     link(plumage,wing(-.5,4,14),wing(1,8,-24),11.5,6,{up:normal,curve:.18,taper:.23,v:-.8});
     if(species){
@@ -647,8 +687,9 @@ function sculpt(b={},opt={}){
     tie(scarf,0,13.6,8.4,[19.7,4.5,19.6],{v:.5});
     tie(scarf,-17,12.5,3,[4.9,4.4,4]);
     for(let j=0;j<2;j++){
-      link(scarf,collar(-17,13,2),pose(-21-j*3,13-j*5+2*sin(cycle+j)+(run?4:0),-18+j*4),3.7,1.7,
-        {curve:.75,taper:-.12,v:.4-j});
+      const blow=wind?wind.power:0,wave=wind?sin(wind.phase-j*1.3):0;
+      link(scarf,collar(-17,13,2),pose(-21-j*3-3*blow*wave,13-j*5+2*sin(cycle+j)+(run?4:0)+blow*(3+7*wave),-18+j*4-15*blow),3.7,1.7,
+        {curve:.75+blow*wave,taper:-.12,v:.4-j});
     }
     tie(eye,0,9.5,27.3,[5.35,5.35,1.5]);
     tie(gold,0,9.7,27.9,[4.8,4.8,1.45],{shine:2.8});
@@ -658,15 +699,17 @@ function sculpt(b={},opt={}){
   tint=true;
   // Head joint follows the stride, pivots down to the ground to peck, and
   // looks independently of the body during pauses.
-  const nodAngle=pitch-.265+nod*1.46+(talk? .11*sin(2*cycle):walk? .07*cos(cycle*2):.025*stride);
+  const nodAngle=pitch-.265+nod*1.46+(motion?motion.dip:talk? .11*sin(2*cycle):walk? .07*cos(cycle*2):.025*stride)-(gait?gait.lean*.85:0)+(accent?.nod||0)*(1-nod);
   // Sight the grain with one eye, then straighten into the peck.
-  const look=action==='idle'? .12*sin(cycle):talk? .1*step:peck? .23*(1-nod)*step:0;
+  const look=motion?motion.look:gait?gait.look||0:action==='idle'? .12*sin(cycle):talk? .1*step:peck? .23*(1-nod)*step:0;
   // Tuck the taller crowns into the neck as the two wings rise.
-  const tuck=joy&&(species===1||species===2||species>=6)?pulse*2.5:0;
-  const center=pose(0,24.3-27.6*nod-tuck+(rooster?2.1:0)+(walk?1.3*step:talk?stride:0),
-    10+(run?1:0)+(walk?2*stride:0)+nod*(species===2||species>=6?13:18));
-  const orient=p=>rotateY(rotateX(p,nodAngle),look);
+  const tuck=motion?motion.tuck:joy&&(species===1||species===2||species>=6)?pulse*2.5:0;
+  const center=pose(0,24.3-27.6*nod-tuck+(rooster?2.1:0)+(walk?1.3*step:talk?stride:0)-(gait?gait.duck:0),
+    10+(run?1:0)+(gait?gait.thrust+1.6*cos(2*cycle):0)+(walk?2*stride:0)+nod*(species===2||species>=6?13:18));
+  const roll=(motion?.tilt||0)+(accent?.tilt||0),cr=cos(roll),sr=sin(roll);
+  const orient=([x,y,z])=>rotateY(rotateX([x*cr-y*sr,y*cr+x*sr,z],nodAngle),look);
   const hp=(x,y,z)=>add(center,orient([x,y,z]));
+  if(opt.anchors)opt.anchors.beak=hp(0,-6.1,26);
   const headAxes=unitAxes.map(orient);
   const ball=(color,x,y,z,radii,opts={})=>shape(color,hp(x,y,z),radii,{axes:headAxes,...opts});
   link(headColor,pose(0,5,8),center,15.6,15.6,{up:[1,0,0]});
@@ -697,7 +740,8 @@ function sculpt(b={},opt={}){
     }
   }
   const blink=(action==='idle'&&i===6)||opt.expression==='happy'||(peck&&nod>.88);
-  const fierce=run||opt.expression==='focused'||opt.expression==='angry';
+  const fierce=run&&!gait?.awe||action==='leap'||opt.expression==='focused'||opt.expression==='angry';
+  const asleep=opt.expression==='asleep';
   const sad=opt.expression==='sad'||opt.expression==='damaged';
   for(const side of [-1,1]){
     const normal=orient([side*.635,.16,.755]);
@@ -707,7 +751,13 @@ function sculpt(b={},opt={}){
       const center=eyePos.map((a,k)=>a+x*basis[0][k]+y*basis[1][k]+z*basis[2][k]);
       shape(mat,center,size,{axes:basis,v,shine:0});
     }
-    if(blink){
+    if(opt.anchors)(opt.anchors.eyes??=[]).push(eyePos);
+    if(asleep){
+      // Close-ups need a real lid: a soft bulge, one lash line and a set brow.
+      lens(headColor,0,.4,-.5,[4.5,4.9,2.1],-.35);
+      for(let j=-16;j<=16;j++)lens(ink,j*.27,-2.6+(j/16)**2*2.1,1.25-(j/16)**2*.7,[.5,.62-(j/16)**2*.2,.8]);
+      link(ink,hp(side*8.6,6.1,17.2),hp(side*16.2,8.4,11.5),1.05,1.2,{up:orient([0,1,0]),v:-2.8});
+    }else if(blink){
       for(let j=-1;j<=1;j++)lens(ink,j*2.2,1-j*j,1,[1.9,1.05,1.2]);
     }else{
       lens(eye,0,0,-.1,[4.7,5.85,2.25],-1.25);
@@ -726,7 +776,7 @@ function sculpt(b={},opt={}){
     ball(set?.[2]||[rose,king,melon,glacier,thunder,rose][species],side*3.05,-10.8-(rooster?1.65:0),17,[3.8,rooster?7.3:5.3,3.9],{v:-.35,shine:1.15});
   }
   tint=false;
-  const gape=joy||opt.expression==='surprised'?3:talk?max(0,3*sin(cycle*2)):0;
+  const gape=max(accent?.call||0,motion?motion.gape:gait?gait.gape||0:joy||opt.expression==='surprised'?3:talk?max(0,3*sin(cycle*2)):0);
   link(boots,hp(0,-4.2,14),hp(0,-7.6-gape,27),6.4,3.2,{up:orient([0,1,0]),curve:-.22,taper:.42});
   link(eye,hp(0,-4.9,16),hp(0,-6.1,27.8),6.8,.91+gape*.3,{up:orient([0,1,0]),taper:.48,v:-2});
   link(gold,hp(0,-3.6,14),hp(0,-5.9,29.2),6.9,3.3,{up:orient([0,1,0]),curve:.23,taper:.47,shine:1.45});
@@ -739,19 +789,37 @@ function sprite(b={},opt={}){
   const renderOpt=fastGfx&&(opt.resolution||192)>=192?{...opt,resolution:128}:opt;
   return C.sdf.render(sculpt(b,renderOpt),{...renderOpt,yaw});
 }
-function url(b,opt={}){
+function address(b,opt){
   const ownerScarf=b.scarf??(b.owner!=null?C.ui?.s?.owners?.[b.owner]?.scarf:undefined);
   const fastGfx=!!C.ui?.prefs?.fastGfx;
   const key=[b.id,b.owner,ownerScarf,fastGfx,b.sex,b.breed,b.plume,b.color,b.comb,b.tail,b.mist,b.stripe,opt.dir,opt.action,opt.flip,opt.frame,opt.frames,opt.expression,opt.scarf,opt.yaw,opt.elevation,opt.resolution,opt.span,opt.pivot,opt.shadow].join('/');
-  if(!cache.has(key)){
-    if(cache.size>340)cache.delete(cache.keys().next().value);
-    cache.set(key,sprite(b,opt).toDataURL());
-  }
+  return {key,fastGfx};
+}
+function keep(key,data){
+  if(cache.size>340)cache.delete(cache.keys().next().value);
+  cache.set(key,data);
+}
+function url(b,opt={}){
+  const {key}=address(b,opt);
+  if(!cache.has(key))keep(key,sprite(b,{...opt,readable:true}).toDataURL());
   return cache.get(key);
 }
-function chicken(b,opt={}){
-  const desc=[b.name,b.breed?C.plumes[b.breed][b.plume||0]+' '+C.breeds[b.breed][0]:b.mist===2?'Lavender':['Buff','Gold','Black','White'][b.color],b.stripe?'barred':'',b.sex==='H'?'hen':'rooster'].join(' ');
-  return '<img width="192" height="192" draggable="false" class="chicken" src="'+url(b,opt)+'" alt="'+C.ui.esc(desc)+'">';
+// Make a portrait in the background for a screen that is probably next.
+function soon(b,opt={}){
+  if(C.ui?.prefs?.calm||!C.studio?.order)return;
+  const {key,fastGfx}=address(b,opt);
+  if(!cache.has(key))C.studio.order('portrait'+key,'portrait',()=>[C.studio.likeness(b),opt,fastGfx],data=>{
+    if(data&&!cache.has(key))keep(key,data);
+  });
 }
-Object.assign(C,{chicken,sculpt,sprite,spriteUrl:url});
+function chicken(b,opt={}){
+  const rawSpecies=Number(b?.breed)|0,species=rawSpecies>=0&&rawSpecies<=15?rawSpecies:0;
+  const plumeIdx=(Number(b?.plume)||0)&3;
+  const breedLabel=species?(C.plumes?.[species]?.[plumeIdx]||'')+' '+(C.breeds?.[species]?.[0]||''):
+    b?.mist===2?'Lavender':['Buff','Gold','Black','White'][b?.color]|| 'Buff';
+  const desc=[b?.name||'',breedLabel.trim(),b?.stripe?'barred':'',b?.sex==='H'?'hen':'rooster'].join(' ');
+  const safeDesc=C.ui?.esc?C.ui.esc(desc):String(desc).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return '<img width="192" height="192" draggable="false" class="chicken" src="'+url(b,opt)+'" alt="'+safeDesc+'">';
+}
+Object.assign(C,{chicken,sculpt,sprite,spriteUrl:url,spriteSoon:soon});
 })();

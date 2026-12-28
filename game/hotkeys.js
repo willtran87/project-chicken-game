@@ -57,6 +57,12 @@
     return false;
   }
 
+  function isCarnivalOpen() {
+    if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return false;
+    const carnival = document.getElementById('carnival');
+    return Boolean(carnival && carnival.open);
+  }
+
   function isPopupOpen() {
     if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return false;
     const popup = document.getElementById('popup');
@@ -129,7 +135,7 @@
   function handle(e) {
     if (!e || !e.key || e.defaultPrevented) return false;
     if (e.altKey || e.ctrlKey || e.metaKey) return false;
-    if (isOpeningActive()) return false;
+    if (isOpeningActive() || isCarnivalOpen()) return false;
 
     const target = e.target || (typeof document !== 'undefined' ? document.activeElement : null);
     if (isTypingTarget(target)) return false;

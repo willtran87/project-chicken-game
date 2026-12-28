@@ -19,7 +19,7 @@ function pages(root,selector,size,label,search=false){
   const wrap=parent.closest('.scroller')||parent.closest('.lotgrid')||parent.closest('.alumni')||parent.closest('.bookFlock');
   if(wrap)wrap.before(bar);else items[0].before(bar);
   const [prev,next]=bar.querySelectorAll('button'),input=bar.querySelector('input');
-  const key=[U.slot,U.s.season,U.s.day,U.s.phase,U.tab,U.history,U.station,label,U.round,U.lotSort,U.sortSkill,U.pairBreed].join('/');
+  const key=[U.slot,U.s?.season,U.s?.day,U.s?.phase,U.tab,U.history,U.station,label,U.round,U.lotSort,U.sortSkill,U.pairBreed].join('/');
   const cache=U.pageMemory??=new Map();
   if(cache.size>80)cache.clear();
   const prior=cache.get(key);
@@ -63,7 +63,7 @@ function guide(el){
       current.append(summary);node.replaceWith(current);
       const item=current;
       item.ontoggle=()=>{
-        if(item.open)for(const sibling of el.children)if(sibling!==item)sibling.open=false;
+        if(item.open)for(const sibling of el.children)if(sibling!==item&&sibling.tagName==='DETAILS')sibling.open=false;
       };
     }else if(current)current.append(node);
   }

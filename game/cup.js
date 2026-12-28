@@ -101,6 +101,7 @@
 
   function utcDate(now = new Date()) {
     const d = now instanceof Date ? now : new Date(now);
+    if (Number.isNaN(d.getTime())) throw new Error('Invalid UTC date.');
     const y = d.getUTCFullYear();
     const m = String(d.getUTCMonth() + 1).padStart(2, '0');
     const day = String(d.getUTCDate()).padStart(2, '0');
@@ -531,9 +532,15 @@
     const out = Object.create(null);
     for (const k in memDays) out[k] = { ...memDays[k] };
     if (storageFailed) return out;
+    let raw = null;
     try {
-      const raw = globalThis.localStorage && globalThis.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return out;
+      raw = globalThis.localStorage && globalThis.localStorage.getItem(STORAGE_KEY);
+    } catch {
+      storageFailed = true;
+      return out;
+    }
+    if (!raw) return out;
+    try {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object' && parsed.days && typeof parsed.days === 'object') {
         const keys = Object.keys(parsed.days);
@@ -545,7 +552,7 @@
         }
       }
     } catch {
-      storageFailed = true;
+      // Ignore corrupted JSON without disabling localStorage writes.
     }
     return out;
   }
@@ -553,6 +560,7 @@
   function writeStore(days) {
     const sorted = Object.keys(days).filter(isValidDate).sort().slice(-MAX_SAVED_DAYS);
     const trimmed = Object.create(null);
+    for (const k in memDays) delete memDays[k];
     for (let i = 0; i < sorted.length; i++) {
       const d = sorted[i];
       trimmed[d] = days[d];
@@ -646,12 +654,12 @@
     };
   }
 
-  function ensureSession() {
+  function ensureSession(rotateCompleted = false) {
     const today = utcDate();
     if (!session) {
       startSession(today);
-    } else if (session.stage === 'summary' && session.date !== today) {
-      // Previous day's completed run rotates cleanly to today's new Daily Cup.
+    } else if (rotateCompleted && session.stage === 'summary' && session.date !== today) {
+      // Previous day's completed run rotates cleanly to today's new Daily Cup on reopen.
       startSession(today);
     }
   }
@@ -701,8 +709,9 @@
     const theme = C.modes?.cupTheme?.((session.trial?.fixtures || []).map(fx => fx.course));
     return `<div class="cup-banner">
       <div class="cup-banner-main">
-        <div class="cup-eyebrow">${icon('calendar-days', 15)} UTC ${esc(activeDate)} <i></i> Ruleset ${RULESET}${theme ? ` <i></i> <span class="ctl-mode-badge" title="${esc(theme.tip)}">${esc(theme.label)}</span>` : ''}</div>
-        <small>${theme ? esc(theme.tip) + ' · ' : ''}Isolated 3-fixture trial · Does not touch your career</small>
+        <div class="cup-eyebrow">${icon('calendar-days', 15)} <span>UTC ${esc(activeDate)}</span><span>Ruleset ${RULESET}</span></div>
+        <h3>${theme ? esc(theme.label) : 'Three-fixture trial'}</h3>
+        <small>${theme ? esc(theme.tip) + ' ' : ''}Three fixtures, kept apart from your career.</small>
       </div>
       <div class="cup-best-pill" title="Local personal best for ${esc(session.date)}">
         ${icon('trophy', 15)}<span>${best ? 'Best ' + scoreLabel(best) : 'No best yet'}</span>
@@ -1118,7 +1127,9 @@
       ? document.activeElement.dataset && document.activeElement.dataset.do
       : null;
 
-    const html = `<div class="cup-root">${renderBanner()}${renderTabs()}${renderBody()}</div>`;
+    const circuit=!anim&&!watching&&viewMode==='play'&&session.stage==='pick'&&session.round===0
+      ?btn('circuit',icon('flag',17)+' Legends Circuit · 14 challenge races','outline wide item'):'';
+    const html = `<div class="cup-root">${renderBanner()}${renderTabs()}${renderBody()}${circuit}</div>`;
     if (typeof U.dialog === 'function') {
       U.dialog(modalTitle(), html);
     }
@@ -1218,6 +1229,11 @@
     let last = performance.now();
     function tick(now) {
       if (!anim) return;
+      const popup = document.getElementById('popup');
+      if (!popup || !popup.open) {
+        stopAnim();
+        return;
+      }
       if (!document.hidden) stepAnim(Math.max(0, Math.min(100, now - last)));
       last = now;
       if (anim) frameId = requestAnimationFrame(tick);
@@ -1282,7 +1298,7 @@
     stopAnim();
     watching = null;
     cupSpeed = (U.prefs && U.prefs.speed === 2) ? 2 : 1;
-    ensureSession();
+    ensureSession(true);
     draw(false);
   }
 

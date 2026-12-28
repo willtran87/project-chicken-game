@@ -28,7 +28,7 @@ button[aria-busy=true]{pointer-events:none;cursor:progress}
 .standings td{font-variant-numeric:tabular-nums}
 .standings td:nth-child(6){min-width:100px}
 .standings td:nth-child(2){min-width:147px}
-button:focus-visible{outline:3px solid #1b82c6;outline-offset:2px}
+button:focus-visible{outline:3px solid #0c7782;outline-offset:2px}
 @media(max-width:640px){.actions button,.ib{min-height:44px}.actions .ib,.tools .ib{width:44px}.cardtop .ib{min-height:27px}.tools .ib{width:38px}.actions .wide{min-width:0}.actions .wide .ico{width:13px}}
 
 

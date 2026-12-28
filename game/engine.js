@@ -19,6 +19,7 @@
   const check=(ok,msg)=>{ if(!ok)throw Error(msg) };
   // Domain-separated seeds ensure a replay or roster sort never consumes a game draw.
   function int(s,n,...keys){
+    check(Number.isInteger(n)&&n>=1&&n<=4294967296,'Invalid random range.');
     let str=JSON.stringify([s.seed,s.season,s.day,...keys]),h=2166136261;
     for(let i=0;i<str.length;i++) h=Math.imul(h^str.charCodeAt(i),16777619);
     let x;
@@ -63,7 +64,7 @@
     o.memories.unshift({id:key,season:s.season,day:s.day,other,message,points,bird});
     o.memories.length=Math.min(12,o.memories.length);
   }
-  const total=(b,i)=>b.base[i]+b.drill[i];
+  const total=(b,i)=>b.base[i]+b.drill[i]+Number((b.podium?.xp[i]||0)>=6);
   function skill(b,i,ground,h,call,counter,foe){
     const mod=ground==='Neutral'||Math.floor(b.quirk/2)!==i?0:
       ((b.quirk%2===0)===(ground==='Mud')?1:-1);
@@ -81,8 +82,19 @@
   }
   const majority=([a,b,c])=>((a*b+a*c+b*c)*100-2*a*b*c)/10000;
   const tactics=b=>b.pep>=3?[-1,0,1,2]:[-1];
-  function forecast(a,b,course,move){
-    let p=tactics(b).map(other=>majority(chances(a,b,course,move,other)));
+  // Public bounds, independent of the rival planner. A higher tier can
+  // use advanced calls. Forecast all legal replies, never the sealed one.
+  function possibleCalls(b,div=7){
+    const choices=[[-1,0]];
+    if(b.pep>=3)for(let k=0;k<3;k++){
+      const options=div<2?[0,1,3,4,5]:div<4?[0,1,3]:[0];
+      for(const sig of options)if(C.canSignal(b,k,sig))choices.push([k,sig]);
+    }
+    return choices;
+  }
+  C.possibleCalls=possibleCalls;
+  function forecast(a,b,course,move,div){
+    const p=possibleCalls(b,div).map(([other,sig])=>majority(chances(a,b,course,move,other,0,sig)));
     return [Math.min(...p),Math.max(...p)];
   }
   function standings(s,d){
@@ -143,6 +155,7 @@
   }
   function tom(s,id){return s.day<7?matchOf(s.schedule[s.day],id).course:s.day===7?6:null}
   function morning(s,input){
+    check(input&&typeof input==='object','Invalid lineup plan.');
     const plans=s.owners.map(o=>{
       if(!o.id)return input;
       const m=matchOf(s.fixtures,o.id);
@@ -151,16 +164,20 @@
     s.lineups=plans.map((p,i)=>{
       const o=s.owners[i],b=s.birds[p.bird];
       check(o.roster.includes(p.bird),'Pick a chicken in your yard.');
-      const banked=(p.bank||[]).reduce((v,id)=>v+(pots[s.birds[id]?.run]||0),0);
-      for(let id of p.bank||[]){
-        check(o.roster.includes(id),'Invalid bank choice.');
-        bank(s,o,s.birds[id]);
-      }
+      check(p.bank==null||Array.isArray(p.bank),'Invalid bank choice.');
+      const bankIds=p.bank||[];
+      check(new Set(bankIds).size===bankIds.length&&bankIds.every(id=>o.roster.includes(id)),'Invalid bank choice.');
+      const banked=bankIds.reduce((v,id)=>v+(pots[s.birds[id]?.run]||0),0);
       if(p.drill){
+        check(typeof p.drill==='object','Invalid training plan.');
         const d=s.birds[p.drill.bird],k=p.drill.skill;
         check(o.roster.includes(p.drill.bird)&&d!==b,'Your entrant cannot drill today.');
-        check(spendable(o)>=C.drillCost(o),'Keep two days of feed in reserve.');
+        check(Math.max(0,o.coins+banked-2*bill(o.roster.length,o))>=C.drillCost(o),'Keep two days of feed in reserve.');
         check([0,1,2].includes(k)&&d.drill[k]<2&&d.drill.reduce((x,y)=>x+y,0)<3,'Training limit reached.');
+      }
+      for(let id of bankIds)bank(s,o,s.birds[id]);
+      if(p.drill){
+        const d=s.birds[p.drill.bird],k=p.drill.skill;
         money(s,o,-C.drillCost(o),d.name+' · '+skills[k]+' drill');
         d.drill[k]++;
         C.learn(d,'D');
@@ -197,8 +214,12 @@
     const rival=count?rivalOrder(s,s.owners[other]):-1;
     const shown=rival<count?rival:-1,wa=m.a?shown:-1,wb=m.b?shown:-1;
     const x=s.birds[s.lineups[m.a].bird],y=s.birds[s.lineups[m.b].bird];
-    return {...m,season:s.season,day:s.day,x:x.id,y:y.id,...C.raceLook(x,y,m.course,wa,wb),
-      wa,wb,temper:[m.a,m.b].map(id=>C.mood(s.birds[s.lineups[id].bird])),...raceLegs(s,m,wa,wb,count)};
+    const sig=shown<0?0:rivalSignal(s,s.owners[other],shown);
+    const look=C.raceLook(x,y,m.course,wa,wb,sig===5);
+    if(sig===5)look.triggers[Number(m.a===0)]|=1<<shown;
+    return {...m,season:s.season,day:s.day,x:x.id,y:y.id,...look,...(sig?{rivalSignal:sig}:{}),
+      wa,wb,temper:[m.a,m.b].map(id=>C.mood(s.birds[s.lineups[id].bird])),
+      ...raceLegs(s,m,wa,wb,count,m.a?sig:0,m.b?sig:0)};
   }
   // Replay the player's heat without their whistle using match-time ratings.
   function callImpact(m){
@@ -418,9 +439,10 @@
     paper(s,games);
   }
   function fair(s,plan){
+    plan=plan&&typeof plan==='object'?plan:{};
     for(const id of s.owners[0].roster)s.birds[id].playerOwned=true;
     const plans=s.owners.map(o=>o.id?C.aiFair(s,o):plan);
-    if(plan.breed!=null)check(plan.pair&&C.eggTypes(...plan.pair.map(id=>s.birds[id])).includes(plan.breed),'Those parents cannot produce this type.');
+    if(plan.breed!=null)check(Array.isArray(plan.pair)&&plan.pair.length===2&&plan.pair.every(id=>Number.isInteger(id)&&s.birds[id])&&C.eggTypes(...plan.pair.map(id=>s.birds[id])).includes(plan.breed),'Those parents cannot produce this type.');
     const me=s.owners[0],rank=standings(s,me.div).indexOf(0)+1;
     const next=s.divisions.map(()=>[]),champions=[];
     const round=matchOf(s.fixtures);
@@ -442,6 +464,14 @@
     C.endBoard(s,report);
     const worms=C.worms.result(s);
     if(worms)report.worms=worms;
+    const flight=C.flight.result(s);
+    if(flight)report.flight=flight;
+    const obstacles=C.obstacles.result(s);
+    if(obstacles)report.obstacles=obstacles;
+    const relayRace=C.relayRace.result(s);
+    if(relayRace)report.relayRace=relayRace;
+    const tug=C.tug.result(s);
+    if(tug)report.tug=tug;
     s.archive.unshift(report);
     s.seasonReport=report;
     s.next=next;
@@ -453,8 +483,9 @@
     s.divisions.forEach((ids,d)=>ids.forEach(id=>Object.assign(s.owners[id],{div:d,wins:0,heats:0})));
     s.season++;delete s.board;
     s.matches=s.matches.filter(m=>m.season>=s.season-1);
-    // Keep complete ancestry of all live birds and the player's alumni. Compact unrelated history.
+    // Keep complete ancestry of live birds, every farm's founding champion and the player's alumni.
     const keep=new Set([...s.owners.flatMap(o=>o.roster),...s.matches.concat(s.replays).flatMap(m=>[m.x,m.y]),
+      ...s.owners.map(o=>o.goldenBird).filter(Boolean),
       ...(s.watchlist||[]),...(s.savedNews||[]).flatMap(n=>n.replay?[n.replay.x,n.replay.y]:[n.bird]),
       ...s.honors.flatMap(h=>h.match?[h.match.x,h.match.y]:[h.bird]),
       ...(s.goldenMatch?[s.goldenMatch.x,s.goldenMatch.y]:[]),...s.sales.map(t=>t.bird), ...s.marketLog.map(t=>t.bird), ...s.lots.map(t=>t.bird)]);
@@ -463,7 +494,7 @@
     for(const b of Object.values(s.birds)){
       if(!keep.has(b.id)&&b.status!=='active'){delete s.birds[b.id];continue}
       if((b.status==='retired'||b.status==='rehomed')&&b.owner!==0&&b.breeder!==0&&!b.playerOwned&&
-        !(s.watchlist||[]).includes(b.id)&&Array.isArray(b.transfers)&&b.transfers.length>20){
+        !(s.watchlist||[]).includes(b.id)&&Array.isArray(b.transfers)&&b.transfers.length>20&&!b.transfers.some(t=>!t.from||!t.to)){
         b.transfers=[b.transfers[0],...b.transfers.slice(-19)];
       }
     }
@@ -474,14 +505,19 @@
       (s.goldenMatch?.id===id?s.goldenMatch:null)||(s.savedNews||[]).find(n=>n.replay?.id===id)?.replay;
   }
   function transact(s,cmd){
+    check(cmd&&typeof cmd==='object','Unknown command.');
     const me=s.owners[0];
     const is=phase=>check(s.phase===phase,'This decision is already locked.');
     switch(cmd.type){
+      case 'circuit':C.circuit.record(s,cmd);break;
       case 'eggPlan':{
+        check(Array.isArray(cmd.pair)&&cmd.pair.length===2,'Choose an available egg and parents.');
         const [hen,roo]=cmd.pair;
-        const pair=cmd.pair.map(id=>s.birds[id]);
-        check(s.phase!=='recap'&&pair.length===2&&pair.every(b=>C.parentOnFarm(s,me,b))&&
-          pair[0].sex==='H'&&pair[1].sex==='R'&&C.eggTypes(...pair).includes(cmd.breed),'Choose an available egg and parents.');
+        const pair=cmd.pair.map(id=>Number.isInteger(id)?s.birds[id]:null);
+        const mp=pair[0]?.parents||[],fp=pair[1]?.parents||[];
+        const related=mp.includes(roo)||fp.includes(hen)||mp.some(p=>fp.includes(p));
+        check(s.phase!=='recap'&&pair.every(b=>C.parentOnFarm(s,me,b))&&
+          pair[0].sex==='H'&&pair[1].sex==='R'&&!related&&C.eggTypes(...pair).includes(cmd.breed),'Choose an available egg and parents.');
         s.eggPlan={hen,roo,breed:cmd.breed};break;
       }
       case 'plume':{
@@ -497,7 +533,12 @@
         s.birds[cmd.bird].build=cmd.build;break;
       }
       case 'relay':case 'vet':case 'legacy':C.invest(s,cmd);break;
+      case 'medalEnter':case 'medalFinish':C.medals.action(s,cmd);break;
       case 'wormEnter':case 'wormCall':C.worms.action(s,cmd);break;
+      case 'flightEnter':case 'flightRun':case 'flightCue':C.flight.action(s,cmd);break;
+      case 'obstacleEnter':case 'obstacleCall':C.obstacles.action(s,cmd);break;
+      case 'relayRaceEnter':case 'relayRaceCall':C.relayRace.action(s,cmd);break;
+      case 'tugEnter':case 'tugCall':C.tug.action(s,cmd);break;
       case 'trade':case 'job':case 'contract':case 'cup':case 'move':case 'recruit':case 'genes':C.homeAction(s,cmd);break;
       case 'project':C.construct(s,cmd.project);break;
       case 'runback':C.runback(s,cmd.rival,cmd.bird,cmd.tactic);break;
@@ -518,8 +559,8 @@
       case 'rehome':is('sell');C.rehome(s,me,cmd.bird);break;
       case 'decor':{
         is('sell');
-        const cost=[35,90,200][cmd.item];
-        check(cost<=spendable(me)&&!me.decor.includes(cmd.item),'That purchase is unavailable.');
+        const cost=Number.isInteger(cmd.item)?[35,90,200][cmd.item]:undefined;
+        check(cost!==undefined&&cost<=spendable(me)&&!me.decor.includes(cmd.item),'That purchase is unavailable.');
         money(s,me,-cost,'Yard decoration');me.decor.push(cmd.item);break;
       }
       case 'list':is('sell');C.catalogue(s,cmd.list);s.phase='bid';break;
@@ -547,24 +588,28 @@
         me.sign=me.sign===b.id?null:b.id;break;
       }
       case 'story':{
-        const a=s.savedNews||[],n=s.news.find(t=>t.id===cmd.id);
+        const a=s.savedNews||[],n=s.news.find(t=>t.id===cmd.id)||
+          (String(cmd.id).startsWith('dyn-')&&C.ceremony?.dynastyHeadlines(s).find(t=>t.id===cmd.id));
         if(a.some(t=>t.id===cmd.id))s.savedNews=a.filter(t=>t.id!==cmd.id);
         else if(n)s.savedNews=[{...n,replay:s.matches.find(m=>m.id===n.match)||null},...a].slice(0,32);
         break;
       }
       case 'pin':{
-        check(cmd.id&&s.owners[cmd.id],'Unknown rival.');
+        check(Number.isInteger(cmd.id)&&cmd.id>0&&s.owners[cmd.id],'Unknown rival.');
         s.pins=s.pins.includes(cmd.id)?s.pins.filter(n=>n!==cmd.id):[cmd.id,...s.pins].slice(0,8);break;
       }
       case 'rename':{
-        let name=String(cmd.name).trim().slice(0,26);check(name,'Choose a name.');
-        if(cmd.id){check(me.roster.includes(cmd.id),'You can only rename your flock.');s.birds[cmd.id].name=name}
+        let name=String(cmd.name??'').trim().slice(0,26);check(name,'Choose a name.');
+        if(cmd.id){check(Number.isInteger(cmd.id)&&me.roster.includes(cmd.id),'You can only rename your flock.');s.birds[cmd.id].name=name}
         else {
-          me.farm=name;me.crest=cmd.crest||0;
+          const crest=cmd.crest===undefined?0:cmd.crest;
+          check(Number.isSafeInteger(crest)&&crest>=0,'Choose a valid farm crest.');
+          if(crest===64)check(C.circuit.complete(s),'Earn all 42 feathers to wear Moonwing.');
           if(cmd.scarf!==undefined){
             check(Number.isInteger(cmd.scarf)&&cmd.scarf>=0&&cmd.scarf<=7,'Choose a valid team scarf color.');
             me.scarf=cmd.scarf;
           }
+          me.farm=name;me.crest=crest;
         }
         break;
       }
@@ -580,7 +625,12 @@
     s.revision++;
     return s;
   }
-  Object.assign(C,{courses,courseNames:courses.map(c=>c.name),tiers,styles,skills,tier,division,pots,awards,int,shuffle,bill,spendable,money,bank,grudge,total,skill,chances,majority,tactics,forecast,standings,matchOf,opponent,recordFor,liveRace,callImpact,seasonMarks,awardRosettes,create,transact});
+  Object.assign(C,{courses,courseNames:courses.map(c=>c.name),tiers,styles,skills,tier,division,pots,awards,int,shuffle,bill,spendable,money,bank,grudge,total,skill,heatChance,chances,majority,tactics,forecast,standings,matchOf,opponent,recordFor,liveRace,callImpact,seasonMarks,awardRosettes,create,transact});
 })();
 // Browser scripts are deferred in index order. Headless seasons load the same rules.
-if(typeof module!=='undefined'&&module.exports){require('./dynasty.js');require('./homestead.js');require('./worms.js')}
+if(typeof module!=='undefined'&&module.exports){
+  require('./dynasty.js');require('./homestead.js');require('./worms.js');require('./flight.js');
+  require('./obstacle-course.js');require('./olympic-pairs.js');require('./relay-race.js');
+  require('./tug-of-war.js');require('./circuit.js');
+  require('./carnival.js');require('./medals.js');
+}

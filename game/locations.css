@@ -26,7 +26,7 @@ body.atLocation #app main.frame{
 .villageField button{position:absolute;display:flex;align-items:end;outline:none;min-height:40px}
 :is(.landmark,.siteSign) span,:is(.guest,.visitor) span{
   position:absolute;white-space:nowrap;display:flex;align-items:center;gap:6px;
-  background:var(--chestnut);color:#fff6d5;font:400 clamp(15px,1.4vw,24px)/1.08 var(--display);
+  background:var(--chestnut);color:#fff6d5;font:400 clamp(14px,1.56cqw,26px)/1.08 var(--display);
   padding:7px 7px 7px 10px;border:2px solid #4b211a;text-shadow:0 2px #512318;
   box-shadow:inset 0 2px #efb161,inset 2px 0 #c07439,inset -2px -3px #612d21,0 3px #391714ad
 }
@@ -41,9 +41,9 @@ body.atLocation #app main.frame{
 .villageField button:is(:hover,:focus-visible) span{outline:3px solid #fffcec;outline-offset:1px}
 :is(.guest,.visitor){translate:-50% -100%}
 :is(.guest,.visitor) span{
-  top:105%;max-width:clamp(82px,9vw,172px);overflow:hidden;display:block;text-overflow:ellipsis;
+  top:105%;max-width:clamp(82px,9cqw,172px);overflow:hidden;display:block;text-overflow:ellipsis;
   background:#244857;color:white;border:1px solid #2a2431;padding:3px 7px;
-  font-size:clamp(13px,1.15vw,21px);text-shadow:0 1px #242433;box-shadow:0 2px #25131688,inset 0 1px #67918e
+  font-size:clamp(13px,1.18cqw,21px);text-shadow:0 1px #242433;box-shadow:0 2px #25131688,inset 0 1px #67918e
 }
 /* A live phase opens the main counter. Other visits start out in the square. */
 #counter{
@@ -62,6 +62,7 @@ body.atLocation #app main.frame{
 .counterTabs button[aria-current],.counterTabs button:hover{
   background:var(--honey);color:#482215;box-shadow:inset 0 2px #fff6af,inset -2px -3px #cb792b
 }
+.counterTabs button:focus-visible{outline:3px solid #ffea8a;outline-offset:-3px}
 .counterBody{
   overflow:auto;overscroll-behavior:contain;scrollbar-color:#ac6432 #efce95;scrollbar-width:thin;
   background:var(--fibre),#ffebbf;padding:7px 7px 10px;min-height:0;container-type:inline-size
@@ -100,7 +101,7 @@ body.atLocation #app main.frame{
  .villageSign h1,.counterTop h2{font-size:21px}
  .villageSign small,.counterTop small{font-size:12px}
  .villageSign img,.counterTop img{width:38px;height:35px}
- .villageBar button{font-size:14px;padding:8px;min-height:40px;gap:3px}
+ .villageBar button{font-size:14px;padding:8px;min-height:44px;gap:3px}
  :is(.landmark,.siteSign) span{font-size:15px;gap:4px;padding:6px 5px 6px 7px}
 }
 @media(max-width:580px){

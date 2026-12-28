@@ -26,6 +26,8 @@ function readZipSummary() {
     '        "index": z.read("index.html").decode("utf-8"),',
     '        "manifest": z.read("manifest.webmanifest").decode("utf-8"),',
     '        "sw": z.read("sw.js").decode("utf-8"),',
+    '        "runtime": z.read("game/league.js").decode("utf-8"),',
+    '        "styles": z.read("game/league.css").decode("utf-8"),',
     '    }',
     'print(json.dumps(out))',
   ].join('\n');
@@ -64,11 +66,23 @@ for (const icon of manifest.icons) {
 assert.ok(zip.index.includes('<link rel="manifest" href="./manifest.webmanifest">'), 'packaged index.html missing manifest link');
 assert.ok(zip.index.includes("location.protocol.startsWith('http')") && zip.index.includes("serviceWorker.register('./sw.js')"), 'packaged index.html missing http-guarded SW registration');
 
-// 3. Validate sw.js syntax via node --check
+// 3. Check the bundled order against the source and syntax across file boundaries.
+const source = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+for (const [ext, text] of [['js', zip.runtime], ['css', zip.styles]]) {
+  const expected = [...source.matchAll(/(?:src|href)="\.\/(game\/[\w.-]+\.(?:js|css))"/g)]
+    .map(m => m[1]).filter(f => f.endsWith('.' + ext) && f !== 'game/olympic-foley.js');
+  const actual = [...text.matchAll(/^\/\* (game\/[\w.-]+) \*\/$/gm)].map(m => m[1]);
+  assert.deepEqual(actual, expected, 'Preserve source order in packaged ' + ext);
+}
+assert.ok(!zip.runtime.includes('globalThis.CTL.olympicFoley={'), 'Keep sample data outside the launch bundle');
+const bank = zip.index.match(/<meta name="league-foley" content="([^"]+)">/);
+assert.ok(bank && /^\.\/game\/olympic-foley\.js\?v=/.test(bank[1]));
 const tmpFile = path.join(os.tmpdir(), `ctl-sw-check-${process.pid}.js`);
 try {
-  fs.writeFileSync(tmpFile, zip.sw, 'utf8');
-  execFileSync(process.execPath, ['--check', tmpFile], { stdio: 'pipe' });
+  for (const script of [zip.sw, zip.runtime]) {
+    fs.writeFileSync(tmpFile, script, 'utf8');
+    execFileSync(process.execPath, ['--check', tmpFile], { stdio: 'pipe' });
+  }
 } finally {
   if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
 }
@@ -77,6 +91,7 @@ try {
 const cacheMatch = zip.sw.match(/const CACHE = '(ctl-pages-[0-9a-f]{12})';/);
 assert.ok(cacheMatch, 'sw.js missing versioned CACHE name ctl-pages-<12hex>');
 const cacheName = cacheMatch[1];
+const storeName = '/league/:' + cacheName;
 
 const coreMatch = zip.sw.match(/const CORE_ASSETS = (\[[\s\S]*?\]);/);
 const audioMatch = zip.sw.match(/const AUDIO_ASSETS = (\[[\s\S]*?\]);/);
@@ -96,6 +111,7 @@ assert.equal(audioSet.size, audioAssets.length, 'AUDIO_ASSETS contains duplicate
 assert.ok(coreSet.has('./'), 'CORE_ASSETS must include "./"');
 assert.ok(coreSet.has('./index.html'), 'CORE_ASSETS must include "./index.html"');
 assert.ok(coreSet.has('./manifest.webmanifest'), 'CORE_ASSETS must include "./manifest.webmanifest"');
+assert.ok(coreSet.has(bank[1]), 'The deferred bank must be available offline');
 
 // Zero MP3s in CORE_ASSETS, only MP3s in AUDIO_ASSETS
 for (const a of coreAssets) {
@@ -150,8 +166,8 @@ async function testCacheAudioMessage() {
     URL,
     Promise,
     caches: {
-      open: async name => { assert.equal(name, cacheName); return mockCache; },
-      keys: async () => [cacheName, 'ctl-pages-000000000000', 'other-cache'],
+      open: async name => { assert.equal(name, storeName); return mockCache; },
+      keys: async () => [storeName, '/league/:ctl-pages-000000000000', '/other/:ctl-pages-000000000000', 'other-cache'],
       delete: async key => key === 'ctl-pages-000000000000',
       match: async req => mockCache.match(req),
     },
@@ -160,9 +176,10 @@ async function testCacheAudioMessage() {
       return { status: 200, ok: true, type: 'basic', clone() { return this; } };
     },
     self: {
+      registration: { scope: 'https://example.test/league/' },
       location: { origin: 'https://example.test' },
       addEventListener: (type, fn) => { listeners[type] = fn; },
-      skipWaiting: async () => {},
+      skipWaiting: async () => { throw Error('An update must wait for open games'); },
       clients: {
         claim: async () => {},
         matchAll: async () => [{ postMessage: msg => broadcasted.push(JSON.parse(JSON.stringify(msg))) }],
@@ -190,7 +207,7 @@ async function testCacheAudioMessage() {
   sandbox.caches.delete = async key => { deleted.push(key); return true; };
   listeners.activate({ waitUntil: p => { activateP = p; } });
   await activateP;
-  assert.deepEqual(deleted, ['ctl-pages-000000000000'], 'activate must delete only old ctl-pages-* caches');
+  assert.deepEqual(deleted, ['/league/:ctl-pages-000000000000'], 'activate must respect the game scope');
 
   // Test CACHE_AUDIO with event.source
   const sourceReplies = [];

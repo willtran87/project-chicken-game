@@ -542,7 +542,8 @@
   function renderNewsRow(n, s) {
     if (ui().story && ui().s === s) return ui().story(n);
     const match = n.match && C.recordFor ? C.recordFor(s, n.match) : null;
-    const action = match ? 'watch:' + match.id : (n.bird && s?.birds?.[n.bird] ? 'bird:' + n.bird : 'owner:' + (n.owner ?? 0));
+    const ownerOk = Number.isInteger(n.owner) && n.owner >= 0 && s?.owners?.[n.owner];
+    const action = match ? 'watch:' + match.id : (n.bird && s?.birds?.[n.bird] ? 'bird:' + n.bird : ownerOk ? 'owner:' + n.owner : 'league:paper');
     const starred = s?.savedNews?.some(t => t.id === n.id);
     const body = `<span class="newscrest">${crest(s, n.owner ?? -1)}</span><span><b>${esc(n.title)}</b>${n.owner ? ' <span class="sim">SIM</span>' : ''}<small>S${n.season} · D${n.day} · ${esc(n.text)}</small></span>${icon('chevron-right', 16)}`;
     return `<div class="storyRow">${btn(action, body, 'story')}${n.id ? btn('story:' + n.id, icon('star', 16), 'ib ' + (starred ? 'starred' : ''), false, starred ? 'Unstar story' : 'Save story') : ''}</div>`;
@@ -558,12 +559,16 @@
     let leadHtml = '';
     if (lead) {
       const leadBird = lead.bird && s?.birds?.[lead.bird] ? s.birds[lead.bird] : null;
+      // A farm story that names one of its racers can print that bird's picture.
+      const pictured = leadBird || (s?.owners?.[lead.owner]?.roster || []).map(id => s.birds?.[id])
+        .find(b => b?.name && new RegExp('(?<![\\p{L}\\p{N}])' + b.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\p{N}])', 'u').test(lead.text || ''));
       const match = lead.match && C.recordFor ? C.recordFor(s, lead.match) : null;
-      const action = match ? 'watch:' + match.id : (leadBird ? 'bird:' + leadBird.id : 'owner:' + (lead.owner ?? 0));
+      const ownerOk = Number.isInteger(lead.owner) && lead.owner >= 0 && s?.owners?.[lead.owner];
+      const action = match ? 'watch:' + match.id : (leadBird ? 'bird:' + leadBird.id : ownerOk ? 'owner:' + lead.owner : 'league:paper');
       const starred = s?.savedNews?.some(t => t.id === lead.id);
       leadHtml = `<article class="ctlLeadStory">
         <div class="ctlLeadMedia">
-          ${leadBird ? `<div class="ctlLeadPortrait">${birdPic(leadBird)}</div>` : ''}
+          ${pictured ? `<div class="ctlLeadPortrait">${birdPic(pictured)}</div>` : ''}
           <div class="ctlLeadCrest">${crest(s, lead.owner ?? -1)}</div>
         </div>
         <div class="ctlLeadBody">

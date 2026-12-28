@@ -1,0 +1,145 @@
+/* League debrief. A diamond shows the saved roll, and the colored part of
+   the bar shows the change from coasting. All values are also written out. */
+.coachSheet{grid-column:1/-1;min-width:0;color:#482818}
+.reviewHeading,.heatTop,.heatNumbers,.coachAdvice{display:flex;align-items:center;gap:6px}
+.reviewHeading,.heatNumbers,.coachAdvice{justify-content:space-between}
+.reviewHeading{margin:5px 0 7px}
+#app .coachSheet .callReport{font:400 clamp(17px,1.6vw,21px)/1.16 var(--display);margin:0;color:#4c2716}
+.coachSheet .ico{flex:none}
+.reviewHeading>span{flex:none;color:#754624;font-size:13px}
+.reviewHeading i,.heatGauge b{
+  display:inline-block;width:10px;height:10px;background:#fffad2;border:2px solid #422317;
+  transform:rotate(45deg);vertical-align:middle;margin:0 3px
+}
+.heatTiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.heatTile{
+  background:var(--fibre),#ffedbf;border:2px solid #ba824b;box-shadow:inset 0 0 0 2px #fff6d8;
+  padding:8px 12px 9px;font-size:14px;line-height:1.18;min-width:0
+}
+.heatTile.turned{border-color:#57832d;background:var(--fibre),#e9f5c3}
+.heatTile.cost{border-color:#b54d2b;background:var(--fibre),#ffdfc9}
+.heatTop strong,.coachAdvice strong{font:400 17px/1.08 var(--display)}
+.heatVerdict{padding:3px 7px;margin-left:auto;color:white;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.heatVerdict.won{background:#356a32}
+.heatVerdict.lost{background:#9d3920}
+.heatNumbers{margin-top:4px}
+.heatNumbers b{font:400 20px/1.1 var(--display)}
+.heatNumbers b span{color:#78512f}
+.heatNumbers>span{font-weight:700;font-size:13px}
+.heatGauge{position:relative;display:flex;height:10px;border:1px solid #87532e;background:#e6c88b;margin:6px 2px 8px}
+.heatGauge i:first-child{width:var(--common);background:#26758a}
+.heatGauge i:nth-child(2){width:var(--change);background:#67b72d;box-shadow:inset 1px 0 #fff5cf}
+.heatGauge i.negative{background:repeating-linear-gradient(120deg,#df6639 0 3px,#ffac5c 3px 5px)}
+.heatGauge b{position:absolute;left:var(--roll);top:50%;width:12px;height:12px;margin:0;transform:translate(-50%,-50%) rotate(45deg)}
+.heatCall{font-weight:700}
+.heatEffect{color:#734325;margin-top:2px}
+.turned .heatEffect{color:#22521d;font-weight:800}
+.cost .heatEffect{color:#862315;font-weight:800}
+.coachAdvice{gap:12px;padding:7px 0 1px;font-size:14px;line-height:1.27}
+.coachAdvice strong{margin-right:6px;color:#74421a}
+#app .coachAdvice button{flex:none;padding:6px 10px;min-height:34px;font-size:15px;gap:3px}
+#app .coachedReport .payout-panel{padding:5px 10px}
+#app .coachedReport .raceReview{min-width:0}
+@media(min-width:895px){
+  #app .coachedReport .scoreActions{display:flex;gap:14px;align-items:center;margin-bottom:7px}
+  #app .coachedReport .scoreActions .payout-panel{flex:1;min-width:0;margin:0}
+  #app .coachedReport .scoreActions .foot{flex:0 0 auto;margin:0;gap:14px}
+  #app .coachedReport .foot:only-child{flex:1}
+  #app .coachedReport .scoreActions .foot button{font-size:16px;padding-inline:10px}
+}
+@media(max-width:894px){
+  #app .coachedReport .scoreActions .foot{gap:5px}
+  #app .coachedReport .scoreActions .foot .compact{gap:4px}
+}
+@media(min-width:760px){
+  #app .coachedReport .podium .resultBanner{padding:7px}
+  #app .coachedReport .resultBanner h1{font-size:clamp(23px,2.2vw,32px);margin:2px 0}
+  #app .coachedReport .resultbirds{max-width:850px;margin:6px auto}
+  #app .coachedReport .result-card-side{
+    display:grid;grid-template-columns:auto minmax(0,1fr);justify-items:start;align-content:center;
+    text-align:left;gap:1px 14px;line-height:1.1
+  }
+  #app .coachedReport .result-card-side>*{grid-column:2;max-width:100%}
+  #app .coachedReport .result-card-side .portrait{grid-column:1;grid-row:1/6;align-self:center;width:86px}
+  #app .coachedReport .result-card-side:last-child{grid-template-columns:minmax(0,1fr) auto;text-align:right;justify-items:end}
+  #app .coachedReport .result-card-side:last-child>*{grid-column:1}
+  #app .coachedReport .result-card-side:last-child .portrait{grid-column:2}
+  #app .coachedReport .bigscore{font-size:43px;line-height:1}
+  #app .coachedReport .heatMedals span{padding:4px}
+  #app .coachedReport .resultbirds small{font-size:14px}
+  #app .coachedReport .result-card-side small>.link{font-size:13px}
+}
+@media(max-width:900px){
+  .heatTiles{gap:5px}
+  .heatTile{font-size:13px;padding:7px}
+  .heatTop strong{font-size:15px}
+  .reviewHeading{flex-wrap:wrap}
+}
+@media(max-width:759px){
+  .heatTiles{grid-template-columns:1fr}
+  .heatTile{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:3px 12px;padding:6px 9px}
+  .heatTop{grid-column:1/-1}
+  .heatNumbers{grid-row:2;grid-column:2;margin:0}
+  .heatNumbers b{font-size:16px}
+  .heatNumbers>span{font-size:12px}
+  .heatGauge{grid-row:3;grid-column:2;margin:3px;height:9px}
+  .heatGauge b{width:10px;height:10px}
+  .heatCall,.heatEffect{grid-column:1;margin:0}
+  .heatEffect{font-size:12px}
+  .heatVerdict{padding:2px 6px}
+  .reviewHeading{gap:4px}
+  .coachAdvice{font-size:13px;flex-wrap:wrap;gap:5px}
+  #app .coachAdvice button{width:100%}
+  #app .coachedReport .payout-panel{padding:5px 3px}
+  #app .coachedReport .resultbirds{gap:4px;margin:4px auto}
+  #app .coachedReport .resultbirds .portrait{width:50px}
+  #app .coachedReport .resultbirds .link{font-size:17px}
+  #app .coachedReport .resultbirds small .link{font-size:12px}
+  #app .coachedReport .resultBanner h1{font-size:21px}
+  #app .coachedReport .payout-panel{margin-block:4px}
+  #app .coachedReport .scoreActions .foot{margin-block:4px}
+  #app .coachedReport .coachSheet .callReport{font-size:16px}
+  .heatTile{padding-block:5px}
+  .coachAdvice{font-size:13px;padding-top:5px}
+}
+@media(max-width:380px){
+  .heatTile{padding:6px;gap:3px 7px;grid-template-columns:1fr 1fr}
+  .heatNumbers{gap:3px}
+  .heatNumbers b{font-size:14px}
+  .heatNumbers>span{font-size:11px}
+}
+/* The comparison stays separate from the saved score. */
+#popup:has(.callLab){width:min(620px,97%)}
+.callLab p{font-size:15px;line-height:1.32;margin:10px 0}
+.callLab label{font:400 17px/1.2 var(--display);display:flex;gap:10px;align-items:center}
+#popup .callLab select{flex:1;min-width:0;font-size:16px;padding-block:8px}
+.altEffect{margin:7px 0 13px;font-weight:700;color:#69401c;font-size:14px}
+#popup .callLab table{table-layout:fixed;width:100%;font-size:15px;line-height:1.15;border-collapse:collapse}
+#popup .callLab :is(th,td){white-space:normal;text-align:center;padding:9px 3px;border-bottom:1px solid #ca9759;font-weight:700}
+#popup .callLab th:first-child{text-align:left}
+#popup .callLab th .ico{vertical-align:middle}
+#popup .callLab thead th{background:#683920;color:#fff7d7;text-transform:none;font:400 17px/1.15 var(--display);padding:8px}
+#popup .callLab th small{display:block;font:400 13px/1.15 CoopText,sans-serif;margin-top:3px;color:inherit}
+#popup .callLab td:last-child{background:#eeaa2821}
+#popup .callLab td.won{color:#1a592c}
+#popup .callLab td.lost{color:#9b311a}
+#popup .callLab .swing td.won{background:#d6f2ab}
+#popup .callLab .swing td.lost{background:#ffd7b7}
+@media(max-width:540px){
+  #popup:has(.callLab){padding-bottom:10px}
+  .callLab p,.altEffect{font-size:13px}
+  .callLab label{display:grid;gap:4px}
+  #popup .callLab select{width:100%;font-size:14px}
+  #popup .callLab table{font-size:13px}
+  #popup .callLab :is(th,td){padding:7px 2px}
+  #popup .callLab thead th{padding:7px 3px;font-size:15px}
+  #popup .callLab th small{font-size:12px}
+}
+@media(max-width:400px) and (max-height:680px){
+  #popup .callLab :is(th,td){padding-block:4px}
+  #popup .callLab label{display:flex;font-size:14px}
+  #popup .callLab select{font-size:13px;padding:5px 28px 5px 6px}
+  #popup .callLab p,.altEffect{font-size:13px;line-height:1.15;margin:6px 0}
+  #popup .callLab th small{font-size:11px;letter-spacing:0}
+  #popup .callLab th{letter-spacing:0}
+}

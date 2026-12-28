@@ -14,7 +14,8 @@ The [design document](./CHICKEN_LEAGUE.md) sets the rules for this audit. The la
 | 10–11 · Interaction and art | Local pixel art replaces the original bird portraits and painted backdrops. Tier decorations, obstacles and lanterns distinguish race settings. The compact phone menu includes More. | Compare [the yard](./design/yard-preview.png) with [a race](./design/race-preview.png). Check playback with normal and reduced motion. |
 | 12–13 · Saves and Pages | Added stricter import and backup checks, a slot preview, recovery for damaged data, and protection against a second tab overwriting a newer revision. The distribution contains only local runtime files and licenses. | Run the persistence and feature tests. Rebuild the archive and open its extracted index. |
 | 14 · Later features | The Daily Cup offers three fixtures, a UTC seed, local bests and codes that replay decisions. It has no effect on career balances or standings. | Play the Cup, replay a code and compare the career before and after. |
-| 15–16 · Evidence | The 250-season campaign, 20-season cross-browser comparison and 100-county economy study passed. The long-run market cleared 31.45% of owner listings against a 30% threshold. | See the results for exact populations, other economic measures and browser coverage. |
+| 15 · Evidence | The 250-season campaign, 20-season cross-browser comparison and 100-county economy study passed. Buyers took 229,483 of 273,710 owner lots (83.84%). | See the results for exact populations, other economic measures and browser coverage. |
+| 16 · Mabel’s sale | Quick play opens the auction at two wins and an 18-coin streak. The buyer and day-five result follow the actual league rules. Flock alumni tracks former birds in a career. | Try a 65-coin reserve. Race Barnaby against Velvet Spur, then try a different whistle or keep Mabel. The emotional response still needs a human playtest. |
 
 ## Art review
 

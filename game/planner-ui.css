@@ -1,17 +1,18 @@
 /* Chicken League • 3-day lookahead, What-If Breeding Simulator, and Hall of Records. */
-/* Matches the Coop/CoopText wood/brass/parchment palette; responsive 320px–2560px. */
+/* Unified with the county's pixel wood / brass / parchment design system; 320px–2560px. */
 
 .ctl-week-ahead,
 .ctl-breed-sim,
 .ctl-records {
   margin: 0 0 12px;
   padding: 10px 12px;
-  border: 2px solid #9d703b;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #fff8e2 0%, #f1e0b8 100%);
+  border: 2px solid #6b3b1e;
+  border-radius: 0;
+  background: var(--fibre), #ffefd0;
   color: #3f2514;
   font-family: CoopText, system-ui, sans-serif;
-  box-shadow: 0 3px 0 #5b38181f, inset 0 1px 0 #fffdf4;
+  box-shadow: inset 0 0 0 2px #fff4cc, inset 0 -3px #e3c284, 0 3px #4b2415;
+  image-rendering: pixelated;
 }
 
 .yardCoach .ctl-week-ahead { margin: 2px 0 0; padding: 0 8px; }
@@ -20,16 +21,24 @@
 .yardCoach .ctl-week-ahead[open] { padding-bottom: 8px; }
 .yardCoach .ctl-week-ahead:not([open]) small { display: none; }
 .yardCoach:not(:has(details[open],.ctl-milestone)) {
-  display:flex; align-items:flex-start; justify-content:center; gap:4px; pointer-events:none;
+  display: flex; align-items: flex-start; justify-content: center; gap: 5px; pointer-events: none;
 }
-.yardCoach > details { pointer-events:auto; }
-.yardCoach .ctl-guide-card { flex:1; min-width:0; }
-.yardCoach .ctl-week-ahead:not([open]) { margin-top:0; padding:0; }
-.yardCoach .ctl-week-ahead:not([open]) summary { min-height:36px; padding:4px 8px; }
-.yardCoach .ctl-week-ahead:not([open]) summary:before { display:none; }
-@media(max-width:640px){
-  .yardCoach:has(.ctl-guide-card) .ctl-week-ahead:not([open]) span { display:none; }
+.yardCoach > details { pointer-events: auto; }
+.yardCoach .ctl-guide-card { flex: 1; min-width: 0; }
+.yardCoach .ctl-week-ahead:not([open]) {
+  margin-top: 0;
+  padding: 0;
+  flex-shrink: 0;
+  border: 2px solid #5a2e18;
+  background: var(--fibre), #fff2cc;
+  box-shadow: inset 0 2px #fffdf2, inset 0 -3px #e3be78, 0 3px #3b1c12;
 }
+.yardCoach .ctl-week-ahead:not([open]) summary { min-height: 36px; padding: 4px 9px; }
+.yardCoach .ctl-week-ahead:not([open]) summary:before { display: none; }
+@media (max-width: 640px) {
+  .yardCoach:has(.ctl-guide-card) .ctl-week-ahead:not([open]) span { display: none; }
+}
+
 .ctl-wa-head,
 .ctl-sim-head,
 .ctl-rec-head {
@@ -73,15 +82,16 @@
   gap: 3px;
   min-width: 0;
   padding: 8px 9px;
-  border: 1.5px solid #c9a673;
-  border-radius: 9px;
-  background: #fffdf6;
+  border: 2px solid #9d6f3b;
+  border-radius: 0;
+  background: var(--fibre), #fff9e8;
+  box-shadow: inset 0 2px #fffdf6, inset 0 -2px #ead098;
 }
 
 .ctl-wa-card.is-today {
-  border-color: #b47315;
-  background: #fff4ce;
-  box-shadow: inset 0 0 0 1px #ffdf73;
+  border-color: #7c4215;
+  background: var(--fibre), #ffec9d;
+  box-shadow: inset 0 0 0 2px #fffbc4, inset 0 -3px #e5b34f, 0 2px #6b3818;
 }
 
 .ctl-wa-top {
@@ -100,16 +110,17 @@
 
 .ctl-wa-ground {
   padding: 1px 6px;
-  border-radius: 999px;
-  font-size: 10px;
+  border-radius: 0;
+  border: 1px solid currentColor;
+  font-size: 12px;
   font-weight: 850;
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
 
-.ctl-wa-ground.is-dry { background: #fde6b8; color: #7a4208; }
-.ctl-wa-ground.is-mud { background: #d5e6eb; color: #194b5e; }
-.ctl-wa-ground.is-neutral { background: #e8e0f5; color: #472e73; }
+.ctl-wa-ground.is-dry { background: #fde6b8; color: #6c3806; }
+.ctl-wa-ground.is-mud { background: #d2e7ec; color: #164456; }
+.ctl-wa-ground.is-neutral { background: #e8def5; color: #40266a; }
 
 .ctl-wa-course {
   font-size: 13px;
@@ -131,14 +142,15 @@
 
 .ctl-wa-tag {
   padding: 1px 5px;
-  border-radius: 5px;
-  font-size: 10px;
+  border-radius: 0;
+  border: 1px solid #4d2a12;
+  font-size: 12px;
   font-weight: 850;
   text-transform: uppercase;
 }
 
-.ctl-wa-tag.is-auction { background: #f8d47b; color: #543203; }
-.ctl-wa-tag.is-fair { background: #d4edd9; color: #185134; }
+.ctl-wa-tag.is-auction { background: #ffda63; color: #442503; }
+.ctl-wa-tag.is-fair { background: #cfead1; color: #16492e; }
 
 .ctl-wa-fit {
   margin-top: 2px;
@@ -148,7 +160,7 @@
 
 .ctl-wa-score {
   font-weight: 900;
-  color: #1c6b48;
+  color: #196441;
 }
 
 /* --- What-If Breeding Simulator --- */
@@ -161,10 +173,11 @@
 .ctl-sim-reset {
   min-height: 36px;
   padding: 4px 12px;
-  border: 1.5px solid #9d703b;
-  border-radius: 8px;
-  background: #fffdf6;
+  border: 2px solid #8a562d;
+  border-radius: 0;
+  background: var(--fibre), #fff0cb;
   color: #4d2f18;
+  box-shadow: inset 0 2px #fffcea, inset 0 -3px #f0ca82, 0 2px #6b3b1e;
   font-size: 13px;
   font-weight: 850;
   cursor: pointer;
@@ -179,9 +192,10 @@
 
 .ctl-sim-parent {
   padding: 8px;
-  border: 1.5px solid #c9a673;
-  border-radius: 9px;
-  background: #fffdf6;
+  border: 2px solid #9d6f3b;
+  border-radius: 0;
+  background: var(--fibre), #fffaf0;
+  box-shadow: inset 0 2px #fffdf6, inset 0 -2px #ead098;
 }
 
 .ctl-sim-parent-head {
@@ -206,21 +220,24 @@
   gap: 6px;
   min-height: 40px;
   padding: 6px 9px;
-  border: 1.5px solid #cbb082;
-  border-radius: 8px;
-  background: #faf5e8;
+  border: 2px solid #9f7038;
+  border-radius: 0;
+  background: var(--fibre), #faf2dd;
   color: #422816;
+  box-shadow: inset 0 2px #fffdf2, inset 0 -2px #dfd0a8, 0 2px #8a5b32;
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background 0.14s ease, border-color 0.14s ease;
+  transition: none;
 }
 
 .ctl-sim-drill.is-added {
-  border-color: #1f744c;
-  background: #e1f5e5;
-  color: #15452e;
+  border-color: #20441c;
+  background: var(--grass);
+  color: #fff;
+  text-shadow: 0 1px #193d1c;
+  box-shadow: inset 2px 2px #c3f475, inset -2px -3px #256532, 0 2px #2b1812;
 }
 
 .ctl-sim-drill:disabled {
@@ -252,18 +269,20 @@
   align-items: center;
   gap: 4px;
   padding: 3px 8px;
-  border-radius: 999px;
-  border: 1px solid #caa876;
-  background: #fffdf6;
+  border-radius: 0;
+  border: 1.5px solid #9e6b36;
+  background: #fff8e3;
   font-size: 12px;
   font-weight: 800;
   color: #462b17;
+  box-shadow: 0 1px #6b3b1e55;
 }
 
 .ctl-sim-chip.is-new {
-  border-color: #b47315;
-  background: linear-gradient(180deg, #ffe583 0%, #f5c342 100%);
-  color: #362104;
+  border-color: #52271e;
+  background: var(--honey);
+  color: #3a1f0a;
+  box-shadow: inset 0 1px #fff3aa, 0 1px #4b1c1a;
 }
 
 .ctl-sim-odds {
@@ -272,9 +291,9 @@
   gap: 8px 14px;
   margin-top: 8px;
   padding: 6px 9px;
-  border-radius: 8px;
-  background: #ffffffaa;
-  border: 1px solid #d4b584;
+  border-radius: 0;
+  background: var(--fibre), #fffaf0;
+  border: 2px solid #b5884a;
   font-size: 13px;
 }
 
@@ -300,23 +319,25 @@
 .ctl-sim-bar,
 .ctl-rec-track {
   display: block;
-  height: 8px;
-  border-radius: 999px;
-  background: #e5d8b8;
+  height: 10px;
+  border-radius: 0;
+  border: 1.5px solid #7d4e24;
+  background: #e8d5a8;
   overflow: hidden;
+  box-shadow: inset 0 2px #c8ab72;
 }
 
 .ctl-sim-bar i,
 .ctl-rec-track i {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #2b8f60 0%, #1c6b48 100%);
+  border-radius: 0;
+  background: linear-gradient(180deg, #56b647 0 35%, #2f8b41 35% 100%);
 }
 
-.ctl-rec-track i.is-dry { background: linear-gradient(90deg, #e89b2d 0%, #c86d15 100%); }
-.ctl-rec-track i.is-mud { background: linear-gradient(90deg, #2986a8 0%, #1a5875 100%); }
-.ctl-rec-track i.is-neutral { background: linear-gradient(90deg, #875ec2 0%, #5c3c94 100%); }
+.ctl-rec-track i.is-dry { background: linear-gradient(180deg, #f2b444 0 35%, #cc7216 35% 100%); }
+.ctl-rec-track i.is-mud { background: linear-gradient(180deg, #3ea2c7 0 35%, #1c607c 35% 100%); }
+.ctl-rec-track i.is-neutral { background: linear-gradient(180deg, #a274dd 0 35%, #6642a2 35% 100%); }
 
 .ctl-sim-stat-pct {
   text-align: right;
@@ -338,9 +359,10 @@
   gap: 2px;
   min-width: 0;
   padding: 8px 10px;
-  border: 1.5px solid #c9a673;
-  border-radius: 9px;
-  background: #fffdf6;
+  border: 2px solid #9d6f3b;
+  border-radius: 0;
+  background: var(--fibre), #fffaf0;
+  box-shadow: inset 0 2px #fffdf6, inset 0 -2px #ead098, 0 2px #6b3b1e55;
 }
 
 .ctl-rec-label {
@@ -411,9 +433,9 @@
   flex-wrap: wrap;
   gap: 6px 14px;
   padding: 8px 10px;
-  border-radius: 9px;
-  border: 1px solid #d1b07d;
-  background: #ffffffbb;
+  border-radius: 0;
+  border: 2px solid #b5884a;
+  background: var(--fibre), #fffaf0;
   font-size: 13px;
 }
 
@@ -427,17 +449,18 @@
   color: #6b4827;
 }
 
-/* --- Contextual attention pip --- */
+/* --- Contextual attention pip (crisp pixel diamond) --- */
 .ctl-pip {
   display: inline-block;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
-  background: #e29d18;
-  border: 1.5px solid #fff7d6;
-  box-shadow: 0 0 0 1px #6a3e10;
+  border-radius: 0;
+  background: #ffca39;
+  border: 1.5px solid #3f1c12;
+  box-shadow: 0 1px #3f1c12;
+  transform: rotate(45deg);
   vertical-align: middle;
-  margin-left: 4px;
+  margin-left: 5px;
 }
 
 @media (max-width: 640px) {
@@ -464,10 +487,22 @@
   }
 }
 
-/* Ensure nest select text never overlaps the custom right-aligned caret. */
-#app .nestPlan .parentPick select {
-  padding-right: 28px;
-  background-position: right 9px center;
+/* Keep descenders visible on compact flock name tags. */
+#app .flockPick .identity strong{line-height:1.18}
+.birdlink b,.ctlPedName,.ctlAlumniInfo strong{line-height:1.2}
+@media (forced-colors: none) {
+  #app .nestPlan .parentPick select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 28px;
+    background-image: var(--caret);
+    background-size: 12px 8px;
+    background-position: right 9px center;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    line-height: 1.25;
+  }
+  #app .nestPlan .parentPick select::picker-icon { display: none; }
 }
 
 body.calm .ctl-sim-drill {

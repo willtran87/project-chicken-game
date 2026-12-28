@@ -1,0 +1,66 @@
+/* Brass tour tickets and the finish board share the oval's infield view. */
+#popup:has(.lcPlan){width:min(552px,96%);padding-bottom:18px}
+#popup:has(.lcPlan) .dialogHead{margin-bottom:8px}
+.lcPlan,.lcResult{display:grid;gap:9px;line-height:1.2;grid-template-columns:minmax(0,1fr)}
+.lcPath,.lcRacer,.lcSignals,.lcHeats{display:grid;gap:6px;align-items:stretch}
+.lcPath{grid-template-columns:repeat(8,minmax(0,1fr));background:linear-gradient(transparent 46%,#895024 46% 56%,transparent 56%)}
+.lcPath button{border:2px solid #7a431c;background:var(--fibre),#ffe8ab;color:#62371b;min-height:37px;box-shadow:inset 0 -3px #dfa560,0 2px #653411;font:400 21px var(--display)}
+.lcPath button:disabled{opacity:1;background:#dcbe84;box-shadow:inset 0 2px #af8752}
+.lcPath button[aria-current],.lcPath button:hover:enabled{background:var(--honey);border-color:#472413;box-shadow:0 0 0 2px #ad6221}
+.lcPath button.lcTurn{color:#fff0bb;background:#253555;box-shadow:inset 0 -3px #152547}
+.lcScene{display:grid;position:relative;isolation:isolate;grid-template-columns:minmax(0,1fr) 44% minmax(0,1fr);align-items:center;background:#484524;border:3px solid #532d17;box-shadow:0 2px #eeb676;min-height:114px}
+.lcScene .courseView{filter:brightness(.83)}
+.lcScene.lcNight .courseView{filter:brightness(.65) saturate(.8)}
+.lcScene>div{min-width:0;display:grid;justify-items:center;text-align:center;padding:3px 0 6px;color:#fff6cd;text-shadow:0 2px #2d1815}
+.lcScene .chicken{height:clamp(75px,20vw,104px);width:100%;filter:drop-shadow(2px 3px 0 #2c130d73);margin-block:-3px -8px}
+.lcScene b{display:block;max-width:96%;padding:3px 6px;background:#194664;border:2px solid #392014;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lcScene>div:last-child b{background:#9a3022}
+.lcScene .lcCenter{background:var(--grain),#351b16e8;box-shadow:0 0 0 2px #edb34a,0 0 0 4px #522312;padding:8px 4px;gap:4px}
+.lcScene small{color:#ffe8af;font-size:13px}
+.lcScene h3{color:#ffdc6d;text-wrap:balance;font-size:clamp(18px,5.8vw,24px)}
+.lcQuote,.lcHint,.lcPlan>.lcHeatBox+small{text-align:center}
+.lcQuote{font-style:italic}
+.lcRacer{grid-template-columns:42px minmax(0,1fr) 42px}
+#popup .lcRacer select{min-width:0;width:100%;margin-top:0;text-overflow:ellipsis;font-weight:900}
+.lcSignals,.lcHeats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lcPlan .lcRacer button,.lcSignals button{padding:6px 2px;min-height:39px}
+#popup .lcSignals [aria-pressed=true]{background:var(--honey);border-color:#683110;box-shadow:inset 0 -3px #ec9c37,0 2px #683110}
+.lcLead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.lcProjection{font-weight:900;color:#235826}
+.lcHeats>*{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--fibre),#ffdfb4;color:#823018;border:2px solid #b87345;box-shadow:inset 0 -3px #853d182a;padding:6px 2px}
+.lcHeats .lcClear{background:var(--fibre),#e3f3b6;border-color:#88a74c;color:#214f26}
+.lcHeats .lcPick{box-shadow:inset 0 0 0 2px #fff4b2,0 0 0 2px #522610;border-color:#ffbc2d}
+.lcHeats b{font:400 23px var(--display)}
+.lcHeats small{color:inherit;font-size:13px}
+.lcHeats button:disabled{opacity:1;cursor:default}
+.lcAwards,.lcControls,.lcWin{display:flex;flex-wrap:wrap;gap:5px 12px;justify-content:center;align-items:center}
+.lcAwards{font-size:14px;font-weight:800;color:#74451f;padding-block:3px}
+.lcAwards span{display:inline-flex;align-items:center;gap:4px}
+.lcAwards .lit{color:#23551e}
+#popup .lcPlan summary{padding:6px 0 0;cursor:pointer;text-align:center;font-size:14px}
+body:not(.atFarm) main.frame.match:has(.lcResult){max-width:634px}
+.lcResult{max-width:570px;margin:12px auto;gap:14px;color:#482410}
+.lcWin svg.crest{width:62px;height:62px;filter:drop-shadow(0 3px #92532d55)}
+.lcResult .lcPrizeBtn{min-height:46px;padding:8px;background:var(--fibre),#2b305d;color:#ffe293;border:2px solid #63422c;box-shadow:inset 0 -3px #1c163c,0 2px #573018}
+.crestpick label:has(input[value="64"]){grid-column:1/-1;display:flex;justify-content:center;align-items:center;margin:10px auto;color:#4a295b}
+.crestpick label:has(input[value="64"]) svg.crest{width:54px;height:54px;margin:0 5px}
+.lcResult .lcCenter h3{font-size:36px}
+.lcResult p{margin:0}
+.lcControls{gap:10px}
+.lcControls button{flex:1 1 auto}
+@media(max-width:460px){
+  #popup:has(.lcPlan){padding-bottom:14px}
+  .lcPlan{gap:8px}
+  .lcPath{gap:4px}
+  .lcPath button{min-height:35px}
+  .lcPath .ico{max-width:90%}
+  .lcScene{min-height:100px}
+  .lcScene b,.lcScene small{font-size:12px}
+  .lcHeats b{font-size:20px}
+  .lcPlan small,.lcAwards,.lcHeats span{font-size:13px}
+  .lcScene .lcCenter{padding:5px 2px}
+}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.calm) .lcWin svg{animation:lcPrize .65s ease-out}
+}
+@keyframes lcPrize{0%{transform:translateY(8px) scale(.6)}55%{transform:translateY(-5px) scale(1.15)}}

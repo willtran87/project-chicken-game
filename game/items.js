@@ -26,7 +26,7 @@ function render(id){
       box((i+j)%2?P.cream:P.night,-10+i*5.6,31-j*5.65,sin(i)*2,5.9,5.8,2,.2);
     box(P.wine,-12,22,0,3,25,4);
     drum(P.amber,-14,1,0,3,6);
-  }else if(id==='olympics'){
+  }else if(id==='olympics'||id==='grounds'){
     for(const side of [-1,1]){
       beam(side===1?P.lake:P.tile,[0,15,0],[side*12,37,0],9,3);
       beam(P.white,[0,15,2],[side*12,37,2],1.6,1);
@@ -102,10 +102,12 @@ function render(id){
     for(let i=0;i<12;i++)ball(P.amber,cos(i*2)*i*.72,31+i%3,sin(i*2)*i*.72,3.6,3,3.6,1);
     ball(P.amber,0,13,12,6,7,2);
   }
-  return g.draw().toDataURL();
+  return g.draw({readable:true}).toDataURL();
 }
+const KNOWN=new Set(['yard','match','olympics','grounds','league','daily','market','egg','golden','nest','club','news','grain']);
 C.itemIcon=id=>{
-  if(!cache.has(id))cache.set(id,render(id));
-  return '<img class="itemIcon" alt="" draggable="false" src="'+cache.get(id)+'">';
+  const key=KNOWN.has(id)?id:'egg';
+  if(!cache.has(key))cache.set(key,render(key));
+  return '<img class="itemIcon" alt="" draggable="false" src="'+cache.get(key)+'">';
 };
 })();

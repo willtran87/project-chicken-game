@@ -317,7 +317,7 @@
   }
 
   function validateListing(s, o, listing) {
-    if (!listing || typeof listing !== 'object') {
+    if (!listing || typeof listing !== 'object' || !Number.isInteger(listing.bird)) {
       throw new Error('Invalid listing object');
     }
     const bird = s.birds[listing.bird];

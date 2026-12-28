@@ -25,7 +25,7 @@ const [url,engine='chromium']=process.argv.slice(2);
     });
     assert.ok(await inView('.raceChoices'));
     await hit('coach');await hit('signals');
-    const copy=await p.locator('dialog').innerText();
+    const copy=await p.locator('#popup').innerText();
     assert.match(copy,/\+6 vs whistle · 55% win/);assert.match(copy,/\+2 vs coast · 50% win/);
     assert.ok(await inView('[data-do="signal:4"]'));
     await hit('signal:4');await hit('skip');

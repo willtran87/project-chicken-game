@@ -6,9 +6,99 @@ const {spawnSync}=require('node:child_process');
   try{
     const p=await browser.newPage();
     await p.evaluate(()=>{window.CTL={}});
-    for(const name of ['sdf','world','models','pixels','pasture','landscape','league-art','village','county-model'])
+    for(const name of ['sdf','world','models','pixels','seaside','pasture','landscape','league-art','village','grounds-art','county-model'])
       await p.addScriptTag({path:path.resolve(__dirname,'../game/'+name+'.js')});
-    const terrain=await p.evaluate(()=>CTL.countyModel.draw().toDataURL().split(',')[1]);
+    // Render both versions through the same depth pass. Save only changed
+    // blocks, including cast shadows and the scenery uncovered by a move.
+    const landmarks=await p.evaluate(()=>{
+      const {build,landmarks,mapSheet:{w,h,columns,ox,oy}}=CTL.countyModel;
+      const d=CTL.countyArt.iso.density,pad=56,block=8;
+      const sheet=document.createElement('canvas'),tiles=Object.entries(landmarks);
+      sheet.width=w*d*columns;sheet.height=h*d*Math.ceil(tiles.length/columns);
+      const ctx=sheet.getContext('2d'),base=build();
+      tiles.forEach(([id,{x,y}],i)=>{
+        const crop=world=>world.draw({width:w+pad,height:h+pad,
+          origin:[x-ox+(w-pad)/2,0,2*(y-oy)+h-pad]}).getContext('2d').getImageData(pad*d,pad*d,w*d,h*d);
+        const normal=crop(base),big=crop(build(null,id)),W=big.width,H=big.height;
+        const a=new Uint32Array(normal.data.buffer),b=new Uint32Array(big.data.buffer);
+        for(let v=0;v<H;v+=block)for(let u=0;u<W;u+=block){
+          let changed=false;
+          for(let j=v;j<v+block;j++)for(let k=u;k<u+block;k++){
+            if(a[j*W+k]!==b[j*W+k])changed=true;
+          }
+          if(!changed)for(let j=v;j<v+block;j++)b.fill(0,j*W+u,j*W+u+block);
+          else if(!u||!v||u+block===W||v+block===H)throw Error('Clipped landmark '+id+' at '+[u,v]);
+        }
+        ctx.putImageData(big,i%columns*W,Math.floor(i/columns)*H);
+      });
+      return sheet.toDataURL().split(',')[1];
+    });
+    save('landmarks',landmarks);
+    if(process.argv.includes('--landmarks'))return;
+    // Three panels, one pixel per map unit: road occlusion, water occlusion
+    // and the reflected scenery. All three use the same county geometry.
+    const [terrain,cover]=await p.evaluate(()=>{
+      const {tours,left,top,width,height}=CTL.countyModel,{density:d,elevation}=CTL.countyArt.iso;
+      const s=Math.sin(elevation),c=Math.cos(elevation);
+      const mask=document.createElement('canvas');mask.width=width;mask.height=height*3;
+      const m=mask.getContext('2d'),img=m.createImageData(width,height*3),px=new Uint32Array(img.data.buffer);
+      const area=width*height,center=left+width/2,model=CTL.countyModel.build();
+      const sand=new Set(CTL.seaside.sand);
+      const columns=Array.from({length:width},()=>[]);
+      for(const road of tours)for(let i=1;i<road.length;i++){
+        const [a,b]=road[i-1],[u,v]=road[i],n=Math.ceil(Math.hypot(u-a,2*(v-b))/2);
+        for(let j=0;j<=n;j++)columns[Math.floor(a+(u-a)*j/n-left)]?.push(b+(v-b)*j/n-top);
+      }
+      const canvas=model.draw({origin:[center,0,top*2+height],depth:({z,W,py,part,colors})=>{
+        for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+          let before=0,behind=0;
+          // Height above its own footprint, in projected units.
+          const rise=Math.max(z[(y*d)*W+x*d],z[(y*d+1)*W+x*d+1])-(y-height/2)/s*c;
+          const foot=y+rise*s*c;
+          // Subtract the ground depth at each sample's own pixel centre.
+          // Even half a pixel's vertical offset can hide the entire sea.
+          // Expose the lowest bare sand for the run-up, never a prop.
+          let blocked=false;
+          for(let j=y*d;j<(y+1)*d&&!blocked;j++){
+            const ground=(j+.5-py)/d/s*c;
+            for(let i=x*d;i<(x+1)*d;i++){
+              const p=j*W+i,drop=(ground-z[p])*s;
+              if(part[p]||drop<6.85&&(drop<4.6||!sand.has(colors[p]))){blocked=true;break}
+            }
+          }
+          if(blocked)px[area+y*width+x]=0xffffffff;
+          if(rise<=0)continue;
+          for(let q=Math.max(0,x-15);q<Math.min(width,x+16);q++)for(const road of columns[q]){
+            if(road<y-5||road>y+34)continue;
+            if(foot>road+4)before+=16-Math.abs(q-x);else behind+=16-Math.abs(q-x);
+          }
+          if(before>behind)px[y*width+x]=0xffffffff;
+        }
+      }});
+      // Reflect the camera about the water plane (y = -7). Looking up under
+      // the bridge reveals the beams, not a flipped copy of the deck.
+      CTL.sdf.scene(model.list,{width,height,elevation:-elevation,origin:[center,-14,top*2+height],
+        shade({part,z,py,tone,ny},objects){
+          for(let j=0;j<height;j++)for(let x=0;x<width;x++){
+            const p=j*width+x,q=(height-1-j)*width+x;
+            if(!part[p]||px[area+q])continue;
+            const above=7-(j+.5-py)*c-z[p]*s;
+            if(above<0)continue;
+            const mat=objects[part[p]-1].color;
+            const ink=mat[Math.max(0,Math.min(8,Math.floor(3.5-ny[p]+tone[p])))];
+            const opacity=Math.round(210/(1+above*.034));
+            px[area*2+q]=(opacity<<24)|(ink&0xffffff);
+          }
+        }});
+      m.putImageData(img,0,0);
+      return [canvas,mask].map(v=>v.toDataURL().split(',')[1]);
+    });
+    const isles=await p.evaluate(()=>{
+      const {slots,sheet:[w,h],islet}=CTL.seaside,d=CTL.countyArt.iso.density;
+      const sheet=document.createElement('canvas');sheet.width=w*d;sheet.height=h*d;
+      for(const [kind,[x]] of Object.entries(slots))sheet.getContext('2d').drawImage(islet(kind),x*d,0);
+      return sheet.toDataURL().split(',')[1];
+    });
     const crowd=await p.evaluate(()=>{
       const {build,crowd:{frames,columns,w,h,tiles}}=CTL.countyModel;
       const d=CTL.countyArt.iso.density,sheet=document.createElement('canvas');
@@ -37,7 +127,8 @@ const {spawnSync}=require('node:child_process');
       }
       return sheet.toDataURL().split(',')[1];
     });
-    for(const [name,data] of [['county',terrain],['spectators',crowd]]){
+    for(const [name,data] of [['county',terrain],['cover',cover],['isles',isles],['spectators',crowd]])save(name,data);
+    function save(name,data){
       const out=path.resolve(__dirname,'../assets/'+name+'.png');
       // Chromium favours fast encoding. Recompress losslessly for the
       // offline bundle when the existing preview tools are available.

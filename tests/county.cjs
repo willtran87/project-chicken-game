@@ -7,9 +7,12 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     const p=await browser.newPage({viewport:{width:1440,height:900},hasTouch:true,reducedMotion:'no-preference'});
     const errors=[],images=new Set();
     p.on('pageerror',e=>errors.push(e.message));
+    let cover,landmarks;
     p.on('response',r=>{
       if(r.status()>=400)errors.push(r.url());
-      if(r.url().includes('/assets/county.png'))images.add(r.url());
+      if(/\/assets\/county\.(?:png|webp)(?:\?|$)/.test(r.url()))images.add(r.url());
+      if(r.url().includes('/assets/cover.png'))cover=r;
+      if(r.url().includes('/assets/landmarks.png'))landmarks=r;
     });
     p.setDefaultTimeout(9000);
     const view=()=>p.evaluate(()=>JSON.parse(render_game_to_text()).county);
@@ -50,6 +53,31 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     };
     await p.goto(url.includes('#')?url:url+'#/play');await ready();
     const initial=await save();
+    await p.waitForFunction(()=>CTL.countyLife.masked());
+    // Decode the served atlas in-page, including when the game runs from a
+    // file URL. An opaque water panel would erase every moving wave.
+    const water=await p.evaluate(async data=>{
+      const {width,height,left,top,riverX}=CTL.countyModel;
+      const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
+      const c=document.createElement('canvas');c.width=width;c.height=height;
+      const g=c.getContext('2d',{willReadFrequently:true});
+      g.drawImage(image,0,-height);
+      const alpha=(x,y)=>g.getImageData(Math.floor(x-left),Math.floor(y-top),1,1).data[3];
+      const mask=[alpha(213,153),alpha(riverX(65),71),alpha(408,492),alpha(0,0),alpha(238,12)];
+      g.clearRect(0,0,width,height);g.drawImage(image,0,-2*height);
+      const pier=g.getImageData(-552-left,386-top,84,58).data;
+      const reflected=pier.some((a,i)=>i%4===3&&a>0);
+      c.width=240;c.height=94;g.translate(-300,-405);
+      const surf=t=>{
+        g.clearRect(300,405,240,94);
+        // Ask for this exact moment, not the last one the background made.
+        CTL.studio.exact(()=>CTL.countyLife.surf(g,t,3,(x,y,r)=>Math.abs(x-420)<120+r&&Math.abs(y-452)<47+r,false));
+        return g.getImageData(0,0,240,94).data;
+      };
+      const a=surf(1),b=surf(2),again=surf(1);
+      return {mask,reflected,moved:a.some((v,i)=>v!==b[i]),repeat:a.every((v,i)=>v===again[i])};
+    },(await cover.body()).toString('base64'));
+    assert.deepEqual(water,{mask:[0,0,0,255,255],reflected:true,moved:true,repeat:true});
     await p.evaluate(()=>window.originalTerrain=document.getElementById('terrain'));
     await act('choose:2');
     const first=await view();
@@ -78,20 +106,26 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     await press('m');assert.equal((await view()).mode,'all');
     await press('m');assert.equal(await p.locator('#counter').isVisible(),true);
     await act('station:-1');
-    for(const key of ['nest','club','league','match','yard']){
+    for(const key of ['nest','club','grounds','league','match','yard']){
       await act('more');
-      assert.equal(await p.locator('.mapPin:visible').count(),6);
-      await pin(key);assert.equal(await p.evaluate(()=>CTL.ui.tab),key);
+      assert.equal(await p.locator('.mapPin:visible').count(),7);
+      // Travel through the building itself, including the barn away from
+      // the Farm label. Later tests use the sign and the minimap.
+      await click('.mapPin[data-do="fly:'+key+'"] .mapModel');
+      assert.equal(await p.evaluate(()=>CTL.ui.tab),key);
+      assert.equal(await p.locator('.mapModel:visible').count(),0);
       if(key==='league')await checkCrowd(terrace,true);
       if(key==='match'){
         await checkCrowd(stands,true);
-        await click('.trackGate');assert.ok(await p.locator('main.match').isVisible());
+        // The centre trophy itself should open the same board as the sign.
+        await click('.trackGate .cupTarget');assert.ok(await p.locator('main.match').isVisible());
       }
     }
     assert.equal(await p.evaluate(()=>CTL.ui.plan.bird),2);
     assert.equal(await save(),initial);
     assert.equal(await p.evaluate(()=>originalTerrain===document.getElementById('terrain')),true);
     assert.equal(images.size,1);
+    assert.ok(landmarks?.ok(),'Overview landmark art did not load');
     await p.setViewportSize({width:390,height:844});await p.waitForTimeout(180);
     const session=await p.context().newCDPSession(p);
     const touch=(type,points)=>session.send('Input.dispatchTouchEvent',{
@@ -114,9 +148,11 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     for(const [width,height] of [[320,640],[844,390],[768,1024],[2560,1600]]){
       await p.setViewportSize({width,height});await p.waitForTimeout(150);
       const unreachable=await p.locator('.mapPin').evaluateAll(pins=>pins.filter(pin=>{
-        const r=pin.getBoundingClientRect();
-        return r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight||
-          document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')!==pin;
+        return [pin,pin.querySelector('.mapModel')].some(target=>{
+          const r=target.getBoundingClientRect();
+          return !r.width||r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight||
+            document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')!==pin;
+        });
       }).map(pin=>pin.textContent));
       assert.deepEqual(unreachable,[],width+' map');
     }
@@ -139,6 +175,6 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     assert.equal(await p.locator('#bid').inputValue(),'150');
     assert.equal(await save(),auction);
     assert.deepEqual(errors,[]);
-    console.log('PASS one county, anchored zoom, drag from barn, pan into shop, six destinations, keyboard, pinch, responsive map, pending entrant, tactics and bid');
+    console.log('PASS one county, anchored zoom, drag from barn, pan into shop, seven destinations, keyboard, pinch, responsive map, pending entrant, tactics and bid');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

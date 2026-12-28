@@ -485,6 +485,7 @@ function pips(s) {
   if (typeof C.marketEntry === 'function') {
     for (const id of o.roster || []) {
       const bird = s.birds[id];
+      if (!bird) continue;
       const entry = C.marketEntry(s, bird);
       if (!entry) continue;
       const expiring = s.season >= entry.season + 1 || bird.age === 4;

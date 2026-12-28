@@ -103,9 +103,21 @@ function obstacle(key,yaw=-PI/4,night=false,size=.7){
       }
       break;
     case 'plank':case 'puddle':
-      ball(P.lake,0,0,0,36,1.6,16,-1.84);
-      ball(P.lake,-17,0,-9,18,1.8,11,-1.4);
-      for(let i=0;i<3;i++)ball(P.white,14*i-16,1.45,i*6-6,7,.45,1);
+      // A soaked bank, then water that brightens toward the open sky.
+      ball(P.oak,1,-.3,1,40,1.3,19,-.4);
+      ball(P.oak,-19,-.3,-9,23,1.4,14,-.4);
+      ball(P.lake,0,0,0,36,1.6,16,-3.7);
+      ball(P.lake,-17,0,-9,18,1.8,11,-3.3);
+      ball(P.lake,5,.55,3,25,1.5,9.5,-2.7);
+      ball(P.lake,-19,.6,-9,11,1.7,6.5,-2.4);
+      for(const [x,z,w] of [[-22,-11,6],[2,4,9],[16,0,5],[-5,10,4]])ball(P.white,x,1.75,z,w,.4,.8,-.6);
+      // The set piece on the infield gets reeds and pebbles. The two in the
+      // running lanes stay clear.
+      if(key==='puddle'&&size>.6){
+        for(const [x,z,r] of [[33,9,2.6],[28,14,1.8],[-37,-3,2.2]])ball(P.slate,x,.8,z,r,r*.7,r);
+        for(const [x,z] of [[-33,-17],[35,-6]])for(let i=-1;i<=1;i++)
+          beam(i?P.moss:P.lime,[x+i*2,0,z],[x+i*4.5,10-Math.abs(i)*3,z-1],1.5);
+      }
       if(key==='plank')for(let j=-1;j<=1;j++){
         box(P.wood,0,3,j*7,74,2.8,6.7,.42,0,0,0,j*.67);
         for(const i of [-1,1])ball(P.iron,i*29,4.5,j*7,.8);
@@ -115,7 +127,15 @@ function obstacle(key,yaw=-PI/4,night=false,size=.7){
       drum(P.oak,0,2,0,4,22);
       drum(P.wine,0,6,0,6,21);
       drum(P.amber,0,10,0,2,21);
-      drum(P.violet,0,11,0,1,19);
+      drum(P.violet,0,11,0,1,19,19,.4,0,0,-2.4);
+      drum(P.amber,0,11.4,0,1,14.5,14.5,.4,0,0,-1);
+      drum(P.violet,0,11.8,0,1,12.8,12.8,.4,0,0,-1.6);
+      // A chalk star marks the spot for the pose.
+      for(let i=0;i<5;i++){
+        const a=i*PI*.4;
+        beam(P.cream,[0,12.2,0],[sin(a)*8.5,12.2,cos(a)*8.5],2.5);
+      }
+      ball(P.cream,0,12.2,0,4,.7,4);
       for(const k of [-1,1]){
         drum(P.amber,k*18,16,-10,26,1.25);
         ball(P.amber,k*18,30,-10,3.1);

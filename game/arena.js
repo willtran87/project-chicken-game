@@ -8,9 +8,7 @@ const {
 
 // Replay timeline (10.5s total at 1x, 5.25s at 2x):
 // 0..900ms matchup gate | 3x2600ms heats (1870ms run + 730ms reaction) | 1800ms final stamp.
-const INTRO_MS = 900;
-const HEAT_MS = 2600;
-const FINAL_MS = 1800;
+const {intro:INTRO_MS,heat:HEAT_MS,final:FINAL_MS}=C.leagueMotion;
 const TOTAL_MS = INTRO_MS + HEAT_MS * 3 + FINAL_MS;
 
 const COURSE_FLAVOR = [
@@ -23,21 +21,6 @@ const COURSE_FLAVOR = [
   'Neutral fairground · Grandstand, gold kernel & flashbulb'
 ];
 
-
-const GAGS = [
-  'Left a neat trail of track puffs down the lane.',
-  'Checked the crowd before striking a crisp finish.',
-  'Tucked its farm scarf tight on the final stretch.',
-  'Earned a loud brass-band toot from the front row.',
-  'Pecked a decoy twice just to be certain.',
-  'Shook off a stray straw wisp without breaking stride.',
-  'Paused a half-beat to admire its reflection.',
-  'Clipped a tin pan on the far rail for dramatic effect.',
-  'Out-stared the judge clipboard and all.',
-  'Landed with both feet planted and tail settled.',
-  'Kicked a stray kernel straight toward the announcer.',
-  'Caught the grandstand cheer right at the chalk.'
-];
 
 const STYLE_NOTES = [
   'Saves course specialists for tomorrow and guards narrow leads.',
@@ -61,12 +44,13 @@ function getNoise(ctx) {
 }
 
 function sfx(kind) {
-  if (U.prefs.mute) return;
+  if (U.prefs.mute || (typeof document !== 'undefined' && document.hidden)) return;
   try {
     const Ctx = globalThis.AudioContext || globalThis.webkitAudioContext;
     if (!Ctx) return;
-    audio ??= new Ctx();
-    if (audio.state === 'suspended') audio.resume().catch(() => {});
+    // Share the scenery's sound system. Opening a second one stops the page.
+    if (!audio || audio.state === 'closed') audio = C.soundscape?.context?.() || new Ctx();
+    if (audio.state === 'suspended' || audio.state === 'interrupted') audio.resume().catch(() => {});
     const t0 = audio.currentTime;
     const isBird = ['peck', 'cluck', 'cluck-high', 'cluck-low', 'step', 'rattle', 'splash'].includes(kind);
     const isCrowd = ['crowd', 'gasp', 'cheer'].includes(kind);
@@ -85,6 +69,7 @@ function sfx(kind) {
       g.gain.exponentialRampToValueAtTime(v, t + Math.min(0.009, len * 0.25));
       g.gain.exponentialRampToValueAtTime(0.0001, t + len);
       osc.connect(g); g.connect(audio.destination);
+      osc.onended = () => { try { osc.disconnect(); g.disconnect(); } catch {} };
       osc.start(t); osc.stop(t + len + 0.015);
     };
 
@@ -102,6 +87,7 @@ function sfx(kind) {
       g.gain.linearRampToValueAtTime(v, t + Math.min(0.04, len * 0.25));
       g.gain.exponentialRampToValueAtTime(0.0001, t + len);
       src.connect(flt); flt.connect(g); g.connect(audio.destination);
+      src.onended = () => { try { src.disconnect(); flt.disconnect(); g.disconnect(); } catch {} };
       src.start(t, (Math.random() * 0.15) % 0.15, len + 0.02);
     };
 
@@ -149,6 +135,7 @@ function sfx(kind) {
       g.gain.exponentialRampToValueAtTime(0.045 * level, t0 + 0.018);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.27);
       osc.connect(g); g.connect(audio.destination);
+      osc.onended = () => { try { lfo.disconnect(); lg.disconnect(); osc.disconnect(); g.disconnect(); } catch {} };
       osc.start(t0); lfo.start(t0); osc.stop(t0 + 0.29); lfo.stop(t0 + 0.29);
       noise(0.24, 0, 'bandpass', 2600, 2400, 4.5, 0.025);
     } else if (kind === 'bell') {
@@ -239,12 +226,6 @@ function isCloseHeat(m, k) {
   return Math.abs((m.rolls?.[k] ?? 50) - (m.p?.[k] ?? 50)) <= 2;
 }
 
-function gagFor(m, k) {
-  const base = ((m.season || 1) - 1) * 24 + ((m.day || 1) - 1) * 3 + k;
-  const extra = (m.a === 0 || m.b === 0) ? 0 : (m.a + m.b) % 12;
-  return GAGS[((base + extra) % GAGS.length + GAGS.length) % GAGS.length];
-}
-
 function quirkInfo(b, ground) {
   const sk = Math.floor((b.quirk || 0) / 2);
   if (ground === 'Neutral') return { skill: sk, delta: 0 };
@@ -269,8 +250,30 @@ function tomorrowInfo(s, ownerId = 0) {
   return null;
 }
 
-function cluckKind(bird) {
-  return bird?.sex === 'R' ? 'cluck-low' : 'cluck-high';
+// Compare the two plans over the same set of possible rival moves. No
+// hidden choice or future roll is read to prepare the forecast.
+function pepLeft(a,tactic,care,won){
+  return Math.min(4,Math.max(0,a.pep-C.pepCost(a,tactic,won))+care);
+}
+function racePlan(){
+  const s=U.s,m=fixture(),line=s.lineups[0],a=s.birds[line.bird];
+  const b=s.birds[s.lineups[C.opponent(m)].bird],tactic=a.pep<3?-1:U.tactic;
+  const care=C.shift(s,a.id,line.drill)?.care||0;
+  const after=win=>pepLeft(a,tactic,care,win);
+  const div=s.owners[C.opponent(m)].div,coast=C.forecast(a,b,m.course,-1,div);
+  return {tactic,coast,chance:tactic<0?coast:C.forecast(a,b,m.course,tactic,div),
+    pep:a.pep,pepWin:after(true),pepMiss:after(false)};
+}
+U.racePlan=racePlan;
+function forecastPanel({tactic,chance,coast,pep,pepWin,pepMiss}){
+  const odds=([lo,hi])=>nicePct(lo)+(lo===hi?'':'–'+nicePct(hi));
+  const label=tactic<0?'Coast':'Whistle H'+(tactic+1);
+  const meter=([lo,hi])=>'<span class="chanceTrack" aria-hidden="true" style="--low:'+lo+'%;--high:'+hi+'%"></span>';
+  const other=tactic<0?'':'<div class="coastLine"><span>Coast</span>'+meter(coast)+'<span>'+odds(coast)+'</span></div>';
+  const left=pepWin===pepMiss?pepWin+'/4 left':pepWin+'/4 on hit · '+pepMiss+'/4 on miss';
+  return '<div class="planForecast" role="status" aria-atomic="true">'+
+    '<div class="forecast-strip"><span>Win chance</span>'+meter(chance)+'<b>'+odds(chance)+'</b></div>'+other+
+    '<div class="pepPlan"><span>'+label+'</span><span>Pep '+pep+' → '+left+'</span></div></div>';
 }
 
 // --- Lineup Reveal (Post-lock tactic selection) ---
@@ -278,12 +281,10 @@ function lineup() {
   const s = U.s, m = fixture(), r = C.opponent(m), them = s.owners[r], o = me();
   const c = C.courses[m.course];
   const a = s.birds[s.lineups[0].bird], b = s.birds[s.lineups[r].bird];
-  const tactic = a.pep < 3 ? -1 : U.tactic;
-  U.tactic = tactic;
-
-  const [low, high] = C.forecast(a, b, m.course, tactic);
+  const plan=racePlan(),{tactic,pepWin,pepMiss}=plan;
+  U.tactic=tactic;
   const oppCanWhistle = b.pep >= 3;
-  const oppMoves = C.tactics(b);
+  const oppMoves = C.possibleCalls(b,them.div);
   const homecoming = a.transfers.some(t => t.from === r) || b.transfers.some(t => t.from === 0);
   const riv = them.rivalry?.[0] || 0;
   const previous=C.series(s,r).last;
@@ -293,7 +294,6 @@ function lineup() {
     ? o.roster.filter(id => id !== a.id).reduce((sum, id) => sum + (C.pots[s.birds[id]?.run] || 0), 0)
     : 0;
   const shift=C.shift(s,a.id,s.lineups[0]?.drill);
-  const projectedPep=cost=>Math.min(4,Math.max(0,a.pep-cost)+(shift?.care||0));
   const minAfter = Math.max(0, o.coins + 30 - bill) + (shift?.coins||0) + day8Award + benchedDay8Bank;
   const needsRelief = o.coins + 30 < bill;
 
@@ -327,32 +327,34 @@ function lineup() {
   const heatRows = c.heats.map((k, i) => {
     const myEff = C.skill(a, k, c.ground, i, tactic, -1, b) + (tactic === i ? 3 : 0);
     const oppEff = C.skill(b, k, c.ground, i, -1, tactic, a);
-    const heatProbs = oppMoves.map(om => C.chances(a, b, m.course, tactic, om)[i]);
+    const heatProbs = oppMoves.map(([om,sig]) => C.chances(a, b, m.course, tactic, om,0,sig)[i]);
     const hMin = Math.min(...heatProbs), hMax = Math.max(...heatProbs);
     const rawVsCoast = 50 + 5 * (myEff - oppEff) + Math.min(3, a.run) - Math.min(3, b.run);
     const capped = tactic === i && rawVsCoast > 85;
-    return `<div class="compare-grid-row ${tactic === i ? 'is-boosted' : ''}">
-      <div class="compare-skill-cell mine num">${C.skill(a, k, c.ground, i, tactic, -1, b)}${tactic === i ? '<strong class="positive"> +3</strong>' : ''}</div>
-      <div class="compare-beat-cell">
+    const heatLabel='Heat '+(i+1)+' · '+C.skills[k]+' · '+(tactic===i?'Remove whistle':'Plan whistle');
+    const tag=a.pep<3?'div':'button';
+    const control=a.pep<3?'':' type="button" data-do="planHeat:'+i+'" aria-pressed="'+(tactic===i)+'" title="'+heatLabel+'"';
+    return `<${tag}${control} class="compare-grid-row ${tactic === i ? 'is-boosted' : ''}">
+      ${a.pep>=3?'<span class="visuallyHidden">'+heatLabel+'</span>':''}
+      <span class="compare-skill-cell mine num">${C.skill(a, k, c.ground, i, tactic, -1, b)}${tactic === i ? '<strong class="positive"> +3</strong>' : ''}</span>
+      <span class="compare-beat-cell">
         <span class="compare-beat-title"><span class="heat-num" aria-hidden="true">${i + 1}</span>${skillIcon(k, 16)} ${esc(c.beats[i])}</span>
         <small>${C.skills[k]}</small>
-      </div>
-      <div class="compare-skill-cell num">${oppEff}${oppCanWhistle ? (b.breed===7?'<small> (+4?)</small>':'<small> (+3?)</small>') : ''}</div>
-      <div class="compare-odds-cell num">${hMin === hMax ? hMin + '%' : hMin + '–' + hMax + '%'}${capped ? '<small>85% cap</small>' : ''}</div>
-    </div>`;
+      </span>
+      <span class="compare-skill-cell num">${oppEff}${oppCanWhistle ? (b.breed===7?'<small> (+4?)</small>':'<small> (+3?)</small>') : ''}</span>
+      <span class="compare-odds-cell num">${hMin === hMax ? hMin + '%' : hMin + '–' + hMax + '%'}${capped ? '<small>85% cap</small>' : ''}</span>
+    </${tag}>`;
   }).join('');
 
   const pick = (k, i) => {
     const chosen = tactic === i;
     const disabled = i >= 0 && a.pep < 3;
-    const pepAfterWin = projectedPep(C.pepCost(a,i));
-    const pepAfterMiss = projectedPep(4);
     const body = `<span class="moveIcon">${i<0?icon('feather',21):skillIcon(k,21)}</span>
       <span class="moveName"><b>${i<0?'Coast':'Heat '+(i+1)+' · '+C.skills[k]}</b>
-      <small>${disabled?'Needs 3 Pep':i<0?'Save energy':a.breed===7?'Whistle +3 · Overdrive +1':'Whistle · +3 skill'}</small></span>
+      <small>${disabled?'Needs 3 Pep':i<0?'Save energy':a.breed===7?'Overdrive +4':'Whistle +3'}</small></span>
       <span class="moveCost">${C.pepCost(a,i)} Pep</span>
       <span class="moveChosen">${chosen?icon('check',14):''}</span>
-      <span class="visuallyHidden">${i<0?'Ends with '+pepAfterWin+' Pep':'Ends with '+pepAfterWin+' Pep on a win or '+pepAfterMiss+' Pep on a miss'}</span>`;
+      <span class="visuallyHidden">Ends with ${pepLeft(a,i,shift?.care||0,true)} Pep${i<0?'':' on a heat win or '+pepLeft(a,i,shift?.care||0,false)+' Pep on a miss'}</span>`;
     return `<button type="button" data-do="tactic:${i}" class="tactic ${chosen ? 'chosen' : ''}" aria-pressed="${chosen ? 'true' : 'false'}" ${disabled ? 'disabled' : ''}>${body}</button>`;
   };
 
@@ -368,8 +370,6 @@ function lineup() {
 
   const tom = tomorrowInfo(s, 0);
   const tomCourse = tom ? C.courses[tom.course] : null;
-  const pepWin = projectedPep(C.pepCost(a,tactic));
-  const pepMiss = tactic < 0 ? pepWin : projectedPep(4);
   const confirmLabel = tactic < 0 ? 'Coast' : 'Whistle H' + (tactic+1);
 
   const rivalryBanter = (riv >= 30 || homecoming) && C.ceremony?.banter ? `<p class="notice">${C.ceremony.banter(them, { favorite: them.favorite })}</p>` : '';
@@ -408,10 +408,8 @@ function lineup() {
         <div class="tactics" role="group" aria-label="Choose Coast or a heat to whistle">
           ${pick(-1,-1)}${c.heats.map(pick).join('')}
         </div>
-        <div class="forecast-strip" role="status">
-          <span>Win chance</span><b>${nicePct(low)}${low === high ? '' : ' – ' + nicePct(high)}</b>
-        </div>
-        <small class="forecastHelp">${a.pep < 3 ? 'Under 3 Pep. Coast is your only option.' : 'Coach live to decide heat by heat.'}</small>
+        ${forecastPanel(plan)}
+        <small class="forecastHelp" ${tactic>=0?'hidden':''}>${a.pep < 3 ? 'Under 3 Pep. Coast is your only option.' : 'Coach live to decide heat by heat.'}</small>
         <div class="raceChoices">
           ${a.pep>=3?btn('coach',icon('flag',17)+'Coach live','startHeat'):''}
           ${btn('compete',esc(confirmLabel)+icon('chevron-right',15),a.pep>=3?'gold':'startHeat')}
@@ -419,7 +417,7 @@ function lineup() {
       </div>
       <details class="matchNotes">
         <summary>${icon('info',16)} Pep, odds &amp; tomorrow’s fixture</summary>
-        <p>${oppCanWhistle ? 'The forecast covers every tactic '+esc(b.name)+' can choose.' : esc(b.name)+' has under 3 Pep and must Coast, so the forecast is exact.'} All three heats count for standings.</p>
+        <p>${oppCanWhistle ? 'The forecast covers every tactic '+esc(b.name)+' can choose. Stripes show the range of possible win chances.' : esc(b.name)+' has under 3 Pep and must Coast, so the forecast is exact.'} All three heats count for standings.</p>
       <div class="tactic-notes">
         <div class="tactic-note-box">
           <strong>Pep & bench</strong>
@@ -448,13 +446,13 @@ function playback(m,gate=false) {
   const tierIdx = matchTier(m);
   const isFair = m.day === 8;
 
-  return `<section class="panel arena-shell ${gate?'coached atGate':anim.coached?'coached':''}" aria-label="${gate?'Live coaching':'Race'}">
+  return `<section class="panel arena-shell ${m.duel?'dualTeams':''} ${gate?'coached atGate':anim.coached?'coached':''}" aria-label="${gate?'Live coaching':'Race'}">
     <div class="livebar">
       <div class="livebar-side"><i class="laneNo">1</i><span class="runner-cue" id="cue0"></span>
-        ${U.crest(m.a)}
+        ${m.duel?'':m.storyRace?C.crest(m.a):U.crest(m.a)}
         <div class="livebar-text">
           <b>${esc(sideA.name)}</b>
-          <small>${esc(farmA.name)}${m.a ? ' · SIM' : ' · YOU'}</small>
+          <small>${esc(farmA.name)}${m.duel?' · P1':m.a ? ' · SIM' : ' · YOU'}</small>
         </div>
       </div>
       <div class="livebar-center">
@@ -468,9 +466,9 @@ function playback(m,gate=false) {
       <div class="livebar-side right">
         <div class="livebar-text">
           <b>${esc(sideB.name)}</b>
-          <small>${esc(farmB.name)}${m.b ? ' · SIM' : ' · YOU'}</small>
+          <small>${esc(farmB.name)}${m.duel?' · P2':m.b ? ' · SIM' : ' · YOU'}</small>
         </div>
-        ${U.crest(m.b)}<span class="runner-cue" id="cue1"></span><i class="laneNo">2</i>
+        ${m.duel?'':m.storyRace?C.crest(m.b):U.crest(m.b)}<span class="runner-cue" id="cue1"></span><i class="laneNo">2</i>
       </div>
     </div>
     <div class="arena ${groundClass(c.ground)} tier-${tierIdx} ${isFair ? 'is-fair' : ''}">
@@ -480,276 +478,315 @@ function playback(m,gate=false) {
       ${gate?btn('exitGate',icon('chevron-left',16)+(U.s.held?'Farm':'Tactics'),'leaveGate timber'):'<div id="prize" aria-hidden="true">'+icon('flag',24)+'</div>'}
       <div class="arena-stamp" id="arena-stamp" aria-hidden="true"></div>
     </div>
-    ${gate?U.gatePanel(m):`<div class="row controls arena-controls">
+    ${gate?U.gatePanel(m):`<div class="arena-controls raceFilm">
       <div class="comment-box" aria-live="polite" aria-atomic="true">
-        <h3 id="comment">Runners to the starting chalk…</h3>
-        <div class="beat-meta">
-          <small id="beat-sub">Recorded rolls · ${esc(c.name)} (${c.ground})</small>
-        </div>
+        <h3 id="comment"></h3>
+        <div class="beat-meta"><small id="beat-sub"></small></div>
       </div>
-      <div class="row compact">
-        ${btn('speed', U.prefs.speed + '×', 'outline', false, 'Toggle replay speed between 1x and 2x')}
-        ${btn('skip', 'Skip ' + icon('skip-forward'), 'outline', false, anim.partial?'Skip to next gate':'Skip to scorecard')}
+      <div class="raceButtons">
+        ${btn('racePause','Pause','outline')}
+        ${btn('raceSlow','½×','outline',false,'Half speed')}
+        ${btn('speed',U.prefs.speed+'×','outline',false,'Toggle replay speed between 1x and 2x')}
+        ${btn('raceFollow','Follow','outline',false,'Follow the runners')}
+        ${btn('skip','Skip '+icon('skip-forward'),'outline',false,anim.partial?'Skip to next gate':'Skip to scorecard')}
       </div>
+      <div class="raceRail"><input type="range" min="0" step="1" value="0" aria-label="Race position"></div>
     </div>`}
   </section>`;
 }
 
+let follow=false;
+const speed=()=>anim.half?.5:U.prefs.speed;
+function silence(){
+  anim?.sound?.stop();
+  C.signatureAudio.stop('race');
+}
+function stopLoop(){
+  if(frameId){cancelAnimationFrame(frameId);frameId=0}
+}
+function tick(now){
+  frameId=0;
+  if(!anim||!anim.world?.isConnected){freeze();return}
+  if(document.hidden||anim.paused||anim.waiting)return;
+  step(Math.min(100,Math.max(0,now-anim.last)));
+  if(anim&&!anim.paused&&!anim.waiting&&!document.hidden){
+    anim.last=now;
+    frameId=requestAnimationFrame(tick);
+  }
+}
+function scheduleTick(){
+  if(!anim||anim.paused||anim.waiting||document.hidden||frameId)return;
+  if(!anim.world?.isConnected){freeze();return}
+  anim.last=performance.now();
+  frameId=requestAnimationFrame(tick);
+}
 function freeze() {
-  if (anim) {
-    cancelAnimationFrame(frameId);
-    C.signatureAudio.stop('race');
+  stopLoop();
+  if(anim)silence();
+  anim=null;
+}
+function hold(paused){
+  if(!anim)return;
+  anim.paused=paused;
+  anim.pause.textContent=paused?'Play':'Pause';
+  if(paused){
+    stopLoop();
+    silence();
+  }else{
+    anim.last=performance.now();
+    if(!anim.waiting)anim.sound.sync(anim.t-anim.start,speed());
+    scheduleTick();
   }
-  anim = null;
+}
+function raceControl(act){
+  if(!anim)return;
+  if(act==='racePause')return hold(!anim.paused);
+  if(act==='raceFollow'){
+    follow=!follow;
+    anim.follow.setAttribute('aria-pressed',String(follow));
+    return frameCamera();
+  }
+  anim.half=act==='raceSlow'&&!anim.half;
+  anim.slow.setAttribute('aria-pressed',String(anim.half));
+  anim.fast.setAttribute('aria-pressed',String(!anim.half));
+  if(!anim.paused&&!anim.waiting)anim.sound.sync(anim.t-anim.start,speed());
+}
+function raceStatus(){
+  if(!anim)return null;
+  const {t,start,end,paused,poses,stage,orders}=anim;
+  return {paused,rate:speed(),follow,elapsed:t-start,duration:end-start,
+    calls:orders[stage]||[],lanes:poses.map(({action,frame,gait,lift,progress})=>({action,frame,gait,lift,progress}))};
+}
+// Track the midpoint of the two ground contacts. A jump never jerks the
+// camera, and the rendered border of the oval stays outside the viewport.
+function frameCamera(){
+  const {world,poses}=anim;
+  world.classList.toggle('following',follow);
+  if(!follow||!poses.length){world.style.transform='';return}
+  const [a,b]=poses,{W,H,border}=C.trackArt,zoom=2.25;
+  if(!anim.bounds){
+    const view=world.parentElement;
+    if(!view||!world.offsetWidth||!world.offsetHeight)return;
+    anim.bounds={
+      x:border.width/2-W*view.clientWidth/(2*zoom*world.offsetWidth)-1,
+      y:border.height/2-H*view.clientHeight/(2*zoom*world.offsetHeight)-1
+    };
+  }
+  const limit=(d,bound)=>Math.sign(d)*Math.min(Math.abs(d),Math.max(0,bound));
+  const x=limit(W/2-(a.x+b.x)/2,anim.bounds.x);
+  const y=limit(H/2-(a.y+b.y)/2+14,anim.bounds.y);
+  world.style.transform='translate(-50%,-50%) scale('+zoom+') translate('+x/W*100+'%,'+y/H*100+'%)';
+}
+function heading(order,name,k){
+  const lines={
+    whistle:'kicks on the whistle',sprint:k===2?'sprints for the line':'sprints · −1 next heat',
+    pace:'holds a steady pace · 2 Pep',focus:'locks in · +1 next heat',
+    counter:'counters · no rival call',parry:'matches the rival call · +6',
+    signature:'unleashes a signature',tired:'feels the last sprint',
+    steady:'carries Focus into this heat'
+  };
+  return name+' '+lines[order.style];
+}
+// Where the recorded race stands at one instant of the replay.
+function moment(at){
+  const {m}=anim,{launch,run,finish}=C.leagueMotion;
+  const stage=Math.floor((at-INTRO_MS)/HEAT_MS);
+  const intro=stage<0,final=stage===3,heat=!intro&&!final;
+  const k=Math.min(2,Math.max(0,stage)),base=INTRO_MS+k*HEAT_MS;
+  const t=intro?at/INTRO_MS:final?1-(TOTAL_MS-at)/FINAL_MS:(at-base)/HEAT_MS;
+  const pct=intro?0:final?1:Math.min(1,Math.max(0,(t-launch)/run));
+  const leader=Number((final?m.winner:m.heats[k])!==m.a);
+  return {stage,intro,final,heat,k,base,t,pct,leader,finished:heat&&t>=finish,
+    reaction:heat?Math.max(0,(t-finish)/(1-finish)):t};
+}
+// Look most of a second ahead of the playhead and have those poses made.
+function lookAhead(){
+  const {m,birds,end}=anim,until=Math.min(end-1,anim.t+800*speed());
+  if(!(anim.seen>=anim.t))anim.seen=anim.t;
+  for(let i=0;i<10&&anim.seen<until;i++){
+    anim.seen=Math.min(until,anim.seen+16);
+    const {stage,intro,final,heat,k,pct,leader,reaction}=moment(anim.seen);
+    C.racing.foresee(m,birds,m.day,k,leader,pct,reaction,anim.seen,intro?'intro':final?'final':'heat',heat?anim.orders[k]:null);
+  }
+}
+function step(ms,seek=false){
+  if(!anim||!Number.isFinite(ms)||anim.paused&&!seek)return;
+  const {m,world,birds,names,impact}=anim;
+  anim.waiting=false;
+  if(world.style.visibility)world.style.visibility='';
+  const prev=anim.t;
+  anim.t+=Math.min(Math.max(0,ms),12000)*speed();
+  if(anim.t>=anim.end){freeze();U.render();return}
+  if(!world.isConnected){freeze();return}
+  const $=id=>document.getElementById(id);
+  const c=C.courses[m.course],{launch,run}=C.leagueMotion;
+  const {stage,intro,final,heat,k,base,pct,finished,leader,reaction}=moment(anim.t),winner=names[leader];
+  const orders=anim.orders[k],powers=anim.powers[k];
+  const showing=heat&&C.raceFX.inWindow(pct);
+  const beat=stage*4+(finished?3:showing?1:0);
+  anim.stage=stage;
+  if(anim.beat!==beat){
+    anim.beat=beat;
+    const done=intro?0:final?3:k+Number(finished);
+    const sc=m.heats.slice(0,done).filter(id=>id===m.a).length;
+    $('score').textContent=sc+' – '+(done-sc);
+    for(let i=0;i<3;i++){
+      const cls=i<done?(m.heats[i]===m.a?'win-a':'win-b'):heat&&i===k?'active':'';
+      $('heatpip'+i).className='heat-pip '+cls;
+    }
+    const skill=c.heats[k],close=isCloseHeat(m,k);
+    $('heatlabel').textContent=intro?c.name+' · '+c.ground:final?'Final · '+c.name:'Heat '+(k+1)+'/3 · '+C.skills[skill];
+    $('prize').innerHTML=icon(intro?'flag':final?'trophy':['flag','wheat','sparkles'][skill],24);
+    const powerNotes=[];
+    for(const j of [0,1]){
+      const order=heat&&orders[j],power=showing&&powers[j],cue=$('cue'+j);
+      const trait=power?C.signatures[power]:'';
+      cue.textContent=order?order.label:power?trait+' +1':'';
+      cue.className='runner-cue'+(cue.textContent?' show':'')+(order?.value<0?' oops':'');
+      if(power)powerNotes.push(trait+(order?.style==='signature'&&order.value===4?' included':' +1'));
+    }
+    const home=m.a===0?0:m.b===0?1:-1,side=home<0?0:home;
+    const odds=side?100-m.p[k]:m.p[k],roll=side?101-m.rolls[k]:m.rolls[k];
+    const change=impact?.heat===k?impact:anim.carry?.heat===k?anim.carry:null;
+    let line,detail,stamp='',tone='';
+    if(intro){
+      line=names.join(' vs ')+' · To the line!';
+      detail=m.tournament?'Harvest Cup · '+C.stages[m.stage]:m===U.s.runback?'Rematch · Race for a pennant':
+        (m.rank===1?'Tier final · ':'')+'First to two heats wins';
+    }else if(final){
+      const hi=Math.max(sc,3-sc);
+      stamp=winner+' wins '+hi+'–'+(3-hi)+'!';
+      tone='final';
+      const reason=anim.carry?.flipped?'Focus carried into Heat '+(anim.carry.heat+1):
+        anim.carry?.lost?'Sprint fatigue cost you Heat '+(anim.carry.heat+1):
+        impact?.flipped?'Your call flipped Heat '+(impact.heat+1):'';
+      line=impact?.decisive?'Your '+(C.signals[m.signal||0]?.[0]||'Whistle')+' turned the race!':stamp;
+      detail=reason||(m.streak>=2?winner+' reaches '+m.streak+' straight wins · '+C.pots[m.streak]+' coins':'Opening scorecard…');
+    }else if(finished){
+      stamp=(close?'Photo finish · ':'')+winner+' takes Heat '+(k+1);
+      tone=close?'photo':'';
+      line=change?.lost?'Sprint fatigue cost you Heat '+(k+1):
+        change?.flipped?'Your '+orders[side].name+' turned Heat '+(k+1)+'!':stamp;
+      detail=(change?change.coast+'% → '+odds+'%':names[side]+' '+odds+'%')+' · Roll '+roll+
+        (change&&!change.flipped&&!change.lost?(side===leader?' · Won even without the call':' · Still short'):' · '+c.beats[k]);
+    }else{
+      const parry=orders.findIndex(o=>o?.matched);
+      const active=parry>=0?parry:orders[side]?side:1-side;
+      const call=orders[active];
+      line=call?heading(call,names[active],k):anim.partial?'You hold the whistle · '+c.beats[k]:c.beats[k]+' · Both coast';
+      if(parry<0&&orders.every(o=>o&&!o.carry))line=orders.map(o=>o.label).join(' vs ');
+      const chance=(home<0?names[side]:'Your odds')+' '+(change?change.coast+'% → ':'')+odds+'%';
+      detail=(powerNotes.length?powerNotes.join(' · '):call?c.beats[k]:c.ground)+' · '+chance;
+    }
+    if(m.duel){
+      if(intro)detail='Pass & Play · First to two heats';
+      else if(final){line=stamp;detail=m.farms[m.winner]+' takes this race'}
+      else{
+        if(finished)line=stamp;
+        detail=m.farms[0]+' '+m.p[k]+'% · '+m.farms[1]+' '+(100-m.p[k])+'%';
+      }
+    }
+    if(m.circuit){
+      if(intro)detail='Legends Circuit · Match two targets';
+      else if(final)detail=m.winner?'Try a different plan':m.score===3?'Clean sweep!':'Two targets cleared';
+      else detail=c.beats[k]+' · Pace '+odds+' / '+roll+(finished?(odds>=roll?' · Clear':' · Short'):'');
+    }
+    if($('comment').textContent!==line)$('comment').textContent=line;
+    if($('beat-sub').textContent!==detail)$('beat-sub').textContent=detail;
+    const st=$('arena-stamp');
+    st.className='arena-stamp'+(stamp?' show '+tone:'');
+    st.textContent=stamp;
+  }
+  // Only crossings of a real, forward playhead can trigger signature voices.
+  if(heat&&!seek&&!document.hidden){
+    const crossed=where=>prev<base+HEAT_MS*(launch+where*run)&&pct>=where;
+    if(showing&&crossed(.16))C.signatureAudio.race(powers,speed());
+    for(const j of [0,1]){
+      if(birds[j].breed&&pct<.96&&crossed(.66+j*.135))C.signatureAudio.trackStep(birds[j].breed,j,k);
+    }
+    if(orders.some(o=>o?.matched)&&crossed(.31)||powers.every(Boolean)&&crossed(.16))C.score?.duck?.(700,.45);
+  }
+  const draw=()=>C.racing.paint(world,m,birds,matchTier(m),m.day,k,leader,pct,reaction,anim.t,
+    intro?'intro':final?'final':'heat',heat?orders:null);
+  anim.poses=seek?C.studio.exact(draw):draw();
+  if(!seek)lookAhead();
+  if(follow)frameCamera();
+  const elapsed=anim.t-anim.start,duration=anim.end-anim.start;
+  anim.seek.value=Math.round(elapsed);
+  anim.seek.style.setProperty('--played',elapsed/duration*100+'%');
+  anim.seek.setAttribute('aria-valuetext',$('heatlabel').textContent+' · '+(elapsed/1000).toFixed(1)+' of '+(duration/1000).toFixed(1)+' seconds');
+  if(!anim.paused&&!anim.fresh)anim.sound.sync(elapsed,speed());
 }
 
-function step(ms) {
-  if (!anim) return;
-  const { m, sideA, sideB } = anim;
-  anim.t += Math.min(Math.max(0, ms), 12000) * U.prefs.speed;
-  if (anim.t >= anim.end) {
-    freeze();
-    U.render();
-    return;
-  }
-
-  const $ = id => document.getElementById(id);
-  const world = document.querySelector('main .raceWorld');
-  if (!world) { freeze(); return; }
-  const c = C.courses[m.course];
-  const paint=(k,w,p,r,stage)=>C.racing.paint(world,m,[sideA.bird,sideB.bird],matchTier(m),m.day,k,w,p,r,anim.t,stage);
-
-  // Determine stage: -1 intro, 0..2 heats, 3 final stamp.
-  let stage, k = 0, t = 0;
-  if (anim.t < INTRO_MS) {
-    stage = -1;
-    t = anim.t / INTRO_MS;
-  } else if (anim.t < INTRO_MS + HEAT_MS * 3) {
-    const ht = anim.t - INTRO_MS;
-    k = Math.min(2, Math.floor(ht / HEAT_MS));
-    t = (ht - k * HEAT_MS) / HEAT_MS;
-    stage = k;
-  } else {
-    stage = 3;
-    t = (anim.t - (INTRO_MS + HEAT_MS * 3)) / FINAL_MS;
-  }
-
-  const setStamp = (text, cls = '') => {
-    const st = $('arena-stamp');
-    if (!st) return;
-    st.textContent = text;
-    st.className = 'arena-stamp' + (text ? ' show ' + cls : '');
-  };
-  const setCue = (j, text, oops = false) => {
-    const el = $('cue' + j);
-    if (!el) return;
-    el.textContent = text;
-    el.className = 'runner-cue' + (text ? ' show' + (oops ? ' oops' : '') : '');
-  };
-
-  if (stage === -1) {
-    if (anim.beat !== -10) {
-      anim.beat = -10;
-      $('score').textContent = '0 – 0';
-      $('heatlabel').textContent = c.name + ' · ' + c.ground;
-      $('comment').textContent = sideA.name + ' vs ' + sideB.name + ' — to the line!';
-      $('beat-sub').textContent = (m.tournament?'Harvest Cup · '+C.stages[m.stage]:m===U.s.runback?'Rematch · 1 Pep · Race for a pennant':(m.rank === 1 ? 'Tier final · ' : '') + 'Three heats · Results already locked');
-      $('prize').innerHTML = icon('flag', 24);
-      setStamp('');
-      setCue(0, ''); setCue(1, '');
-      sfx('bell');
-    }
-    paint(0,0,0,t,'intro');
-    return;
-  }
-
-  if (stage === 3) {
-    const winSide = m.winner === m.a ? 0 : 1;
-    const winName = winSide ? sideB.name : sideA.name;
-    const hi = Math.max(m.score, 3 - m.score), lo = 3 - hi;
-    if (anim.beat !== 99) {
-      anim.beat = 99;
-      $('score').textContent = m.score + ' – ' + (3 - m.score);
-      for (let i = 0; i < 3; i++) {
-        const pipEl = $('heatpip' + i);
-        if (pipEl) pipEl.className = 'heat-pip ' + (m.heats[i] === m.a ? 'win-a' : 'win-b');
-      }
-      $('heatlabel').textContent = 'Final · ' + c.name;
-      $('comment').textContent = `${winName} takes the fixture ${hi}–${lo}! Both birds peck by the finish post.`;
-      $('beat-sub').textContent = m.streak >= 2
-        ? `${winName} reaches ${m.streak} straight wins (${C.pots[m.streak]} coins).`
-        : 'Opening scorecard…';
-      $('prize').innerHTML = icon('trophy', 24);
-      setStamp(`${winName} wins ${hi}–${lo}!`, 'final');
-      setCue(0, ''); setCue(1, '');
-      sfx('stamp');
-      sfx('cheer');
-    }
-    paint(2,winSide,1,t,'final');
-    return;
-  }
-
-  // Active Heat k (0, 1, or 2)
-  const skill = c.heats[k];
-  const leader = m.heats[k] === m.a ? 0 : 1;
-  const close = isCloseHeat(m, k);
-  const waHere = m.wa === k, wbHere = m.wb === k;
-  const pct = Math.min(1, Math.max(0, (t - 0.06) / 0.64));
-  const finished = t >= 0.72;
-  const beat = k * 2 + (finished ? 1 : 0);
-  const beatKey = C.beatKeys[m.course]?.[k] || 'sprint';
-
-  if (anim.beat !== beat) {
-    anim.beat = beat;
-    anim.midCue = false;
-    const doneCount = k + Number(finished);
-    const scA = m.heats.slice(0, doneCount).filter(id => id === m.a).length;
-    $('score').textContent = scA + ' – ' + (doneCount - scA);
-    for (let i = 0; i < 3; i++) {
-      const pipEl = $('heatpip' + i);
-      if (!pipEl) continue;
-      if (i < doneCount) pipEl.className = 'heat-pip ' + (m.heats[i] === m.a ? 'win-a' : 'win-b');
-      else if (i === k) pipEl.className = 'heat-pip active';
-      else pipEl.className = 'heat-pip';
-    }
-    $('heatlabel').textContent = `Heat ${k + 1}/3 · ${C.skills[skill]}`;
-    $('prize').innerHTML = icon(['flag', 'wheat', 'sparkles'][skill], 24);
-
-    if (!finished) {
-      setStamp('');
-      for(let j=0;j<2;j++){
-        const isHuman=!(j?m.b:m.a);
-        const v=callValue(m,j,k),mode=isHuman?(m.signal||0):(m.rivalSignal||0);
-        setCue(j,v?C.signals[mode][0]+' '+(v>0?'+':'')+v:'');
-      }
-      const richLine=C.commentary?.beat?C.commentary.beat({
-        heat:k,skill,ground:c.ground,beatLabel:c.beats[k],a:sideA.bird,b:sideB.bird,winnerLane:leader,
-        sigA:C.raceFX.active(m,sideA.bird,0,k)?sideA.bird.breed:0,
-        sigB:C.raceFX.active(m,sideB.bird,1,k)?sideB.bird.breed:0,
-        callA:m.wa,callB:m.wb,
-        signalA:!m.a?m.signal:m.rivalSignal,signalB:!m.b?m.signal:m.rivalSignal,
-        rivalSignal:m.rivalSignal||0,roll:m.rolls[k],seed:m.id||m.course
-      }).replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'):'';
-      const wList = [waHere ? sideA.name : '', wbHere ? sideB.name : ''].filter(Boolean);
-      $('comment').textContent = richLine || (c.beats[k] + (wList.length ? ' · Whistle for ' + wList.join(' & ') + '!' : '!'));
-      $('beat-sub').textContent = `Heat ${k + 1} · ${C.skills[skill]} · ${sideA.name} ${m.p[k]}% odds`;
-      const arenaEl=document.querySelector('main .arena');
-      const isCounterHit=m.signal===4&&waHere&&wbHere&&((m.a===0&&waHere)||(m.b===0&&wbHere));
-      if(isCounterHit){
-        C.soundscape?.stinger?.('counter-clash');
-        C.score?.duck?.(900,0.45);
-        C.juice?.clash?.(arenaEl,'counter','COUNTER +6!','Matched the rival whistle');
-      }else if(m.signal===1&&((m.a===0&&waHere)||(m.b===0&&wbHere))){
-        C.soundscape?.stinger?.('sprint-whoosh');
-      }
-      if (waHere || wbHere) sfx('whistle');
-      else if (skill === 1) sfx('rattle');
-      else if (skill === 0) sfx(c.ground === 'Mud' ? 'splash' : 'step');
-      else sfx(cluckKind(leader ? sideB.bird : sideA.bird));
-    } else {
-      const winName = leader ? sideB.name : sideA.name;
-      const winBird = leader ? sideB.bird : sideA.bird;
-      const missedA = waHere && leader !== 0;
-      const missedB = wbHere && leader !== 1;
-      const missedName = missedA ? sideA.name : missedB ? sideB.name : '';
-      setCue(0, missedA ? 'Wrong judge!' : '', missedA);
-      setCue(1, missedB ? 'Wrong judge!' : '', missedB);
-
-      if(k===2&&C.callImpact?.(m)?.decisive){
-        const arenaEl=document.querySelector('main .arena');
-        C.score?.duck?.(900,0.45);
-        C.juice?.clash?.(arenaEl,'decisive','DECISIVE CALL!',winName+' flips the match');
-        C.soundscape?.stinger?.('counter-clash');
-      }
-
-      if (close) {
-        setStamp(`Photo finish · ${winName}!`, 'photo');
-        $('comment').textContent = `Photo finish! ${winName} nips Heat ${k + 1} by a single feather.`;
-      } else {
-        setStamp(`${winName} takes Heat ${k + 1}`);
-        $('comment').textContent = missedName
-          ? `${winName} wins Heat ${k + 1}! ${missedName} chased the whistle past the wrong judge.`
-          : `${winName} wins Heat ${k + 1}! ${k===1&&m.temper?.[leader]?{W:'A fierce kick down the straight!',C:'That patient stride pays off.',D:'A perfect line past the markers.'}[m.temper[leader]]:gagFor(m, k)}`;
-      }
-      $('beat-sub').textContent = `Roll ${m.rolls[k]} vs ${m.p[k]}% threshold · ${c.beats[k]}`;
-      sfx('bell');
-      sfx(close || missedName ? 'gasp' : 'crowd');
-      sfx(cluckKind(winBird));
-    }
-  }
-
-  // Whistle first, then identify the activating breed in its own lane.
-  if(!finished&&pct>=.16&&C.raceFX.inWindow(pct)&&anim.signatureHeat!==k){
-    anim.signatureHeat=k;
-    const lanes=[0,0];
-    for(const [j,side] of [sideA,sideB].entries()){
-      if(C.raceFX.active(m,side.bird,j,k)){
-        lanes[j]=side.bird.breed;
-        setCue(j,C.breeds[lanes[j]][0]+' +1');
-      }
-    }
-    C.signatureAudio.race(lanes,U.prefs.speed);
-    if(lanes[0]&&lanes[1]){
-      const arenaEl=document.querySelector('main .arena');
-      C.score?.duck?.(900,0.45);
-      C.juice?.clash?.(arenaEl,'dual-sig','DUAL SIGNATURE!',C.breeds[sideA.bird.breed][0]+' vs '+C.breeds[sideB.bird.breed][0]);
-    }
-  }
-
-  // Let each lane leave one quiet footfall after the obstacle, even on
-  // heats without a power. Never queue missed steps when skipping.
-  if(!finished&&pct<.96){
-    for(const [j,side] of [sideA,sideB].entries()){
-      const key=k*2+j;
-      if(side.bird.breed&&pct>=.66+j*.135&&!(anim.contacts&(1<<key))){
-        anim.contacts|=1<<key;
-        C.signatureAudio.trackStep(side.bird.breed,j,k);
-      }
-    }
-  }
-  // Mid-beat foley cue once per heat around prop interaction.
-  if (!finished && !anim.midCue && pct >= 0.44) {
-    anim.midCue = true;
-    if (beatKey === 'photo') sfx('flash');
-    else if (skill === 1) sfx('rattle');
-    else if (c.ground === 'Mud') sfx('splash');
-    else if (skill === 0) sfx('step');
-    else sfx('peck');
-  }
-
-  paint(k,leader,pct,Math.max(0,(t-.72)/.28),'heat');
-}
-
-function play(m, force = false, from = null, partial = false) {
-  if (!m) { U.watch = null; freeze(); U.render(); return; }
-  U.watch = partial ? null : m;
-  U.tab = 'match';
+function play(m,force=false,from=null,partial=false){
   freeze();
-  // Respect reduced motion always; bypass instant results only on explicit replay (force=true).
-  if (U.prefs.calm || (U.prefs.instant && !force)) {
-    U.render();
-    return;
-  }
-  anim = {
-    m,
-    t: from===null ? 0 : INTRO_MS + HEAT_MS * from,
-    partial, coached:from!==null,
-    end: partial ? INTRO_MS + HEAT_MS * m.heats.length : TOTAL_MS,
-    beat: -1,
-    midCue: false,
-    sideA: matchBird(m, 0),
-    sideB: matchBird(m, 1)
-  };
+  U.watch=partial?null:m;
+  if(!m){U.render();return}
+  U.tab='match';
+  if(U.prefs.calm||U.prefs.instant&&!force){U.render();return}
+  const sides=[matchBird(m,0),matchBird(m,1)],birds=sides.map(s=>s.bird);
+  const start=from===null?0:INTRO_MS+HEAT_MS*from;
+  const end=partial?INTRO_MS+HEAT_MS*m.heats.length:TOTAL_MS;
+  const orders=m.heats.map((_,k)=>birds.map((b,j)=>C.leagueMotion.call(m,j,k,birds)));
+  const powers=m.heats.map((_,k)=>birds.map((b,j)=>C.raceFX.active(m,b,j,k)?b.breed:0));
+  const impact=partial?null:C.callImpact(m);
+  anim={m,birds,names:sides.map(s=>s.name),orders,powers,impact,carry:C.leagueMotion.carryImpact(m,orders,impact),
+    start,end,t:start,partial,coached:from!==null,paused:false,half:false};
   U.render();
-  let last = performance.now();
-  function tick(now) {
-    if (!document.hidden) step(Math.max(0, Math.min(100, now - last)));
-    last = now;
-    if (anim) frameId = requestAnimationFrame(tick);
+  const world=document.querySelector('main .raceWorld');
+  const controls=world?.closest('.arena-shell')?.querySelector('.arena-controls');
+  if(!world||!controls){freeze();return}
+  const button=key=>controls.querySelector('[data-do="'+key+'"]');
+  const seek=controls.querySelector('input');
+  const sound=C.olympicAudio.timeline(C.leagueAudio.sheet(m,birds,orders,start,end),world,end-start);
+  Object.assign(anim,{world,sound,seek,pause:button('racePause'),slow:button('raceSlow'),fast:button('speed'),follow:button('raceFollow')});
+  anim.slow.setAttribute('aria-pressed','false');
+  anim.fast.setAttribute('aria-pressed','true');
+  anim.follow.setAttribute('aria-pressed',String(follow));
+  seek.max=end-start-1;
+  seek.onpointerdown=()=>hold(true);
+  seek.oninput=()=>{
+    hold(true);
+    anim.t=start+seek.valueAsNumber;
+    step(0,true);
+  };
+  for(let i=0;i<=3;i++){
+    const at=INTRO_MS+i*HEAT_MS;
+    if(at<=start||at>=end)continue;
+    const mark=document.createElement('i');
+    mark.style.left=(at-start)/(end-start)*100+'%';
+    seek.parentElement.append(mark);
   }
-  step(0);
-  frameId = requestAnimationFrame(tick);
+  // The track is normally laid while the lineup is on screen. If the race is
+  // called first, hold it at the line for the moment that takes.
+  const run=anim;
+  // Mixing the race's sounds takes a moment, so put the picture up first.
+  const open=seek=>{run.fresh=true;step(0,seek);run.fresh=false};
+  anim.waiting=!C.racing.prepare(m.course,matchTier(m),m.day,false,()=>{
+    if(anim!==run||!run.waiting)return;
+    run.waiting=false;run.last=performance.now();
+    world.style.visibility='';open(true);
+    scheduleTick();
+  });
+  if(anim.waiting){
+    document.getElementById('comment').textContent='Raking the track…';
+    anim.poses=[];world.style.visibility='hidden';
+  }else{
+    open();
+    scheduleTick();
+  }
 }
+document.addEventListener('visibilitychange',()=>{
+  if(!anim)return;
+  if(document.hidden){stopLoop();silence()}
+  else scheduleTick();
+});
+window.addEventListener('pagehide',()=>{if(anim)silence()});
+window.addEventListener('resize',()=>{
+  if(!anim)return;
+  anim.bounds=null;
+  if(anim.poses&&follow)frameCamera();
+});
 
 // --- Reduced Motion: Three Illustrated Stills with Clear Stamps (GDD §11) ---
 function reducedMotionStills(m, sideA, sideB) {
@@ -760,11 +797,10 @@ function reducedMotionStills(m, sideA, sideB) {
     const aWon = m.heats[i] === m.a;
     const winName = aWon ? sideA.name : sideB.name;
     const close = isCloseHeat(m, i);
-    const wTag = m.wa === i && m.wb === i
-      ? 'Both whistled'
-      : m.wa === i ? sideA.name + ' whistled'
-      : m.wb === i ? sideB.name + ' whistled'
-      : '';
+    const wTag=[sideA,sideB].map((side,j)=>{
+      const order=C.leagueMotion.call(m,j,i,[sideA.bird,sideB.bird]);
+      return order?side.name+' · '+order.label:'';
+    }).filter(Boolean).join(' · ');
 
     return `<figure class="still-card ${close ? 'is-close' : ''}">
       <div class="still-stage ${groundClass(c.ground)} ${isFair ? 'is-fair' : ''}" aria-hidden="true">
@@ -781,7 +817,7 @@ function reducedMotionStills(m, sideA, sideB) {
         <div class="still-meta-row">
           <span>${C.skills[sk]}</span>
           <span>·</span>
-          <span class="stills-roll">${esc(sideA.name)} ${m.p[i]}% · Roll ${m.rolls[i]}</span>
+          <span class="stills-roll">${m.b===0?esc(sideB.name)+' '+(100-m.p[i])+'% · Roll '+(101-m.rolls[i]):esc(sideA.name)+' '+m.p[i]+'% · Roll '+m.rolls[i]}</span>
           ${wTag ? `<span>· ${esc(wTag)}</span>` : ''}
         </div>
       </figcaption>
@@ -803,6 +839,9 @@ function scorecard(m) {
   const s = U.s, c = C.courses[m.course];
   const sideA = matchBird(m, 0), sideB = matchBird(m, 1);
   const farmA = matchFarm(m, 0), farmB = matchFarm(m, 1);
+  const birds=[sideA.bird,sideB.bird];
+  const orders=c.heats.map((_,k)=>birds.map((b,j)=>C.leagueMotion.call(m,j,k,birds)));
+  const bonus=(j,k)=>orders[k][j]?.value||0;
   const aWonMatch = m.a === m.winner;
   const winSide = aWonMatch ? sideA : sideB;
   const hi = Math.max(m.score, 3 - m.score), lo = 3 - hi;
@@ -812,6 +851,11 @@ function scorecard(m) {
   const humanWon = isHumanMatch && m.winner === 0;
   const humanLost = isHumanMatch && m.winner !== 0;
   const humanBird = humanSideIdx ? sideB : sideA;
+  const sheet=isHumanMatch?U.coachSheet(m,birds):'';
+  const view=isHumanMatch?humanSideIdx:0,other=1-view;
+  const perspective=view?sideB:sideA;
+  const odds=m.p.map(p=>view?100-p:p);
+  const roll=m.rolls.map(r=>view?101-r:r);
   const oppFarm = humanSideIdx ? farmA : farmB;
   const gameNext = [2, 5, 8].includes(s.day) ? 'Open market' : 'Next matchday';
 
@@ -915,7 +959,7 @@ function scorecard(m) {
       ${birdPic(side.bird, flip)}
       ${birdBtn}
       ${side.renamed ? `<small>(now ${esc(side.live.name)})</small>` : ''}
-      <small>${farmBtn}</small><small>${!farm.id&&m.signal?C.signals[m.signal][0]+' · Heat '+(w+1):farm.id&&m.rivalSignal&&w>=0?C.signals[m.rivalSignal][0]+' · Heat '+(w+1):orderText(w)}</small>
+      <small>${farmBtn}</small><small>${!farm.id&&m.signal&&w>=0?(C.signals[m.signal]?.[0]||'Whistle')+' · Heat '+(w+1):farm.id&&m.rivalSignal&&w>=0?(C.signals[m.rivalSignal]?.[0]||'Whistle')+' · Heat '+(w+1):orderText(w)}</small>
       <div class="result-pep-line num">${pepDelta(idx)}</div>
     </div>`;
   };
@@ -924,7 +968,7 @@ function scorecard(m) {
     ? ''
     : btn('watch:' + m.id, icon('repeat-2') + 'Replay', 'outline', false, 'Watch animated replay');
 
-  return `<section class="panel pad report" aria-label="Match scorecard">
+  return `<section class="panel pad report${sheet?' coachedReport':''}" aria-label="Match scorecard">
     <div class="center podium">
       <div class="resultBanner">${U.courseView(m.course,matchTier(m),m.day)}
       <div class="label rust">${m.rank === 1 ? 'Tier final · ' : ''}${esc(c.name)} · ${c.ground} · Season ${m.season}, Day ${m.day}</div>
@@ -941,19 +985,21 @@ function scorecard(m) {
 
     ${m.homecoming ? '<p class="notice">Homecoming! A former bird returned to race its old farm.</p>' : ''}
     ${streakCallout}
-    ${payoutHtml}
-    ${current?U.review(m):''}
-
-    <div class="row foot">
-      <div class="row compact">
-        ${m.exhibition?'':replayBtn}
-        ${m.exhibition?'':btn('keep:' + m.id, icon('pin') + (s.replays.some(t => t.id === m.id) ? 'Unpin' : 'Pin'), 'outline')}
+    <div class="scoreActions">
+      ${payoutHtml}
+      <div class="row foot">
+        <div class="row compact">
+          ${m.exhibition?'':replayBtn}
+          ${m.exhibition?'':btn('keep:' + m.id, icon('pin') + (s.replays.some(t => t.id === m.id) ? 'Unpin' : 'Pin'), 'outline')}
+        </div>
+        ${m.exhibition?btn('tab:club','Back to Clubhouse','gold'):current ? btn('next', gameNext + ' ' + icon('arrow-right'), 'primary gold') : backToDay()}
       </div>
-      ${m.exhibition?btn('tab:club','Back to Clubhouse','gold'):current ? btn('next', gameNext + ' ' + icon('arrow-right'), 'primary gold') : backToDay()}
     </div>
 
+    ${current?U.review(m,sheet):sheet}
+
     <details class="heatSummary">
-      <summary>Heat results · ${esc(sideA.name)} ${nicePct(C.majority(m.p))}</summary>
+      <summary>Heat results · ${esc(perspective.name)} ${nicePct(C.majority(odds))}</summary>
       ${U.prefs.calm ? reducedMotionStills(m, sideA, sideB) : ''}
       <div class="scroller">
         <table>
@@ -961,7 +1007,7 @@ function scorecard(m) {
             <tr>
               <th scope="col">Heat</th>
               ${m.ratings ? '<th scope="col">Skills</th>' : ''}
-              <th scope="col">${esc(sideA.name)} odds</th>
+              <th scope="col">${esc(perspective.name)} odds</th>
               <th scope="col">Roll</th>
               <th scope="col">Winner</th>
             </tr>
@@ -969,48 +1015,50 @@ function scorecard(m) {
           <tbody>
             ${c.heats.map((k, i) => {
               const wBadge = [sideA,sideB].map((side,j)=>{
-                const bonus=callValue(m,j,i);
-                return bonus?'<span class="heat-badge whistle">'+esc(side.name)+' '+(bonus>0?'+':'')+bonus+'</span>':'';
+                const call=orders[i][j];
+                return call?'<span class="heat-badge whistle">'+esc(side.name)+' · '+esc(call.label)+'</span>':'';
               }).join('');
               const abilities=[sideA,sideB].map((side,j)=>{
-                const effect=C.raceFX.label(m,side.bird,j,i);
+                const call=orders[i][j];
+                const effect=call?.style==='signature'&&call.value===4?C.signatures[side.bird.breed]+' included':
+                  C.raceFX.label(m,side.bird,j,i);
                 return effect?'<small class="effectNote">'+esc(side.name)+' · '+effect+'</small>':'';
               }).join('');
               const closeBadge = isCloseHeat(m, i) ? '<span class="heat-badge close">Close</span>' : '';
               const skCell = m.ratings
-                ? `<td>${m.ratings[0][i] + callValue(m,0,i)} vs ${m.ratings[1][i] + callValue(m,1,i)}</td>`
+                ? `<td>${m.ratings[view][i] + bonus(view,i)} vs ${m.ratings[other][i] + bonus(other,i)}</td>`
                 : '';
               const heatWin = m.heats[i] === m.a ? sideA.name : sideB.name;
               return `<tr>
                 <td>${skillIcon(k)} ${esc(c.beats[i])}${wBadge}${abilities}</td>
                 ${skCell}
-                <td>${m.p[i]}%</td>
-                <td>${m.rolls[i]}${closeBadge}</td>
+                <td>${odds[i]}%</td>
+                <td>${roll[i]}${closeBadge}</td>
                 <td>${icon('check', 14)} ${esc(heatWin)}</td>
               </tr>`;
             }).join('')}
           </tbody>
         </table>
       </div>
-      <p>Rolls at or below ${esc(sideA.name)}’s listed odds favor ${esc(sideA.name)}. ${pepDelta(0) ? esc(sideA.name) + ': ' + pepDelta(0) + ' · ' + esc(sideB.name) + ': ' + pepDelta(1) + '.' : ''}</p>
+      <p>Skills list ${esc(perspective.name)} first. Rolls at or below ${esc(perspective.name)}’s listed odds win the heat for ${esc(perspective.name)}. ${pepDelta(0) ? esc(sideA.name) + ': ' + pepDelta(0) + ' · ' + esc(sideB.name) + ': ' + pepDelta(1) + '.' : ''}</p>
     </details>
 
     ${m.ratings ? `<details>
       <summary>How odds work</summary>
-      <p>Each heat begins at 50%. Every point of effective skill (base + drills + type, build and personality bonuses + ground quirk − tired penalty) adds 5 percentage points. The standard whistle adds 3 skill (+15%). ${m.signal?C.signals[m.signal].join(" · "):""} Each active streak win before the match adds 1 percentage point, capped at +3%. Heat odds clamp to 15%–85%. Match odds follow ab + ac + bc − 2abc = <b>${nicePct(C.majority(m.p))}</b>.</p>
+      <p>For ${esc(perspective.name)}, each heat begins at 50%. Every point of effective skill (base + drills + type, build and personality bonuses + ground quirk − tired penalty) adds 5 percentage points. The standard whistle adds 3 skill (+15%). ${m.signal&&C.signals[m.signal]?C.signals[m.signal].join(" · "):""} Each active streak win before the match adds 1 percentage point, capped at +3%. Heat odds clamp to 15%–85%. Match odds follow ab + ac + bc − 2abc = <b>${nicePct(C.majority(odds))}</b>.</p>
       ${c.heats.map((k, i) => {
-        const skDiff = m.ratings[0][i] - m.ratings[1][i];
-        const wDiff = callValue(m,0,i) - callValue(m,1,i);
-        const rDiff = m.runs ? Math.min(m.runs[0], 3) - Math.min(m.runs[1], 3) : 0;
+        const skDiff = m.ratings[view][i] - m.ratings[other][i];
+        const wDiff = bonus(view,i) - bonus(other,i);
+        const rDiff = m.runs ? Math.min(m.runs[view], 3) - Math.min(m.runs[other], 3) : 0;
         const raw = 50 + skDiff * 5 + wDiff * 5 + rDiff;
         const sign = n => n >= 0 ? '+' + n : '−' + Math.abs(n);
-        const clampNote = raw !== m.p[i] ? ` · Clamped from ${raw}%` : '';
+        const clampNote = raw !== odds[i] ? ` · Clamped from ${raw}%` : '';
         return `<div class="row item">
           <div>
             ${skillIcon(k)} ${esc(c.beats[i])}
-            <small>50% · Skill ${sign(skDiff * 5)}% (${m.ratings[0][i]} vs ${m.ratings[1][i]}) · Whistle ${sign(wDiff * 5)}% · Run ${sign(rDiff)}%${clampNote}</small>
+            <small>50% · Skill ${sign(skDiff * 5)}% (${m.ratings[view][i]} vs ${m.ratings[other][i]}) · Calls ${sign(wDiff * 5)}% · Run ${sign(rDiff)}%${clampNote}</small>
           </div>
-          <b class="num">${m.p[i]}%</b>
+          <b class="num">${odds[i]}%</b>
         </div>`;
       }).join('')}
     </details>` : ''}
@@ -1096,9 +1144,9 @@ function scoutingView() {
   const oppCards = effMyBird ? oppRoster.map(ob => {
     const oq = quirkInfo(ob, c.ground);
     const coastPct = C.majority(C.chances(effMyBird, ob, f.course, -1, -1));
-    const [lowC] = C.forecast(effMyBird, ob, f.course, -1);
+    const [lowC] = C.forecast(effMyBird, ob, f.course, -1,them.div);
     const myMoves = C.tactics(effMyBird);
-    const bestHigh = Math.max(...myMoves.map(mv => C.forecast(effMyBird, ob, f.course, mv)[1]));
+    const bestHigh = Math.max(...myMoves.map(mv => C.forecast(effMyBird, ob, f.course, mv,them.div)[1]));
     const cells = c.heats.map((sk, idx) => {
       const mine = C.skill(effMyBird, sk, c.ground, idx, -1, -1, ob);
       const theirs = C.skill(ob, sk, c.ground, idx, -1, -1, effMyBird);
@@ -1147,7 +1195,7 @@ function scoutingView() {
       ${myBird ? `
         <div class="scout-rival-note">
           <span><b>${esc(them.farm)}</b> ${sim} · ${esc(C.styles[them.style])} (favors ${C.skills[them.favorite]}) — ${esc(STYLE_NOTES[them.style] || '')}</span>
-          ${btn('owner:' + oppId, 'Inspect farm ' + icon('chevron-right'), 'link')}
+          ${btn('scout:' + oppId, 'Scout rival ' + icon('chevron-right'), 'link')}
         </div>
 
         ${myPicker}
@@ -1166,13 +1214,12 @@ function scoutingView() {
     </section>` + U.schedule();
 }
 
-function callValue(m,lane,i){
-  if(!(lane?m.b:m.a)&&m.boosts)return m.boosts[i];
-  return (lane?m.wb:m.wa)===i?3:0;
-}
 function match() {
   const s = U.s;
   if (anim) return playback(anim.m);
+  if (U.watch?.storyRace) return U.homecoming.result(U.watch);
+  if (U.watch?.duel) return U.duel.result(U.watch);
+  if (U.watch?.circuit) return U.circuit.result(U.watch);
   if (U.watch?.tournament) return U.cupResult(true);
   if (U.watch && U.watch===s.runback) return U.duelResult(true);
   if (U.watch) return scorecard(U.watch);
@@ -1182,5 +1229,5 @@ function match() {
 }
 
 window.advanceTime = ms => step(ms);
-Object.assign(U, { sfx, play, freeze, match, playing: () => !!anim });
+Object.assign(U, { sfx, play, freeze, raceControl, raceStatus, matchTier, match, playing: () => !!anim });
 })();

@@ -9,6 +9,7 @@ function tile(name,w,h,draw){
   const surface=document.createElement('canvas');
   surface.width=w;surface.height=h;
   const ctx=surface.getContext('2d');
+  if(!ctx)return;
   function rect(color,x,y,width=1,height=1){
     ctx.fillStyle=color;
     ctx.fillRect(x,y,width,height);
@@ -60,6 +61,24 @@ tile('brassTrim',32,32,rect=>{
       if(d===2 && u!==v && u+v!==10)rect('#924122',x,y);
       if(d<=1)rect(d===0?'#fff8be':'#743216',x,y);
     }
+  }
+});
+// Leafy crowns around the phone race, where the field is shorter than the
+// screen. Clumps wrap at the edges, back to front, lit from the upper left.
+tile('canopy',128,128,rect=>{
+  rect('#123129',0,0,128,128);
+  const clumps=Array.from({length:62},(_,i)=>[Math.floor(rand()*128),Math.floor(i*128/62),8+Math.floor(rand()*7)]);
+  const dab=(color,cx,cy,r)=>{
+    for(let j=-r;j<=r;j++){
+      const w=Math.round(Math.sqrt(r*r-j*j));
+      for(const oy of [-128,0,128])for(const ox of [-128,0,128])
+        rect(color,cx-w+ox,cy+j+oy,w*2+1,1);
+    }
+  };
+  for(const [x,y,r] of clumps){
+    dab('#0f2a26',x+1,y+3,r);dab('#1b4a36',x,y,r);dab('#24603b',x-1,y-2,r-3);
+    dab('#30753f',x-3,y-4,Math.max(2,r-7));
+    for(let i=0;i<5;i++)rect(i%2?'#4a9448':'#1b4a36',x-6+Math.floor(rand()*12),y-7+Math.floor(rand()*11),2,1);
   }
 });
 tile('caret',12,8,b=>{

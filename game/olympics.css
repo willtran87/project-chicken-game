@@ -1,0 +1,256 @@
+/* Season board and navigation shared by the five coaching screens. */
+#popup:has(.olyCard){width:min(96vw,652px);max-height:96dvh}
+.olyLive,.olyCard,.olyPitch,.olyRibbon,.olyCrew,.olyAthlete,.olyRanking>div,.olyChoices{display:flex;align-items:center;gap:8px}
+.olyLive,.olyCard{flex-direction:column;align-items:stretch;line-height:1.2;color:#492113}
+.olyLive{margin:8px 0;padding:10px;border:2px solid #8c4a21;background:var(--fibre),linear-gradient(#ffecae,#fff5d4 45%);box-shadow:inset 0 -3px #ecb960,inset 0 2px #fff7cf}
+.olyPitch,.olyRanking>div{justify-content:space-between}
+.olyPitch b,.olyAthlete strong,.olyReward{font:400 21px/1.1 var(--display)}
+.olyPitch span,.olyCard small,.olyLive small{font-size:14px;font-weight:700}
+.olyPitch b,.olyPitch span,.olyRibbon h2{display:flex;align-items:center;gap:5px}
+.olyPrizes{font-size:15px}
+.olyPrizes summary{cursor:pointer;color:#70401c;font:400 16px/1.2 var(--display);padding-block:4px}
+#popup .olyPrizes p{margin-block:6px}
+.olyPrizes .olyRanking>div{padding:5px 0;flex-wrap:wrap}
+.olyEarnings{font-weight:700;font-size:15px;text-align:center;background:#ffe19a;padding:6px;margin:-5px 0 7px}
+#popup .olyChoices button{min-width:0;min-height:44px;flex:1;padding:5px}
+#popup :is(.olyLive,.olyCard) p{margin:0;font-size:15px}
+.olyRibbon{--tier:#1e554b;--trim:#85e8c6;background:var(--grain),linear-gradient(110deg,#351925,var(--tier));color:#ffedc0;padding:10px;border:3px solid #3e1b24;box-shadow:inset 0 0 0 2px var(--trim);gap:16px}
+.olyRibbon.place1{--tier:#922435;--trim:#ffdd64}
+.olyRibbon.place2{--tier:#385887;--trim:#cce9fa}
+.olyRibbon.place3{--tier:#9a4427;--trim:#ffc27e}
+#popup .olyRibbon small{color:#fff2bb}
+#popup .olyRibbon h2{font:400 36px/1.12 var(--display);margin:4px 0;color:var(--trim);text-shadow:0 3px #321d22;outline:0}
+.olyRibbon canvas{image-rendering:pixelated;border:2px solid var(--trim);width:44%;height:auto}
+.olyRibbon>div{min-width:0}
+.olyReward{color:#fff4d2;display:flex;flex-wrap:wrap;gap:3px 12px}
+.olyReward>span{white-space:nowrap}
+.olyCrew{flex-wrap:wrap}
+.olyAthlete{background:var(--fibre),#fff2c9;border:2px solid #b3763d;padding:6px;flex:1 1 220px;min-width:0}
+.olyAthlete.level{background:var(--fibre),#ffe191;border-color:#ac591e}
+.olyAthlete .chicken{width:62px;height:62px;flex:none}
+.olyAthlete>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.olyAthlete small{display:block;margin-top:2px}
+.olyGain,.olyPips,.olyFinish,.olySaved,.olyLive .olyPep,.olyPep>span{display:flex;align-items:center;gap:6px}
+.olyGain{font:700 14px/1.1 CoopText,sans-serif;margin-top:4px;color:#613512}
+.olyGain b{white-space:nowrap}
+.level .olyGain b{color:#fff6c2;background:#226339;padding:3px 5px;box-shadow:0 2px #163d23}
+.olyLive .olyPep{margin:0;flex-wrap:wrap;color:#703915;font-size:14px}
+.olyPips{gap:2px;flex:1}
+.olyPips i{flex:1;height:10px;min-width:5px;background:#dfc89d;box-shadow:inset 0 2px #ba9866}
+.olyPips .lit{background:#45904f;box-shadow:inset 0 2px #75b764,inset 0 -2px #266231}
+.olyPips .gained{background:#ed9b17;box-shadow:inset 0 2px #ffda49,inset 0 -2px #a85613}
+.olyPips .spend{background:repeating-linear-gradient(-45deg,#d46918 0 2px,#ffe793 2px 4px);box-shadow:none}
+.olyPep .olyPips i{width:9px}
+.olyLine{text-align:center;color:#723b20}
+.olyCard .olyRanking>div{gap:9px;padding:5px 8px}
+.olyCard .olyRanking .crest{flex:0 0 30px;width:30px;height:34px}
+.olyRanking .crest svg{width:100%;height:100%}
+.olyCard .olyRanking span:not(.crest){flex:1;overflow-wrap:anywhere}
+.olyCard .olyRanking small{display:block;color:#80512f;font-size:13px}
+.olyCard .olyRanking em{min-width:44px;font:400 15px/1.2 var(--display);text-align:center;padding:3px;color:#fff5c8;background:#98422a}
+.olyCard .olyRanking em.won{background:#27603b}
+.olySaved{justify-content:center;color:#4b571c;font-weight:700}
+#popup .olyCard button.outline{background:var(--fibre),#ffecc0}
+#popup .olyCard button[data-do^="carnival:"]{font-size:15px;min-height:36px}
+.olyFinish .wide{flex:1;min-width:0}
+#popup .olyFinish .olyNext{flex:1.55}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.calm) .celebrate .olyGain .gained{animation:olyFill .55s steps(6,end) .16s both;transform-origin:left}
+  body:not(.calm) .celebrate .level .olyGain b{animation:olyBadge .35s steps(4,end) .58s both}
+  @keyframes olyFill{from{transform:scaleX(0)}}
+  @keyframes olyBadge{0%{transform:scale(.78)}70%{transform:scale(1.07)}}
+}
+.olyRanking>div{border-bottom:1px solid #bf9458;font-size:15px;padding:8px}
+.olyRanking b{white-space:nowrap}
+.olyHome{background:#ffe189}
+.olyTraining{display:grid;gap:5px;padding:10px 12px;margin-block:9px;border-left:4px solid #b87225;background:#fff1c4}
+.olyTraining span{display:flex;align-items:center;gap:6px}
+.olyTraining meter{flex:1;min-width:30px;accent-color:#408046}
+@media(max-width:520px){
+  .olyLive{padding:7px;gap:5px}
+  .olyPitch{flex-wrap:wrap;gap:3px}
+  #popup .olyChoices button{font-size:15px}
+  .olyRibbon{gap:8px;padding:7px}
+  .olyRibbon canvas{width:43%}
+  #popup .olyRibbon h2{font-size:23px;margin:2px 0}
+  .olyRibbon h2 .ico{width:21px;height:21px}
+  .olyReward,.olyAthlete strong{font-size:17px}
+  .olyCard,.olyCrew{gap:5px}
+  .olyAthlete{padding:4px;gap:5px}
+  .olyAthlete .chicken{width:44px;height:44px}
+  .olyAthlete small{display:inline;margin-left:6px}
+  .olyRanking>div,#popup :is(.olyLive,.olyCard) p,.olyAthlete small{font-size:14px}
+  .olyCard .olyRanking>div{gap:5px;padding:4px}
+  .olyCard .olyRanking .crest{flex-basis:23px;width:23px;height:27px}
+  #popup .olyFinish button{font-size:15px;padding-inline:4px}
+}
+@media(max-width:360px){
+  .olyCard .olyRanking .crest{display:none}
+  .olyReward,.olyPrizes summary{font-size:15px}
+  .olyAthlete small{font-size:13px}
+  .olyCard .olyRanking small{font-size:12px}
+  #popup .olyCard .olyFinish button{font-size:14px}
+}
+.olympicsKey .pendingCount{
+  position:absolute;right:-6px;top:-7px;display:grid;place-items:center;width:23px;height:23px;pointer-events:none;
+  border:2px solid #411d13;background:#a9311b;color:#fff8de;box-shadow:inset 0 2px #f7803b,0 2px #451f14;
+  font:400 16px/1 var(--display);text-shadow:none
+}
+#popup:has(.olyDeadline){width:min(96vw,510px)}
+.olyDeadline p{margin-block:9px 13px;line-height:1.3}
+#popup .olyDeadline>button{
+  display:grid;width:100%;grid-template-columns:auto 1fr auto auto;text-align:left;
+  margin-block:7px;align-items:center;gap:8px;padding:10px
+}
+.olyDeadline>button b{font:400 19px/1.1 var(--display)}
+#popup .olyDeadline small{font-size:14px;color:#723e1f}
+.olyDeadline .foot{justify-content:space-between;margin:14px 0 4px;gap:6px}
+.olyRisk{background:var(--fibre),#ffe3a4;border-left:4px solid #ad4819;color:#7c3213;font:700 14px/1.2 CoopText,sans-serif;padding:5px 8px;text-align:center}
+@media(max-width:480px){
+  #popup .olyDeadline>button{grid-template-columns:auto 1fr auto;gap:2px 8px;padding:7px}
+  .olyDeadline>button .ico{grid-row:span 2}
+  .olyDeadline>button small{grid-column:2;grid-row:2}
+  #popup .olyDeadline .foot button{font-size:15px;flex:1;padding-inline:3px}
+  .olympicsKey .pendingCount{width:18px;height:18px;font-size:13px;right:-5px;top:-5px}
+}
+#popup:has(.olyBoard){width:min(780px,96vw);max-height:96dvh;padding-bottom:8px}
+#popup:has(.olyBoard) .dialogHead{margin-bottom:9px}
+.olyBoard{color:#512d1c;line-height:1.12}
+.olyTop,.olyTop>span,.olyTop div,.olyMedal,.olyStatus b{display:flex;align-items:center}
+.olyTop{justify-content:space-between;padding:9px 13px;margin-bottom:9px;font:400 19px/1.1 var(--display);border:2px solid #392018;background:var(--chestnut);color:#fff1bf;box-shadow:inset 0 2px #d69145,inset 0 -2px #6d3219}
+.olyTop div{gap:15px}
+.olyMedal,.olyStatus b{gap:4px}
+.olyTop>span{gap:7px}
+.olyMedal.empty .ico{opacity:.58}
+.olyBoard.complete .olyTop{background:var(--grain),linear-gradient(#8e2937,#621931);border-color:#451826;box-shadow:inset 0 0 0 2px #ffce5f}
+.olyBoard.complete .olyEarnings{background:linear-gradient(90deg,#efb048,#fff0b0 32% 68%,#efb048);border-bottom:2px solid #aa6228}
+.olyName .ico{vertical-align:-2px}
+.place2 .ico{filter:grayscale(1) brightness(1.22)}
+.place3 .ico{filter:sepia(.38) saturate(1.55) hue-rotate(-20deg) brightness(.88)}
+.olyRows{display:grid;gap:8px}
+#popup .olyEvent{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:13px;align-items:center;text-align:left;justify-content:stretch;width:100%;min-width:0;padding:5px 12px 7px 5px;font:400 21px/1.12 var(--display);color:#562b17;background:var(--fibre),linear-gradient(100deg,#ffe1a1,#fff1cb 34% 66%,#ffe4a3);box-shadow:inset 0 2px #fff7d4,inset 0 -3px #db9946,0 2px #854824}
+.olyEvent canvas{display:block;image-rendering:pixelated;width:clamp(100px,15dvh,145px);height:auto;border:2px solid #602f18;box-shadow:0 1px #fffbe0}
+.olyEvent b{font-weight:400}
+#popup .olyEvent small{display:block;color:#754021;font:700 15px/1.14 CoopText,sans-serif;margin-top:4px;overflow-wrap:anywhere}
+.olyStatus{text-align:right;font-size:18px;color:#1d603c}
+.olyStatus b{justify-content:end}
+.olyStatus small{font-variant-numeric:tabular-nums}
+#popup .olyEvent.active{background:var(--fibre),#ffdf77;border-color:#954e19}
+#popup .olyEvent.active .olyStatus{color:#733213}
+#popup .olyEvent.finished{--metal:#4c7150;--paper:#e9f2c9;background:var(--fibre),linear-gradient(100deg,var(--paper),#fff3d4);border-right:6px solid var(--metal)}
+#popup .olyEvent.rank1{--metal:#99600b;--paper:#ffdc76}
+#popup .olyEvent.rank2{--metal:#4c617b;--paper:#dbe6ed}
+#popup .olyEvent.rank3{--metal:#97492b;--paper:#ffcc99}
+#popup .olyEvent.finished .olyStatus{color:var(--metal)}
+#popup .olyEvent:is(.practice,.paused,.closed) .olyStatus{color:#8c4623}
+#popup .olyEvent:hover{border-color:#642b19;filter:brightness(1.04);box-shadow:inset 0 0 0 2px #f3ac2f,0 2px #753f18}
+#popup .olyEvent:focus-visible,#popup .olyBack:focus-visible{outline:3px solid #713515;outline-offset:1px;box-shadow:inset 0 0 0 3px #ffbd26}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  body:not(.calm) #popup .olyEvent:hover{transform:translateY(-1px)}
+  body:not(.calm) #popup .olyEvent:active{transform:translateY(1px)}
+}
+#popup .olyBoard .wwFoot{margin:11px 0 3px}
+#popup .dialogHead:has(.olyBack){gap:7px}
+.olySeason{font:400 18px/1.1 var(--display);margin-right:auto}
+.ww .wwFoot{text-wrap:balance}
+.olyShort{display:none}
+#popup .dialogHead .olyBack{display:flex;align-items:center;gap:4px;min-height:34px;padding:3px 9px 5px;margin-left:auto;font:400 16px/1.1 var(--display)}
+#popup .dialogHead .olyBack:focus-visible{outline-color:#ffffb0}
+@media(max-width:650px),(max-height:700px){
+  .olyTop{font-size:16px;padding:6px 8px}
+  .olyTop div{gap:6px}
+  .olyRows{gap:6px}
+  #popup .olyEvent{gap:8px;font-size:18px;padding:4px 6px 6px 4px}
+  .olyEvent canvas{width:96px}
+  .olyStatus{font-size:16px}
+  #popup .olyEvent small{font-size:13px;margin-top:2px}
+}
+@media(max-width:540px){
+  .olySeason{display:none}
+  #popup:has(.olyBoard){width:97vw}
+  #popup:has(.olyBoard) .dialogHead h2{font-size:19px}
+  .olyTop{flex-direction:column;gap:5px}
+  .olyTop div{gap:12px}
+  .olyTop .ico{width:18px;height:18px}
+  #popup .olyEvent{grid-template-columns:auto minmax(0,1fr);gap:4px 8px;padding:6px 7px 8px 5px}
+  #popup .olyEvent canvas{grid-row:span 2;width:clamp(72px,24vw,110px)}
+  .olyStatus{display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:left;font-size:15px}
+  .olyStatus .ico{width:16px;height:16px}
+  .olyEvent>.ico{display:none}
+  #popup .olyStatus small{margin:0;text-align:right}
+  #popup .olyBoard .wwFoot{font-size:13px}
+}
+@media(max-width:385px){
+  #popup .dialogHead .olyBack{font-size:14px;padding-inline:5px}
+  #popup .dialogHead .olyBack .ico{display:none}
+  #popup .dialogHead:has(.olyBack) h2{font-size:17px}
+  #popup .dialogHead:has(.olyBack){gap:4px}
+  .olyTop div{gap:6px}
+  .olyMedal{gap:2px}
+  #popup .olyEvent{font-size:17px}
+  #popup .olyEvent small{font-size:12px}
+}
+@media(max-height:520px) and (min-width:541px){
+  #popup:has(.olyBoard){width:min(96vw,850px)}
+  #popup:has(.olyBoard) .dialogHead{padding-block:2px;margin-bottom:4px}
+  .olyTop{margin-bottom:4px;padding-block:3px}
+  .olyRows{gap:4px}
+  #popup .olyEvent{padding:2px 5px 4px 2px;font-size:16px}
+  .olyEvent canvas{width:68px}
+}
+@media(max-height:680px) and (max-width:540px){
+  .olyEarnings{font-size:13px;padding:4px}
+  .olyRows{gap:3px}
+  #popup .olyEvent:is(.open,.practice) .olyName small{display:none}
+  #popup .olyEvent{gap:1px 6px;padding-block:2px 5px}
+  #popup .olyEvent canvas{width:76px}
+  #popup .olyBoard .wwFoot{margin-top:6px}
+}
+@media(max-width:540px){
+  #popup .wwTitle .olympicTabs{display:flex;gap:2px}
+  #popup .wwTitle .olympicTabs button{font-size:14px;min-height:35px;padding-inline:1px}
+  .olympicTabs button span:first-of-type{display:none}
+  .olympicTabs .olyShort{display:inline}
+}
+@media(max-height:680px) and (max-width:540px){
+  #popup:has(.ww) .dialogHead{padding-block:2px;margin-bottom:3px}
+  .ww .wwScores,.ww .wwOrders,.ww .wwCallout{margin-block:3px;gap:3px}
+  .ww .wwScore{padding:2px}
+  #popup .wwScore small{margin:1px 0}
+  .ww .wwScore small,.ww .wwCallout{font-size:13px}
+  #popup .wwOrders button{font-size:15px;padding-block:3px 4px;gap:1px}
+  .obstacleCourse:has(.ocBack) .ocScores{display:none}
+  .obstacleCourse .ocStage span:last-child{font-size:13px}
+}
+.wwLog p,.wwLog .wwTeam{overflow-wrap:anywhere}
+.wwLog .wwTeam{flex-wrap:wrap}
+#popup:has(.wwPlayback) :is(.ocTrack,.rrTrack) canvas{
+  max-width:min(100%,max(300px,calc((96dvh - 266px)*1.26)));margin-inline:auto
+}
+@media(max-height:540px) and (min-width:660px){
+  #popup:has(.wwPlayback) :is(.ocTrack,.rrTrack) canvas{max-width:100%}
+}
+
+/* The hit area includes the entire rail, even on a short phone. */
+#popup .olySeek{
+  display:block;appearance:none;cursor:pointer;width:100%;height:29px;margin:0;padding:0;border:0;box-shadow:none;border-radius:0;
+  background:linear-gradient(90deg,#ffbd22 var(--progress),#975124 var(--progress)) center/100% 6px no-repeat,
+    linear-gradient(#50251a,#50251a) center/100% 10px no-repeat
+}
+.olySeek::-webkit-slider-thumb{appearance:none;background:#ffcf4c;border:2px solid #522419;width:16px;height:21px;box-shadow:inset 0 3px #fff8ba,inset 0 -3px #cb5916}
+.olySeek::-moz-range-thumb{background:#ffcf4c;border:2px solid #522419;width:12px;height:17px;box-shadow:inset 0 3px #fff8ba,inset 0 -3px #cb5916;border-radius:0}
+.olySeek:focus-visible{outline:2px solid #135c98}
+#popup .wwPlayback .wwSkip{min-height:42px;gap:6px;font-variant-numeric:tabular-nums}
+.wwSkip>span{overflow-wrap:anywhere}
+#popup .olyControls [data-do="olyPause"]{min-width:4em}
+.olyControls{display:flex;gap:5px;align-items:center}
+#popup .olyControls button{min-width:51px;min-height:40px;padding:4px 10px 6px;font:400 17px/1 var(--display);white-space:nowrap}
+#popup .olyControls button[aria-pressed=true]{color:#fff8d4;background:#185d91;box-shadow:inset 0 2px #104264}
+#popup .wwPlayback .wwTicker{min-height:41px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+@media(max-width:600px),(max-height:540px){
+  #popup .wwPlayback{margin:6px 0 0}
+  #popup .wwPlayback .wwTicker{font-size:16px;padding:6px 4px;min-height:36px}
+  #popup .wwPlayback .wwSkip{font-size:15px;min-height:38px}
+  #popup .olyControls button{font-size:15px;min-width:40px;padding-inline:6px;min-height:37px}
+  .olyControls{gap:4px}
+}

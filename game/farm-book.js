@@ -19,6 +19,7 @@ function traitsCard(b){
 }
 function flockPage(id){
   const s=U.s,o=me(),b=s.birds[o.roster.includes(id)?id:o.roster.includes(U.plan.bird)?U.plan.bird:o.roster[0]];
+  if(!b)return '<p class="notice">No active chickens in your flock.</p>';
   const yard=s.phase==='yard';
   return `<div class="bookFlock">${o.roster.map(k=>btn('book:0:'+k,birdPic(s.birds[k])+esc(s.birds[k].name),b.id===k?'gold':'outline')).join('')}</div>
     ${colorsButton(b)}<div class="roleLine">${esc(b.name)} · ${esc(breed(b)[0])} · ${manner(b)[0]}</div>
@@ -44,14 +45,14 @@ let previewMode=0;
 function effects(i,id){
   const live=U.s.birds[id],b=live||sampleBird(i);
   const owned=live&&me().roster.includes(id),canEquip=owned&&U.s.phase==='yard';
-  const title=breed(b)[0]+' · '+C.signatures[i];
+  const title=[breed(b)[0],C.signatures[i]].filter(Boolean).join(' · ');
   const switcher=live?'':btn('effects:'+(i===1?C.breeds.length-1:i-1),icon('chevron-left',19),'outline',false,'Previous type');
   const next=live?'':btn('effects:'+(i%(C.breeds.length-1)+1),icon('chevron-right',19),'outline',false,'Next type');
   const hatch=me().roster.map(k=>U.s.birds[k]).find(b=>b.breed===i);
   const back=live?btn('bird:'+id,'Back to '+esc(b.name),'outline'):btn('book:1','All types','outline');
   U.dialog(live?b.name+' · '+breed(b)[0]:'Chicken effects',`<section class="plumePanel">
     <div class="row plumeHead">${switcher}<div><h3>${title}</h3><small>${breed(b)[1]}</small></div>${next}</div>
-    <small class="recipeHint"><b>Hatch</b> ${breed(b)[2]} ${!live&&U.s.discoveries?.[i]?btn('bird:'+U.s.discoveries[i].bird,'First hatch · S'+U.s.discoveries[i].season,'link'):''}</small>
+    <small class="recipeHint"><b>Hatch</b> ${breed(b)[2]} ${!live&&U.s.discoveries?.[i]?(U.s.birds[U.s.discoveries[i].bird]?btn('bird:'+U.s.discoveries[i].bird,'First hatch · S'+U.s.discoveries[i].season,'link'):'First hatch · S'+U.s.discoveries[i].season):''}</small>
     <div class="previewMode" role="group" aria-label="Choose a preview">
       <button type="button" class="outline">Race ability</button>
       <button type="button" class="outline">Farm walk</button>
@@ -59,7 +60,7 @@ function effects(i,id){
       <button type="button" class="outline previewSound">${icon(U.prefs.mute||!U.prefs.birds?'volume-x':'volume-2',19)}</button>
     </div>
     <canvas width="392" height="224" role="img" aria-label="${title}"></canvas>
-    <div class="row plumeTitle"><b>Race colors</b><small>${canEquip?'Free · Cosmetic only':owned?'Equip in the yard before lock':'Preview only'}</small></div>
+    <div class="row plumeTitle" ${C.plumes[i].length?'':'hidden'}><b>Race colors</b><small>${canEquip?'Free · Cosmetic only':owned?'Equip in the yard before lock':'Preview only'}</small></div>
     <div class="plumeGrid">${C.plumes[i].map((name,j)=>
       btn('swatch:'+j,C.chicken({...b,plume:j})+'<span>'+name+'</span>','outline',false,name)).join('')}</div>
     <div class="row plumeActions">${back}${C.guide?.trackControl?.(i)||''}${btn('simBreed:'+i,'Test in simulator','outline')}${canEquip?'<button type="button" class="green equipPlume"></button>':
@@ -155,7 +156,7 @@ function seriesRow(id,showButton=true){
 }
 function rivalsPage(){
   const s=U.s,last=s.runback;
-  const ids=Object.keys(s.series||{}).map(Number).sort((a,b)=>{
+  const ids=Object.keys(s.series||{}).map(Number).filter(id=>s.series[id]?.last).sort((a,b)=>{
     const x=s.series[a].last,y=s.series[b].last;
     return y.season-x.season||y.day-x.day;
   });
@@ -167,6 +168,7 @@ function rivalsPage(){
 }
 function showChallenge(id,pick){
   const s=U.s,o=me(),bird=pick||U.plan.bird;
+  if(!s.owners[id])return;
   const card=C.runbackCard(s,id,bird);
   if(!card)return;
   const {x,y,course}=card;
@@ -214,8 +216,10 @@ function projectsPage(group){
     ${btn('desk:5','Season investments '+icon('arrow-right',16),'outline wide item')}`;
 }
 function book(i=0,id){
-  U.dialog('Farm book',`<div class="farmBook"><div class="bookNav">${names.map((n,k)=>btn('book:'+k,n,k===i?'green':'outline')).join('')}</div>
-    ${[flockPage,typesPage,rivalsPage,projectsPage][i](id)}</div>`);
+  const pages=[flockPage,typesPage,rivalsPage,projectsPage];
+  const idx=Number.isInteger(i)&&pages[i]?i:0;
+  U.dialog('Farm book',`<div class="farmBook"><div class="bookNav">${names.map((n,k)=>btn('book:'+k,n,k===idx?'current':'')).join('')}</div>
+    ${pages[idx](id)}</div>`);
 }
 function progressLine(m,b){
   const r=C.series(U.s,C.opponent(m)),first=me().played===1;

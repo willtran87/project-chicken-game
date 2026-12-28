@@ -93,37 +93,64 @@ function worm(ctx,x,y,t,gold=false,size=1){
   }
   ctx.restore();
 }
+// Reserve separate approaches for thieves converging on the same bird. A
+// blocked raid stops short of the basket, leaving the depositing bird visible.
+function stop(i,turn){
+  const p=turn.plays[i],[x,y]=home[i],side=Math.sign(x-cx);
+  if(p.action==='dig')return [centers[i][0]+15*side,y];
+  if(p.action==='bank')return [baskets[i][0]-side*18,y];
+  if(p.action==='tug')return [cx+side*(y<cy?26:40),cy+Math.sign(y-cy)*22];
+  const j=p.target,mark=turn.plays[j];
+  const [mx,my]=mark.action==='steal'?home[j]:stop(j,turn);
+  const group=turn.plays.flatMap((q,k)=>q.target===j?[k]:[]);
+  const lane=group.indexOf(i),inward=Math.sign(cx-mx);
+  const offset=group.length===1?0:[-25,25,0][lane];
+  return [mx+inward*(lane===2?85:52),max(60,min(167,my+offset))];
+}
 const tween=t=>min(1,max(0,t));
 function position(i,turn,phase){
   const [x,y]=home[i],p=turn?.plays[i];
   const actor={x,y,yaw:x<cx?1.04:-1.04,action:'idle',travel:0};
   if(!p||phase>=1)return actor;
-  const tug=p.action==='tug',steal=p.action==='steal';
-  let [tx,ty]=p.action==='bank'?baskets[i]:centers[i];
-  if(tug){
-    tx=cx+Math.sign(x-cx)*(y<cy?23:33);
-    ty=cy+Math.sign(y-cy)*17;
-  }else if(steal){
-    // Intercept at the victim's destination, including moving diggers.
-    const q=turn.plays[p.target];
-    const [mx,my]=home[p.target];
-    [tx,ty]=q.action==='bank'?baskets[p.target]:q.action==='dig'?centers[p.target]:
-      q.action==='tug'?[cx+Math.sign(mx-cx)*34,cy+Math.sign(my-cy)*17]:[cx,(y+my)/2];
-    tx+=Math.sign(x-tx||1)*33;
-    ty+=Math.sign(y-ty)*12;
-  }else tx+=Math.sign(x-tx)*15;
-  const u=tween(min(phase/.34,(1-phase)/.32)),dir=phase>.66?-1:1;
+  const tug=p.action==='tug';
+  const [tx,ty]=stop(i,turn);
+  const outgoing=phase<.72,dir=outgoing?1:-1;
+  const f=tween(outgoing?phase/.31:(1-phase)/.28),u=f*f*(3-2*f);
   actor.x=snap(x+u*(tx-x));actor.y=snap(y+u*(ty-y));
   if(u<1){
     actor.yaw=Math.atan2((tx-x)*dir,2*(ty-y)*dir);
-    actor.travel=hypot(tx-x,2*(ty-y))*(dir===1?u:2-u)/1.4;
+    actor.travel=hypot(tx-x,2*(ty-y))*(outgoing?u:2-u)/1.4;
     actor.action='walk';
   }else{
-    actor.action=tug?'emote':'interact';
-    actor.yaw=tug?Math.atan2(cx-tx,2*(cy-ty)):Math.sign(tx-x||1)*1.44;
-    if(tug)actor.x+=sin(phase*54)*2;
+    const lean=tween((phase-.31)/.41),reach=sin(PI*lean);
+    actor.action=tug?'emote':phase>.6?'idle':'interact';
+    actor.yaw=tug?Math.atan2(cx-tx,2*(cy-ty)):
+      (p.action==='steal'?Math.sign(home[p.target][0]-cx):Math.sign(tx-x||1))*1.44;
+    const pull=tug?(sin(lean*PI*5)*3-7*lean):p.action==='steal'?(p.blocked?-9:10):2;
+    actor.x+=sin(actor.yaw)*reach*pull;
+    actor.y+=cos(actor.yaw)*reach*pull/2;
+    // Sync the lowest point of the peck with the pickup.
+    actor.time=lean*(p.action==='dig'?12:6)/8.6;
   }
   return actor;
+}
+function arc(ctx,from,to,u,time,gold,size=1.2){
+  const x=from[0]+(to[0]-from[0])*u,y=from[1]+(to[1]-from[1])*u-22*sin(PI*u);
+  worm(ctx,x,y,time,gold,size);
+}
+function beak(a){
+  return [a.x+sin(a.yaw)*17,a.y-18+cos(a.yaw)*8];
+}
+function guard(ctx,x,y){
+  for(let j=0;j<20;j++){
+    const r=min(10,20-j);
+    ctx.fillStyle='#164469';ctx.fillRect(x-r-2,y+j-1,2*r+4,2);
+    if(j>0&&j<19){
+      ctx.fillStyle=j<3?'#fffad2':'#46c7fd';ctx.fillRect(x-r,y+j-1,2*r,1);
+    }
+  }
+  ctx.strokeStyle='#164469';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(x-6,y+7);ctx.lineTo(x-1,y+12);ctx.lineTo(x+6,y+4);ctx.stroke();
 }
 function tag(ctx,x,y,color,text){
   const w=6+text.length*7;
@@ -131,13 +158,18 @@ function tag(ctx,x,y,color,text){
   ctx.fillStyle=color;ctx.fillRect(x-w/2,y,w,11);
   ctx.fillStyle='#fffbe0';ctx.textAlign='center';ctx.font='11px Coop, sans-serif';ctx.fillText(text,x,y+9);
 }
-function paint(canvas,field,value,turn,phase,time,places){
+function paint(canvas,field,value,turn,phase,time,places,table){
   const ctx=canvas.getContext('2d');
   ctx.setTransform(1,0,0,1,0,0);
   garden??=build();
   ctx.drawImage(garden,0,0);
   ctx.scale(2,2);ctx.imageSmoothingEnabled=false;
-  const actors=field.map((b,i)=>({...position(i,turn,phase),i,time:time+i*.34}));
+  const actors=field.map((b,i)=>({i,time:time+i*.34,...position(i,turn,phase)}));
+  for(const [i,[x,y]] of baskets.entries()){
+    const bank=turn&&phase<.94?turn.before[i].bank+(phase>=.65?turn.plays[i].deposit:0):table[i].bank;
+    if(bank)worm(ctx,x,y-10,time+i,false,.9);
+    if(bank>=5)worm(ctx,x-4,y-12,time+i+1,false,.68);
+  }
   centers.forEach(([x,y],i)=>{
     worm(ctx,x+4,y+1,time+i,false,1.15);
     worm(ctx,x-9,y+6,time+i+3,false,.74);
@@ -145,35 +177,52 @@ function paint(canvas,field,value,turn,phase,time,places){
   const gold=value===5;
   if(!places){
     A.ring(ctx,cx,cy,42,gold?'#ffe94c':'#ffbe9c');
-    if(turn?.tug.length>1&&phase>.34&&phase<.64){
+    if(turn?.tug.length&&phase>.31&&phase<.555){
       for(const i of turn.tug){
         const a=actors[i];
-        ctx.lineWidth=3;ctx.strokeStyle=gold?'#ffcc38':'#ff8896';
-        ctx.beginPath();ctx.moveTo(cx,cy-5);ctx.lineTo(a.x+Math.sin(a.yaw)*10,a.y-12);ctx.stroke();
+        const [x,y]=beak(a);
+        for(const [d,c] of [[6,'#693321'],[4,gold?'#ffcf18':'#ff849d'],[1,'#fff2a0']]){
+          ctx.lineWidth=d;ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(cx,cy-5);
+          ctx.quadraticCurveTo((x+cx)/2,(y+cy)/2+sin(phase*50+i)*4,x,y);ctx.stroke();
+        }
       }
     }
-    worm(ctx,cx,cy+6,time,gold,2.15);
+    if(!turn?.tug.length||phase<=.55)worm(ctx,cx,cy+6,time,gold,2.15);
+    if(turn&&phase<.38){
+      const [x,y]=stop(0,turn),[ox,oy]=home[0];
+      for(let j=1;j<11;j++){
+        const u=j/11;
+        if(u<phase/.31)continue;
+        const px=round(ox+(x-ox)*u),py=round(oy+(y-oy)*u);
+        ctx.fillStyle=shirts[0];ctx.fillRect(px-3,py-2,6,5);
+        ctx.fillStyle='#fff691';ctx.fillRect(px-2,py-1,4,2);
+      }
+    }
   }else{
     const sorted=[0,1,2,3].sort((a,b)=>places[a]-places[b]);
     for(const [j,i] of sorted.entries()){
-      const a=actors[i],rank=places[i],x=[220,155,285,350][j],h=[0,42,25,14,0][rank];
+      const a=actors[i],rank=places[i],x=[220,155,285,350][j],h=[0,46,32,21,0][rank];
       const m=['','#f8ba28','#c9d7e0','#d48248'][rank];
       if(m){
-        ctx.fillStyle='#643729';ctx.fillRect(x-32,153-h,64,h+3);
-        ctx.fillStyle=m;ctx.fillRect(x-30,154-h,60,h-1);
-        ctx.fillStyle='#ffefb7';ctx.fillRect(x-30,154-h,60,2);
-        ctx.font='14px Coop, sans-serif';ctx.fillStyle='#502417';ctx.textAlign='center';ctx.fillText(rank,x,153-h/2+5);
+        ctx.fillStyle='#643729';ctx.fillRect(x-32,155-h,64,h+16);
+        ctx.fillStyle='#ffe9a2';ctx.fillRect(x-30,157-h,60,11);
+        ctx.fillStyle='rgba(93,48,17,.24)';ctx.fillRect(x-18,160-h,36,6);
+        ctx.fillStyle=m;ctx.fillRect(x-30,169-h,60,h-1);
+        ctx.fillStyle='#ffefb7';ctx.fillRect(x-30,169-h,60,2);
+        ctx.font='15px Coop, sans-serif';ctx.fillStyle='#502417';ctx.textAlign='center';ctx.fillText(rank,x,168-h/2+6);
       }
-      Object.assign(a,{x,y:153-h,yaw:j===1?.64:-.43,action:rank===1?'emote':'idle'});
+      Object.assign(a,{x,y:162-h,yaw:j===1?.64:-.43,action:rank===1?'emote':'idle'});
     }
     for(let j=0;j<53;j++){
       ctx.fillStyle=['#d43535','#65cbff','#fcdf43','#fffde9'][j%4];
       ctx.fillRect((j*103+17*sin(time+j))%width,(j*43+time*26)%height,3,2);
     }
   }
-  for(const a of actors.sort((a,b)=>a.y-b.y)){
+  for(const a of [...actors].sort((a,b)=>a.y-b.y)){
     const {x,y,i}=a,p=turn?.plays[i];
-    A.ring(ctx,x,y,21,shirts[i]);A.ring(ctx,x,y-1,20,i?'#ffecd2':'#fff047');
+    if(!places){
+      A.ring(ctx,x,y,21,shirts[i]);A.ring(ctx,x,y-1,20,i?'#ffecd2':'#fff047');
+    }
     const pic=C.yardScene.sprite(C.ui.s.birds[field[i].id],a),k=places?1.8:1.47;
     ctx.drawImage(pic,snap(x-22*k),snap(y-37*k),pic.width*k/2,pic.height*k/2);
     if(p&&phase>.35&&phase<.63&&p.action==='dig'){
@@ -183,12 +232,46 @@ function paint(canvas,field,value,turn,phase,time,places){
         ctx.fillRect(x+Math.sin(a.yaw)*13+f*(j-5)*4,y-2-sin(f*PI)*(j+7),2,2);
       }
     }
-    const delta=p&&(p.gain-p.lost||p.deposit);
-    const show=p&&phase>.61&&phase<1;
-    if(show&&p.gain)worm(ctx,x+sin(a.yaw)*14,y-12,time,p.action==='tug'&&gold,.8);
-    tag(ctx,round(x),round(y)-(places?56:47),shirts[i],show?(delta>0?'+':'')+delta:String(i+1));
   }
-  return actors.map(({i,x,y,action})=>({seat:i+1,x,y,action}));
+  for(const a of actors){
+    const {i,x,y}=a,p=turn?.plays[i],mouth=beak(a);
+    if(!places&&!turn&&table[i].load)worm(ctx,...mouth,time,false,.9);
+    if(!p)continue;
+    if(turn.before[i].load&&phase<.37)worm(ctx,...mouth,time,false,1);
+    if(phase>=.37&&phase<.65){
+      const u=tween((phase-.37)/.28);
+      if(p.deposit){
+        const [bx,by]=baskets[i];
+        arc(ctx,mouth,[bx,by-9],u,time,false,1.25);
+        if(turn.plays.some(q=>q.target===i))guard(ctx,x+Math.sign(cx-x)*21,y-35);
+      }
+      if(p.action==='dig')arc(ctx,centers[i],mouth,u,time,false,.75+u*.5);
+      if(p.action==='tug'&&p.gain&&phase>.55){
+        const f=tween((phase-.55)/.1);
+        arc(ctx,[cx,cy+6],mouth,f,time,gold,2.15-f);
+      }
+      if(p.action==='steal'&&p.gain)arc(ctx,beak(actors[p.target]),mouth,u,time,false);
+    }
+    const auto=table[i].bank-turn.before[i].bank-p.deposit;
+    if(phase>=.65&&(auto||table[i].load)){
+      const prize=p.action==='tug'&&gold&&!!p.gain;
+      if(!auto||phase<.75)worm(ctx,...mouth,time,prize,1.12);
+      else if(phase<.94)arc(ctx,mouth,[baskets[i][0],baskets[i][1]-10],(phase-.75)/.19,time,prize,1.12);
+    }
+    if(!i){
+      // Keep the home bird visible when two or more chickens converge.
+      const top=round(y-55);
+      ctx.fillStyle='#ffef64';
+      for(let j=0;j<5;j++)ctx.fillRect(round(x)-6+j,top+j,13-2*j,1);
+    }
+  }
+  for(const {i,x,y} of [...actors].reverse()){
+    const p=turn?.plays[i],net=p&&p.gain-p.lost;
+    const text=!p||phase<.65?String(i+1):p.deposit?'Bank +'+p.deposit:p.blocked?'Blocked':
+      net?(net>0?'+':'')+net:p.gain?'Even':p.action==='steal'?'Miss':p.action==='tug'?'Lost':'0';
+    tag(ctx,round(x),round(y)-(places?56:47),shirts[i],text);
+  }
+  return actors.map(({i,x,y,action})=>({seat:i+1,x,y,action,call:turn?.plays[i].action}));
 }
-C.wormGarden={paint,shirts,width,height};
+C.wormGarden={paint,shirts,width,height,worm,backdrop:()=>garden??=build()};
 })();

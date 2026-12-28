@@ -1,15 +1,16 @@
 /* Career mode badges, start selector accents, and 8-color team scarf picker. */
-/* Matches the game's Coop/CoopText wood/brass/parchment aesthetic. */
+/* Unified with the game's pixel wood / brass / parchment aesthetic. */
 
 .ctl-mode-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1.5px solid #6b4322;
-  background: #f3dfb2;
+  padding: 2px 7px;
+  border-radius: 0;
+  border: 2px solid #4d2515;
+  background: var(--fibre), #f3dfb2;
   color: #3f2412;
+  box-shadow: inset 0 1px #fff8da, 0 2px #3c1c12;
   font-family: CoopText, system-ui, sans-serif;
   font-size: 11px;
   font-weight: 850;
@@ -21,29 +22,32 @@
 }
 
 .ctl-mode-struggling {
-  border-color: #964427;
-  background: #fce0cc;
+  border-color: #6b2410;
+  background: var(--fibre), #fce0cc;
   color: #6b2410;
 }
 
 .ctl-mode-ironman {
-  border-color: #3d4854;
-  background: #dfe7ed;
+  border-color: #263644;
+  background: var(--fibre), #dfe7ed;
   color: #1f2e3a;
 }
 
 .ctl-mode-crown {
-  border-color: #b47714;
-  background: linear-gradient(180deg, #ffe68a 0%, #f5c23b 100%);
-  color: #3a2404;
+  border-color: #52271e;
+  background: var(--honey);
+  color: #462114;
+  text-shadow: 0 1px #fffbc5;
+  box-shadow: inset 0 0 0 1px #fff3aa, inset 0 -2px #c97624, 0 2px #3c1c12;
 }
 
 .ctl-scarf-picker {
   margin: 12px 0;
   padding: 10px 12px 12px;
-  border: 2px solid #c38e4b;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #fff6db 0%, #f2e0b6 100%);
+  border: 2px solid #6b3b1e;
+  border-radius: 0;
+  background: var(--fibre), #ffefd0;
+  box-shadow: inset 0 0 0 2px #fff4cc, inset 0 -3px #e3c284, 0 3px #4b2415;
   color: #462a17;
   font-family: CoopText, system-ui, sans-serif;
 }
@@ -71,13 +75,14 @@
   gap: 5px;
   min-height: 44px;
   padding: 7px 6px;
-  border: 2px solid #cbb082;
-  border-radius: 9px;
-  background: #fffdf6;
+  border: 2px solid #9d6f3b;
+  border-radius: 0;
+  background: var(--fibre), #fffaf0;
+  box-shadow: inset 0 2px #fffdf2, inset 0 -3px #ecd095, 0 2px #8a562d;
   cursor: pointer;
   text-align: center;
   touch-action: manipulation;
-  transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+  transition: none;
 }
 
 .ctl-scarf-opt input[type="radio"] {
@@ -92,10 +97,11 @@
   display: block;
   width: 28px;
   height: 16px;
-  border-radius: 4px;
-  background: linear-gradient(135deg, var(--scarf-light) 0%, var(--scarf-main) 52%, var(--scarf-shade) 100%);
-  border: 1.5px solid #2d1928;
-  box-shadow: inset 0 1px 0 #ffffff55;
+  border-radius: 0;
+  background: linear-gradient(180deg, var(--scarf-light) 0 28%, var(--scarf-main) 28% 72%, var(--scarf-shade) 72%);
+  border: 2px solid #2d1928;
+  box-shadow: inset 0 1px 0 #ffffff44, 0 1px #4b241566;
+  image-rendering: pixelated;
 }
 
 .ctl-scarf-name {
@@ -108,19 +114,19 @@
 
 .ctl-scarf-opt:has(input:checked) {
   border-color: var(--scarf-shade);
-  background: #fff4d1;
-  box-shadow: 0 0 0 2px var(--scarf-main);
+  background: var(--fibre), #fff0b8;
+  box-shadow: 0 0 0 2px var(--scarf-main), inset 0 2px #fffdf2, inset 0 -3px #e8bd6a;
 }
 
 .ctl-scarf-opt:has(input:focus-visible) {
-  outline: 3px solid #3483d5;
+  outline: 3px solid #0c7782;
   outline-offset: 2px;
 }
 
 @media (hover: hover) {
   .ctl-scarf-opt:hover {
     border-color: var(--scarf-main);
-    background: #fffaf0;
+    background: var(--fibre), #fff7dc;
   }
 }
 

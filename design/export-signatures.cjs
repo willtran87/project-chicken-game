@@ -7,7 +7,7 @@ const {execFileSync}=require('node:child_process');
 globalThis.CTL={};
 require('../game/signature-audio.js');
 const {samples,rate}=CTL.signatureAudio;
-const fps=20,length=2.5;
+const fps=30,length=2.6;
 (async()=>{
   if(process.argv[2]==='--audio'){
     for(let i=1;i<=15;i++)for(const mode of [false,true,'hatch']){
@@ -40,7 +40,7 @@ const fps=20,length=2.5;
       }
       const dark='#291a20',gold='#ffd36f',paper='#ffefca';
       window.drawPair=(i,t)=>{
-        const bird={...CTL.ui.s.birds[1],breed:i,plume:(i-1)%4},walk=t>=1.25;
+        const bird={...CTL.ui.s.birds[1],breed:i,plume:(i-1)%4},walk=t>=1.64;
         rect(0,0,864,432,dark);
         rect(5,5,854,422,'#b26635');
         rect(8,8,848,416,'#4b2a22');
@@ -62,8 +62,8 @@ const fps=20,length=2.5;
               rect(x+24+k*6,115-(h>>1),4,h,c);
             }
           }
-          if(side)CTL.yardFX.preview(screen,bird,Math.max(0,t-1.25)/6.4);
-          else CTL.racing.preview(screen,bird,Math.min(.999,t/1.25));
+          if(side)CTL.yardFX.preview(screen,bird,t/6.4);
+          else CTL.racing.preview(screen,bird,Math.min(1,t/2));
           ctx.drawImage(screen,3,0,386,224,x+3,133,386,224);
         }
         text('Chicken League',30,404,21,'#f4cd9b');
@@ -77,7 +77,9 @@ const fps=20,length=2.5;
     const mix=new Float32Array(rate*length*count);
     for(let i=1;i<=count;i++){
       for(const walk of [false,true]){
-        const clip=samples(i,walk),at=rate*((i-1)*length+(walk?1.36:.20));
+        // Four or six special contacts per crossing, at the game cadence.
+        const step=([1,4,8,14].includes(i)?4.25:4.75)*length/6;
+        const clip=samples(i,walk),at=rate*((i-1)*length+(walk?step:.32));
         mix.set(clip,Math.round(at));
       }
       for(let frame=0;frame<fps*length;frame++){
@@ -89,7 +91,7 @@ const fps=20,length=2.5;
     fs.writeFileSync(audio,Buffer.from(mix.buffer));
     execFileSync('ffmpeg',['-v','error','-y','-framerate',String(fps),'-i',path.join(dir,'%d.png'),
       '-f','f32le','-ar',String(rate),'-ac','1','-i',audio,
-      '-vf','scale=1728:864:flags=neighbor','-c:v','libx264','-crf','16','-pix_fmt','yuv420p',
+      '-vf','scale=1728:864:flags=neighbor','-c:v','libx264','-crf','17','-pix_fmt','yuv420p',
       '-af','volume=1.7','-ar','48000','-c:a','aac','-b:a','144k','-movflags','+faststart','design/chicken-sounds.mp4']);
     console.log('Rendered',count,'pairs in',frames,'frames');
   }finally{

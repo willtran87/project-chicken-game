@@ -11,11 +11,15 @@ function viewer(b){
     button(-1,'chevron-left','Turn left')+button(0,'rotate-ccw','Reset view')+button(1,'chevron-right','Turn right')+'</div></div>';
 }
 function bindViewer(container){
-  const view=container.querySelector('.modelView');
+  const view=container?.querySelector('.modelView');
   if(!view)return;
-  const canvas=view.querySelector('canvas'),ctx=canvas.getContext('2d');
-  canvas.style.backgroundImage='url('+C.paddock(Number(view.dataset.model)%5)+')';
-  const model=C.sculpt(U.s.birds[view.dataset.model]);
+  const canvas=view.querySelector('canvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d'),bird=U.s?.birds?.[view.dataset.model];
+  if(!ctx||!bird)return;
+  const tone=(((Number(view.dataset.model)|0)%5)+5)%5;
+  canvas.style.backgroundImage='url('+C.paddock(tone)+')';
+  const model=C.sculpt(bird);
   let yaw=home,elevation=iso,drag=null,request=0;
   function paint(){
     request=0;
@@ -49,13 +53,15 @@ function bindViewer(container){
   canvas.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return;
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,elevation};
-    canvas.setPointerCapture(e.pointerId);
+    try{canvas.setPointerCapture(e.pointerId)}catch{}
   };
   canvas.onpointermove=e=>{
     if(!drag||drag.id!==e.pointerId)return;
-    const k=1/canvas.clientWidth;
+    const k=1/(canvas.clientWidth||canvas.width||240);
     orbit(drag.yaw+(e.clientX-drag.x)*k*Math.PI*1.65,drag.elevation+(drag.y-e.clientY)*k);
   };
+  const release=e=>{if(drag&&(!e||drag.id===e.pointerId))drag=null};
+  canvas.onpointerup=canvas.onpointercancel=release;
   canvas.onlostpointercapture=()=>{drag=null};
   paint();
 }

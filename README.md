@@ -2,17 +2,80 @@
 
 Open [index.html](./index.html) in a modern browser. Choose **Start game** on the [title screen](./design/title-screen.png) to enter the yard. Manage a farm in an eight-day season, climb from Backyard to Crown, and win the Crown final with a chicken you bred to earn the Golden Egg. You can keep playing after winning.
 
-The first visit plays an [opening film](./design/opening-preview.mp4) from sunrise to the photo finish. If your browser blocks audio, choose **Play with sound** to hear it from the beginning. The speaker toggles mute. **Pause** holds the picture and soundtrack together. **Skip** or Escape jumps to the title. Later visits open the menu. **Play intro** replays the film. Reduced motion skips automatic playback and keeps the title still.
+The first visit plays a 51.5-second [opening film](./design/opening-preview.mp4) in 23 shots. A white rooster calls up the sun and trains in the rain with a small chick at their heels, while a hen and a dragon train elsewhere. All three meet under the floodlights to race for the Golden Egg. Dragon fire knocks the rooster down and the stadium goes quiet, until the chick crows from the stands. The rooster gets up, charges through a wall of flame to a photo finish, and the two of them crow together at sunrise. Watch to the end and a pair of barn doors swings shut on the last hit of the score, with the title sawn through the boards. **Start game** or **Continue** opens them again. If your browser blocks audio, choose **Play with sound**. In the first 12 seconds the film starts over so you hear it from the beginning. After that, the sound joins where the picture is. The speaker toggles mute. **Pause** holds the picture and soundtrack together. **Skip** or Escape jumps to the title. Later visits open the menu. **Play intro** replays the film. Reduced motion skips automatic playback and keeps the title still.
 
-Use **Settings → Opening** on the title screen to adjust [First Flight](./assets/first-flight.mp3), the opening music and effects mix. The game includes the stereo MP3. The [WAV master](./design/first-flight.wav) and video preview stay outside the Pages build. Sound generated the original score and field sounds. The mix combines them with the game's whistle, gate, footfalls and other race effects.
+Use **Settings → Opening** on the title screen to adjust [First Flight](./assets/first-flight.mp3), the opening music and effects mix. The game includes the stereo MP3. The [WAV master](./design/first-flight.wav) and video preview stay outside the Pages build. `node design/mix-opening.cjs` synthesizes the score and effects, adds the rooster and the game's crowd and meadow recordings, and exports both files with FFmpeg.
 
 **Continue** resumes the last saved decision. **Careers** lets you choose a slot, import a save or start a named farm with a league seed. Using the same seed reproduces the opening schedule. **Settings → Title screen** returns to the menu. Opening the title or watching the film leaves your careers untouched.
 
 Use [the title link](./index.html#/title) to go straight to the menu or [the play link](./index.html#/play) to enter the current slot immediately. Refreshing a location such as [the league](./index.html#/league) reopens that location.
 
+## Quick play
+
+Choose [Quick play](./design/quick-play.png) at the title screen or under the **Season / Day** sign in a career. All three games work without a farm and leave your coins, flock, match draws and calendar alone.
+
+- **[Coop Carnival](#coop-carnival)** brings up to four players together on one screen. Race around the Festival Trail or jump straight into a favorite minigame.
+- **Mabel’s Return** starts after two wins and an expensive winter. Keep your best hen or set a reserve at the blind auction. Pick a runner for the Cider Cup and decide when to whistle. The market, race and fourth perch all use the league rules. Try another choice to fill the [six-postcard album](./design/mabel-postcards.png). The collection is shared on this browser and site, separate from career exports.
+- **Pass & Play** is a two-player cup on one screen. Hand the device to the named barn before opening the choices. Lock a bird, call and heat, then pass it back. Both players can choose the same guest, but each barn has to change runners between races. The first barn to win twice takes the cup. A new series draws three fresh courses. Closing the game ends the series.
+
+In a career, open **Flock alumni** from the market watchlist or the Quick play menu. Find the farm that bought a bird, check when you might meet again and [watch a reunion](./design/flock-alumni.png) while the race record is available. A fixture against the buyer is a chance to meet your former bird. The buyer still has to enter that bird.
+
+### Coop Carnival
+
+Open **Quick play → Coop Carnival**, or choose **Exhibition** from the Chicken Olympics board. **Local exhibition** on an event screen brings your selected birds into a free match with up to four local players. It leaves your career entry and rewards untouched. To earn prizes, choose **Play** or **Watch** in the [Chicken Olympics](#chicken-olympics).
+
+Tap a bird to [compare your active flock with the 15 guest birds](./design/carnival-flock.png). Choosing a bird in another seat swaps the two birds. The three numbers are Dash, Forage and Flair, including completed drills. All birds play rested on neutral ground. The event card shows which two skills matter this round.
+
+Pick one to four local players. Computer rivals fill the remaining seats. Choose Easy, Regular or Tough for the rivals. You can name each local player and choose how they participate.
+
+- **Play** lets you control your bird after the countdown. Use your key, the matching touch pad or the first face button on your controller (usually A). Controller order follows player order.
+- **Watch** lets your bird make its own moves using the same rules and its own skills. It plays at Regular difficulty regardless of the rival setting. You can [play alongside a spectator](./design/carnival-mixed.png). Tap your score during the round to take over or hand control back.
+- **Watch all** lets you [watch the whole competition](./design/carnival-watch.png) after you start the first event. Birds spend feathers automatically. Select **Speed** for 2× playback or **Finish round** to simulate the remaining action immediately. Between rounds, use **Pause autoplay** to inspect results, or **Next** to change controls and boosts. Taking control restores normal speed.
+
+The keys stay with their seats when another player switches to Watch.
+
+| Local players | P1 | P2 | P3 | P4 |
+| --- | --- | --- | --- | --- |
+| 1 | Space | CPU | CPU | CPU |
+| 2 | A | L | CPU | CPU |
+| 3 | A | G | L | CPU |
+| 4 | A | F | J | L |
+
+Choose **Board race** for 3, 5 or 10 rounds on the [Festival Trail](./design/coop-carnival.png). A five-round race visits each venue once in a shuffled order. First through fourth place move 4, 3, 2 and 1 spaces. Tied players get the same place. The farthest traveler wins, counting all laps. Tied leaders share the win.
+
+Each bird starts with one feather, or two in a ten-round race. Tap your card before a round to spend one feather for two extra spaces. Tap again to change your mind. Land on gold to spring two spaces farther. Land directly on purple to earn a feather for a later round. A spring jump never triggers another prize.
+
+Choose **[Free play](./design/carnival-arcade.png)** to practice any single 12-second event.
+
+| Minigame | How to score | Which bird to pick |
+| --- | --- | --- |
+| Worm Rush | Peck once per worm. Gold doubles your catch. Skip the beetles to keep your streak. | Forage increases the value of each catch. Dash gives you longer to earn full points. |
+| Hay Hop | Jump over bales and time the peak for the three taller barrels. | Dash raises your jump and clear score. Flair makes the ace window wider and the bonus bigger. |
+| Cloud Cruise | Tap to flap and glide between taps. Stay in your gold lane as each of eight rings closes. | Flair widens your lane. Dash makes rings worth more. |
+| Baton Blitz | Tap once per pass. Chain green hits for a streak and aim for the gold center for an ace. | Flair widens both targets. Forage adds points to every successful pass. |
+| [Rope Riot](./design/rope-riot.png) | Hold to pull and release to recover. Gold surges count double. Teammates share their score. With two local players, each gets a computer partner. | Forage slows grip loss and speeds recovery. Dash increases pulling force. |
+
+For a first try, pick Sorrel for Worm Rush or Rope Riot, Garnet for Hay Hop, Velvet for Cloud Cruise and Bramble for Baton Blitz. They had the highest average individual scores in [35 rounds per guest on Regular](./tests/carnival.cjs). A well-timed jump or a clean streak can change the outcome.
+
+Press **Esc** or **Pause** for a break. Switching windows also pauses the action. Review the standings between rounds or choose **Rematch** after the finish. Leaving the party clears its scores. Your career keeps its Pep, coins and calendar day.
+
+## Pick your next challenge
+
+Press the **Season / Day** sign above the yard to open the fair calendar. It shows when the next auction and breeding fair take place.
+
+- [Road to the Golden Egg](./design/career-road.png) follows your farm through five milestones. Open a step for a suggested move, check the twelve badges or look beyond the Crown at six more goals.
+- [Scout your opponent](./design/rival-scout.png) compares the day's heats with your flock. Check recent results, call habits and head-to-head form. Select a bird to bring that choice back to your yard. You can still change your mind before locking the lineup.
+- [Legends Circuit](./design/legends-circuit.png) puts a fixed target on each of three heats. Pick a guest or a farm bird, move your call and watch the numbers change. Match or beat two targets to recruit the rival. You can practice without spending coins, Pep or a day of the season.
+
+Beat seven Sunrise opponents to open Moonlight. Each race has three feathers for winning, sweeping all three heats and winning with a specified guest and call. You can collect them across different attempts. Earn [all 42 feathers](./design/moonwing.png) to unlock the Moonwing crest. Choose **Edit farm**, select the crest and save.
+
+## Recover a career
+
+Each slot keeps up to two rolling backups. If a save is missing or damaged, **Career recovery** shows verified copies with their season, day, phase and revision. Choose the copy you want and confirm. If neither copy is usable, import an exported career or use another slot. A save from a newer version stays protected. Keep a JSON export before changing browsers, switching hosts or clearing site data.
+
 ## Music around the county
 
-[Listen to the 57-second sound tour](./design/county-soundtrack.mp3). Each location has a separate background recording and an original instrumental theme. The music follows the camera when you settle near a landmark. Leaving and returning during one session resumes a theme where you left it. The overview keeps the last location playing.
+[Listen to the 57-second sound tour](./design/county-soundtrack.mp3). Each location pairs an original instrumental theme with background sounds. The music follows the camera when you settle near a landmark. Leaving and returning during one session resumes a theme where you left it. The overview keeps the last location playing.
 
 | Place | Music | Background details |
 | --- | --- | --- |
@@ -22,12 +85,15 @@ Use [the title link](./index.html#/title) to go straight to the menu or [the pla
 | Nest | [Under the Shell](./assets/music-nest.mp3) | Soft peeps and straw |
 | Clubhouse | [Last Call at the Coop](./assets/music-club.mp3) | Fire and teacups |
 | League Square | [Pennant Hall](./assets/music-league.mp3) | Fountain, footsteps and paper |
+| Olympic Grounds | [Parade by the Sea](./assets/music-grounds.mp3) | [Beach wash, fluttering flags and the crowd](./assets/ambience-grounds.mp3) |
 | Racetrack | [Before the Bell](./assets/music-match.mp3) | Fluttering pennants and the starting gate |
 | Race | [Breakaway](./assets/music-race.mp3) | Grandstand cheers and running feet |
 
 Open **Settings** to switch Music or Ambience on or off. **Sound levels** in a career has separate sliders for both, plus the opening film, interface, chickens and crowd. The speaker mutes the game. If your browser requires a gesture, select **Play sound** on the title.
 
 Sound generated the original music and location recordings. The development script `design/export-soundtrack.py` aligns musical phrases, blends loop seams, matches levels and renders the listening tour. It uses NumPy, SciPy and FFmpeg. The game plays local MP3s.
+
+[Listen to the Olympic Grounds sound tour](./design/grounds-sound-tour.mp3). The 16-bar march and 23.4-second seaside recording loop independently. The venue cues combine new close-up sounds with the existing competition effects. To mix them again, use `python design/export-soundtrack.py SOURCE --grounds` with the three original WAVs listed in the script.
 
 ## Run a season
 
@@ -62,6 +128,12 @@ On a [winning receipt](./design/market-egg-plan.png), pick an egg type and save 
 
 For example, a Heritage hatch in season 3 means seasons 4 and 5 use active parents. Another eligible retiree can breed in season 6. Existing saves keep completed pairings and pending plans. The new wait starts with your next successful Heritage hatch.
 
+### Planning a race
+
+Select a chicken in the yard to compare its starting skill in each of the three heats. The green numbers include terrain and fatigue. Conditional bonuses against a particular rival appear after the lineup reveal. The lock button shows whether the selected bird has the 3 Pep needed to whistle.
+
+After locking in, [compare a whistle with coasting](./design/race-plan.png). Select a heat in the comparison or use its tactic button. Select the same comparison row again to return to Coast. The striped part of each bar covers the possible rival choices. Check how much Pep will remain if you win or miss the whistled heat. Previewing a call spends nothing. Choose the named plan to race, or **Coach live** to decide at the gates.
+
 ### Live coaching
 
 Lock a bird with at least 3 Pep. Choose **Coach live → More calls** at any remaining gate. Hold to see one heat before deciding. The chosen call resolves the rest of the race.
@@ -76,6 +148,18 @@ Lock a bird with at least 3 Pep. Choose **Coach live → More calls** at any rem
 | Signature | +3 and activate the special bonus once, even when dormant | 4 |
 
 [Counter](./design/coach-counter.png) is available while the rival can still whistle. The menu shows your chance to win the current heat in each case. Try holding until the score is tied 1–1. If they already whistled, use a regular whistle or another call.
+
+### Watching a league race
+
+Choose **Follow** for a close view of both runners. Choose it again for the whole oval. Use **½×** to study the footwork or drag the timeline to pause on a moment. Each white mark starts a new heat or the final result. Holding your whistle only plays the heat you just committed.
+
+[Watch two fixtures with sound](./design/league-in-motion.mp4). In the first, Mabel sprints over the crate and starts the next heat tired. In the second, listen for the two calls and watch her crouch before the matched Counter. The odds compare coasting with your call. The roll appears at the line.
+
+### Reading the scorecard
+
+The [coaching review](./design/league-scorecard.png) shows your odds for each heat, with a diamond marking your roll. A roll at or below your odds wins. The arrow compares coasting with the plan you used. Look for the next heat after Sprint or Focus to see what the call changed.
+
+Open [Compare calls](./design/compare-calls.png) to try a different plan from the start of that race. The rival keeps the same plan and the rolls stay fixed. Compare the three results, race odds and Pep spent before Care. The suggested plan first looks for a way to win a lost race, then for a way to save Pep or improve the odds while keeping at least as many heats. Comparing plans leaves your save untouched.
 
 ## Build your flock
 
@@ -117,9 +201,11 @@ A special parent also unlocks its own type. Rival farms breed special chickens, 
 
 Open **Farm book → Types** and choose a special chicken. Select **Race ability**, **Farm walk** or **Hatch**, then tap the speaker to hear that sound once. You can try all 15 breeds before hatching them. Use the arrows to change types. To dress one of your own birds before lineup lock, go to **Farm book → Flock**, pick a special chicken, open **Race colors**, and equip a color for free. You can also open the color picker from the bird’s profile.
 
-[Watch and hear all 15 pairs of sounds](./design/chicken-sounds.mp4). Each power plays once when it activates in a heat. If both runners activate, you hear two slightly staggered cues, with stereo separation in Web Audio. A special chicken walking nearby occasionally makes a softer, shorter sound when its footprint appears. The whole flock shares a short cooldown. Classic chickens retain their usual calls.
+[Watch all 15 race powers and farm walks with sound](./design/chicken-sounds.mp4) or [compare five of the updated animations](./design/stride-comparison.mp4). Each breed has its own posture, wing movement and lighting. Mimic's mirrors show its running doubles, Tide sends a pair of waves curling along the lane, and Clockwork winds up before releasing the gears. The two trails narrow when both runners activate together. On the farm, smaller effects follow each bird’s steps and fade when it stops.
 
-[Watch the 15 hatches with sound](./design/hatching.mp4). The Fair Night reveal shows the breed emblem on the egg before it cracks. Each breed has its own animation and call. Choose **Skip reveal** to see the result immediately or **Replay hatch** to watch it again. Reduced motion shows the final pose. Regenerate this video with `node design/export-hatches.cjs` while the local server is running.
+Each power plays once when it activates in a heat. If both runners activate, you hear two slightly staggered cues, with stereo separation in Web Audio. A special chicken walking nearby occasionally makes a softer, shorter sound when its footprint appears. The whole flock shares a short cooldown. Classic chickens retain their usual calls.
+
+[Watch the 15 hatches with sound](./design/hatching.mp4) or [compare four of the revised sequences](./design/hatch-comparison.mp4). During the 2.4-second Fair Night reveal, the egg gives a hint of its power before it cracks. Each chick has its own jump, landing and call. Choose **Skip reveal** to see the result immediately or **Replay hatch** to watch it again. Reduced motion shows the final pose. Regenerate the full preview with `node design/export-hatches.cjs` while the local server is running.
 
 **Settings → Sound levels → Chickens** adjusts all three sounds. **Ambience** also controls automatic farm sounds. The speaker in the book works with reduced motion and with ambience turned off. Mute silences every version.
 
@@ -167,16 +253,19 @@ Build before locking a lineup or while listing birds at auction. The game protec
 
 [Watch the 16-second tour](./design/county-tour.mp4) or [open the full map](./design/county-preview.png).
 
-The [farm](./design/yard-preview.png), [racetrack](./design/county-oval.png), Market, Nest, Clubhouse and League Square share one island. Drag the ground to pan. Scroll over a point or pinch on a touchscreen to zoom there. The **−** and **+** buttons adjust the view around the center. The terrain and buildings stay in the same places on [phones](./design/county-mobile.png).
+[Watch the water up close](./design/county-water.mp4). Waves run up the beach and leave wet sand as they recede. Follow a trawler’s wake past the pier or watch the ducklings paddle across the farm pond. The Canvas 2D effects take inspiration from [Cozywater’s shoreline guide](https://github.com/LeanEntropy/cozywater/blob/main/docs/shore.md).
 
-- Choose **Map** or press **M** to see the entire island. Select a sign to travel or tap the terrain to zoom in. Choose **Back** to return.
+The [farm](./design/yard-preview.png), [racetrack](./design/county-oval.png), Market, Nest, Clubhouse, League Square and [Olympic Grounds](./design/olympic-grounds.png) share one island. Drag the ground to pan. Scroll over a point or pinch on a touchscreen to zoom there. The **−** and **+** buttons adjust the view around the center. The terrain and buildings stay in the same places on [phones](./design/county-mobile.png).
+
+- Choose **Map** or press **M** to see the entire island. Select a large landmark or its sign to travel. Tap open terrain to zoom in, or choose **Back** to return.
+- The county carries on around you. Neighbours, hay carts and hens with chicks walk the roads. Sloops and trawlers round the coast, whales and dolphins surface offshore, and balloons and clouds drift over. On fair night the lighthouse sweeps the bay and fireworks go up. None of it affects the league.
 - Select an icon on the minimap for a quick trip. Click an unmarked point to center the camera there. The gold marker shows where the current decision belongs.
 - Use the arrow keys or **WASD** to pan, **+** and **−** to zoom and **Home** to return to the last focused location. Reduced motion makes travel instant.
 - Roaming hides the current panel. Use the gold action button to resume your day. Travel keeps a pending entrant, tactic or bid in memory. Only an explicit game action advances time.
 
 ## Explore the yard
 
-On [desktop](./design/yard-preview.png) the ticket sits beside the pasture. On [phones](./design/yard-mobile.png) it fits underneath in portrait. Select the day for fixtures, the coins for the ledger and the newspaper for The Daily Cluck.
+On [desktop](./design/yard-preview.png) the ticket sits beside the pasture. On [phones](./design/yard-mobile.png) it fits underneath in portrait. The [small phone layout](./design/yard-compact.png) keeps the barn visible with the ticket open. Tap the trophy at the lower left for Daily Cup or the medal on the right for Chicken Olympics. Select the day for fixtures, the coins for the ledger and the newspaper for The Daily Cluck.
 
 [Watch the flock in motion](./design/farm-walk.gif). Tap a roaming chicken to pick it for the next match. A gold ring marks the entrant. Tap it again for its history and [3D view](./design/chicken-turntable.gif). Drag the bird horizontally to turn it or vertically to tilt the view. With the canvas focused, use the arrow keys and press Home to reset. The matchday board groups the course, rival, heat order, flock and payout. Pick a chicken on its card, inspect it with the info button or train it with the dumbbell. Swipe the flock or use the arrows next to **Your flock** to reach more birds.
 
@@ -184,7 +273,7 @@ Tap open ground or use **Scatter grain** to call chickens over. This costs nothi
 
 ## Explore the village
 
-Select a building or its sign to open its controls. Click a visiting chicken to inspect it. Use **×** or Escape to return to the scene. Keyboard users can Tab between the buildings and press Enter to visit. On [phones](./design/nest-mobile.png), close the counter to pan the map again.
+Select a building or its sign to open its controls. On [small phones](./design/phone-landmarks.png), the signs sit below the scene in portrait and along the sides in [landscape](./design/grounds-landscape.png). The main building stays in view when you [open a counter](./design/nest-mobile.png). Click a visiting chicken to inspect it. Use **×** or Escape to close the counter and pan the map again. Keyboard users can Tab between the buildings and press Enter to visit.
 
 - [League Square](./design/league-preview.png) — Visit the clock tower for [standings and rankings](./design/league-standings.png), the grandstand for rival farms, the newspaper office for the Daily Cluck and saved stories, or the scoreboard for fixtures and results. The board tracks your regular-season wins and losses. Tap the two visiting chickens to inspect their profiles. After lineup lock, they are the actual entrants. See the [phone layout](./design/league-mobile.png).
 - [Market](./design/market-preview.png) — Check [auction dates](./design/auction-preview.png) at the striped pavilion. Open the teal stall for yard supplies and the noticeboard for your watchlist and recent sales. Purchases and rehoming open during the listing step on days 2, 5 and 8.
@@ -209,21 +298,149 @@ The active counter opens automatically at auction time, fair night and the seaso
 
 Use the gear to manage three careers, two rolling backups per slot, JSON export and import, volume, reduced motion and instant results. Press **F** for fullscreen or **Esc** to dismiss a dialog or skip a race. All game decisions have button or form controls.
 
+## Chicken Olympics
+
+Choose **Map → Olympic Grounds** on the southeast coast, or tap the medal on the [mobile minimap](./design/olympic-grounds-mobile.png). Open the central **Olympic Pavilion** to see the season board. Each medal [raises a flag above the Pavilion](./design/olympic-grounds-medals.png). Select a venue or its sign to choose your birds, practice, resume a saved entry or review your result.
+
+The practice birds take turns making sounds as you explore. Adjust **Ambience** and **Chickens** to change their volume. **Reduced motion** pauses the drills. Selecting a venue plays a short cue at the **Interface** level, even when ambience is off.
+
+| Venue | Event | Sound |
+| --- | --- | --- |
+| Digging Pits | Worm Wars | Scratching dirt and a worm popping out |
+| Feather Heights | Flight School | Wings beating at takeoff |
+| Training Grounds | Obstacle Course | Wooden rail rattle and a landing in straw |
+| Relay Stadium | Relay Race | Running feet and a baton exchange |
+| Rope Arena | Tug of War | Rope creak and a taut snap |
+
+### Enter a career minigame
+
+Open **Yard → Olympics**, [pick a minigame](./design/olympic-program.png) and [choose your chicken or pair](./design/olympic-entry.png). You can also enter through **Desk → Work** or the Clubhouse trophy cabinet. You face three farms from your division. Your birds compete with the skills they had at entry, including training, fatigue and ground effects.
+
+Open [**Rewards**](./design/olympic-prizes.png) under Play and Watch to check your birds’ XP and the prize for each place before entering. The [season board](./design/olympic-season.png) adds up your Olympic coins, prestige and XP as you finish. Flock XP counts each bird’s individual award, including both partners in the pair events.
+
+Each event has **one medal entry per season** across all formats. Entry costs **1 Pep per chicken**. Finish before the day-eight lineup lock. Competing leaves your league day, points and streaks unchanged.
+
+- **Play** with Space, the on-screen pad or the first face button on your controller. See the [minigame controls and skill effects](#coop-carnival).
+- **Watch** lets your chickens compete automatically for the same prizes. You can speed up the action to 2× or finish the round immediately. Tap your score during a round to take over or hand control back.
+- **2 players** in Rope Riot lets you and a teammate pull together with A and L. In solo play your partner pulls automatically. Win the semifinal to play for gold. Lose it and you still have a match for bronze.
+- **Resume** restarts an interrupted round with the same birds and draw at no extra Pep cost. A completed Rope Riot semifinal stays saved. The medal match decides the payout.
+
+The [live scoreboard](./design/olympic-live.png) shows your place and how many points separate you from the lead. In [two-player Rope Riot](./design/olympic-team.png), it compares team totals instead. Release to refill your grip and pull on gold for double points. You can hold Pull through the countdown. Even if both players switch to Watch in the semifinal, either player can tap their own score to take over in the medal match.
+
+| Olympic event | Minigame | Birds | Skill that gains XP |
+| --- | --- | ---: | --- |
+| Worm Wars | Worm Rush | 1 | Forage |
+| Flight School | Cloud Cruise | 1 | Flair |
+| Obstacle Course | Hay Hop | 1 | Dash |
+| Relay Race | Baton Blitz | 2 | Flair |
+| Tug of War | Rope Riot | 2 | Forage |
+
+Baton Blitz uses both runners’ average ratings for each exchange. In both pair events, each bird receives the full XP and any medal. The farm receives coins and prestige once.
+
+| Finish | Farm coins | Farm prestige | XP per chicken |
+| --- | ---: | ---: | ---: |
+| Gold | 24 | 5 | 4 |
+| Silver | 14 | 3 | 3 |
+| Bronze | 8 | 1 | 2 |
+| Fourth | 0 | 0 | 1 |
+
+At **6 XP in a skill**, a chicken earns a permanent **+1** in that skill. Each chicken can earn this bonus once per skill, alongside training. Progress carries into the next season. For example, [gold in Worm Rush](./design/olympic-gold.png) and [silver in Rope Riot](./design/olympic-silver.png) give Mabel 7 Forage XP, raising her Forage from 5 to 6. Open [her profile](./design/olympic-progress.png) to see medals and progress. The [season board](./design/olympic-season.png) records the farm’s results.
+
+On the [podium](./design/olympic-podium.png), green segments show the XP you brought into the event. Gold segments show what you just earned toward the bonus. The scorecard lists both Rope Riot matches and marks [tiebreaks](./design/olympic-tiebreak.png). **Next** opens the next event so you can choose your birds before spending Pep. Once all five are complete, **Season results** shows your farm’s medal tally, earnings and XP.
+
+The original coaching events still award medals and prestige. Choose **Play** or **Watch** for coins and skill XP as well.
+
+Select **All events** from any event screen to return to the board. It lists each event’s cost, saved checkpoint or final result alongside your season medal tally. Select a chicken or pair to preview the cost. Each striped orange segment is Pep you’ll spend. Green segments show what you’ll have left. An amber note warns you when an entry would cost a bird its whistle or make it tired for the league race.
+
+The **Resume** medal in the yard counts unfinished events. Select it to return to a single entry or choose from several. If you lock the day-eight lineup with unfinished medal entries, [the reminder](./design/olympic-deadline.png) lets you jump to any remaining event. **Lock anyway** closes those entries for the season.
+
+### Coaching the original events
+
+[Watch and hear all five events](./design/olympics-in-motion.mp4). Once you make a call, use **Pause** or **½×** to study the move. Drag the gold slider to freeze a frame, or focus it and use the arrow keys. **Play** continues from that point and **Skip** goes to the next decision or result. The same controls work in replays. Reduced motion keeps the still views.
+
+Watch the worm move into a basket, the air move around a wingbeat, or the rope move as the anchor digs in. In the course and relay, the upper view shows all four lanes. The lower view follows your team through each obstacle or baton exchange.
+
+Listen for the worm popping free, the flap at your chosen height, or a skid after a missed landing. On the course you can hear the difference between taking the stones and ploughing through mud. In the relay, the whistle follows your incoming runner and a dropped baton rattles before the handoff. In Tug of War a brace digs in, a steady pull creaks twice and a big heave lands in one beat.
+
+**Chickens** controls the birds and field sounds, **Interface** controls the whistle and **Crowd** controls the spectators. The effects play offline and follow the replay speed. Pausing or dragging the timeline silences the action until you press **Play**.
+
+Gold, silver and bronze earn 5, 3 and 1 prestige. Tied competitors share a place in the first four events. Tug of War has a deciding pull. The Clubhouse counts medals across all five events. Each event shows its own best score. Medal calls save before playback, so you can close the window or switch events and resume in the yard. **Free practice** leaves your career untouched and ends when you leave the event.
+
+### Worm Wars
+
+Each of the six rounds waits for one call. The [coaching screen](./design/worm-wars.png) shows the rivals’ plans, the worms each bird carries and its protected basket score. The chickens move on their own. Ratings use muddy ground, with skills fixed at entry.
+
+| Call | When to use it |
+| --- | --- |
+| Dig | Find 2–4 points in your own patch. High Forage improves the yield. |
+| Tug | Compete for the center worm. Gold is worth 5 and pink 4. Forage counts twice, Dash once. An unopposed tug always wins. |
+| Steal | Chase the largest exposed load for up to 4 points. Dash helps thieves and Flair helps defenders. |
+| Bank | Move your load to safety before raids hit. You can carry 8 points. Every 3 carried reduces speed and defense by 1. |
+
+The last whistle banks all remaining loads. Open **Teams, rounds & replays** to review a past call. The podium shows how many raids you blocked, how much you lost to raids and how much the last whistle banked.
+
+### Flight School
+
+Pick a jumper for three attempts from progressively higher ramps. Dash adds takeoff speed and Flair adds lift and improves landings. Both ratings use dry conditions at entry. The longest marked jump wins.
+
+1. Read the forecast and set the launch angle. A low arc helps in a headwind. A high arc can make the most of a tailwind. Choose **Steady** or use your one **Sprint** for extra speed at greater risk.
+2. Select **Start run**. The chicken stops at the ramp while you read the actual wind, which can shift by 1 m/s. The [coaching screen](./design/flight-school.png) estimates each call’s clean distance and tumble risk.
+3. Call **Early lift** for more height, **At the top** for a forward push or **Late flare** for a safer landing. The chicken flies on its own. A tumble cuts the measured distance by 25%.
+
+The red flag marks the best jump so far. Compare the wind at the ramp with the forecast before calling the flap. The podium highlights the timing of your longest jump. Open **Scorecard & replays** to study any bird’s run-up, launch, flap and landing. Watching or skipping a jump preserves the result.
+
+### Obstacle Course
+
+Coach the chicken in lane 1 through hay hurdles, a barrel weave, mud flats, a balance beam and a hoop sprint. All four birds start each section together. The clock pauses for your call at every checkpoint. The lowest total time across all five stages wins.
+
+The [coaching screen](./design/obstacle-course.png) shows each tactic’s skill, clean time, stumble risk and effect on stamina. Choose a later stage on the course strip to see the range of stamina you could have when you reach it. For example, a bird with strong Forage can take the stepping stones across the mud and save stamina for the final sprint.
+
+* Start with 2 stamina out of 3. The safe route restores one, the middle tactic keeps your stamina and the aggressive route spends one.
+* Skills use neutral conditions at entry. A clean split can vary by 0.2 seconds. A stumble adds 2 seconds.
+* Open **Teams, splits & replays** to compare the four tactics and times at each checkpoint. Replaying a stage leaves the standings unchanged.
+
+### Relay Race
+
+Choose two different runners for lane 1. The lead runs the bends on legs 1 and 3 using Flair. The anchor runs the straights on legs 2 and 4 using Dash. Use **Swap** to try the opposite order. Skills are fixed at entry. Each pair carries its lead or deficit into the next leg, and the fastest total wins.
+
+1. Set the opening pace. A faster start can give you a lead, but it makes the first handoff harder.
+2. Coach three exchanges. **Stop & pass** takes longer and guarantees a clean handoff. **Match stride** and **Flying pass** save time at the risk of a drop. The passer’s Flair and the receiver’s Forage help keep the baton safe. A slip or drop costs 1.8 seconds.
+3. Use your whistle on one moving pass to lower the drop risk by up to 24 percentage points. Toggle the whistle on the [coaching screen](./design/relay-race.png) to compare the odds before and after the signal. **Stop & pass** saves the whistle for later.
+
+The chickens run and pass the baton on their own. Open **Pairs, splits & replays** to see where each team gained or lost time. The Olympic relay and the league’s Relay Shield have separate entries and rewards.
+
+### Tug of War
+
+Choose two different birds for the blue side. The chickens pull the ribbon to the left on their own. Win the semifinal to compete for gold. A semifinal loss sends you to the bronze match.
+
+Each match starts with the ribbon in the center and 2 grip out of 3. Pull the ribbon three marks to the blue line or lead after five pulls. A tie goes to one deciding pull. The [coaching screen](./design/tug-of-war.png) shows the rival’s likely calls, your chance to win the next pull and how much grip each call will leave you. Take as long as you like to decide.
+
+| Call | Skill | Grip | Counters |
+|---|---|---|---|
+| Brace | Anchor’s Forage | Restore 1 | Big heave |
+| Steady pull | Both birds’ average Flair | Keep | Brace |
+| Big heave | Lead’s Dash | Spend 2 | Steady pull |
+
+A winning heave or a winning brace against a heave moves the ribbon two marks. Other wins move it one. For example, if the rival has just spent its last grip on a heave, it can only brace or pull steadily. Check the forecast before spending your own grip.
+
+Open **Bracket & replays** to compare the four pairs, see the winners and review individual pulls. Your best tournament goes by place, then the sum of the two finishing margins. A three-mark semifinal win and a one-mark final loss give you silver with two net marks.
+
 ## Daily Cup
 
 Open Daily Cup for three fixtures on a shared UTC calendar. Your career stays exactly where you left it. Copy the result code to share the same decisions with a friend. They can replay it in their own copy of the game. The code carries the date and plays. Your saved league stays on your device.
 
 ## What multiplayer means here
 
-One human runs a local league against 63 simulated farms. Each has persistent chickens, a wallet, training and auction choices, rivals and match history. Every day resolves 32 fixtures. Changing computers or opening a different site creates a separate league. There are no live players, server accounts or network leaderboards. Only your commands advance the season.
+In a career, one human runs a local league against 63 simulated farms. Each has persistent chickens, a wallet, training and auction choices, rivals and match history. Every day resolves 32 fixtures. Changing computers or opening a different site creates a separate league. Coop Carnival supports one to four simultaneous players on one device. Pass & Play supports two people taking turns. There are no online opponents, server accounts or network leaderboards. Only your commands advance the season.
 
 Saves use IndexedDB with a local storage fallback. A warning appears when only the current session can be used. A confirmed lineup, result or auction is saved before the screen changes. Unsubmitted choices can be changed and are discarded on refresh. Export before clearing site data, switching origins or moving from a preview to Pages.
 
 ### Storytelling, audio, onboarding and career modes
 
+- **Shared finish** (`game/finish.css`): one style for tabs, notes, fields, switches, unavailable buttons and empty boards. It loads last, so a new panel gets the look by using the same class names.
 - **Storytelling** (`game/story.js`, `game/story.css`): open **Nest → Family tree** or any bird’s **Family tree** button for a 3-generation pedigree with ownership trail and breed/honor tags. High-stakes fixtures display a pre-match marquee banner (Day-8 Tier Finals, former-owner reunions, grudges, or 3+ win streaks). **The Daily Cluck** tracks Alumni Watch and includes a **Season Almanac** (MVP, biggest upset, record auction sale, top breeder). Use **Save card** on a bird profile to export a 540×760 PNG Champion Trading Card.
 - **Audio and race feedback** use `game/score.js` for music and location tracks (with `hasAmbience()` and smooth `duck()` dips on big moments), `game/soundscape.js` for procedural details and event cues (skipping duplicate procedural ambient beds when recorded MP3 ambience is active), and `game/ambience.js` for a purely cosmetic 4-season weather cycle (Spring blossoms, Summer fireflies, Autumn leaves, Winter snow). Race banners and the yard cheer respect reduced motion.
-- **Ceremonies & rival identity** (`game/ceremony.js`, `game/ceremony.css`): skippable Egg-Hatch reveal, Crown/Golden Egg & promotion podium, Auction Hammer reveal, 6 distinct pixel-art rival archetype badges with grounded banter quotes, and Daily Cluck dynasty headlines.
+- **Ceremonies & rival identity** (`game/ceremony.js`, `game/ceremony.css`): skippable Egg-Hatch reveal, Crown/Golden Egg & promotion podium that follows the hatch, Auction Hammer reveal, 6 distinct pixel-art rival archetype badges with grounded banter quotes, and Daily Cluck dynasty headlines.
 - **Strategic planning** (`game/planner-ui.js`, `game/planner-ui.css`): 3-day Week-Ahead lookahead strip in the yard, pure What-If Breeding Simulator in the Nest (`0→1→2→0` drill cycle without spending coins), Clubhouse Hall of Records, and contextual attention pips.
 - **Async social, oval replays & hotkeys** (`game/social.js`, `game/social.css`, `game/hotkeys.js`, `game/a11y.js`): checksummed `CLB1` Champion Codes with deterministic zero-stakes Exhibition Spar, `CLR1` single-match replay codes, live 3D isometric **Watch on the oval** playback for both spars and imported replays, shareable `#/?seed=&mode=` challenge links, desktop power hotkeys (`1–5` flock, `b` Farm book, `d` Desk, `?` legend, `h`/`w`/`c` live coaching gates), and modal focus trapping with polite `aria-live` status announcements.
 - **Commentary, Chronicle & Crown AI** (`game/commentary.js`, `game/chronicle.js`, `game/planner.js`): deterministic trait-aware heat commentary (quirks, builds, moods, all 15 breed signatures, dual collisions, Counter/rival signals), style-specific auction outbid banter, **Export Dynasty Book** print-friendly offline HTML keepsake in the Clubhouse, and tier-scaled County/Crown rival signals (`C.aiSignal`: `Focus`, `Sprint`, `Counter`, `Signature`; Backyard/Market stay `0`).
@@ -232,19 +449,31 @@ Saves use IndexedDB with a local storage fallback. A warning appears when only t
 
 ## Static hosting
 
-Use [the Pages ZIP](./Chicken-League-Pages.zip) for hosting. Its root contains `index.html`, `.nojekyll`, `manifest.webmanifest`, `sw.js`, `game/` and the runtime subset of `assets/` (including all 47 MP3s). Extract it into the publishing directory for GitHub Pages. All runtime URLs are relative. No installation, build step, tokens or backend are needed. The source also works directly from disk (service worker registration only runs over `http`/`https`). On hosted origins, the versioned service worker (`ctl-pages-<build>`) uses two-tier caching: `CORE_ASSETS` are precached eagerly on install, while `AUDIO_ASSETS` (the 47 MP3s) cache on demand and can be warmed via **Settings → Cache audio for offline** (`CACHE_AUDIO` → `AUDIO_CACHED`).
+Extract [the Pages ZIP](./Chicken-League-Pages.zip) into the publishing directory for GitHub Pages. Its root contains `index.html`, `.nojekyll`, `manifest.webmanifest`, `sw.js`, `game/` and the runtime subset of `assets/`. All paths are relative. The source also works directly from disk.
 
-Rebuild the archive from the project root with `python design/build-pages.py`. The script produces a deterministic ZIP, injects `manifest.webmanifest` and service worker registration into the packaged `index.html` only, versions script/style/terrain references, validates two-tier SW coverage and checks all local paths. `.github/workflows/ci-pages.yml` runs JS syntax checks, rule/simulation tests, the Pages build and `tests/pwa-offline.cjs` on pushes and pull requests to `main`. The design, research, art boards, old paintings and development tools stay outside the ZIP.
+On HTTPS or localhost the packaged game caches the core files for offline play. Use **Settings → Cache audio** while online to store all 99 MP3s. Let the download finish before disconnecting. Close all open game tabs to activate an installed update. Each hosted path has its own versioned cache. Saves belong to the browser origin.
+
+Rebuild the archive from the project root with `python design/build-pages.py`. The script produces a deterministic ZIP, adds the manifest and service worker registration only to the packaged HTML, versions assets and checks local paths. The [CI workflow](./.github/workflows/ci-pages.yml) checks syntax, rules, simulations, packaging, browser play and offline upgrades on pushes and pull requests to `main` and `master`. It does not publish the site.
+
+The packager combines the deferred scripts in page order and preserves the stylesheet order. The sound bank loads on the first interaction. The [lossless terrain](./design/county-lossless.webp) ships only when it matches the recorded source and WebP hashes. A new terrain export automatically uses the current PNG. Enable gzip or Brotli for HTML, CSS and JavaScript when configuring a static server.
 
 ## Procedural pixel art
 
-The opening uses the same 3D chicken, building and trophy models as the game. On the [animated title screen](./design/title-preview.mp4), three cloud layers drift across the sunrise. Gusts ripple through four rows of grass, wheat and flowers, and butterflies land on the swaying blooms. The browser draws the scene in real time. Both preview videos stay outside the release. Regenerate the opening film preview and title image with `node design/export-opening.cjs` using Playwright, Chromium and FFmpeg.
+The opening uses the same 3D chicken, building and trophy models as the game. On the [title screen](./design/title-preview.mp4), the name is sawn through the doors of a barn and the morning sun shines in through the letters. The film’s rooster, chick, hen and dragon wait inside with the Golden Egg. [opening-title.js](./game/opening-title.js) follows each pixel’s light back through the letters to find the beams, the haze and the bright shapes on the floor. It works between frames, a few milliseconds at a time. During the film it lights the barn while the last shots play. After a skip, the letters show first and the barn comes up around them. Reduced motion keeps the barn still and the doors shut. Both preview videos stay outside the release. Regenerate them and the title image with `node design/export-opening.cjs` using Playwright, Chromium and FFmpeg.
 
-[League Square](./game/league-art.js) and the other [village models](./game/village.js) share the farm’s 3D primitives, camera, light, materials and chicken scale. [The county model](./game/county-model.js) combines all six places, farmland, roads, bridges, river and shore in one 3D scene. The [camera](./game/county.js) draws the visible area of a 3360 × 2080 pixel terrain image. Live layers draw the flock, visitors, windmill, purchases, course obstacles and scoreboard. The browser can regenerate missing terrain from the model.
+[League Square](./game/league-art.js) and the other [village models](./game/village.js) share the farm’s 3D primitives, camera, light, materials and chicken scale. [The county model](./game/county-model.js) combines all seven places, farmland, roads, bridges, river and shore in one 3D scene. The [camera](./game/county.js) draws the visible area of a 3360 × 2080 pixel terrain image. Live layers draw the flock, visitors, windmill, purchases, course obstacles and scoreboard. The browser can regenerate missing terrain from the model.
+
+The [seven location previews](./design/landmark-closeups.png) show how the main landmarks stand out when you visit them. The camera leaves room above the clock tower and medal flags, with the visiting birds and signs below. Zoom out to the [county overview](./design/county-preview.png) and the seven models grow again around the same ground pivots. Select the Golden Egg on the Racetrack to open the race board.
+
+The close-up models are part of `assets/county.png`. Each tile in `assets/landmarks.png` contains the differences for the overview, including cast shadows. Run `node design/export-county.cjs --landmarks` for a change limited to the overview. If the close-up scale changes, rebuild the full county.
+
+[seaside.js](./game/seaside.js) paints the sea, beaches, boats, lighthouse and small islands. [county-life.js](./game/county-life.js) moves everything that travels across the map, using only the scene clock. The exporter also writes `assets/isles.png` for the distant islets and `assets/cover.png`, two masks taken from the depth buffer. They let travellers pass behind trees and bridge rails and keep waves off rocks and hulls. Reduced motion shows the still island.
+
+[studio.js](./game/studio.js) makes birds, boats, waves, windmill sails, portraits and racecourses in two background workers, so the game keeps moving while they are drawn. The workers run the same art modules as the page and make the same pictures. Large painted sheets are decoded in the background and handed to the graphics card in strips. Reduced motion, manual test clocks and pages opened straight from disk draw everything on the page itself.
 
 The racetrack and Rivals terrace use the same articulated chickens as the yard. The map keeps a still crowd for reduced motion. A 40-frame sheet adds the moving birds and their shadows, with the seats, railings and canopies included in the depth calculation.
 
-After changing static scenery or spectator poses, run `node design/export-county.cjs` with Playwright and Chromium installed, then `python design/build-pages.py`. The exporter uses FFmpeg for lossless PNG compression when available. The terrain, spectator sheet and matching scripts share a version in the archive.
+After changing static scenery or spectator poses, run `node design/export-county.cjs` with Playwright and Chromium installed, then `python design/build-pages.py`. The exporter uses FFmpeg for lossless PNG compression when available. The terrain, landmarks, islets, masks, spectator sheet and matching scripts share a version in the archive.
 
 [The yard](./design/yard-preview.png) and [race](./design/race-preview.png) are rendered locally. [pixels.js](./game/pixels.js) builds a jointed 3D bird from its inherited appearance, team scarf and pose. [sdf.js](./game/sdf.js) ray marches its signed distance fields in JavaScript, shades visible surfaces and outputs a pixel grid. The [profile viewer](./game/model-view.js) uses the same model as the yard, career races and Daily Cup. No model files, external art service or 3D engine are required. 
 
@@ -264,12 +493,62 @@ The rules checks use Node.js. The browser checks require Playwright and its matc
 node design/league-checks.mjs
 node tests/traits.cjs
 node tests/coaching.cjs
+node tests/championship.cjs
+node tests/journey.cjs
+node tests/scouting.cjs
+node tests/circuit.cjs
+node tests/duel.cjs
+node tests/carnival.cjs
+node tests/medals.cjs
+node tests/homecoming.cjs
+node tests/alumni-history.cjs
+node tests/save-recovery.cjs
+python -m zipfile -e Chicken-League-Pages.zip scratch/preview/project-chicken-game
+node tests/offline-browser.cjs scratch/preview/project-chicken-game --smoke
+# Measure cold starts against a gzip-enabled preview of the extracted build.
+node tests/startup.cjs http://127.0.0.1:8563/project-chicken-game/ 3 --budget
+node tests/turn-performance.cjs http://127.0.0.1:8563/project-chicken-game/ --budget
+node tests/quick-browser.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 1366 900 motion
+node tests/carnival-browser.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 390 844 calm
+node tests/carnival-realtime.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/medals-browser.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 1366 900 motion
+node tests/medals-realtime.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/olympic-handoff.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 1366 900
+node tests/olympic-handoff.cjs http://127.0.0.1:8563/project-chicken-game/ webkit 390 844
+node tests/postcards-browser.cjs http://127.0.0.1:8563/project-chicken-game/ webkit 390 844
+node tests/circuit-browser.cjs http://127.0.0.1:8563/project-chicken-game/ webkit 390 844 calm full
+node tests/scouting-browser.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 2560 1600
+node tests/recovery-browser.cjs http://127.0.0.1:8563/project-chicken-game/ webkit 390
+node tests/phone-sites.cjs http://127.0.0.1:8563/project-chicken-game/ webkit
+node tests/scorecard-browser.cjs http://127.0.0.1:8563/project-chicken-game/ chromium
 node tests/loop.cjs 500
 node tests/transactions.cjs
 node tests/homestead.cjs
+node tests/olympics.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 1366
+node tests/olympics.cjs http://127.0.0.1:8563/project-chicken-game/ webkit 390
+node tests/olympic-playback.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 1366
+node tests/olympic-playback.cjs http://127.0.0.1:8563/project-chicken-game/ webkit 390
+node tests/olympic-mix.cjs
+node tests/olympic-audio.cjs http://127.0.0.1:8563/project-chicken-game/ chromium
+node tests/worms.cjs
+node tests/worm-coach.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 1366
+node tests/worm-coach.cjs http://127.0.0.1:8563/project-chicken-game/ webkit 390 calm
+node tests/flight.cjs
+node tests/flight-coach.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 1366
+node tests/flight-coach.cjs http://127.0.0.1:8563/project-chicken-game/ webkit 390 calm
+node tests/obstacles.cjs
+node tests/obstacle-coach.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 1366
+node tests/obstacle-coach.cjs http://127.0.0.1:8563/project-chicken-game/ webkit 390 calm
+node tests/relay-race.cjs
+node tests/relay-coach.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 1366
+node tests/relay-coach.cjs http://127.0.0.1:8563/project-chicken-game/ webkit 390 calm
+node tests/tug-of-war.cjs
+node tests/tug-coach.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 1366
+node tests/tug-coach.cjs http://127.0.0.1:8563/project-chicken-game/ webkit 390 calm
 node tests/investments.cjs
 node tests/season-desk.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 390
 node tests/compact.cjs http://127.0.0.1:8563/project-chicken-game/ chromium
+node tests/matchday-polish.cjs http://127.0.0.1:8563/project-chicken-game/ chromium
 node tests/opening.cjs 420
 node tests/opening.cjs 2100 lateCounter lateWhistle counter training
 node tests/farm-strategies.cjs 64 20
@@ -289,6 +568,7 @@ node tests/rival-tactics.cjs
 node tests/balance-crown.cjs 20 20
 node tests/compaction.cjs
 node tests/pwa-offline.cjs
+node tests/review-regressions.cjs
 node tests/auction-pairs.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 390
 node tests/farm-desk.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 1280
 node tests/season.cjs 250
@@ -311,9 +591,16 @@ node tests/volume.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/yard.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/hud.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/county.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/grounds.cjs http://127.0.0.1:8563/project-chicken-game/ chromium
+node tests/grounds.cjs http://127.0.0.1:8563/project-chicken-game/ webkit
+node tests/grounds-sound.cjs http://127.0.0.1:8563/project-chicken-game/ chromium
+node tests/grounds-sound.cjs http://127.0.0.1:8563/project-chicken-game/ webkit
 node tests/locations.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/season-podium.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/league.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/track.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/studio.cjs http://127.0.0.1:8563/project-chicken-game/ chromium
+node tests/studio.cjs http://127.0.0.1:8563/project-chicken-game/ webkit
 node tests/features.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/repro.cjs http://127.0.0.1:8563/project-chicken-game/
 ```

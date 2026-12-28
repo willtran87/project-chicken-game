@@ -3,17 +3,25 @@
 (() => {
 'use strict';
 const C=CTL,U=C.ui,{btn,esc,icon,skillIcon}=U;
+// A spent call can still affect the next heat (Sprint or Focus). Until it
+// is observed, show the range over public options for this heat alone.
+function gateRange(m,move,signal=0,onlyCalls=false){
+  const s=U.s,k=m.heats.length,id=C.opponent(m);
+  const x=s.birds[s.lineups[0].bird],y=s.birds[s.lineups[id].bird];
+  const shown=m.a?m.wa:m.wb;
+  const choices=shown>=0?[[shown,m.rivalSignal||0]]:
+    C.possibleCalls(y,s.owners[id].div).filter(([at])=>at===k||!onlyCalls&&at<0);
+  const odds=choices.map(([at,sig])=>C.chances(x,y,m.course,move,at,signal,sig)[k]);
+  return [Math.min(...odds),Math.max(...odds)];
+}
+U.gateRange=gateRange;
 function callState(m=C.liveRace(U.s)){
   const s=U.s,k=m.heats.length,me=s.birds[s.lineups[0].bird];
   const them=s.birds[s.lineups[C.opponent(m)].bird];
   const used=m.wa>=0||m.wb>=0,ready=them.pep>=3&&!used;
   const won=m.heats.filter(w=>w===0).length;
-  function range(move){
-    const high=C.chances(me,them,m.course,move,-1)[k];
-    return [ready?C.chances(me,them,m.course,move,k)[k]:high,high];
-  }
   return {heat:k+1,entrant:me.name,pep:me.pep,score:[won,k-won],rivalWhistle:used?'spent':ready?'available':'unavailable',
-    hold:range(-1),whistle:range(k),completed:m.heats.map(id=>id===0?'you':'rival')};
+    hold:gateRange(m,-1),whistle:gateRange(m,k),completed:m.heats.map(id=>id===0?'you':'rival')};
 }
 function odds([low,high]){return low===high?low+'%':low+'–'+high+'%'}
 function gatePanel(m){
@@ -25,7 +33,7 @@ function gatePanel(m){
   const close=!earned[c.heats[k]]&&earned.filter(Boolean).length===2;
   const line=close?'Win '+C.skills[c.heats[k]]+' for an All-Rounder!':us===2?'Race won · Go for a sweep?':them===2?(m.day===8?'Race lost · Last heat at the fair':'Race lost · Heats break ties'):
     final?'Winner takes the race':us===1?'One more heat to win':them===1?'Win both to come back':'One whistle · Win two heats';
-  const rival={spent:'Rival blew their whistle',available:'Rival can still whistle',unavailable:'Rival must coast'}[g.rivalWhistle];
+  const rival={spent:m.rivalSignal?'Rival used '+C.signals[m.rivalSignal][0]:'Rival blew their whistle',available:'Rival can still whistle',unavailable:'Rival must coast'}[g.rivalWhistle];
   const trail=c.heats.map((skill,i)=>{
     const status=i<k?(m.heats[i]===0?'Won':'Lost'):i===k?'Now':C.skills[skill];
     return `<span class="${i===k?'now':i>k?'later':m.heats[i]===0?'mine':'theirs'}">${skillIcon(skill,16)}${i<k?status:C.skills[skill]}${i===k?icon('chevron-right',13):''}</span>`;
@@ -119,17 +127,18 @@ function scout(s=U.s){
   const fixture=s.day===7?null:C.matchOf(s.schedule[s.day]);
   const course=C.courses[fixture?fixture.course:6];
   const repeated=course.heats.find((k,i,a)=>a.indexOf(k)!==i);
-  const ranked=s.owners[0].roster.map(id=>{
-    const b=s.birds[id],values=course.heats.map((k,h)=>C.skill(b,k,course.ground,h));
+  const ranked=s.owners[0].roster.map(id=>s.birds[id]).filter(Boolean).map(b=>{
+    const values=course.heats.map((k,h)=>C.skill(b,k,course.ground,h));
     const score=5*values.reduce((a,n)=>a+n,0)+3*Math.min(3,b.run);
     return {b,values,score};
   }).sort((a,b)=>b.score-a.score||b.b.pep-a.b.pep);
+  if(!ranked.length)return null;
   const {b,values}=ranked[0];
   return {course,bird:b.id,values,repeated,market:s.day===2||s.day===5};
 }
 function nextCard(){
   const t=scout();
-  if(!t)return '<div class="nextCard"><div><strong>Fair night · One egg</strong><small>Leave a free perch and '+C.eggCost(U.me())+' spendable coins after the auction to hatch a chick.</small></div></div>';
+  if(!t)return U.s.day===8?'<div class="nextCard"><div><strong>Fair night · One egg</strong><small>Leave a free perch and '+C.eggCost(U.me())+' spendable coins after the auction to hatch a chick.</small></div></div>':'';
   const b=U.s.birds[t.bird],c=t.course;
   const focus=t.repeated===undefined?'All three skills':C.skills[t.repeated]+' twice';
   const head='Tomorrow · '+c.name+' · '+c.ground;
@@ -140,10 +149,11 @@ function nextCard(){
     ${t.market?'<b>Market first</b>':btn('prepare:'+b.id,'Pick '+esc(b.name)+icon('arrow-right',15),'outline',false,'Advance to the yard with '+b.name+' selected. You can change your pick.')}
   </div>`;
 }
-function review(m){
+function review(m,sheet){
   const b=U.s.birds[m.a===0?m.x:m.y];
+  if(!b)return sheet||'';
   return `<section class="raceReview" aria-label="Race review">
-    <div class="callReport">${icon('flag',16)}${impact(m)}</div>
+    ${sheet||'<div class="callReport">'+icon('flag',16)+impact(m)+'</div>'}
     ${U.progressLine(m,b)}
     ${rosette(b,true)}
     ${nextCard()}

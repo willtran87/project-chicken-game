@@ -78,6 +78,13 @@ function assertInvariants(state, label) {
     assert.ok(state.birds[id], `${label}: lost player lineage ancestor ${id}`);
   }
 
+  for (const farm of state.owners) {
+    if (!farm.golden) continue;
+    const champion = state.birds[farm.goldenBird];
+    assert.equal(champion?.breeder, farm.id, `${label}: lost farm ${farm.id}'s Golden Egg champion`);
+    for (const id of champion.parents || []) assert.ok(state.birds[id], `${label}: lost champion parent ${id}`);
+  }
+
   // Zero loss of Hall of Fame retired birds
   for (const id of trackedHof) {
     const b = state.birds[id];

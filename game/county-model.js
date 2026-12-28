@@ -1,8 +1,9 @@
-// One continuous height field, with all six sets of models in its depth pass.
+// One continuous height field, with all county landmarks in its depth pass.
 // Coordinates are projected ground units. One unit covers two raster pixels.
 (() => {
 'use strict';
 const C=CTL,A=C.countyArt,{world,iso,P,hash,noise,makeRng,tree,hedge,flower,fence}=A;
+const S=C.seaside,{sea,sand}=S;
 const {min,max,abs,floor,hypot,sin,cos,PI}=Math,Q=PI/4;
 const width=1680,height=1040,left=-630,top=-520;
 const towns={
@@ -11,14 +12,27 @@ const towns={
   league:{x:296,y:-282,name:'League Square'},
   market:{x:-246,y:266,name:'Market'},
   nest:{x:-248,y:-266,name:'Nest'},
-  club:{x:332,y:284,name:'Clubhouse'}
+  club:{x:332,y:284,name:'Clubhouse'},
+  grounds:C.groundsArt.town
 };
 const villages=['market','nest','club','league'];
+// Both levels use the same foot pivots. The close-up scale is baked into
+// the terrain. The overview gets an extra enlargement for distant viewing.
+const landmarks={
+  yard:{x:-137,y:-60,rise:94,focus:1.28,scale:1.62,hit:[180,180]},
+  nest:{x:-248,y:-291,rise:91,focus:1.46,scale:1.8,hit:[164,204]},
+  market:{x:-246,y:241,rise:87,focus:1.44,scale:1.72,hit:[178,180]},
+  club:{x:332,y:259,rise:102,focus:1.34,scale:1.56,hit:[174,198]},
+  league:{x:296,y:-314,rise:88,focus:1.34,scale:1.56,hit:[185,170]},
+  match:{x:608,y:8,rise:43,focus:1.62,scale:2.25,hit:[96,112]},
+  grounds:{x:722,y:263,rise:76,focus:1.3,scale:1.5,hit:[138,146]}
+};
+const mapSheet={w:296,h:252,columns:4,ox:128,oy:186};
 // Each frame packs the Rivals terrace, both grandstands and four trackside
 // groups. Rectangles are [world x, y, width, height, sheet x, y] in map units.
 const crowd={frames:A.crowdFrames,columns:5,w:348,h:186,tiles:[
   [96,-338,120,92,0,0],[640,-152,228,138,120,0],
-  [356,-2,68,48,120,138],[424,43,100,90,0,92],[800,69,68,48,188,138]
+  [356,-2,68,48,120,138],[424,43,116,90,0,92],[800,69,88,48,188,138]
 ]};
 const routes=[
   [-246,-228,-137,-173,16],[-137,-173,-92,-198,15],[-92,-198,143,-81,16],
@@ -30,7 +44,8 @@ const routes=[
   [-310,161,-160,236,18],[-160,236,-246,309,17],
   [-247,310,-72,394,15],[-72,394,42,337,15],[42,337,166,399,15],
   [166,399,328,322,15],[42,337,248,234,17],[248,234,374,171,16],
-  [374,171,516,242,17],[516,242,690,155,16],[516,242,336,332,17],
+  [374,171,516,242,17],[516,242,561,180,16],[561,180,610,161,16],[610,161,690,155,16],[516,242,336,332,17],
+  [516,242,541,267,13],
   [373,171,476,119,18],[-262,-62,-455,34,13],[-455,34,-360,81,13]
 ].map(([x,y,b,c,r])=>({x,y:y*2,u:b-x,v:2*(c-y),d:(b-x)**2+4*(c-y)**2,r}));
 function road(x,z){
@@ -53,17 +68,42 @@ function riverX(y){
 function coast(x,z){
   const u=abs((x-174)/783),v=abs(z/884);
   const west=max(0,(-x-485)/145);
-  return (1-u**3.4-v**3.4)*234+(noise(x,z,105,63)-.5)*128+sin(z*.014+x*.022)*11-west**3*148;
+  const bank= (1-u**3.4-v**3.4)*234+(noise(x,z,105,63)-.5)*128+sin(z*.014+x*.022)*11-west**3*148;
+  // The southeast headland shelves into the sea beyond the arena fence.
+  if(x<500||z<354)return bank;
+  const cape=134-hypot(max(0,abs(x-723)-83),max(0,abs(z-574)-81));
+  return max(bank,cape+sin(x*.075+z*.032)*6);
 }
 function shore(x,z){
   const lake=Math.sqrt((x-213)**2+(z-296)**2)-100;
   const creek=abs(x-riverX(z/2))-19-4*cos(z*.018);
   return min(coast(x,z),creek,lake)+(noise(x,z,18,73)-.5)*10;
 }
+// Sandy coves alternate with the earth banks. The width is measured from the
+// waterline to the grass and closes before the mouths of the creek.
+function beach(x,z){
+  const n=noise(x,z,128,211)*.72+noise(x,z,47,212)*.28;
+  const t=max(0,min(1,(n-.47)/.14)),m=max(0,min(1,(abs(x-riverX(z/2))-66)/38));
+  return coast(x,z)>80?0:36*t*t*(3-2*t)*m;
+}
+const onSand=(x,y,pad=0)=>shore(x,y*2)<beach(x,y*2)+pad;
+// Roads used by travellers, end to end, and the start of each bridge deck.
+const tours=[
+  [[-246,-228],[-137,-173],[-91,-198],[-5,-241],[20,-258],[74,-231],[178,-181],[290,-236]],
+  [[120,73],[198,33],[277,-6],[335,-34],[330,-82],[372,-112],[440,-130],[526,-141],[493,-189],[415,-228],[312,-238]],
+  [[-246,310],[-72,394],[-33,390],[46,350],[166,399],[320,326]],
+  [[374,171],[516,242],[561,180],[610,161],[690,155]],
+  [[-98,55],[-310,161],[-498,255],[-400,305],[-246,312]],
+  [[-248,-228],[-364,-171],[-192,-85],[-84,-31]],
+  [[-192,-97],[-262,-62],[-455,34],[-360,81]],
+  [[-92,-198],[95,-105]]
+];
+const bridges=[[-5,-271,-Q],[116,-145,-Q],[-33,390,Q],[198,33,Q]];
+const harbour={x:-478,y:372,yaw:-3*Q},beacon={x:880,y:-262};
 const plots=[[-434,-123,7,7,1],[-396,-55,20,18,0],
   [-494,110,6,6,2],[-450,96,10,9,0],[111,-368,10,9,0],[-105,-376,7,6,1],
-  [175,226,5,4,2],[640,-234,8,8,1],[735,-203,18,19,0],[656,265,19,15,0],
-  [811,217,5,6,2],[862,-174,6,6,2],[115,-132,4,4,2],[-166,148,16,15,0]];
+  [175,226,5,4,2],[640,-234,8,8,1],[735,-203,18,19,0],
+  [862,-174,6,6,2],[115,-132,4,4,2],[-166,148,16,15,0]];
 const track=C.trackArt.ground('Neutral');
 function rail(x,z){
   const u=(x-608+z-16)*Math.SQRT1_2,v=(z-16-x+608)*Math.SQRT1_2;
@@ -71,33 +111,39 @@ function rail(x,z){
 }
 // Unified physical-clearance check used by county-model, pasture, village, league-art, landscape & ambience.
 function ok(x,y,padShore=8,padRoad=5){
+  if(C.groundsArt.inside(x,y))return false;
   if(shore(x,y*2)<padShore)return false;
   if(road(x,y*2)<padRoad)return false;
   if(abs(x)<222&&y>-154&&y<138&&C.farmArt.trail(x+272,(y+160)*2)<padRoad)return false;
   if(x>292&&abs(y)<179&&abs(rail(x,y*2)-104)<48+padRoad)return false;
   return true;
 }
-function sea(x,z){
-  // Match the repeating deep water beyond the atlas, including at its edges.
-  const v=floor(z*.5)&255,u=floor((x+hash(0,v,27)*14)*.125)&31;
-  const grain=hash(u,v,571);
-  return P.lake[grain>.984?4:grain>.886?3:2];
-}
-function build(crowdFrame){
-  const rng=makeRng(10581),grounds=[];
+function build(crowdFrame,overview){
+  // Keep woodland placement independent of the crops it surrounds.
+  const crops=makeRng(10581),rng=makeRng(3988525705),grounds=[];
   function ground(x,z,bank,drop){
     const speck=hash(floor(x*.78),floor(z*.75),64);
     if(drop>6.85){
-      if(bank<-95)return sea(x,z);
-      const wave=noise(x,z*4,17,8),deep=noise(x,z,65,18);
-      const ripple=wave>.88?2:wave>.69?1:0;
-      return P.lake[bank>-3?7:bank>-9?6:bank>-19?5:bank>-44?4+ripple:min(5,(deep>.63?3:2)+ripple)];
+      // Shelve into open water before the edge of the atlas on every side.
+      const rim=max(0,1-min(x-left,left+width-x,z/2-top,top+height-z/2)/58);
+      return S.shallows(x,z,-bank+rim*rim*110,beach(x,z))??sea(x,z);
+    }
+    const lip=bank<50?beach(x,z):0;
+    if(lip>7&&bank<lip+2.5){
+      const fine=noise(x,z,7,47),t=bank/lip+(noise(x,z,15,215)-.5)*.34;
+      if(t>.93&&fine>.4||t>1.08)return iso.grass[fine>.66?5:3];
+      if(bank<2.2)return sand[2];
+      return sand[t<.2?3:speck>.965?2:speck<.03?7:4+Math.round(t*.9+(fine-.5)*1.5)];
     }
     if(drop>.05)return P.oak[drop>4?1:speck<.3?4:3];
     if(bank<2)return iso.grass[6];
     if(bank<4)return iso.grass[2];
     const y=z/2,nearTrack=x>292&&abs(y)<179;
     if(nearTrack&&rail(x,z)<181)return track(x-336,z+320,bank,drop);
+    if(C.groundsArt.inside(x,y)){
+      const tile=C.groundsArt.surface(x-towns.grounds.x,z-2*towns.grounds.y,speck);
+      if(tile!=null)return tile;
+    }
     for(const town of grounds){
       const u=x-town.x,v=z-town.y*2;
       if(abs(u)>219||abs(v)>229||abs(u)+abs(v)*.45>251)continue;
@@ -106,34 +152,39 @@ function build(crowdFrame){
     const broad=noise(x,z,34,11),fine=noise(x,z,7,47);
     let dist=road(x,z);
     if(nearTrack)dist=min(dist,abs(rail(x,z)-196)-10);
-    if(abs(x)<222&&y>-154&&y<138)dist=min(dist,C.farmArt.trail(x+272,z+320));
+    // The farmyard trail tapers into the county road on its way out west.
+    if(abs(x)<222&&y>-154&&y<138)dist=min(dist,C.farmArt.trail(x+272,z+320)+max(0,-x-190)**2*.05);
     dist+=(fine-.5)*8+(broad-.5)*9;
+    // Sunny hay meadows and cooler hollows vary the green over long distances.
+    const meadow=(noise(x,z,190,301)-.5)*2.5+(noise(x,z,71,302)-.5)*1.3;
     if(dist<0)return iso.path[dist>-2?2:dist>-3.5?3:4+(speck>.93?2:fine>.6?1:0)];
     if(dist<1.5)return iso.grass[6];
-    return iso.grass[floor(1.45+broad*3.3+fine*1.9+speck*.57)];
+    return iso.grass[max(1,min(7,floor(1.55+broad*3+fine*1.9+speck*.57+meadow)))];
   }
-  const g=world(width,height,{ground,shore,scale:iso.density,elevation:iso.elevation});
+  const g=world(width,height,{ground,shore,beach,scale:iso.density,elevation:iso.elevation});
   const {at}=g;
-  function region(x,y){
+  const size=id=>overview===id?landmarks[id].scale:landmarks[id].focus;
+  function region(x,y,id){
     return {
       at:(u,v,...args)=>at(x+u,y+v,...args),
-      list:g.list,crowdFrame,
+      list:g.list,crowdFrame,landmark:size(id),
       ok:(lx,ly,ps,pr)=>ok(x+lx,y+ly,ps,pr),
       okWorld:(wx,wy,ps,pr)=>ok(wx,wy,ps,pr),
       shore:(lx,ly)=>shore(x+lx,(y+ly)*2)
     };
   }
-  C.farmArt.build(3,1,[],iso.density,false,region(-272,-160));
-  C.trackArt.venue(3,1,'Neutral',iso.density,region(336,-160));
+  C.farmArt.build(3,1,[],iso.density,false,region(-272,-160,'yard'));
+  C.trackArt.venue(3,1,'Neutral',iso.density,region(336,-160,'match'));
   for(const id of villages){
     const {x,y}=towns[id];
-    grounds.push({x,y,...C.village.square(id,false,region(x,y))});
+    grounds.push({x,y,...C.village.square(id,false,region(x,y,id))});
   }
   for(const [x,y,dir] of [[35,-251,-1],[156,-125,-1],[7,370,1]]){
     C.farmArt.bridge(at(x-40,y+20*dir,dir*Q));
   }
+  C.groundsArt.build(at,size('grounds'));
   for(const [x,y,n,m,kind] of plots){
-    C.farmArt.garden(at(x,y,Q),n,m,kind,rng);
+    C.farmArt.garden(at(x,y,Q),n,m,kind,crops);
   }
   // Rotate back into the planting rows before testing the orchard margin.
   function planted(x,y){
@@ -155,25 +206,69 @@ function build(crowdFrame){
     if(clearing(x,y)||!ok(x,y,14,10)||planted(x,y))continue;
     if(grove.some(([u,v])=>abs(u-x)+abs(v-y)*1.6<30))continue;
     grove.push([x,y]);
-    if(i%4===1)hedge(at(x,y,0,.8+rng()*.8),129+i);
-    else tree(at(x,y,0,.9+rng()*.64),i+7,i%3===0||y<-346,i%5===0);
+    const size=rng();
+    if(x>524&&x<941&&y>140&&y<416)continue;
+    if(onSand(x,y,9)||abs(x-beacon.x+16)<58&&abs(y-beacon.y)<30||abs(x-harbour.x)<40&&abs(y-harbour.y)<26)continue;
+    if(i%4===1)hedge(at(x,y,0,.8+size*.8),129+i);
+    else tree(at(x,y,0,.9+size*.64),i+7,i%3===0||y<-346,i%5===0);
   }
   for(let j=0;j<4240;j++){
     const x=left+width*rng(),y=top+height*rng(),bank=shore(x,2*y);
     if(abs(x)<255&&abs(y)<148||rail(x,y*2)<171)continue;
     if(bank<-10&&bank>-48&&j%4===0){
       const s=at(x,y,0,.7+rng()*.4,-6.6);
+      if(coast(x,2*y)<30)continue;
       s.drum(P.moss,0,0,0,1,5);
       if(j%8)for(let i=0;i<6;i++)s.ball(P.pink,2*cos(i),2,2*sin(i),1.8,1.7,1.5,1);
     }
     if(!ok(x,y,5,4)||planted(x,y)||grounds.some(t=>abs(x-t.x)<217&&abs(y-t.y)<100&&t.road(x-t.x,(y-t.y)*2)<3))continue;
     const s=at(x,y,0,.58+rng()*.61);
+    if(onSand(x,y,1))continue;
     if(j%4===0)flower(s.sub(0,0,0,0,.25+rng()*.15),j%8?P.pink:P.white);
     else for(let k=-1;k<2;k++)s.ball(j%2?P.moss:P.lime,k*1.45,1,0,.64,1.4+rng()*1.5,.61,.87,-k*.53);
   }
+  coastline(at,planted,(x,y)=>grounds.some(t=>abs(x-t.x)<217&&abs(y-t.y)<100&&t.road(x-t.x,(y-t.y)*2)<3));
   return g;
 }
-function draw(){return build().draw({origin:[left+width/2,0,top*2+height]})}
+// Drifts of one wildflower at a time, driftwood coves, rocks in the surf and
+// two landmarks. A separate sequence leaves the established groves in place.
+function coastline(at,planted,paved){
+  const rng=makeRng(77120);
+  for(let i=0;i<46;i++){
+    const x=left+width*rng(),y=top+height*rng(),mat=[P.pink,P.white,P.violet,P.hay,P.tile][i%5];
+    for(let j=0;j<26;j++){
+      const a=rng()*PI*2,r=Math.sqrt(rng())*34,u=x+cos(a)*r*1.5,v=y+sin(a)*r*.6,k=.2+rng()*.15;
+      if(!ok(u,v,6,5)||onSand(u,v,3)||planted(u,v)||paved(u,v)||rail(u,v*2)<176||abs(u)<255&&abs(v)<148)continue;
+      flower(at(u,v,0,k),mat);
+    }
+  }
+  const coves=[];
+  for(let i=0;i<2600;i++){
+    const x=left+width*rng(),y=top+height*rng(),z=y*2,bank=shore(x,z),turn=rng()*6.28,size=rng();
+    if(coast(x,z)>60||abs(x-harbour.x)<150&&y>harbour.y-34)continue;
+    const lip=beach(x,z);
+    if(bank<-7&&bank>-30&&lip<9&&i%3===0)S.rock(at(x,y,0,.3+size*.62,-6.5),i);
+    if(lip<26||bank<11||bank>lip-7||coves.some(([u,v])=>hypot(u-x,(v-y)*2)<74))continue;
+    coves.push([x,y]);
+    const s=at(x,y,0,1,-7*(1-bank/lip)),n=coves.length;
+    if(n%4===1){
+      S.parasol(s,[P.tile,P.teal,P.pink][n%3]);
+      S.towel(s.sub(-13,0,7,.5,.9),n%3?P.wine:P.teal);
+      S.skipper(s.sub(-13,1,7,.4,.27),n+3);
+    }else if(n%4===2)S.rowboat(s.sub(0,1,0,turn,.86),n%8===2?P.teal:P.wine,false);
+    else if(n%4===3){S.castle(s.sub(0,0,0,.4,.8));S.towel(s.sub(16,0,3,.9,.8),P.pumpkin)}
+    else{
+      s.beam(P.wood,[-9,1.4,2],[10,2,-3],2.6,2.6,1.1);s.beam(P.wood,[1,2,-1],[5,6,3],1.6,1.6,.7);
+      S.rock(s.sub(14,0,4,0,.4),n);
+    }
+  }
+  S.lighthouse(at(beacon.x,beacon.y));
+  const quay=at(harbour.x,harbour.y,harbour.yaw);
+  S.pier(quay,9);
+  S.trawler(quay.sub(58,-6.6,-25,.05),P.teal,0);
+  S.rowboat(quay.sub(62,-6.6,20,.1,.9),P.pumpkin);
+}
+function draw(view){return build().draw({origin:[left+width/2,0,top*2+height],...view})}
 let extras;
 // Persistent buildings occupy the margins outside the flock's walking diamond.
 // Painted with the same camera, materials and contact shadows as the base pasture.
@@ -305,12 +400,13 @@ function improvements(at,owner,flags){
   }
 }
 function decor(owner,tier,day,flags=0){
-  const key=[tier,day===8,...owner.decor,'built',...(owner.projects||[]),'flags',flags,'shields',owner.shields||0].join('/');
+  const decorList=owner?.decor||[];
+  const key=[tier,day===8,...decorList,'built',...(owner?.projects||[]),'flags',flags,'shields',owner?.shields||0].join('/');
   if(extras?.key!==key){
     const {border}=C.farmArt;
     const g=world(border.width,border.height,{scale:iso.density,elevation:iso.elevation,ground:()=>0,shadowPlane:true});
     const at=(x,y,...args)=>g.at(x+border.left,y+border.top,...args);
-    C.farmArt.ornaments(at,owner.decor,A.tiers[tier]);
+    C.farmArt.ornaments(at,decorList,A.tiers[tier]);
     improvements(at,owner,flags);
     if(day===8||tier<3){
       const s=at(215,80,-.09);
@@ -321,5 +417,5 @@ function decor(owner,tier,day,flags=0){
   }
   return extras.image;
 }
-C.countyModel={sea,decor,towns,villages,width,height,left,top,build,draw,crowd,shore,riverX,plots,road,ok};
+C.countyModel={sea,beach,coast,harbour,beacon,tours,bridges,decor,towns,villages,landmarks,mapSheet,width,height,left,top,build,draw,crowd,shore,riverX,plots,road,ok};
 })();

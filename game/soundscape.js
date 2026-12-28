@@ -5,7 +5,7 @@
 
   const C = globalThis.CTL || (globalThis.CTL = {});
 
-  const SCENES = Object.freeze(['title', 'yard', 'match', 'race', 'fair', 'market', 'nest', 'club', 'league', 'silent']);
+  const SCENES = Object.freeze(['title', 'yard', 'match', 'race', 'fair', 'market', 'nest', 'club', 'league', 'grounds', 'silent']);
   const STINGERS = Object.freeze([
     'counter-clash',
     'signature-burst',
@@ -91,15 +91,15 @@
   }
 
   function safeParamValue(param, value, atTime) {
-    if (!param) return;
+    if (!param || !Number.isFinite(value) || !Number.isFinite(atTime)) return;
     if (typeof param.setValueAtTime === 'function') safeCall(() => param.setValueAtTime(value, atTime));
     else safeCall(() => { param.value = value; });
   }
 
   function safeRamp(param, value, endTime, exponential, startTime, anchorValue) {
-    if (!param) return;
-    const tStart = startTime !== undefined ? startTime : 0;
-    const current = anchorValue !== undefined ? anchorValue : (Number.isFinite(param.value) ? param.value : 0);
+    if (!param || !Number.isFinite(value) || !Number.isFinite(endTime)) return;
+    const tStart = Number.isFinite(startTime) ? startTime : 0;
+    const current = Number.isFinite(anchorValue) ? anchorValue : (Number.isFinite(param.value) ? param.value : 0);
     if (typeof param.cancelScheduledValues === 'function') safeCall(() => param.cancelScheduledValues(tStart));
     if (typeof param.setValueAtTime === 'function') {
       const safeStart = exponential ? Math.max(0.0001, current) : current;
@@ -114,6 +114,16 @@
     }
   }
 
+  function resumeContext() {
+    if (!ctx || (ctx.state !== 'suspended' && ctx.state !== 'interrupted')) return;
+    if (typeof ctx.resume === 'function') {
+      safeCall(() => {
+        const res = ctx.resume();
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      });
+    }
+  }
+
   function bindGlobalListeners() {
     if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
     if (boundDoc === document) return;
@@ -122,22 +132,16 @@
     document.addEventListener('visibilitychange', () => {
       if (isHidden()) {
         pauseActiveBed(true);
+        C.signatureAudio?.stop?.();
       } else {
+        if (!isMuted()) resumeContext();
         syncAmbience();
       }
     });
 
-    const unlock = () => {
-      if (!ctx || ctx.state !== 'suspended') return;
-      if (typeof ctx.resume === 'function') {
-        safeCall(() => {
-          const res = ctx.resume();
-          if (res && typeof res.catch === 'function') res.catch(() => {});
-        });
-      }
-    };
+    const unlock = () => resumeContext();
 
-    for (const ev of ['pointerdown', 'keydown', 'touchstart']) {
+    for (const ev of ['pointerdown', 'keydown', 'touchstart', 'touchend', 'click']) {
       safeCall(() => document.addEventListener(ev, unlock, { passive: true }));
     }
   }
@@ -169,13 +173,7 @@
     }
 
     bindGlobalListeners();
-
-    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
-      safeCall(() => {
-        const res = ctx.resume();
-        if (res && typeof res.catch === 'function') res.catch(() => {});
-      });
-    }
+    resumeContext();
     return ctx;
   }
 
@@ -302,7 +300,7 @@
   }
 
   function playTransientTone(ac, dest, f0, f1, len, delay, type, vol) {
-    if (vol <= 0.0001) return null;
+    if (!Number.isFinite(vol) || vol <= 0.0001 || !Number.isFinite(len) || len <= 0) return null;
     const t0 = (ac.currentTime || 0) + (delay || 0);
     const osc = ac.createOscillator();
     const g = ac.createGain();
@@ -330,7 +328,7 @@
   }
 
   function playTransientNoise(ac, dest, len, delay, filterType, freq0, freq1, q, vol) {
-    if (vol <= 0.0001) return null;
+    if (!Number.isFinite(vol) || vol <= 0.0001 || !Number.isFinite(len) || len <= 0) return null;
     const t0 = (ac.currentTime || 0) + (delay || 0);
     const src = ac.createBufferSource();
     src.buffer = getNoiseBuffer(ac);
@@ -440,6 +438,19 @@
         if (Math.random() < 0.56) distantCluck(ac, master);
         else distantMeadowBird(ac, master);
       });
+    } else if (scene === 'grounds') {
+      // A soft surf pulse, cloth snaps and scattered applause until the
+      // Grounds recording is ready, or if a device cannot load it.
+      createLoopNoise(group, ac, master, 'lowpass', 760, .51, .044, .15, 190);
+      scheduleLoop(group, 2900, 5900, () => {
+        playTransientNoise(ac, master, .21, 0, 'bandpass', 1380, 720, .84, .021);
+        playTransientNoise(ac, master, .11, .15, 'bandpass', 900, 630, .97, .017);
+      });
+      scheduleLoop(group, 5300, 9600, () => {
+        if (Math.random() < .5) return distantCluck(ac, master);
+        for (let j = 0; j < 9; j++)
+          playTransientNoise(ac, master, .085, j*.092+Math.random()*.06, 'bandpass', 1650, 830, .68, .034*channelLevel('crowd'));
+      });
     } else if (scene === 'match') {
       // Cloth pennants and an occasional wooden gate rattle in the paddock.
       createLoopNoise(group, ac, master, 'lowpass', 360, .65, .038, .1, 160);
@@ -523,12 +534,14 @@
       return activeScene();
     }
 
-    if (activeGroup && !activeGroup.disposed && activeGroup.scene === desiredScene) {
-      const now = activeGroup.ctx ? (activeGroup.ctx.currentTime || 0) : 0;
+    const Ctor = getAudioCtor();
+    if (activeGroup && !activeGroup.disposed && activeGroup.scene === desiredScene &&
+        activeGroup.ctx && activeGroup.ctx.state !== 'closed' && (!cachedCtor || cachedCtor === Ctor)) {
+      const now = activeGroup.ctx.currentTime || 0;
       safeRamp(activeGroup.master.gain, Math.max(0.0001, vol), now + 0.14, false, now);
       const crowdScale = channelLevel('crowd');
       for (const entry of activeGroup.crowdGains) {
-        safeRamp(entry.node.gain, Math.max(0.0001, entry.base * crowdScale), now + 0.14, false, now);
+        safeRamp(entry.node.gain, Math.max(0, entry.base * crowdScale), now + 0.14, false, now);
       }
       return activeGroup.scene;
     }
@@ -568,7 +581,7 @@
 
   function stinger(kind) {
     if (!STINGERS.includes(kind)) return false;
-    if (isMuted()) return false;
+    if (isMuted() || isHidden()) return false;
     const vol = channelLevel('volume');
     if (vol <= 0) return false;
     const birds = channelLevel('birds');

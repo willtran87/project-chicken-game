@@ -162,19 +162,19 @@
 
   // --- 1. Interactive Egg-Hatch Reveal ---
 
-  function hatchRibbons(b, s) {
+  function hatchRibbons(b, s, opts = {}) {
     const out = [];
     if (!b) return out;
-    if (b.breed > 0 && s?.discoveries?.[b.breed]?.bird === b.id) {
+    if (opts.discovery || (b.breed > 0 && s?.discoveries?.[b.breed]?.bird === b.id)) {
       out.push({ key: 'discovery', label: 'First Discovery' });
     }
-    if ((b.breed || 0) >= 14) {
+    if (opts.legendary || (b.breed || 0) >= 14) {
       out.push({ key: 'legendary', label: 'Legendary Cross' });
     }
-    if (Array.isArray(b.parents) && b.parents.some(pid => s?.birds?.[pid]?.transfers?.some(t => t && t.starChick === b.id))) {
+    if (opts.marketStar || (Array.isArray(b.parents) && b.parents.some(pid => s?.birds?.[pid]?.transfers?.some(t => t && t.starChick === b.id)))) {
       out.push({ key: 'star', label: 'Market Star' });
     }
-    if (Array.isArray(b.parents) && b.parents.some(pid => s?.birds?.[pid]?.legacyChick === b.id)) {
+    if (opts.heritage || (Array.isArray(b.parents) && b.parents.some(pid => s?.birds?.[pid]?.legacyChick === b.id))) {
       out.push({ key: 'heritage', label: 'Heritage' });
     }
     return out;
@@ -186,8 +186,8 @@
     if (!bird) return { ok: false, reason: 'missing-bird' };
 
     const instant = Boolean(opts.instant ?? isInstant());
-    const durationMs = instant ? 0 : 2000;
-    const ribbons = hatchRibbons(bird, s);
+    const durationMs = instant ? 0 : (C.hatchArt?.duration ?? 2000);
+    const ribbons = hatchRibbons(bird, s, opts);
     const stats = [0, 1, 2].map(i => ({ name: skillName(i), value: totalSkill(bird, i) }));
     const meta = {
       ok: true,
@@ -235,7 +235,7 @@
           if (!present()) return;
           if (C.hatchArt) C.hatchArt.render(canvas, bird, t);
           else drawBirdSprite(canvas.getContext('2d'), bird, 196, 172, 140);
-          if (!special && !played && t >= .4 && !opts.silent) {
+          if (!special && !played && (instant || t * durationMs >= 800) && !opts.silent) {
             played = true;
             safeStinger('hatch-fanfare');
           }
@@ -397,12 +397,13 @@
     const canvas = document.querySelector('#popup .cerPodium canvas');
     const skipBtn = document.querySelector('#popup .cerSkip');
     if (canvas) {
+      const present = () => canvas.isConnected !== false && (!canvas.closest || !!canvas.closest('dialog[open]'));
       const render = t => drawPodiumFrame(canvas, heroBird, kind, t);
       if (instant) render(1);
       else {
         const finish = scheduleAnim(durationMs, render, () => {
           if (skipBtn) skipBtn.style.display = 'none';
-        });
+        }, present);
         if (skipBtn) skipBtn.onclick = finish;
         canvas.onclick = finish;
       }
@@ -466,8 +467,19 @@
     if (outEl) outEl.style.opacity = '0.15';
 
     const timers = [];
-    const finish = () => {
+    const pop = typeof document !== 'undefined' && typeof document.getElementById === 'function' ? document.getElementById('popup') : null;
+    const isPresent = () => Boolean(callEl && callEl.isConnected !== false && (!callEl.closest || callEl.closest('dialog[open]')));
+    const clearTimers = () => {
       while (timers.length) clearTimeout(timers.pop());
+      pop?.removeEventListener?.('close', onClose);
+    };
+    const onClose = () => {
+      if (pop?.open) return;
+      clearTimers();
+    };
+    const finish = () => {
+      clearTimers();
+      if (!isPresent()) return;
       if (callEl) callEl.textContent = soldAny ? 'SOLD!' : 'Passed';
       if (outEl) outEl.style.opacity = '1';
       if (skipBtn) skipBtn.style.display = 'none';
@@ -475,7 +487,8 @@
     };
 
     if (typeof setTimeout === 'function') {
-      timers.push(setTimeout(() => { if (callEl) callEl.textContent = 'Going twice…'; }, 550));
+      pop?.addEventListener?.('close', onClose);
+      timers.push(setTimeout(() => { if (isPresent() && callEl) callEl.textContent = 'Going twice…'; }, 550));
       timers.push(setTimeout(finish, 1150));
     } else {
       finish();

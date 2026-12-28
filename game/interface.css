@@ -9,8 +9,8 @@
 }
 svg.ico,svg.crest{shape-rendering:crispEdges}
 html :is(button,select,input,textarea,dialog,.panel,.tag,.sim,.notice,.pips i,.label,.crestpick label,.playercard){border-radius:0}
-#app :is(.timber,.hudWallet button,.gameDock button,.yardTools button,.sideKey span,#treat span,.ticket,.matchPlan,.matchInfo,.courseHeading,.matchRibbon,.groundBadge,.sectionTitle small,.flockRow,.flockPick,.pickMark,.rosterOps .ib,.flockNav,.matchActions button,.startHeat,.tactic,.moveIcon,.moveChosen,.match-pill,.contender,.cap-tag,.lineup-compare,.purse-bar,.heat-num,.resultBanner,.heatMedals span,.payout-bar,.payout-chip,.you-badge,.livebar,.arena-controls,.livebar-center,.heatlabel,#prize,.laneNo,.laneMarker i,.heat-pip,.stats,.subnav button,.panel,.ib,.gold,.green,.outline,.sim),
-#popup :is(button,.panel,.tag,.sim,.cup-banner,.cup-best-pill,.cup-step,.cup-fixture-box,.cup-bird-card,.cup-rival-card,.cup-bird-art,.cup-ground,.cup-result-card,.cup-heats,.portrait,.cup-check,.cup-compare,.cup-summary,.cup-replay-box,.modelView,.projected),
+#app :is(.timber,.hudWallet button,.gameDock button,.yardTools button,.sideKey span,#treat span,.ticket,.matchPlan,.matchInfo,.courseHeading,.matchRibbon,.groundBadge,.sectionTitle small,.flockRow,.flockPick,.pickMark,.rosterOps .ib,.flockNav,.matchActions button,.startHeat,.tactic,.moveIcon,.moveChosen,.match-pill,.contender,.cap-tag,.lineup-compare,.purse-bar,.heat-num,.resultBanner,.heatMedals span,.payout-bar,.payout-chip,.you-badge,.livebar,.arena-controls,.livebar-center,.heatlabel,#prize,.laneNo,.laneMarker i,.heat-pip,.stats,.subnav button,.panel,.ib,.gold,.green,.outline,.sim,.tactic-note-box,.scout-beat,.scout-pick,.scout-card,.scout-heat-cell,.scout-rival-note,.runner-cue,.arena-stamp,.still-card,.still-stamp,.still-photo-seal,.streak-callout,.heat-badge),
+#popup :is(button,.panel,.tag,.sim,.cup-banner,.cup-best-pill,.cup-step,.cup-fixture-box,.cup-bird-card,.cup-rival-card,.cup-bird-art,.cup-ground,.cup-result-card,.cup-heats,.portrait,.cup-check,.cup-compare,.cup-summary,.cup-replay-box,.modelView,.projected,.cup-notice-bar,.cup-soft-warn,.cup-live-wrap,.cup-still,.cup-rest-line,.cup-new-best,.cup-metric,.cup-best-row,.cup-error,.cup-shared-card,.cup-shared-badge,.cup-chip),
 #county :is(.birdTag,.yardPlace span),#popup,#toast{border-radius:0}
 .hudInner :is(.timber,.goldCount,.feedCount),.gameDock.timber,.yardgrid .ticket,
 body:not(.atFarm) main.frame:not(:has(.arena-shell)),.arena-shell .livebar,.arena-shell .arena-controls,#popup{
@@ -43,7 +43,7 @@ body:not(.atFarm) main.frame .titleRow,#popup .cup-banner{background:var(--oak)}
 .yardTools .ib{background:var(--chestnut)}
 .yardTools button,.sideKey span,#treat span,.gameDock.timber button,.arena-shell .arena-controls button,
 .matchActions button,.callBox .startHeat,.green,.gold,.outline{image-rendering:pixelated}
-#county .birdTag{font:400 clamp(13px,1.35cqw,18px)/1.05 var(--display);padding:3px 7px;box-shadow:0 2px #3c1e1b88}
+#county .birdTag{font:400 clamp(13px,1.35cqw,18px)/1.28 var(--display);padding:2px 7px 3px;box-shadow:0 2px #3c1e1b88}
 #county .walker.chosen .birdTag{background:var(--honey);image-rendering:pixelated}
 #county .walker:is(:hover,:focus-visible) .birdTag{box-shadow:0 0 0 2px white,0 4px #31181799}
 .yardgrid .matchPlan,.yardgrid .matchInfo{background:var(--fibre),#fff0c8;box-shadow:none}
@@ -129,7 +129,7 @@ body:not(.atFarm) #app .lineup-panel .callBox.panel{background:var(--fibre),#ffe
 }
 
 /* Keep the small pixel labels on the screen at the edges of the pasture. */
-#county .birdTag b{max-width:max(62px,12cqw)}
+#county .birdTag b{max-width:max(62px,12cqw);line-height:1.28;padding-bottom:2px;margin-bottom:-2px}
 #county .walker .birdTag{font-weight:400}
 #county .birdTag b,.hudInner .goldCount .coinval,.hudInner .dayPlate b{font-weight:400}
 #app .payout-panel,#app .compare-grid-row,#popup .cup-live-pill,#popup .cup-streak,#app .gameDock button.prompt:before{border-radius:0}
@@ -150,23 +150,15 @@ main.league .panel:has(.standings)>.row select{width:auto}
  #app .yardTools #treat span,#app .yardTools .sideKey span{font-size:12px;padding-inline:4px}
  #app .yardTools #treat{left:24px}
 }
-@media(max-width:919px){
- #app .yardTools .sideKey{left:16px}
- #app .yardTools #treat{left:25px}
-}
 @media(max-width:680px){
- #app .yardTools .sideKey+.sideKey{left:auto}
- #app .yardTools .sideKey{left:13px}
- #app .yardTools #treat{left:24px}
- #app .yardTools #treat span,#app .yardTools .sideKey span{font-size:12px}
  #county .birdTag{padding:3px 5px}
  .hudInner .editFarm{font-size:14px;gap:3px}
  .hudInner .farmPlate{padding-right:5px}
 }
 @media(max-width:680px) and (max-height:790px){
- .flockRow .rosterOps{top:51px;left:2px;right:2px}
- .flockPick .identity small{margin-top:7px}
- .flockPick .identity strong{max-width:calc(100% - 45px)}
+ .flockRow .rosterOps{top:2px;left:auto;right:2px;flex-direction:column}
+ .flockPick .identity small{margin-top:4px}
+ .flockPick .identity strong{max-width:100%;line-height:1.18}
 }
 @media(max-width:370px){
  .hudInner .dayPlate b{font-size:13px}
@@ -195,8 +187,6 @@ main.league .panel:has(.standings)>.row select{width:auto}
  .matchInfo .courseHeading{height:33px}
  #app .matchRibbon{padding-block:3px}
  .matchActions button{min-height:37px}
- .yardTools #treat{bottom:30px}
- #app .yardTools #treat{left:23px}
 }
 @media(min-width:1900px) and (min-height:1100px){
  :root{--dock:104px}
@@ -222,10 +212,6 @@ main.league .panel:has(.standings)>.row select{width:auto}
  #county .pastureWorld:has(.walker:nth-of-type(3)) .birdTag{font-size:12px;gap:0;padding:2px 4px}
  #county .pastureWorld:has(.walker:nth-of-type(3)) .birdTag b{max-width:51px}
  #county .pastureWorld:has(.walker:nth-of-type(3)) .walker.chosen .birdTag .ico{display:none}
-}
-@media(max-width:680px) and (max-height:740px){
- #app .yardTools .sideKey span{display:none}
- #app .yardTools .sideKey .itemIcon{margin-bottom:0}
 }
 
 /* Farm facilities share the same objects and lighting as the dock. */
@@ -317,10 +303,12 @@ input::placeholder,textarea::placeholder{color:#75583e;opacity:1}
 /* Browser controls keep their native keyboard and pointer behavior. */
 @media(forced-colors:none){
  #app select,#popup select,main.league .panel:has(.standings) select{
-  appearance:none;padding-right:29px;
+  appearance:none;-webkit-appearance:none;padding-right:29px;
   background-image:var(--caret);background-size:12px 8px;
   background-position:right 10px center;background-repeat:no-repeat;image-rendering:pixelated
  }
+ #app select::picker-icon,#popup select::picker-icon{display:none}
+.gameHud button:focus-visible,.gameDock button:focus-visible,#popup .dialogHead .ib:focus-visible,.counterTop button:focus-visible,.yardTools button:focus-visible,#popup .ocRoute button:focus-visible,body:not(.atFarm) main.frame .titleRow button:focus-visible{outline:3px solid #ffea8a;outline-offset:2px}
  summary{list-style:none}
  summary::-webkit-details-marker{display:none}
  summary:before{content:"";display:inline-block;vertical-align:middle;margin:0 9px 2px 0;

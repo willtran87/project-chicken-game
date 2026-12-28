@@ -382,10 +382,10 @@
     }
     const mother = s.birds[motherId];
     const father = s.birds[fatherId];
-    if (!C.legacy(s,o,mother)&&(!mother || mother.status !== 'active' || mother.owner !== o.id || !o.roster.includes(motherId))) {
+    if (!mother || (!C.legacy(s,o,mother)&&(mother.status !== 'active' || mother.owner !== o.id || !o.roster.includes(motherId)))) {
       return 'Mother must be an active bird on your roster';
     }
-    if (!C.legacy(s,o,father)&&(!father || father.status !== 'active' || father.owner !== o.id || !o.roster.includes(fatherId))) {
+    if (!father || (!C.legacy(s,o,father)&&(father.status !== 'active' || father.owner !== o.id || !o.roster.includes(fatherId)))) {
       return 'Father must be an active bird on your roster';
     }
     if (mother.sex !== 'H') {
@@ -579,7 +579,8 @@
       C.rememberHatch(s,chick);
       s.birds[chickId] = chick;
       if(star){
-        s.birds[star].transfers.at(-1).starChick=chickId;
+        const lastTransfer=s.birds[star]?.transfers?.at(-1);
+        if(lastTransfer)lastTransfer.starChick=chickId;
         o.prestige+=5;
       }
       o.roster.push(chickId);

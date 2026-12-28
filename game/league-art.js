@@ -5,7 +5,7 @@
 'use strict';
 const C=CTL,A=C.countyArt,{P,iso,world,windowPane,bunting}=A;
 const {sin,cos,PI}=Math,sides=[-1,1],Q=PI/4;
-const panorama={width:928,height:684,fit:[474,280],sites:[[0,-32],[-151,13],[151,13],[0,97]],walk:[72,84]};
+const panorama={width:928,height:684,fit:[428,260],sites:[[0,-32],[-151,13],[151,13],[0,97]],walk:[72,84]};
 const portrait={width:550,height:750,fit:[276,412],sites:[[0,-106],[-66,20],[66,32],[0,163]],walk:[62,111]};
 const layout=vertical=>vertical?portrait:panorama;
 function flag(s,color,dir){
@@ -158,18 +158,21 @@ function news(s,{deck,canopy,planter,barrel}){
 
 // Seven regular fixtures count towards this record. The fair has a separate title.
 function record(s,o){
-  const played=Math.min(7,s.day-1+Number(s.matches.some(m=>m.day===s.day&&m.season===s.season)));
-  return [o.wins,played-o.wins];
+  const played=Math.min(7,Math.max(0,s.day-1+Number(s.matches.some(m=>m.day===s.day&&m.season===s.season))));
+  const wins=Math.max(0,Number(o.wins)||0);
+  return [wins,Math.max(0,played-wins)];
 }
 const marks={
   W:['10101','10101','10101','10101','01010'],L:['100','100','100','100','111'],
   0:['111','101','101','101','111'],1:['010','110','010','010','111'],
   2:['111','001','111','100','111'],3:['111','001','111','001','111'],
   4:['101','101','111','001','001'],5:['111','100','111','001','111'],
-  6:['111','100','111','101','111'],7:['111','001','010','010','010']
+  6:['111','100','111','101','111'],7:['111','001','010','010','010'],
+  8:['111','101','111','101','111'],9:['111','101','111','001','111']
 };
 function digit(s,v,x,y,unit,m){
-  const grid=marks[v];
+  const grid=marks[v]??marks[Math.max(0,Math.min(9,Math.trunc(Number(v)||0)))];
+  if(!grid)return;
   grid.forEach((row,j)=>{
     for(let i=0;i<row.length;i++)if(row[i]==='1'){
       s.box(m,x+(i-(row.length-1)/2)*unit,y+(2-j)*unit,4,
@@ -211,7 +214,7 @@ function build(g,vertical,props){
     const pt=s.point(0,0,0);
     return props.county.okWorld(pt[0],pt[2]*.5,ps,pr);
   };
-  hall(at(...main,.505),props);
+  hall(at(...main,.505,props.county?.landmark),props);
   terraces(at(...left,.54),props);
   news(at(...right,-.57),props);
   scoreboard(at(...front,-.17));

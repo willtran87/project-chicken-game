@@ -9,7 +9,11 @@ const [url,engine='chromium',size='390']=process.argv.slice(2);
     const width=+size,p=await b.newPage({viewport:{width,height:width<=420?844:768},reducedMotion:'reduce'});
     const errors=[];p.on('pageerror',e=>errors.push(e.stack||e.message));
     p.setDefaultTimeout(12000);
-    const hit=async k=>{await p.locator('[data-do="'+k+'"]:visible').first().click();await idle()};
+    // An open dialog covers the page, which can hold a button for the same action.
+    const hit=async k=>{
+      const button='[data-do="'+k+'"]:visible',open=await p.locator('#popup[open]').count();
+      await p.locator(open?'#popup '+button:button).first().click();await idle();
+    };
     const idle=()=>p.waitForFunction(()=>window.CTL?.ui?.s&&!CTL.ui.busy);
     const reload=async()=>{await p.reload();await idle()};
     const snapshot=()=>p.evaluate(()=>CTL.ui.s);
@@ -35,6 +39,7 @@ const [url,engine='chromium',size='390']=process.argv.slice(2);
     assert.equal(await p.inputValue('#dam'),'1');assert.equal(await p.inputValue('#sire'),'2');
     assert.match(await p.locator('[data-do="fairEgg"]:visible').first().innerText(),/130/);
     await hit('fairEgg');await hit('confirm');
+    await p.waitForSelector('#popup .cerHatch');await hit('close');
     const fair=valid(await snapshot());assert.equal(fair.seasonReport.harvest.invested,155);
     assert.equal(fair.seasonReport.harvest.relay,'won');
     assert.equal(fair.birds[1].legacyChick,fair.seasonReport.chick);

@@ -11,7 +11,7 @@ function work(){
   const s=U.s,r=C.board(s),locked=s.phase!=='yard',p=locked?s.lineups?.[0]:U.plan;
   const order=C.contracts[r.contract];
   return '<div class="row"><h3>Day '+s.day+' · Reserve shift</h3>'+btn('book:3','Projects '+icon('chevron-right',14),'link')+'</div>'+
-    btn('olympics',icon('medal',20)+' Chicken Olympics · Worm Wars','gold wide item')+
+    btn('olympics',icon('medal',20)+' Chicken Olympics · '+U.olympicEvents.length+' events','gold wide item')+
     '<p>'+(locked?'Change shifts before the next lock.':'One free reserve works and rests each race. Training takes priority.')+'</p>'+
     '<div class="shiftGrid">'+C.jobs.map((name,i)=>{
       const t=C.shift(s,p?.bird,p?.drill?.bird||p?.drill,i),selected=r.job===i;
@@ -48,7 +48,7 @@ function investments(){
     (s.season<3?'<p class="notice">Opens in season 3. Keep two days of feed.</p>':'')+
     '<div class="service '+(done?'inUse':'')+'"><div class="row"><h3>'+icon('award',19)+' Relay Shield · '+(o.shields||0)+'</h3>'+
     (entry?'<b>'+(done?'Won':s.phase==='recap'?'Closed':'Entered')+'</b>':btn('relay',s.day>2?'Closed':'Enter '+coin(relay),'gold',locked||s.day>2||cash<relay))+'</div><small>'+relayTip+'</small></div>'+
-    '<div class="service"><h3>'+icon('heart-handshake',19)+' Sports clinic</h3><small>'+(!clinic?'Build the veterinary clinic first.':r.vet?esc(s.birds[r.vet].name)+' recovered 2 Pep this season.':'Restore 2 Pep to one racer at 0–2 Pep. Once per season.')+'</small>'+
+    '<div class="service"><h3>'+icon('heart-handshake',19)+' Sports clinic</h3><small>'+(!clinic?'Build the veterinary clinic first.':r.vet?esc(s.birds[r.vet]?.name||'A racer')+' recovered 2 Pep this season.':'Restore 2 Pep to one racer at 0–2 Pep. Once per season.')+'</small>'+
     (clinic&&!r.vet?'<div class="servicePick">'+select('patient',ready.map(b=>'<option value="'+b.id+'">'+esc(b.name)+' · '+b.pep+' → '+(b.pep+2)+' Pep</option>').join('')||'<option>No tired racers</option>')+btn('vet','Treat '+coin(vet),'gold',locked||cash<vet||!ready.length)+'</div>':'')+'</div>'+
     '<div class="service"><h3>'+icon('egg',18)+' Heritage egg</h3><small>'+(!lab?'Build the breeding lab first.':s.season<C.heritageOpens(s)?'Returns in season '+C.heritageOpens(s)+'. Try Pairs at auction for an active partner.':!elders.length?'Retire a bird with 2 wins or a rosette. The lab rests two fairs after a Heritage hatch.':'One pairing per retiree with 2 wins or a rosette. +'+legacy+' on hatch, then two fairs off.')+'</small>'+
     (elders.length?'<div class="servicePick">'+select('elder','<option value="0">Active parents only</option>'+elders.map(b=>'<option '+(r.legacy===b.id?'selected ':'')+'value="'+b.id+'">'+title(b)+' · '+sex(b)+' · '+U.band(b)+'</option>').join(''))+btn('legacy','Plan egg','green',s.phase==='recap')+'</div>':'')+'</div>'+
@@ -97,17 +97,17 @@ function lineage(pick){
       const have=k=>ids.some(id=>s.birds[id].breed===k);
       return row('<b>'+C.breeds[n][0]+'</b><small>'+[a,c].map(k=>(have(k)?'✓ ':'○ ')+C.breeds[k][0]).join(' · ')+'</small><small>'+C.breeds[n][2]+'</small>',btn('book:1','Recipes','outline'),!!s.discoveries?.[n]);
     }).join('')+
-    '<details '+(pick?'open':'')+'><summary>Family tree · '+esc(b.name)+'</summary>'+family('Your flock & pasture',ids.map(id=>s.birds[id]))+
+    (b?'<details '+(pick?'open':'')+'><summary>Family tree · '+esc(b.name)+'</summary>'+family('Your flock & pasture',ids.map(id=>s.birds[id]).filter(Boolean))+
     '<h3>'+title(b)+' · '+U.band(b)+'</h3>'+serial(b)+
     (parents(b).length?family('Parents',parents(b))+family('Grandparents',parents(b).flatMap(parents)):'<p>Founder · no recorded parents.</p>')+
-    family('Offspring',Object.values(s.birds).filter(v=>v.parents?.includes(b.id)))+'</details>';
+    family('Offspring',Object.values(s.birds).filter(v=>v?.parents?.includes(b.id)))+'</details>':'<p class="notice">No chickens on your farm yet.</p>');
 }
 function cup(pick){
   const s=U.s,o=me(),r=C.board(s),last=r.rounds.at(-1),bird=o.roster.includes(pick)?pick:o.roster.includes(U.plan.bird)?U.plan.bird:o.roster[0];
-  const card=C.cupCard(s,bird),locked=s.phase!=='yard'||last?.day===s.day;
+  const card=bird!=null?C.cupCard(s,bird):null,locked=s.phase!=='yard'||last?.day===s.day;
   let html=panel('Harvest Cup · '+(o.cups||0)+' trophies','Win three rounds. One race per day before lock · 1 Pep.')+
     (last?'<details '+(!card?'open':'')+'><summary>Round history · '+r.rounds.length+'</summary>'+r.rounds.map(m=>row(C.stages[m.stage]+' · '+U.oname(m.b)+'<small>'+m.score+'–'+(3-m.score)+' · Day '+m.day+'</small>',btn('cupResult:'+m.stage,'Review','outline'),!m.winner)).join('')+'</details>':'');
-  if(!card)return html+'<h3>'+(last.winner?'Eliminated · Try again next season':'Harvest Cup champions!')+'</h3>';
+  if(!card)return html+'<h3>'+(last?(last.winner?'Eliminated · Try again next season':'Harvest Cup champions!'):'No active chickens available.')+'</h3>';
   const {x,y,course,n,field}=card;
   return html+'<h3>'+C.stages[n]+' · '+coin([6,10,20][n]+5*Number(C.installed(o,8)))+' for a win</h3>'+
     '<p>'+esc(x.name)+' vs '+esc(y.name)+' of '+U.oname(y.owner)+' · '+C.courses[course].name+'</p>'+U.heats(course)+
@@ -120,6 +120,7 @@ function cup(pick){
 }
 function cupResult(track=false,index){
   const m=C.board(U.s).rounds[index]||C.board(U.s).rounds.at(-1);
+  if(!m)return track?'':undefined;
   const head=C.stages[m.stage]+' · '+m.score+'–'+(3-m.score);
   const body='<div class="farmBook"><h3>'+(m.winner?U.oname(m.winner)+' advances':(m.stage===2?'Cup champions':'Through to the next round')+' · +'+coin(m.prize))+'</h3>'+
     '<p>'+C.courses[m.course].name+' · Day '+m.day+' · '+esc(m.names[0])+' spent 1 Pep.</p>'+
@@ -129,11 +130,14 @@ function cupResult(track=false,index){
   U.dialog(head,body);
 }
 function desk(i=0,id){
-  U.dialog('Farm desk · Season '+U.s.season,'<div class="farmBook deskPage deskPage'+i+'"><div class="bookNav deskNav">'+tabs.map((label,k)=>btn('desk:'+k,label,k===(i===6?0:i)?'green':'outline')).join('')+'</div>'+
-    [work,pasture,shop,lineage,cup,investments,orders][i](id)+'</div>');
+  const pages=[work,pasture,shop,lineage,cup,investments,orders];
+  const idx=Number.isInteger(i)&&pages[i]?i:0;
+  U.dialog('Farm desk · Season '+U.s.season,'<div class="farmBook deskPage deskPage'+idx+'"><div class="bookNav deskNav">'+tabs.map((label,k)=>btn('desk:'+k,label,k===(idx===6?0:idx)?'current':'')).join('')+'</div>'+
+    pages[idx](id)+'</div>');
   const canvas=document.querySelector('#popup [data-preview]');
   if(!canvas)return;
   const bird=U.s.birds[+canvas.dataset.preview];
+  if(!bird)return;
   let then=-100;
   function paint(now){
     if(!canvas.isConnected||!canvas.closest('dialog[open]'))return;
@@ -143,15 +147,18 @@ function desk(i=0,id){
   paint(performance.now());
 }
 function signals(){
-  const s=U.s,m=C.liveRace(s),h=m.heats.length,x=s.birds[s.lineups[0].bird],y=s.birds[s.lineups[C.opponent(m)].bird];
+  const s=U.s;
+  if(s.phase!=='lineup'||!s.lineups?.[0])return;
+  const m=C.liveRace(s),h=m.heats.length,x=s.birds[s.lineups[0].bird],y=s.birds[s.lineups[C.opponent(m)].bird];
+  if(!x||!y)return;
   const ready=U.callState(m).rivalWhistle==='available';
   U.dialog('Coach · Heat '+(h+1),'<div class="farmBook">'+panel(esc(x.name)+' · '+x.pep+' Pep','Choose a call to finish. Usual cost '+C.pepCost(x,h)+' Pep · 4 on a miss.')+
     C.signals.map(([name,tip],i)=>{
       const legal=C.canSignal(x,h,i)&&(i!==4||ready);
-      const odds=[-1,...(ready?[h]:[])].map(w=>C.chances(x,y,m.course,h,w,i)[h]).sort((a,b)=>a-b);
-      const label=odds[0]===odds.at(-1)?odds[0]+'%':odds.join('–')+'%';
+      const range=([lo,hi])=>lo===hi?lo+'%':lo+'–'+hi+'%';
+      const label=range(U.gateRange(m,h,i));
       const detail=i!==4?tip:!ready?'No opposing whistle left.':
-        '+6 vs whistle · '+C.chances(x,y,m.course,h,h,i)[h]+'% win<br>+2 vs coast · '+C.chances(x,y,m.course,h,-1,i)[h]+'% win';
+        '+6 vs whistle · '+range(U.gateRange(m,h,i,true))+' win<br>+2 vs coast · '+C.chances(x,y,m.course,h,-1,i)[h]+'% win';
       return row('<b>'+name+'</b><small>'+detail+'</small>',btn('signal:'+i,legal?label:i===4?'Spent':i===3?'Too late':i===5&&!x.breed?'Special only':'4 Pep','gold',!legal));
     }).join('')+'</div>');
 }

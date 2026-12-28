@@ -1,7 +1,7 @@
 /* Live calls sit over the same oval and scoreboard used for replays. */
 .raceChoices{display:flex;gap:7px;align-items:stretch}
 #app .callBox .raceChoices button{
-  min-width:0;flex:1 1 0;margin:0;padding:6px;min-height:43px;
+  min-width:0;flex:1 1 0;margin:0;padding:6px;min-height:44px;
   font:400 clamp(14px,1.35vw,18px)/1.1 var(--display);gap:4px
 }
 #app .callBox .raceChoices .startHeat{flex-grow:1.15}

@@ -56,10 +56,10 @@ const [url,engine='chromium']=process.argv.slice(2);
     assert.ok((await hear('yard')).music.seconds>=beforeHide);
     await hit('daily');await hit('cup:run');await hear('race');
     await hit('cup:skip');await hear('yard');await hit('close');
-    for(const key of ['market','nest','club','league','match','yard']){
+    for(const key of ['market','nest','club','league','grounds','match','yard']){
       await hit('tab:'+key);await hear(key);
     }
-    assert.equal(seen.size,8);assert.equal(new Set(seen.values()).size,8);
+    assert.equal(seen.size,9);assert.equal(new Set(seen.values()).size,9);
     await p.waitForFunction(()=>!CTL.county.describe().travelling);
     // Pan to the racetrack using the actual keyboard controls, leaving the
     // yard decision and the career untouched. Home restores the farm theme.
@@ -82,6 +82,6 @@ const [url,engine='chromium']=process.argv.slice(2);
     await hit('skip');await hear('match');
     await hit('settings');await hit('toTitle');await hear('title');
     assert.deepEqual(errors,[]);
-    console.log('PASS',engine,'eight themes and beds, controls, Daily Cup, camera transitions, saves, held heat and title');
+    console.log('PASS',engine,'nine themes and beds, controls, Daily Cup, camera transitions, saves, held heat and title');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

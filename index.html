@@ -15,7 +15,13 @@
 <script src="./game/engine.js" defer></script>
 <script src="./game/dynasty.js" defer></script>
 <script src="./game/homestead.js" defer></script>
+<script src="./game/circuit.js" defer></script>
 <script src="./game/worms.js" defer></script>
+<script src="./game/flight.js" defer></script>
+<script src="./game/obstacle-course.js" defer></script>
+<script src="./game/olympic-pairs.js" defer></script>
+<script src="./game/relay-race.js" defer></script>
+<script src="./game/tug-of-war.js" defer></script>
 <script src="./game/icons.js" defer></script>
 <script src="./game/art.js" defer></script>
 <script src="./game/birds.js" defer></script>
@@ -24,9 +30,12 @@
 <script src="./game/storage.js" defer></script>
 <script src="./game/ui.js" defer></script>
 <script src="./game/views.js" defer></script>
+<script src="./game/league-motion.js" defer></script>
+<script src="./game/league-audio.js" defer></script>
 <script src="./game/arena.js" defer></script>
 <script src="./game/sdf.js" defer></script>
 <script src="./game/world.js" defer></script>
+<script src="./game/studio.js" defer></script>
 <script src="./game/models.js" defer></script>
 <script src="./game/items.js" defer></script>
 <script src="./game/landscape.js" defer></script>
@@ -52,10 +61,15 @@
 <script src="./game/village.js" defer></script>
 <script src="./game/locations.js" defer></script>
 <link rel="stylesheet" href="./game/locations.css">
+<script src="./game/seaside.js" defer></script>
+<script src="./game/grounds-art.js" defer></script>
 <script src="./game/county-model.js" defer></script>
+<script src="./game/county-life.js" defer></script>
 <script src="./game/ambience.js" defer></script>
 <script src="./game/county.js" defer></script>
 <link rel="stylesheet" href="./game/county.css">
+<script src="./game/scorecard.js" defer></script>
+<script src="./game/scorecard-ui.js" defer></script>
 <script src="./game/coaching.js" defer></script>
 <link rel="stylesheet" href="./game/coaching.css">
 <script src="./game/farm-book.js" defer></script>
@@ -65,7 +79,12 @@
 <script src="./game/compact.js" defer></script>
 <link rel="stylesheet" href="./game/opening.css">
 <script src="./game/opening-art.js" defer></script>
+<script src="./game/opening-light.js" defer></script>
+<script src="./game/opening-lens.js" defer></script>
+<script src="./game/opening-race.js" defer></script>
+<script src="./game/opening-story.js" defer></script>
 <script src="./game/opening-film.js" defer></script>
+<script src="./game/opening-title.js" defer></script>
 <script src="./game/opening.js" defer></script>
 <link rel="stylesheet" href="./game/story.css">
 <script src="./game/story.js" defer></script>
@@ -91,6 +110,48 @@
 <link rel="stylesheet" href="./game/worms.css">
 <script src="./game/worm-garden.js" defer></script>
 <script src="./game/worm-coach.js" defer></script>
+<link rel="stylesheet" href="./game/flight.css">
+<script src="./game/flight-field.js" defer></script>
+<script src="./game/flight-coach.js" defer></script>
+<link rel="stylesheet" href="./game/obstacles.css">
+<script src="./game/obstacle-field.js" defer></script>
+<script src="./game/obstacle-coach.js" defer></script>
+<link rel="stylesheet" href="./game/relay-race.css">
+<script src="./game/relay-field.js" defer></script>
+<script src="./game/relay-coach.js" defer></script>
+<link rel="stylesheet" href="./game/tug.css">
+<script src="./game/tug-field.js" defer></script>
+<script src="./game/tug-coach.js" defer></script>
+<link rel="stylesheet" href="./game/olympics.css">
+<link rel="stylesheet" href="./game/league-motion.css">
+<link rel="stylesheet" href="./game/scorecard.css">
+<link rel="stylesheet" href="./game/finish.css">
+<script src="./game/olympic-foley.js" defer></script>
+<script src="./game/olympic-audio.js" defer></script>
+<script src="./game/olympics.js" defer></script>
+<script src="./game/olympic-podium.js" defer></script>
+<script src="./game/grounds.js" defer></script>
+<link rel="stylesheet" href="./game/grounds.css">
+<link rel="stylesheet" href="./game/circuit.css">
+<script src="./game/circuit-ui.js" defer></script>
+<link rel="stylesheet" href="./game/journey.css">
+<script src="./game/journey.js" defer></script>
+<link rel="stylesheet" href="./game/scouting.css">
+<script src="./game/scouting.js" defer></script>
+<link rel="stylesheet" href="./game/alumni.css">
+<script src="./game/alumni.js" defer></script>
+<link rel="stylesheet" href="./game/duel.css">
+<script src="./game/duel.js" defer></script>
+<script src="./game/duel-ui.js" defer></script>
+<link rel="stylesheet" href="./game/quick.css">
+<script src="./game/homecoming.js" defer></script>
+<script src="./game/homecoming-ui.js" defer></script>
+<script src="./game/quick.js" defer></script>
+<link rel="stylesheet" href="./game/carnival.css">
+<script src="./game/carnival.js" defer></script>
+<script src="./game/medals.js" defer></script>
+<script src="./game/carnival-art.js" defer></script>
+<script src="./game/carnival-ui.js" defer></script>
 <script src="./game/app.js" defer></script>
 </head>
 <body>
@@ -99,6 +160,7 @@
 <audio id="openingTrack" preload="none" src="./assets/first-flight.mp3"></audio>
 <section id="opening" aria-label="Chicken League" hidden></section>
 <dialog id="popup" aria-labelledby="dialog-title"></dialog>
+<dialog id="carnival" aria-labelledby="cvTitle"></dialog>
 <div id="toast" role="status"></div>
 <input type="file" accept=".json,application/json" hidden id="importer">
 </body></html>

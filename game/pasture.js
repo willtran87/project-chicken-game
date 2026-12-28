@@ -165,15 +165,17 @@ function rotor(s,angle){
 }
 const mill={x:407,y:114,angle:-.38};
 const hubX=mill.x+sin(mill.angle)*28,hubY=mill.y-69*cos(elevation)+28*sin(elevation)*cos(mill.angle);
-const turns=new Map();
+function sweep(i){
+  const g=world(110,102,{scale:density,elevation});
+  rotor(g.at(55,51,mill.angle),i*PI/64);
+  return g.draw();
+}
+const turns=C.studio.shelf('sails',32,sweep);
 function sails(ctx,angle){
-  const i=Math.round(angle*64/PI)%32;
-  if(!turns.has(i)){
-    const g=world(110,102,{scale:density,elevation});
-    rotor(g.at(55,51,mill.angle),i*PI/64);
-    turns.set(i,g.draw());
-  }
-  ctx.drawImage(turns.get(i),Math.round(hubX)-55,Math.round(hubY)-51,110,102);
+  const i=((Math.round(angle*64/PI)%32)+32)%32,at=i=>[String(i),()=>[i]];
+  const blades=turns.get(...at(i),'mill');
+  turns.soon(...at((i+1)%32));
+  if(blades)ctx.drawImage(blades,Math.round(hubX)-55,Math.round(hubY)-51,110,102);
 }
 function bridge(s){
   const height=i=>1+6*sin(i*PI/14);
@@ -247,7 +249,9 @@ function ornaments(at,decor,flag){
 function build(tier=3,day=1,decor=[],scale=density,withRotor=true,county){
   const fair=day===8,flag=A.tiers[tier],g=county||world(W,H,{scale,elevation,ground:field,shore});
   const {at}=g,rng=makeRng(832);
-  barn(at(135,100,Q,1.04));silo(at(195,96,-.42,.94));
+  const barnScale=county?.landmark||1;
+  barn(at(135,100,Q,1.04*barnScale));
+  silo(at(195+54*(barnScale-1),96,-.42,.94));
   windmill(at(mill.x,mill.y,mill.angle));
   if(withRotor)rotor(at(mill.x,mill.y,mill.angle).sub(0,69,28),.61);
   bridge(at(470,193,Q,.99,0));
@@ -362,10 +366,11 @@ function detail(id,open=0){
 // The foot pivot stays on a whole raster pixel. Reserve extra space to
 // the right of the bird for the cast shadow from the farm's upper-left sun.
 const footX=22,footY=37;
-function birdView(b,yaw,action,frame,night=false,lift=0){
+function birdView(b,yaw,action,frame,night=false,lift=0,accent,gait){
+  if(!accent&&action==='walk'&&b.breed)accent=C.effectArt.accent(b,frame/10,true);
   const g=world(64+lift,52+lift,{scale:density,elevation,ground:()=>0,shadowPlane:true,fineShadow:true,night});
-  g.at(footX,footY+lift,yaw,birdScale,lift).chicken(b,{action,frame});
-  return g.draw();
+  g.at(footX,footY+lift,yaw,birdScale,lift).chicken(b,{action,frame,accent,gait});
+  return g.draw({accent});
 }
-C.farmArt={barn,silo,windmill,rotor,build,ornaments,trail,garden,bridge,scene,sails,detail,birdView,footX,footY,birdScale,density,W,H,border};
+C.farmArt={barn,silo,windmill,rotor,build,ornaments,trail,garden,bridge,scene,sails,sweep,detail,birdView,footX,footY,birdScale,density,W,H,border};
 })();

@@ -15,15 +15,20 @@ function canSignal(x,h,n){
   return C.tactics(x).includes(h)&&Number.isInteger(n)&&!!signals[n]&&(!n||
     h>=0&&(n!==3||h<2)&&(n!==1&&n!==5||x.pep===4)&&(n!==5||!!x.breed));
 }
-function boost(n,h,call,counter,x,k,ground,y){
+// Scorecards can use the original signature state even years after a race.
+function callPoints(n,h,call,counter,active){
   if(call<0)return 0;
   if(h===call+1)return n===1?-1:n===3?1:0;
   if(h!==call)return 0;
-  if(n===5)return 3+Number(!C.signatureActive(x,k,ground,x.pep,h,call,counter,y));
+  if(n===5)return 3+Number(!active);
   return [3,4,1,2,call===counter?6:2][n];
 }
-function signalCost(b,call,success,n=0){
-  return n===1||n===5?4:n===2?2:C.pepCost(b,call,success);
+function boost(n,h,call,counter,x,k,ground,y){
+  const active=n===5&&h===call&&call>=0&&C.signatureActive(x,k,ground,x.pep,h,call,counter,y);
+  return callPoints(n,h,call,counter,active);
+}
+function signalCost(b,call,success,n=0,temper){
+  return n===1||n===5?4:n===2?2:C.pepCost(b,call,success,temper);
 }
 const jobs=['Rest','Forage','Gather eggs','Care'];
 const contracts=[
@@ -64,8 +69,8 @@ function eggPrice(s,o,hen,roo){
 }
 function relay(s){
   const r=board(s),won=new Set(),marks=new Set();
-  if(r.relayDay)for(const m of s.matches){
-    if(m.season!==s.season||m.day<r.relayDay||m.a&&m.b)continue;
+  if(r.relayDay&&Array.isArray(s.matches))for(const m of s.matches){
+    if(!m||typeof m!=='object'||m.season!==s.season||m.day<r.relayDay||m.a&&m.b||!Array.isArray(m.heats)||!C.courses[m.course])continue;
     if(m.winner===0)won.add(m.a===0?m.x:m.y);
     m.heats.forEach((id,k)=>{if(id===0)marks.add(C.courses[m.course].heats[k])});
   }
@@ -308,6 +313,8 @@ function homeAction(s,c){
   if(s.phase==='yard')s.openCoins=o.coins;
 }
 function validateHome(s){
+  if(s.circuit!==undefined)C.circuit.validate(s.circuit);
+  if(s.owners[0].crest===64&&!C.circuit.complete(s))throw Error('Moonwing requires all 42 feathers.');
   const o=s.owners[0],p=o.pasture??[],r=board(s);
   const ok=v=>requireRule(v,'Invalid pasture or season board.');
   const num=(v,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
@@ -330,14 +337,14 @@ function validateHome(s){
   r.rounds.forEach((m,i)=>{
     ok(m&&m.tournament===true&&m.stage===i&&m.season===s.season&&num(m.day,s.day)&&m.day>(r.rounds[i-1]?.day||0)&&!r.rounds[i-1]?.winner);
     ok(m.a===0&&num(m.b,63)&&m.b>0&&num(m.x)&&num(m.y)&&s.birds[m.x]&&s.birds[m.y]&&num(m.course,6)&&num(m.score,3)&&num(m.prize,25));
-    ok(m.heats?.every?.((id,h)=>id===(m.rolls[h]<=m.p[h]?0:m.b))&&m.score===m.heats.filter(id=>!id).length);
+    ok(nums(m.p,3,85)&&m.p.every(v=>v>=15)&&nums(m.rolls,3,100)&&m.rolls.every(v=>v>=1)&&nums(m.heats,3,63)&&nums(m.energy,2,4)&&[m.wa,m.wb].every(w=>[-1,0,1,2].includes(w)));
+    ok(m.heats.every((id,h)=>id===(m.rolls[h]<=m.p[h]?0:m.b))&&m.score===m.heats.filter(id=>!id).length);
     ok(nums(m.field,4>>i,63)&&new Set(m.field).size===m.field.length&&m.field[0]===m.winner&&m.winner===(m.score>=2?0:m.b));
-    ok(nums(m.p,3,85)&&nums(m.rolls,3,100)&&nums(m.heats,3,63)&&nums(m.energy,2,4)&&[m.wa,m.wb].every(w=>[-1,0,1,2].includes(w)));
-    ok(Array.isArray(m.names)&&m.names.length===2&&m.names.every(name=>typeof name==='string'&&name.length<=64));
+    ok(Array.isArray(m.names)&&m.names.length===2&&m.names.every(name=>typeof name==='string'&&name.length>=1&&name.length<=80));
     if(m.plumes)ok(nums(m.plumes,2,3));
     if(m.triggers)ok(nums(m.triggers,2,7));
   });
 }
-Object.assign(C,{prices,invest,relay,heritageOpens,marketEntry,starParent,hallParent,parentOnFarm,legacy,eggPrice,signals,canSignal,boost,signalCost,board,goals,jobs,contracts,shift,finishDay,breedOptions,applyGenes,endBoard,
+Object.assign(C,{prices,invest,relay,heritageOpens,marketEntry,starParent,hallParent,parentOnFarm,legacy,eggPrice,signals,canSignal,callPoints,boost,signalCost,board,goals,jobs,contracts,shift,finishDay,breedOptions,applyGenes,endBoard,
   shopBird,shopRoom,tradePrice,stages,cupCard,homeAction,validateHome});
 })();

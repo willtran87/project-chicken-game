@@ -108,8 +108,8 @@ function bonus(b,k,ground,h,call,counter,foe){
   const role=f===1&&k===0&&b.pep>=3?2:f===2&&k===1?1:f===3&&k===2?(b.run?2:1):0;
   return Number(trait)+role+Number(k===1&&b.pep===4&&mood(b)==='D');
 }
-function pepCost(b,whistle,success=true){
-  return whistle<0?(mood(b)==='C'?1:2):success?(mood(b)==='W'?2:3):4;
+function pepCost(b,whistle,success=true,temper=mood(b)){
+  return whistle<0?(temper==='C'?1:2):success?(temper==='W'?2:3):4;
 }
 const resting=b=>2+Number(b.build===2&&b.pep===0)+Number(b.breed===8);
 const resistsFatigue=b=>b.breed===5||b.breed===15;

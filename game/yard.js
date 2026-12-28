@@ -2,9 +2,9 @@
 // game commands. The roster and lineup remain authoritative in the career.
 (() => {
 'use strict';
-const C=CTL,U=C.ui,{sails,detail,birdView,footX,footY,birdScale,density,W,H,border}=C.farmArt;
+const C=CTL,U=C.ui,{sails,detail,footX,footY,birdScale,density,W,H,border}=C.farmArt;
 const {makeRng}=C.countyArt;
-const sprites=new Map();
+const sprites=C.studio.birds(480);
 // At a 30° camera elevation, one unit of ground depth projects to half
 // the screen distance. The same conversion drives movement and rotation.
 const angleStep=Math.PI/24,snap=n=>Math.round(n*density)/density;
@@ -31,7 +31,7 @@ function model(key,ids){
   const spawns=ids.length<3?[[206,205],[326,221]]:
     [[181,201],[345,195],[263,244],[265,153],[126,175]];
   const birds=ids.map((id,i)=>{
-    const [x,y]=spawns[i];
+    const [x,y]=spawns[i%spawns.length];
     const yaw=(i%2?-1:1)*Math.PI/4;
     return {id,x,y,yaw,targetYaw:yaw,action:'idle',time:0,until:.65+i*.6,dir:i%2?'SW':'SE',goal:null,travel:0,marks:[]};
   });
@@ -81,7 +81,7 @@ function move(state,b,dt){
   }
   const previous=b.travel,oldX=b.x,oldY=b.y;
   b.x=x;b.y=y;b.travel+=step;
-  const breed=U.s.birds[b.id].breed;
+  const breed=U.s?.birds?.[b.id]?.breed;
   if(breed&&step>0){
     const contact=C.yardFX.step(b,breed,strideLength,previous,oldX,oldY,state.time,dt);
     if(contact)C.signatureAudio.step(b,breed,contact);
@@ -125,20 +125,23 @@ function scatter(state,x,y){
     }
   }
 }
-function sprite(b,actor,night=false){
+// `slot` names whoever is on screen, so they can hold a pose for a moment.
+function sprite(b,actor,night=false,slot,wait){
   let frame=actor.action==='walk'?Math.floor(actor.travel*poses.walk/strideLength):
     actor.action==='interact'?Math.floor(actor.time*8.6):Math.floor(actor.time*4);
   frame%=poses[actor.action];
   const angle=(Math.round(actor.yaw/angleStep)%48+48)%48;
-  const key=[b.id,b.owner,b.sex,b.breed,b.plume,b.mist,b.color,b.comb,b.tail,b.stripe,angle,actor.action,frame,night].join(':');
-  if(!sprites.has(key)){
-    if(sprites.size>=240)sprites.delete(sprites.keys().next().value);
-    sprites.set(key,birdView(b,angle*angleStep,actor.action,frame,night));
-  }
-  return sprites.get(key);
+  const scarf=b.scarf??(b.owner!=null?U.s?.owners?.[b.owner]?.scarf:undefined);
+  const look=[b.id,b.owner,scarf,b.sex,b.breed,b.plume,b.mist,b.color,b.comb,b.tail,b.stripe].join(':');
+  const pose=(angle,frame)=>[[look,angle,actor.action,frame,night].join(':'),
+    ()=>[C.studio.likeness(b),angle*angleStep,actor.action,frame,night]];
+  const image=sprites.get(...pose(angle,frame),slot,wait);
+  // A walk is predictable, so its next step is ready before it is needed.
+  if(slot!==undefined&&actor.action==='walk')sprites.soon(...pose(angle,(frame+1)%poses.walk));
+  return image;
 }
 function air(ctx,t,paused=false){
-  const fair=U.s.phase==='fair',mode=C.courses[U.fixture().course].ground;
+  const fair=U.s.phase==='fair',mode=C.courses[U.fixture()?.course]?.ground||'Dry';
   // Drifting seeds, fluttering butterflies.
   for(let i=0;i<19;i++){
     const phase=t*.73+i*1.7;
@@ -231,7 +234,7 @@ function paint(view){
   sails(ctx,.61+t*.55+.16*Math.sin(t*.65));air(ctx,t,view.paused);
   if(!view.paused)for(const actor of state.birds){
     const b=U.s.birds[actor.id];
-    if(b.breed&&actor.marks.length)C.yardFX.paint(ctx,b,actor,t);
+    if(b?.breed&&actor.marks.length)C.yardFX.paint(ctx,b,actor,t);
   }
   if(state.grain){
     const p=state.grain;
@@ -242,7 +245,9 @@ function paint(view){
     }
   }
   for(const actor of [...state.birds].sort((a,b)=>a.y-b.y)){
-    const b=U.s.birds[actor.id],el=targets.get(b.id);
+    const b=U.s.birds[actor.id];
+    if(!b)continue;
+    const el=targets.get(b.id);
     const selected=U.s.phase==='yard'&&U.plan.bird===b.id;
     const x=snap(actor.x),y=snap(actor.y);
     const radius=43*birdScale;
@@ -250,8 +255,8 @@ function paint(view){
       C.countyArt.ring(ctx,x,y+1.5,radius,'#835330');
       C.countyArt.ring(ctx,x,y,radius,selected?'#ffdf52':'#ffffff');
     }
-    const img=sprite(b,actor);
-    ctx.drawImage(img,x-footX,y-footY,img.width/density,img.height/density);
+    const img=sprite(b,actor,false,'yard'+b.id);
+    if(img)ctx.drawImage(img,x-footX,y-footY,img.width/density,img.height/density);
     if(!view.paused&&actor.action==='interact'){
       // Tiny bouncing crumbs near the beak when pecking.
       const bx=x+Math.sin(actor.yaw)*9,by=y+Math.cos(actor.yaw)*4;
@@ -272,8 +277,10 @@ function paint(view){
       ctx.fillRect(dx,dy,1.5,1);
       ctx.globalAlpha=1;
     }
-    el.style.left=(x/W*100)+'%';el.style.top=((y-95*birdScale)/H*100)+'%';
-    el.style.zIndex=String(Math.floor(y));
+    if(el){
+      el.style.left=(x/W*100)+'%';el.style.top=((y-95*birdScale)/H*100)+'%';
+      el.style.zIndex=String(Math.floor(y));
+    }
   }
 }
 function advance(view,seconds){
@@ -287,8 +294,15 @@ function advance(view,seconds){
   }
   paint(view);
 }
+function cleanup(view=run){
+  if(!view)return;
+  if(view.frame){cancelAnimationFrame(view.frame);view.frame=0}
+  if(view.fitFrame){cancelAnimationFrame(view.fitFrame);view.fitFrame=0}
+  view.observer?.disconnect();
+  if(run===view)run=null;
+}
 function mount(){
-  if(run){cancelAnimationFrame(run.frame);run.observer.disconnect();run=null}
+  cleanup();
   const canvas=document.getElementById('range');
   if(!canvas)return;
   const o=U.me(),s=U.s,ids=o.roster;
@@ -297,6 +311,7 @@ function mount(){
   prior=state;
   if(U.prefs.calm)for(const b of state.birds)b.marks.length=0;
   const ctx=canvas.getContext('2d');
+  if(!ctx)return;
   const frame=canvas.parentElement;
   canvas.style.cssText='position:absolute;width:'+border.width/W*100+'%;height:'+border.height/H*100+'%;left:'+-border.left/W*100+'%;top:'+-border.top/H*100+'%';
   const strip=document.querySelector('.flockStrip');
@@ -306,16 +321,24 @@ function mount(){
     // A queued scroll can arrive after navigating from the farm to a race.
     if(!strip?.isConnected||!trayCount?.isConnected)return;
     const count=strip.children.length;
-    const first=Math.round(strip.scrollLeft/(strip.children[0].offsetWidth+8))+1;
+    if(!count){
+      trayCount.textContent='';
+      if(prev)prev.hidden=true;
+      if(next)next.hidden=true;
+      return;
+    }
+    const stride=(strip.children[0].offsetWidth||1)+8;
+    const first=Math.round(strip.scrollLeft/stride)+1;
     trayCount.textContent=count>2?first+'–'+Math.min(count,first+1)+' of '+count:'';
-    prev.hidden=strip.scrollLeft<2;
-    next.hidden=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-2;
+    if(prev)prev.hidden=strip.scrollLeft<2;
+    if(next)next.hidden=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-2;
   }
   const ticket=document.querySelector('.yardgrid .ticket');
   function fit(){
+    if(view)view.fitFrame=0;
     if(!ticket||!strip||!ticket.isConnected)return;
     const panel=document.querySelector('.yardgrid .pasture');
-    panel.style.setProperty('--plan-size',ticket.offsetHeight+'px');
+    if(panel)panel.style.setProperty('--plan-size',ticket.offsetHeight+'px');
     const selected=strip.querySelector('.active');
     if(selected&&strip.scrollWidth>strip.clientWidth){
       const center=selected.getBoundingClientRect().left-strip.getBoundingClientRect().left+selected.offsetWidth/2;
@@ -323,19 +346,26 @@ function mount(){
     }
     arrows();
   }
-  const observer=new ResizeObserver(()=>requestAnimationFrame(fit));
-  if(strip){
-    strip.onscroll=arrows;
-    for(const arrow of [prev,next]){
-      arrow.onclick=()=>strip.scrollBy({left:(arrow===next?1:-1)*(strip.children[0].offsetWidth+8),behavior:U.prefs.calm?'instant':'smooth'});
-    }
-    arrows();fit();
-    observer.observe(strip);observer.observe(ticket);
-  }
+  let view=null;
+  const observer=new ResizeObserver(()=>{
+    if(!view||view!==run||view.fitFrame)return;
+    view.fitFrame=requestAnimationFrame(fit);
+  });
   ctx.setTransform(density,0,0,density,border.left*density,border.top*density);
   ctx.imageSmoothingEnabled=false;
   const field=C.countyModel.decor(o,Math.floor(o.div/2),s.day,C.pennants(s));
-  const view=run={ctx,field,state,observer,targets:new Map(),hover:0,paused:U.prefs.calm};
+  view=run={canvas,ctx,field,state,observer,targets:new Map(),hover:0,paused:U.prefs.calm,frame:0,fitFrame:0,last:0,tick:null};
+  if(strip){
+    strip.onscroll=arrows;
+    for(const arrow of [prev,next])if(arrow){
+      arrow.onclick=()=>{
+        if(!strip.children.length)return;
+        strip.scrollBy({left:(arrow===next?1:-1)*((strip.children[0].offsetWidth||1)+8),behavior:U.prefs.calm?'instant':'smooth'});
+      };
+    }
+    arrows();fit();
+    observer.observe(strip);if(ticket)observer.observe(ticket);
+  }
   for(const el of canvas.parentElement.querySelectorAll('.walker')){
     const id=Number(el.dataset.band);
     view.targets.set(id,el);
@@ -353,25 +383,41 @@ function mount(){
     scatter(state,x,y);U.sfx('peck');paint(view);
   }
   canvas.onclick=e=>{
-    const r=frame.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+    const r=frame.getBoundingClientRect();
+    if(!r.width||!r.height)return;
+    const x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
     if(!view.paused&&inside(x,y))grain(x,y);
   };
   const treat=document.getElementById('treat');
   if(treat)treat.onclick=()=>grain(263+Math.sin(state.time*2)*62,199+Math.sin(state.time)*20);
   paint(view);
   if(view.paused)return;
-  let last=performance.now();
+  view.last=performance.now();
   function tick(now){
-    if(view!==run||!canvas.isConnected)return;
-    if(document.hidden||document.getElementById('popup').open)last=now;
-    if(now-last>=1000/30){
-      if(!frame.hidden&&!U.playing())advance(view,Math.min(.095,(now-last)/1000));
-      last=now;
+    view.frame=0;
+    if(view!==run)return;
+    if(!canvas.isConnected){cleanup(view);return}
+    if(view.paused||U.prefs.calm||document.hidden)return;
+    if(document.getElementById('popup')?.open)view.last=now;
+    if(now-view.last>=1000/30){
+      if(!frame.hidden&&!U.playing())advance(view,Math.min(.095,(now-view.last)/1000));
+      view.last=now;
     }
     view.frame=requestAnimationFrame(tick);
   }
-  view.frame=requestAnimationFrame(tick);
+  view.tick=tick;
+  if(!document.hidden)view.frame=requestAnimationFrame(tick);
 }
+document.addEventListener('visibilitychange',()=>{
+  if(!run)return;
+  if(document.hidden){
+    if(run.frame){cancelAnimationFrame(run.frame);run.frame=0}
+  }else if(!run.paused&&!U.prefs.calm&&run.tick&&!run.frame){
+    if(!run.canvas?.isConnected){cleanup(run);return}
+    run.last=performance.now();
+    run.frame=requestAnimationFrame(run.tick);
+  }
+});
 function describe(){
   if(!run)return null;
   return {coordinates:'Feet in a 544 × 320 isometric pasture, x right, y down',motion:!run.paused,
@@ -380,7 +426,8 @@ function describe(){
 const matchTime=window.advanceTime;
 window.advanceTime=ms=>{
   if(!run||U.playing())return matchTime(ms);
-  if(!run.paused&&!document.getElementById("popup").open&&Number.isFinite(ms))advance(run,clamp(ms,0,30000)/1000);
+  if(!run.canvas?.isConnected){cleanup(run);return matchTime(ms)}
+  if(!run.paused&&!document.getElementById("popup")?.open&&Number.isFinite(ms))advance(run,clamp(ms,0,30000)/1000);
 };
 function cheer(birdId){
   const el=run?.targets?.get(birdId)||document.querySelector('.walker[data-band="'+birdId+'"]')||document.querySelector('.flockRow.active');

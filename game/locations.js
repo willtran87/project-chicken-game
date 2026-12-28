@@ -12,7 +12,7 @@ const stops={
 };
 const labels={league:'League Square',market:'Market',nest:'The Nest',club:'Clubhouse'};
 const active=()=>Object.hasOwn(stops,U.tab);
-let live=[],clock;
+let live=[],clock,mounted=false,town;
 function visitors(tab){
   const {s}=U,o=U.me();
   let ids;
@@ -20,6 +20,7 @@ function visitors(tab){
     const rival=U.rival();
     // Only show committed entrants once both lineups have been revealed.
     const guest=owner=>{
+      if(!owner)return null;
       const bird=s.phase!=='yard'&&s.lineups[owner.id]?.bird;
       if(owner.roster.includes(bird))return bird;
       return owner.id?owner.roster[(s.day-1)%owner.roster.length]:U.plan.bird;
@@ -28,22 +29,26 @@ function visitors(tab){
   }
   if(tab==='nest'){
     const parent=(id,sex)=>C.legacy(s,o,s.birds[id])?id:o.roster.find(k=>k===id)||o.roster.find(k=>{
-      const b=s.birds[k];return b.sex===sex&&!b.loan&&b.age<=4;
+      const b=s.birds[k];return b&&b.sex===sex&&!b.loan&&b.age<=4;
     });
     ids=[parent(U.dam,'H'),parent(U.sire,'R')];
   }
   if(tab==='market'){
     const listed=s.phase==='bid'?s.lots.map(l=>l.bird):s.phase==='receipt'?s.sales.map(l=>l.bird):[];
-    ids=[U.bidId,U.listId,...listed,...(s.watchlist||[]),...U.rival().roster];
+    ids=[U.bidId,U.listId,...listed,...(s.watchlist||[]),...(U.rival()?.roster||[])];
   }
-  if(tab==='club')ids=[s.seasonReport?.chick,...o.roster.slice().sort((a,b)=>s.birds[b].wins-s.birds[a].wins)];
+  if(tab==='club')ids=[s.seasonReport?.chick,...o.roster.slice().sort((a,b)=>(s.birds[b]?.wins||0)-(s.birds[a]?.wins||0))];
   return [...new Set(ids)].filter(id=>s.birds[id]).slice(0,2);
 }
 function place(status,title,action,sections,menu){
-  const id=U.tab,station=U.station,open=station>=0,items=stops[id],live=U.where()===id;
+  const id=U.tab,items=stops[id];
+  if(!items)return '';
+  const station=U.station,open=station>=0&&station<items.length,live=U.where()===id;
   const tabs=menu||items.map(([name,glyph],i)=>`<button data-do="station:${i}" ${station===i?'aria-current="true"':''}>${icon(glyph,16)}${name}</button>`).join('');
   const sign=`<div class="villageSign">${C.itemIcon(id)}<div><h1>${labels[id]}</h1><small>${status}</small></div></div>`;
-  const drawer=open?`<aside id="counter" data-station="${station}" aria-label="${items[station][0]}">
+  const arriving=open&&!mounted;
+  mounted=open;
+  const drawer=open?`<aside id="counter" class="${arriving?'arriving':''}" data-station="${station}" aria-label="${items[station][0]}">
     <div class="counterTop">${C.itemIcon(id)}<div><h2>${menu||station===0?title:items[station][0]}</h2><small>${status}</small></div>
       ${ib('station:-1','x','Close and explore '+labels[id])}</div>
     <div class="counterTabs">${tabs}</div>
@@ -58,6 +63,8 @@ function place(status,title,action,sections,menu){
 }
 U.place=place;
 function enter(){
+  // The panel slides in when it opens or the town changes, not on every page.
+  if(U.tab!==town){town=U.tab;mounted=false}
   if(U.tab==='league'){
     U.station=U.leaguePages.find(([id])=>id===U.history)?.[2]??-1;
     return;
@@ -66,6 +73,8 @@ function enter(){
 }
 function show(index){
   if(!active())return;
+  const items=stops[U.tab];
+  if(index!==-1&&(!Number.isInteger(index)||index<0||index>=items.length))return;
   const last=U.station;
   if(U.tab==='league'&&index===-1)U.history=null;
   U.station=index;C.county.request(U.tab);U.render();
@@ -82,10 +91,11 @@ function escape(){
 // pair of visitors. The selected counter keeps its exact career participants.
 function passersby(id){
   const {s}=U;
-  const reserved=active()?visitors(U.tab):[],rival=U.rival().id;
+  const reserved=active()?visitors(U.tab):[],rival=U.rival()?.id;
   const hosts=s.owners.filter(o=>o.id&&o.id!==rival&&!o.roster.some(b=>reserved.includes(b)));
-  const start=(s.day*2+C.countyModel.villages.indexOf(id)*2)%hosts.length;
-  return [hosts[start],hosts[(start+1)%hosts.length]].map(o=>o.roster[0]).filter(b=>s.birds[b]);
+  if(!hosts.length)return [];
+  const start=(((s.day*2+C.countyModel.villages.indexOf(id)*2)%hosts.length)+hosts.length)%hosts.length;
+  return [hosts[start],hosts[(start+1)%hosts.length]].map(o=>o?.roster?.[0]).filter(b=>s.birds[b]);
 }
 function objects(id){
   const here=id===U.tab,items=stops[id],station=here?U.station:-1;
@@ -104,12 +114,41 @@ function objects(id){
     btn('league:saved',icon('star',17)+U.s.savedNews.length,'savedShelf',false,'Saved stories'):'';
   return `<div class="villageField ${id}" data-town="${id}"><canvas width="488" height="328"></canvas>${entry}${birds}${saved}</div>`;
 }
+let lastTick=0;
+function stopClock(){
+  if(clock){cancelAnimationFrame(clock);clock=0}
+}
+function tick(t){
+  clock=0;
+  if(!live.length||U.prefs.calm||document.hidden)return;
+  if(!live.some(v=>v.field.isConnected)){live=[];return}
+  if(U.playing())lastTick=t;
+  else if(t-lastTick>=1000/24){
+    const dt=Math.min(.1,(t-lastTick)/1000);
+    for(const view of live)if(view.visible)advance(view,dt);
+    C.grounds.advance(dt);
+    lastTick=t;
+  }
+  clock=requestAnimationFrame(tick);
+}
+function startClock(){
+  if(clock||!live.length||U.prefs.calm||document.hidden)return;
+  if(!live.some(v=>v.field.isConnected)){live=[];return}
+  lastTick=performance.now();
+  clock=requestAnimationFrame(tick);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)stopClock();
+  else startClock();
+});
 function mount(){
-  cancelAnimationFrame(clock);
+  stopClock();
+  C.grounds.mount();
   const prev=live;
   live=[...document.querySelectorAll('#county [data-town]')].map(field=>{
     const id=field.dataset.town,layout=V.layout(false,id),prior=prev.find(v=>v.id===id);
-    const ctx=field.querySelector('canvas').getContext('2d');
+    const ctx=field.querySelector('canvas')?.getContext('2d');
+    if(!ctx)return null;
     ctx.setTransform(density,0,0,density,122*density,34*density);ctx.imageSmoothingEnabled=false;
     const actors=[...field.querySelectorAll('[data-guest]')].map((el,i)=>({
       el,id:+el.dataset.guest,time:prior?.actors.find(a=>a.id===+el.dataset.guest)?.time??i*.9,held:false
@@ -120,12 +159,16 @@ function mount(){
       const hold=v=>{a.held=v;if(view.visible)draw(view)};
       a.el.onpointerenter=e=>{if(e.pointerType==='mouse')hold(true)};
       a.el.onfocus=()=>hold(true);a.el.onpointerdown=()=>hold(true);
+      a.el.onpointerup=e=>{if(e.pointerType!=='mouse')hold(false)};
       a.el.onpointercancel=a.el.onblur=a.el.onpointerleave=()=>hold(false);
     }
     for(const [i,button] of [...field.querySelectorAll('.siteSign')].entries()){
       const [x,y]=layout.sites[i],board=id==='league'&&i===3;
-      const w=board?72:i?87:115,b=board?25:i?37:41,h=board?68:((i?106:145)+b)*.83;
-      button.style.cssText='left:'+(272+x-w/2)/544*100+'%;top:'+(160+y+b-h)/320*100+'%;width:'+w/544*100+'%;height:'+h/320*100+'%';
+      // Enlarge just the main counter around the same feet as its model.
+      const {focus:scale,rise}=C.countyModel.landmarks[id];
+      const w=board?72:i?87:115*scale,b=board?25:i?37:41+30*(scale-1);
+      const h=board?68:i?119:b+rise*scale;
+      button.style.cssText='--site-x:'+(272+x-w/2)/544*100+'%;--site-y:'+(160+y+b-h)/320*100+'%;--site-w:'+w/544*100+'%;--site-h:'+h/320*100+'%';
       if(board){
         const [wins,losses]=C.leagueArt.record(U.s,U.me());
         button.setAttribute('aria-label','Fixtures and results · '+wins+' wins, '+losses+' losses');
@@ -137,20 +180,11 @@ function mount(){
       shelf.style.left=(272+x+31)/544*100+'%';shelf.style.top=(160+y-36)/320*100+'%';
     }
     return view;
-  });
-  if(!live.length||U.prefs.calm)return;
-  let now=performance.now();
-  function tick(t){
-    if(document.hidden||U.playing())now=t;
-    if(t-now>=1000/24){
-      for(const view of live)if(view.visible)advance(view,Math.min(.1,(t-now)/1000));
-      now=t;
-    }
-    clock=requestAnimationFrame(tick);
-  }
-  clock=requestAnimationFrame(tick);
+  }).filter(Boolean);
+  startClock();
 }
 function project(k,place){
+  C.grounds.project(k,place);
   for(const v of live){
     const visible=place(v.field,v.id);
     if(visible&&(!v.visible||v.k!==k)){
@@ -181,8 +215,10 @@ function draw(view){
       C.countyArt.ring(ctx,actor.x,actor.y+1,15,'#613019');
       C.countyArt.ring(ctx,actor.x,actor.y,15,'#fff3ac');
     }
-    const img=C.yardScene.sprite(U.s.birds[actor.id],actor,view.night);
-    ctx.drawImage(img,actor.x-footX,actor.y-footY,img.width/density,img.height/density);
+    const bird=U.s?.birds?.[actor.id];
+    if(!bird)continue;
+    const img=C.yardScene.sprite(bird,actor,view.night,view.id+actor.id,true);
+    if(img)ctx.drawImage(img,actor.x-footX,actor.y-footY,img.width/density,img.height/density);
     if(!paused&&actor.action==='interact'){
       const bx=actor.x+Math.sin(actor.yaw)*8,by=actor.y+Math.cos(actor.yaw)*3.5;
       for(let j=0;j<2;j++){
@@ -207,7 +243,7 @@ function draw(view){
       ctx.fillStyle='#fff69a';ctx.fillRect(x,y,1.5,1.5);
     }
   }else if(!paused){
-    const fair=U.s.phase==='fair',mode=C.courses[U.fixture().course].ground;
+    const fair=U.s.phase==='fair',mode=C.courses[U.fixture()?.course]?.ground||'Dry';
     if(view.id==='nest'){
       const x=Math.round(83+Math.sin(time*.43)*13),y=Math.round(b+8+Math.sin(time*1.47)*4);
       ctx.drawImage(C.farmArt.detail(1,Number(Math.sin(time*13)>0)),x-7.5,y-7.5,15,15);
@@ -264,12 +300,13 @@ function draw(view){
   }
 }
 function advance(view,dt){
-  if(view.paused||document.getElementById('popup').open)return;
+  if(view.paused||document.getElementById('popup')?.open)return;
   view.time+=dt;
   for(const a of view.actors)if(!a.held)a.time+=dt;
   draw(view);
 }
 function describe(){
+  if(U.tab==='grounds')return C.grounds.describe();
   const run=live.find(v=>v.id===U.tab);
   if(!run)return null;
   const {id,actors,layout,paused}=run;
@@ -282,7 +319,10 @@ function describe(){
 const previous=window.advanceTime;
 window.advanceTime=ms=>{
   previous(ms);
-  if(Number.isFinite(ms))for(const view of live)if(view.visible)advance(view,Math.max(0,Math.min(30000,ms))/1000);
+  if(!Number.isFinite(ms))return;
+  const dt=Math.max(0,Math.min(30000,ms))/1000;
+  for(const view of live)if(view.visible)advance(view,dt);
+  C.grounds.advance(dt);
 };
 C.locations={active,enter,mount,show,escape,describe,objects,project};
 })();

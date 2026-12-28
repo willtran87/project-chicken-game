@@ -6,6 +6,7 @@ const C=globalThis.CTL, rounds=6, capacity=8;
 const calls=['dig','tug','steal','bank'], awards=[5,3,1,0];
 const check=(test,why)=>{if(!test)throw Error(why||'Invalid Worm Wars record.')};
 const stats=b=>C.skills.map((_,k)=>C.skill(b,k,'Mud',0,-1,-1));
+const digPoints=(skill,roll,room)=>Math.min(room,4,Math.max(2,Math.floor((skill+roll+2)/3)));
 function draw(s,bird,practice=0){
   const home=s.owners[0];
   check(home.roster.includes(bird),'Choose a chicken from your active flock.');
@@ -48,7 +49,7 @@ function settle(seed,field,before,n,plan,call){
   const tug=orders.flatMap((c,i)=>c==='tug'?[i]:[]).sort((a,b)=>power(b)-power(a));
   const plays=orders.map((action,i)=>{
     let gain=0,deposit=0;
-    if(action==='dig')gain=Math.min(4,Math.max(2,Math.floor((field[i].skills[1]+roll(i,'dig',7)+2)/3)));
+    if(action==='dig')gain=digPoints(field[i].skills[1],roll(i,'dig',7),capacity-before[i].load);
     if(action==='tug'&&tug[0]===i)gain=value;
     if(action==='bank')deposit=before[i].load;
     return {action,gain:Math.min(gain,capacity-before[i].load),deposit,lost:0,
@@ -90,6 +91,7 @@ function replay(s,event){
   return {table,history,places,done,plan:done?null:forecast(seed,field,table,orders.length)};
 }
 function action(s,cmd){
+  check(!s.board?.worms?.live,'This event is reserved for the Olympic minigame.');
   const r=C.board(s),entry=r.worms;
   check(s.phase==='yard','Enter or resume before lineup lock.');
   if(cmd.type==='wormEnter'){
@@ -106,6 +108,7 @@ function action(s,cmd){
   if(result.done)s.owners[0].prestige+=awards[result.places[0]-1];
 }
 function result(s){
+  if(s.board?.worms?.live)return C.medals.result(s,'worms');
   const event=s.board?.worms;
   if(!event||event.orders.length!==rounds)return null;
   const {places,table}=replay(s,event);
@@ -116,13 +119,14 @@ function records(s){
   const current=s.phase==='recap'?null:result(s);
   if(current)all.push(current);
   return {medals:[1,2,3].map(k=>all.filter(r=>r.place===k).length),
-    best:all.reduce((b,r)=>!b||r.score>b.score?r:b,null)};
+    best:all.filter(r=>!r.live).reduce((b,r)=>!b||r.score>b.score?r:b,null)};
 }
 function validate(s){
   const valid=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
-  for(const r of s.archive)if(r.worms!==undefined){
+  check(Array.isArray(s.archive));
+  for(const r of [...s.archive,s.seasonReport])if(r?.worms!==undefined){
     const w=r.worms;
-    check(w&&valid(w.place,1,4)&&valid(w.score,0,rounds*5)&&typeof w.name==='string'&&w.name.length<=64);
+    check(w&&valid(w.place,1,4)&&(w.live===true?Number.isInteger(w.score)&&w.score>=0&&w.score<10000:w.live===undefined&&valid(w.score,0,rounds*5))&&typeof w.name==='string'&&w.name.length<=80);
   }
   const w=s.board?.worms;
   if(w===undefined)return;
@@ -137,5 +141,5 @@ function validate(s){
   check(Array.isArray(w.orders)&&w.orders.length<=rounds);
   replay(s,w);
 }
-C.worms={rounds,capacity,awards,stats,draw,replay,action,result,records,validate};
+C.worms={rounds,capacity,awards,stats,digPoints,draw,replay,action,result,records,validate};
 })();

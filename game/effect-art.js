@@ -7,7 +7,7 @@ const D=C.farmArt.density,tau=2*PI;
 const rgb=s=>parseInt('ff'+s.slice(5,7)+s.slice(3,5)+s.slice(1,3),16);
 const ramps=new Map();
 function palette(b){
-  const source=C.raceInk(b);
+  const source=C.raceInk(b)||C.raceInk({breed:1,plume:0});
   if(!ramps.has(source))ramps.set(source,source.map(rgb));
   return ramps.get(source);
 }
@@ -253,7 +253,159 @@ function raster(W,H,X=W/2,Y=H/2){
       }
     }
   }
-  return {pixels,blit,dot,line,face,star,lance,leaf,flower,prism,feather,motif};
+  return {pixels,W,H,X,Y,blit,dot,line,face,star,lance,leaf,flower,prism,feather,motif};
 }
-C.effectArt={raster,palette,white,cream,shade,greens,pollen,flames,electric,wings};
+
+// The body and the light follow the same beat. Stride and jump contacts
+// still come from the race, so a power never slides a bird along its lane.
+//                   pitch  wing  height  roll  beats
+const gestures=[null,[ .14,.31,-1.5,.04,3],[-.08,.21,2.0,.12,2.5],
+  [ .04,.12,-1.0,.06,2], [.14,.21,-1.7,.09,4],[-.14,.48,2.6,.09,2],
+  [-.06,.23,2.4,.13,1.5],[.12,.18,-1.4,.04,4],[.02,.25,.7,.15,2.5],
+  [-.05,.23,1.4,.07,2], [.11,.38,-.8,.12,3],[-.02,.20,1.9,.14,3],
+  [-.13,.29,2.1,.08,1.5],[.01,.27,1.1,.18,2],[.09,.41,1.2,.12,2],
+  [-.10,.45,2.3,.09,1.5]];
+const clamp=v=>max(0,min(1,v)),smooth=v=>clamp(v)**2*(3-2*clamp(v));
+function accent(b,t,walk=false){
+  if(!b?.breed||!gestures[b.breed])return;
+  const [lean,open,lift,roll,hz]=gestures[b.breed];
+  const wind=walk?0:smooth(1-abs(t-.064)/.066);
+  const hit=walk?0:smooth(1-abs(t-.21)/.13);
+  const k=walk?.33:smooth((t-.038)/.15)*smooth((1-t)/.21);
+  const a=walk?tau*t:tau*hz*(t-.12);
+  const tilt=cos(a),power=k*(.8+.22*sin(a))+.36*hit;
+  return {pitch:lean*power+.065*wind,spread:open*(power+.52*k*sin(a))-.15*wind,
+    rise:lift*power-3.8*wind+1.2*k*sin(a),tilt:roll*k*tilt,
+    nod:.11*wind-.14*hit-.56*lean*power,call:hit*4.2,
+    light:palette(b)[5],intensity:walk?.18+.12*tilt:.6*power+.19*hit};
+}
+
+// Small, hard-edged forms shared by a full signature and a single step.
+// All coordinates are expressed in the original isometric world scale.
+function details(fx){
+  const {dot,line,face,star,lance,pixels,W,H,X,Y}=fx;
+  const tint=(color,k)=>(color&0xffffff)|(round(255*clamp(k))<<24);
+  function halo([x,y],r,c,energy=.64,h=r){
+    if(r<.5||h<=0)return;
+    // Keep the brighter overlapping falloff. A dim halo must never cut
+    // a hole through a brighter one or through the facets above it.
+    const cx=round(D*x)+X,cy=round(D*y)+Y,w=r*D,v=h*D,inv=1/(w*w);
+    for(let j=max(0,ceil(cy-v));j<min(H,cy+v);j++){
+      const q=1-((j-cy)/v)**2;
+      const half=floor(w*sqrt(max(0,q)));
+      for(let i=max(0,cx-half);i<=min(W-1,cx+half);i++){
+        const k=q-(i-cx)**2*inv;
+        const a=round(255*energy*floor(16*k*k*k)/16);
+        if(a>(pixels[j*W+i]>>>24))pixels[j*W+i]=(c&0xffffff)|(a<<24);
+      }
+    }
+  }
+  function curve(point,n,c,w=.5){
+    let last=point(0);
+    for(let i=1;i<=n;i++){
+      const p=point(i/n);
+      if(last&&p)line(last,p,c,w);
+      last=p;
+    }
+  }
+  function arc([x,y],r,h,c,a=0,b=tau,w=.5){
+    if(r>.2)curve(u=>[x+r*cos(a+u*(b-a)),y+h*sin(a+u*(b-a))],max(9,ceil(r*abs(b-a)*.6)),c,w);
+  }
+  // Join both edges of a taper at the local normal. A thin strip of
+  // reflected light follows the outside of a turning or rolling surface.
+  function silk(point,width,c,n=30){
+    const p=[];
+    for(let i=0;i<=n;i++)p.push(point(i/n));
+    let l,r;
+    for(let i=0;i<=n;i++){
+      const a=p[max(0,i-1)],z=p[min(n,i+1)],m=p[i],dx=z[0]-a[0],dy=z[1]-a[1];
+      const q=width(i/n)/(Math.hypot(dx,dy)||1);
+      const L=[m[0]-dy*q,m[1]+dx*q],R=[m[0]+dy*q,m[1]-dx*q];
+      if(i){
+        face(c[0],l,L,m,p[i-1]);face(c[1],p[i-1],m,R,r);
+        line(l,L,c[2]);line(p[i-1],m,c[3],max(.5,.42*width(i/n)));
+      }
+      l=L;r=R;
+    }
+  }
+  function snow(p,r,a,c){
+    if(r<.6)return;
+    for(let i=0;i<6;i++){
+      const v=a+i*PI/3;
+      const at=(d,u=0)=>[p[0]+r*(d*cos(v)-u*sin(v)),p[1]+r*(d*sin(v)+u*cos(v))];
+      line(p,at(1),c[6],1);line(p,at(1),white);
+      if(r>3)for(const s of [-1,1])line(at(.53),at(.8,.22*s),c[7]);
+    }
+    dot(...p,r*.24,c[8]);
+  }
+  function wisp([x,y],r,a,c){
+    if(r<.7)return;
+    const at=u=>[x+r*sin(u*5.2+a)*.51*u,y+r*u*1.68];
+    silk(at,u=>r*(1-u)*.89,[c[2],c[4],c[6],c[5]],10);
+    for(let i=0;i<3;i++)dot(x-i*r*.044,y-i*r*.092,r*(.93-.14*i),c[1+i*2]);
+    dot(x-r*.24,y-r*.51,r*.35,c[7],r*.22);
+    for(const d of [-1,1]){
+      dot(x+d*r*.32,y+.05*r,r*.115,c[0],r*.21);
+      dot(x+d*r*.48,y+.43*r,r*.28,c[4],r*.38);
+    }
+  }
+  function gear([x,y],r,a,c,teeth=9){
+    if(r<.6)return;
+    const at=(v,k)=>[x+k*r*cos(v),y+k*r*sin(v)];
+    for(let j=0;j<teeth;j++){
+      const u=a+j*tau/teeth,w=1.37/teeth;
+      face(c[0],at(u-w*1.35,.61),at(u-w,1),at(u+w,1),at(u+w*1.35,.61));
+      face(c[4],at(u-w*.94,.66),at(u-w*.68,.93),at(u+w*.68,.93),at(u+w*.94,.66));
+      line(at(u-w*.81,.94),at(u+w*.81,.94),c[7]);
+    }
+    dot(x,y,r*.79,c[1]);dot(x,y,r*.69,c[4]);dot(x,y,r*.58,c[0]);
+    arc([x,y],r*.68,r*.68,c[7],PI,5.79);
+    for(let j=0;j<5;j++)line([x,y],at(a+j*tau/5,.63),c[5],r*.15);
+    dot(x,y,.31*r,c[2]);dot(x,y-.07*r,.21*r,c[6]);dot(x-.05*r,y-.1*r,.1*r,white);
+  }
+  function bat([x,y],r,a,c){
+    if(r<.6)return;
+    for(const d of [-1,1]){
+      const beat=sin(a),p=(u,v)=>[x+d*r*u,y+r*v];
+      const shoulder=p(.37,-.43+.28*beat),tip=p(1-.17*beat**2,-.34+.67*beat);
+      const mid=p(.56,.04+.43*beat);
+      face(c[0],p(0,0),shoulder,tip,mid);face(c[0],p(0,.3),p(0,-.11),mid,p(.4,.25+.25*beat));
+      face(c[3],p(.07,.03),shoulder,tip,mid);
+      line(p(.07,0),shoulder,c[5]);line(shoulder,tip,c[7]);
+      line(shoulder,p(.42,.19+.25*beat),c[1]);
+      face(c[0],p(.02,.04),p(.2,-.32),p(.17,.18));
+    }
+    dot(x,y+.1*r,.16*r,c[0],.32*r);dot(x,y,.09*r,c[6]);
+  }
+  function mushroom([x,y],r,h,c,lean=0){
+    if(r<.5)return;
+    const stem=[x+lean,y-h],p=(i,j)=>[stem[0]+i*r,stem[1]+r*j];
+    line([x,y],stem,c[0],r*.65);
+    line([x,y-.4],stem,pollen[1],r*.5);
+    line([x-r*.08,y-.5],p(-.08,0),cream,r*.29);
+    dot(...p(0,.02),r*.99,c[0],.38*r);
+    dot(...p(0,.04),r*.83,pollen[1],.26*r);
+    for(let j=-3;j<=3;j++)line(p(0,.07),p(j*.21,.27-j*j*.017),cream,.5);
+    dot(...p(0,-.24),r,c[1],.54*r);
+    dot(...p(-.04,-.34),r*.93,c[3],.49*r);
+    dot(...p(-.14,-.49),r*.71,c[4],.37*r);
+    for(const [a,b,v] of [[-.35,-.54,.23],[.24,-.34,.19],[.62,-.54,.105],[-.7,-.18,.11]]){
+      dot(...p(a,b),r*v,c[7],r*v*.75);dot(...p(a,b-.055),r*v*.79,white,r*v*.52);
+    }
+  }
+  function corona([x,y],r,a,c,phase){
+    if(r<.55)return;
+    const at=(z,h)=>[x+h*r*cos(z),y+h*r*sin(z)];
+    for(let j=0;j<26;j++){
+      const z=a+j*tau/26;
+      lance(at(z,.76),at(z+.1,1.09+.23*(1+sin(j*8.5+a*5))),.108*r,c[2],c[5]);
+    }
+    dot(x,y,r,c[3]);dot(x,y,r*.91,c[6]);dot(x,y,.84*r,cream);
+    dot(x+phase*r*.36,y-.05*r,.77*r,0xff331427);
+    dot(x+phase*r*.29,y-.1*r,.66*r,0xff26102a);
+    star(at(a,.89),.39*r,c[5],white);
+  }
+  return {tint,halo,curve,arc,silk,snow,wisp,gear,bat,mushroom,corona};
+}
+C.effectArt={details,accent,smooth,clamp,raster,palette,white,cream,shade,greens,pollen,flames,electric,wings};
 })();

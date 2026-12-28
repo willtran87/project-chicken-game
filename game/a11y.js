@@ -12,25 +12,45 @@
   const dialogOpeners = new WeakMap();
   let liveRegion = null;
 
-  function isElementFocusable(el) {
+  function isElementFocusable(el, boundary) {
     if (!el || typeof el !== 'object') return false;
-    if (el.disabled) return false;
-    if (el.hidden) return false;
+    if (el.disabled || el.hidden || el.inert) return false;
     const tag = String(el.tagName || '').toUpperCase();
     if (tag === 'INPUT' && String(el.type || '').toLowerCase() === 'hidden') return false;
     if (typeof el.getAttribute === 'function') {
       if (el.getAttribute('disabled') !== null) return false;
+      if (el.getAttribute('inert') !== null) return false;
       if (el.getAttribute('aria-hidden') === 'true') return false;
       if (el.getAttribute('tabindex') === '-1') return false;
     }
     if (el.style && (el.style.display === 'none' || el.style.visibility === 'hidden')) return false;
+    let cur = el.parentNode || null;
+    while (cur && cur !== boundary) {
+      if (cur.hidden || cur.inert) return false;
+      if (typeof cur.getAttribute === 'function') {
+        if (cur.getAttribute('inert') !== null) return false;
+        if (cur.getAttribute('aria-hidden') === 'true') return false;
+      }
+      if (cur.style && (cur.style.display === 'none' || cur.style.visibility === 'hidden')) return false;
+      if (String(cur.tagName || '').toUpperCase() === 'DETAILS' && !cur.open) {
+        if (!(tag === 'SUMMARY' && el.parentNode === cur)) return false;
+      }
+      cur = cur.parentNode || null;
+    }
+    if (typeof globalThis.getComputedStyle === 'function' && typeof el.getClientRects === 'function') {
+      try {
+        if (el.getClientRects().length === 0) return false;
+        const cs = globalThis.getComputedStyle(el);
+        if (cs && (cs.visibility === 'hidden' || cs.display === 'none')) return false;
+      } catch {}
+    }
     return true;
   }
 
   function getFocusable(dialogEl) {
     if (!dialogEl || typeof dialogEl.querySelectorAll !== 'function') return [];
     const nodes = Array.from(dialogEl.querySelectorAll(FOCUSABLE_SEL));
-    return nodes.filter(isElementFocusable);
+    return nodes.filter(el => isElementFocusable(el, dialogEl));
   }
 
   function containsNode(parent, child) {
@@ -64,10 +84,17 @@
   }
 
   function restoreOpener(dialogEl) {
-    const opener = dialogOpeners.get(dialogEl);
+    const entry = dialogOpeners.get(dialogEl);
     dialogOpeners.delete(dialogEl);
-    if (!opener) return false;
-    return safeFocus(opener);
+    if (!entry) return false;
+    if (safeFocus(entry.el)) return true;
+    if (entry.doKey && typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
+      const replacement = Array.from(document.querySelectorAll('[data-do]')).find(
+        el => !containsNode(dialogEl, el) && (el.dataset?.do === entry.doKey || el.getAttribute?.('data-do') === entry.doKey) && isElementFocusable(el, null)
+      );
+      if (replacement) return safeFocus(replacement);
+    }
+    return false;
   }
 
   function bind(dialogEl) {
@@ -82,7 +109,8 @@
         if (!dialogEl.open && typeof document !== 'undefined' && document.activeElement) {
           const active = document.activeElement;
           if (!containsNode(dialogEl, active) && active !== document.body) {
-            dialogOpeners.set(dialogEl, active);
+            const doKey = active.dataset?.do || (typeof active.getAttribute === 'function' ? active.getAttribute('data-do') : '') || '';
+            dialogOpeners.set(dialogEl, { el: active, doKey });
           } else {
             dialogOpeners.delete(dialogEl);
           }
@@ -104,7 +132,7 @@
         const last = items[items.length - 1];
         const active = typeof document !== 'undefined' ? document.activeElement : null;
         if (e.shiftKey) {
-          if (active === first || !containsNode(dialogEl, active)) {
+          if (active === first || active === dialogEl || !containsNode(dialogEl, active)) {
             if (typeof e.preventDefault === 'function') e.preventDefault();
             safeFocus(last);
           }
@@ -117,6 +145,7 @@
       });
 
       dialogEl.addEventListener('close', () => {
+        if (dialogEl.open) return;
         restoreOpener(dialogEl);
       });
     }

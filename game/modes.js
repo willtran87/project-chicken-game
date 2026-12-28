@@ -78,12 +78,12 @@ function swapOwnerDiv(s, targetDiv) {
   const oldDiv = me.div;
   if (oldDiv === targetDiv) return;
   const oldIdx = s.divisions[oldDiv].indexOf(0);
-  const swapIdx = oldIdx >= 0 ? oldIdx : 0;
-  const swapId = s.divisions[targetDiv][swapIdx];
+  if (oldIdx < 0) return;
+  const swapId = s.divisions[targetDiv][oldIdx];
   if (swapId === undefined || swapId === 0) return;
 
   s.divisions[oldDiv][oldIdx] = swapId;
-  s.divisions[targetDiv][swapIdx] = 0;
+  s.divisions[targetDiv][oldIdx] = 0;
   me.div = targetDiv;
   s.owners[swapId].div = oldDiv;
 

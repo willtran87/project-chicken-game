@@ -1,5 +1,178 @@
 # Release checks
 
+## Comprehensive code review and remediation
+
+Build `bdee331dadac` contains **115 files**, **15,924,873 bytes** unpacked and **13,998,074 bytes** in [Chicken-League-Pages.zip](../Chicken-League-Pages.zip) (SHA-256 `18FC508603034ED21E4F767CA018A136EB08AC062D2E4B8EAB9E161144F54303`). Disk `index.html` remained untouched (104 scripts, 38 stylesheets, zero `serviceWorker`/`manifest` injections), `game/storage.js` persistence keys remained unchanged, and `C.create()` RNG remained deterministic byte-for-byte.
+
+- **Syntax & regression guard**: `node --check` passed **104/104** `game/*.js` modules plus the new [review-regressions.cjs](./review-regressions.cjs) (**21/21** assertions covering all 6 review domains: `core-sim`, `ui-routing`, `minigames`, `render-world`, `opening-audio`, and `css-infra`).
+- **Pure-Node test suite**: **39/39 PASS**, including `balance-crown.cjs 20 20`, `balance.cjs 16 16`, `loop.cjs 200`, `season.cjs 40`, `farm-strategies.cjs 16 10`, `opening.cjs 40 fit training`, `compaction.cjs`, `save-recovery.cjs`, `carnival.cjs`, `medals.cjs`, `circuit.cjs`, `duel.cjs`, `homecoming.cjs`, `alumni-history.cjs`, `story.cjs`, `ceremony.cjs`, `planner-ui.cjs`, `modes-guide.cjs`, `social-hotkeys.cjs`, `social-replay-a11y.cjs`, `commentary-chronicle.cjs`, `juice.cjs`, `olympic-mix.cjs`, `worms.cjs`, `flight.cjs`, `obstacles.cjs`, `relay-race.cjs`, `tug-of-war.cjs`, [pwa-offline.cjs](./pwa-offline.cjs), and [review-regressions.cjs](./review-regressions.cjs).
+- **Offline Pages archive**: [pwa-offline.cjs](./pwa-offline.cjs) passed (`ctl-pages-bdee331dadac`, 15 zero-MP3 `CORE_ASSETS`, 99 `AUDIO_ASSETS`, 10/10 `index.html` refs matched); extracted local HTTP smoke test returned **115/115 HTTP 200** non-empty responses; [offline-browser.cjs](./offline-browser.cjs) `--smoke` passed all 7 embedded Playwright suites (`scouting-browser`, `recovery-browser`, `circuit-browser`, `quick-browser`, `carnival-browser`, `medals-browser`, `postcards-browser`), cold offline relaunch, 99 cached MP3s, and deferred service-worker upgrade.
+- **Live Playwright Chromium checks**: **14/14** repo browser suites passed (`browser`, `front-door`, `compact`, `matchday-polish`, `phone-sites`, `scorecard-browser`, `persistence`, `season-podium`, `abilities`, `olympics`, `grounds`, `olympic-handoff`, `soundtrack`, `olympic-audio`), plus a **42-check multi-viewport sweep** (`1366×850`, `390×844`, `320×640`) across 14 screens (Opening, Yard, Match lineup, Arena/results, League Square, Market, Nest, Clubhouse, Daily Cup, Farm Book, Farm Desk, Olympic Grounds, Olympics Program, and Coop Carnival including Tab focus-trap and Grounds→Title regression) with **0 console errors**, **0 uncaught page errors**, **0 HTTP ≥ 400**, and **0 horizontal overflows**.
+
+## Olympic board, live controls and podium
+
+[Entry cost](../design/olympic-entry.png) · [Watching Cloud Cruise](../design/olympic-live.png) · [Two-player controls](../design/olympic-team.png) · [Silver medal](../design/olympic-podium.png) · [Tiebreak](../design/olympic-tiebreak.png) · [Season results](../design/olympic-season.png)
+
+Build `b5f0fef9c699` contains 115 files, 15,863,426 bytes unpacked and 13,994,815 bytes in the ZIP. SHA-256 is `50392F1959C11BD487158864BB10E4956A156CB6021A5D3DAD30DBABAF482C83`.
+
+- All 13 final browser runs passed. The [career checks](./medals-browser.cjs) covered all five events, Pep, switching control, new XP, returning to a result and opening the next event without charging Pep. The package ran in Chromium from 320 × 568 to 2560 × 1600, WebKit at 390 × 844 and Firefox at 1280 × 720. Checks included reduced motion, the original coaching flow and a 568 × 320 landscape pause menu.
+- The [two-player test](./olympic-handoff.cjs) held A and L through the countdown, switched both seats to automatic, used Space to change speed, handed control back to Player 2 in the medal match and reloaded the result. One WebKit reload crashed on an earlier build. An immediate repeat and the final packaged WebKit run passed. Mobile sizes were emulated. Physical touch, controller and simultaneous key handling still need a hardware check.
+- [Normal-speed play](./medals-realtime.cjs) produced a manual gold in Worm Rush with 1,325 points and a watched silver in Rope Riot with 1,186 points. The two finishes earned 38 coins and 8 prestige. Mabel earned a permanent Forage point and Barnaby gained 3 XP. Reload preserved the result.
+- The [medal rules](./medals.cjs) passed 80 seeded competitions and season rollover, including a check that the next league report excludes earlier Olympic winnings. The exhibition simulation passed 360 tours covering 2,160 rounds.
+- Three cold mobile starts each transferred 2,077,874 bytes. Median startup was 2,321 ms. A [cold offline relaunch and upgrade](./offline-browser.cjs) from `4be095443661` retained both backups, allowed another turn and verified 99 cached audio tracks. Offline smoke tests included the career minigames.
+
+## Finding and tracking Olympic rewards
+
+[Event selection](../design/olympic-program.png) · [XP and prizes](../design/olympic-prizes.png) · [Completed board](../design/olympic-season.png) · [Player guide](../README.md#chicken-olympics)
+
+Build `4be095443661` contains 115 files, 15,894,892 bytes unpacked and 14,013,872 bytes in the ZIP. Its SHA-256 digest is `020F1435EB544B59BC3F57CBB98F90E29835AFD1ED25F9BB3ADAC718FE4C0F0D`.
+
+- [Career tests](./medals-browser.cjs) checked all five event names, prize amounts, selected birds’ progress and the season totals against farm balances and individual XP after each result. Browsing rewards left the saved entry unchanged. The yard returned to the board after a completed minigame and reopened an interrupted entry. Coverage included Chromium at 2560 × 1600, 1366 × 900, 844 × 390 and 320 × 568, Firefox at 1280 × 720 and WebKit at 390 × 844.
+- [Normal-speed play](./medals-realtime.cjs) produced a 1,301-point gold in Worm Rush after seven catches. Mabel and Barnaby then won [bronze in Rope Riot](../design/olympic-bronze.png) without input. Their 1,178 points beat 1,161 in the bronze match. Mabel’s 4 and 2 Forage XP earned the permanent bonus at exactly 6. Reload kept the flock, 352 coins and 6 prestige.
+- [Rules](./medals.cjs) passed 80 medal competitions including both Rope Riot brackets and season rollover. The [exhibition tests](./carnival.cjs) passed 360 tours and 2,160 rounds. The [coaching board](./olympics.cjs) correctly reported prestige with zero coin and XP payouts.
+- A startup test caught a 72,957-byte island image request while the portrait farm showed only open water beyond the map. The [Olympic Grounds test](./grounds.cjs) now checks that the image loads when opening the map. Four [cold launches](./startup.cjs) transferred 2,096,540 bytes each at 10 Mbps and 30 ms latency. They took 2,449, 2,282, 2,351 and 2,362 ms.
+- The [offline upgrade](./offline-browser.cjs) from `033c2275fa8f` retained both backups, all 99 cached tracks and the ability to advance the career. Device input was simulated in browsers. Physical controllers and touchscreens remain unverified.
+
+## Career Olympics with playable and automatic minigames
+
+[Player guide](../README.md#chicken-olympics) · [Enter a minigame](../design/olympic-entry.png) · [Season board](../design/olympic-season.png) · [Pages ZIP](../Chicken-League-Pages.zip)
+
+Build `033c2275fa8f` contains 115 files, 15,893,518 bytes unpacked and 14,013,523 bytes in the ZIP. The SHA-256 digest is `DA212BDCC7A50DA5A81AFA70D12995209D77C0EEE754EC33FCE28B24C643C833`. All 31 packaged browser cases, 22 targeted rules and package checks and 194 JavaScript syntax checks passed.
+
+### Two entries on the same farm
+
+The [normal-speed browser test](./medals-realtime.cjs) ran in Chromium at 1366 × 900 without changing the game clock or skipping a round.
+
+| Entry | Result | Farm payout | Bird progress |
+| --- | --- | --- | --- |
+| [Worm Rush](../design/olympic-gold.png) with keyboard input | Mabel caught seven worms for 1,325 points and gold | 24 coins and 5 prestige | Mabel gained 4 Forage XP |
+| [Rope Riot](../design/olympic-silver.png) on Watch | Mabel and Barnaby scored 1,178 in the gold match and took silver | 14 coins and 3 prestige | Each gained 3 Forage XP |
+
+The two Rope Riot matches ran unattended in 30.97 seconds. [Mabel reached 7 Forage XP](../design/olympic-progress.png) and gained one permanent point, from 5 to 6. Reloading preserved the flock, 358 coins and 8 prestige. Both entries took place on the same league day.
+
+### Coverage
+
+- [Rules](./medals.cjs) passed 80 competitions across all five events. Checks covered every placement, both Rope Riot brackets, individual and pair rewards, Pep, repeated settlement attempts, edited scores, coaching conflicts, the season archive and a fresh entry next season.
+- [Career browser tests](./medals-browser.cjs) passed in Chromium at 2560 × 1600, 1366 × 900, 844 × 390 and 320 × 568, WebKit at 390 × 844 and Firefox at 1280 × 720. They covered switching control, leaving an entry, reloading a saved semifinal, two-player pulling, automatic finals, the ledger and the bird profile. The original five coaching events and free local exhibitions also passed. Physical controllers, simultaneous key rollover and touchscreen hardware still need in-person testing.
+- [Offline smoke and upgrade](./offline-browser.cjs) passed. The upgrade from `c87a8240ede7` preserved both backups and allowed the next league turn. A cold offline launch, all 99 cached tracks and the five new career events passed.
+- [Cold startup](./startup.cjs) on throttled mobile Chromium at 10 Mbps and 30 ms took 2,359, 2,409 and 2,462 ms. First load used 2,096,179 bytes, 973 bytes under the 2 MiB budget.
+
+## Trained chickens, automatic play and shared controls
+
+[Player guide](../README.md#coop-carnival) · [Flock picker](../design/carnival-flock.png) · [Mixed play](../design/carnival-mixed.png) · [Watch all](../design/carnival-watch.png) · [Pages ZIP](../Chicken-League-Pages.zip)
+
+Build `c87a8240ede7` contains 115 files, 15,875,656 bytes unpacked and 14,008,009 bytes in the ZIP. The ZIP reproduced byte for byte with SHA-256 digest `77089FB6BEBC9E5EA4AD366A98DA734A5CFF5EFC3FC97F58AA338AEFE07BC236`. All 115 files matched the local preview. All 25 packaged browser cases, 16 targeted rule and package checks and 190 JavaScript syntax checks passed.
+
+### How much do stats change the outcome?
+
+The [rules suite](./carnival.cjs) compared 80 identical sets of cues per skill at ratings 3 and 7. The other relevant rating stayed at 5. Each bird traded four points from the unused rating to keep its total at 15. These are mean individual scores for the same seat playing automatically. Each column varies one skill independently. Rope Riot uses personal pull before adding a teammate.
+
+| Game | First skill, 3 → 7 | Second skill, 3 → 7 | Top guest on Regular |
+| --- | --- | --- | --- |
+| Worm Rush | Forage 972 → 1,224 | Dash 1,026 → 1,169 | Sorrel |
+| Hay Hop | Dash 603 → 808 | Flair 687 → 771 | Garnet |
+| Cloud Cruise | Flair 573 → 729 | Dash 625 → 690 | Velvet |
+| Baton Blitz | Flair 903 → 1,055 | Forage 898 → 1,090 | Bramble |
+| Rope Riot | Forage 541 → 635 | Dash 556 → 627 | Sorrel |
+
+The guest comparison ran 35 seeds for each of 15 guest birds in every event at all three rival settings. Every bird averaged more points as difficulty rose. Local Watch scores stayed independent of the rival setting. The suite also checked identical manual inputs across stat spreads, 360 seeded board races covering 2,160 rounds, four fully automated ten-round tours, and switching control while another player was pulling.
+
+### Playthroughs
+
+- [Browser checks](./carnival-browser.cjs) ran each event in Play and Watch, changed control during a live pull, checked speed, skipped rounds, paused autoplay and returned to the Olympics with fresh and existing saves intact. Chromium ran at 320 × 568, 844 × 390, 1366 × 900 and 2560 × 1600. WebKit ran at 390 × 844 and Firefox at 1280 × 720. Four-finger touch and gamepad checks used emulation. Physical controllers, keyboards and touchscreens still need hardware testing.
+- [Real-time test](./carnival-realtime.cjs) completed Worm Rush with three keyboard players and a computer rival. It then trained a hen in Flair, locked the lineup and started a two-player Watch race from the title screen. The higher rating appeared in the lobby and round. Three rounds finished in 59.9 seconds with no further input or change to the saved career.
+- [Olympic event checks](./olympics.cjs) brought the selected birds into each of the five local exhibitions, finished it, returned to the original event and verified the unchanged league before playing all five medal competitions.
+- [Startup](./startup.cjs) took 2,426, 2,606 and 2,730 ms on a Chromium phone profile at 10 Mbit/s with 30 ms latency. Peak transfer was 2,090,573 bytes with no early audio. The [offline checks](./offline-browser.cjs) covered a cold relaunch, all 99 cached tracks, an upgrade from `fbbfad476068`, both career backups and another turn.
+
+## Coop Carnival and local multiplayer
+
+[Player guide](../README.md#coop-carnival) · [Festival Trail](../design/coop-carnival.png) · [Rope Riot](../design/rope-riot.png) · [Mobile Free play](../design/carnival-arcade.png) · [Pages ZIP](../Chicken-League-Pages.zip)
+
+Build `fbbfad476068` contains 115 files and occupies 15,864,100 bytes unpacked or 14,004,386 bytes zipped. Rebuilding produced the same SHA-256 digest, `279C65F62DCF010DCCE284789E50786E22F80AD16B8B75BC217DED2003812E89`. Each archive entry matched the directory served for the browser tests.
+
+| Check | Result |
+| --- | --- |
+| [Carnival rules](./carnival.cjs) | 360 seeded tours and 2,160 rounds across all player counts, race lengths and rival levels. Checks covered ties, held inputs, feather use, spring landings and difficulty progression in all five events. |
+| [Browser playthroughs](./carnival-browser.cjs) | Completed all five games, standings, rematch, pause, canceled exit and return to the Olympics. Checked that fresh and existing career slots stayed unchanged. Chromium ran at 320 × 568, 844 × 390, 1366 × 900 and 2560 × 1600, WebKit at 390 × 844 and Firefox at 1280 × 720. |
+| [Real-time round](./carnival-realtime.cjs) | Three sets of Playwright keyboard presses and one computer rival finished Worm Rush at normal speed. The four scores were 1,085, 1,083, 1,081 and 710. Chromium also handled four simultaneous emulated touches and a simulated gamepad in the browser suite. Physical touchscreens, keyboard rollover and controllers still need in-person testing. |
+| Regression checks | Passed 19 of 19 packaged browser cases, including the six Carnival runs, Quick play, the Olympics, audio, fixtures, controls and persistence. All 190 JavaScript syntax checks passed. |
+| [Offline use](./offline-browser.cjs) | Cold offline relaunch and Carnival smoke test passed. Upgrading from `74fa59840623` preserved both career backups and allowed a new turn. The service worker retained all 99 tracks for offline playback after caching. |
+| [First visit](./startup.cjs) | Three Chromium phone runs at 10 Mbit/s and 30 ms latency reached the yard in 2,413, 2,315 and 2,307 ms. Median time was 2,315 ms with a peak of 2,087,045 bytes and no early audio downloads. |
+
+## Quick play, alumni and faster backups
+
+[Play from source](../index.html) · [Pages ZIP](../Chicken-League-Pages.zip) · [Quick play](../design/quick-play.png) · [Race](../design/pass-and-play.png) · [Album](../design/mabel-postcards.png) · [Flock alumni](../design/flock-alumni.png)
+
+Build `74fa59840623` has 115 files, 15,819,716 bytes unpacked and 13,989,002 bytes in the ZIP. The 98 scripts and 37 stylesheets ship in three files including the separate Olympic sound bank. Two consecutive builds returned the same SHA-256, `80A1745E5AAB24093152736E080C5587EACAA71FEC91AB1E8CD61A6A76DF1418`. All entries matched the extracted directory byte for byte.
+
+### What changed for players
+
+| Check | Result |
+| --- | --- |
+| [Mabel’s Return](./homecoming.cjs) | Four market decisions produced 28 legal paths and all six postcards. With a 65-coin reserve, Velvet Spur bought Mabel for 145 coins. Barnaby beat her with a whistle in heat one or three. The other two calls let her win. Both sale branches funded the fourth perch. |
+| [Pass & Play](./duel.cjs) | 60 simulated series. The [browser tests](./quick-browser.cjs) covered secret handoffs, alternating first pick, series wins, replays and closing a rematch. Empty slots stayed empty and existing careers stayed unchanged. |
+| [Flock alumni](./alumni-history.cjs) | Five filters, sale prices, buyer, recorded results, untrusted names and no save writes. The [browser checks](./postcards-browser.cjs) completed the album, reloaded it and followed a sold bird through a rematch and replay. |
+| [Save recovery](./save-recovery.cjs) | IndexedDB keeps the newest healthy backup in place and replaces the other one. Twelve suites covered reordered backups, older clients, damage, orphaned snapshots, incompatible saves, quota failures, rollback and concurrent writes. |
+| [Offline update](./offline-browser.cjs) | Installed the previous build `33bf109d58ed`, cached 99 audio tracks and played a match offline. Activated this release after closing the old tab. Reopened offline, compared the scorecard and both complete backups, saved the next turn and compared the rotated backups. Unrelated site caches survived. |
+
+### Performance
+
+The [cold-start test](./startup.cjs) used three new Chromium profiles, reduced motion, a 390 × 844 viewport, local gzip, 10 Mbps and 30 ms latency. Direct play reached the yard with terrain ready in 2.425, 2.346 and 2.349 seconds. It transferred 2,071,692 bytes (1.98 MiB) before play and requested no early audio. Advancing or reversing the device clock by 30 days left the farm unchanged. These measurements exclude service worker installation.
+
+The [turn benchmark](./turn-performance.cjs) ran 1,000 county rounds, 32 fixtures each, and sampled 40 commits across seasons 1, 25, 50, 75 and 100. A commit includes the state copy, race simulation, validation, revision check, backup rotation and IndexedDB transaction. The 100-season save occupied 1,967,161 UTF-8 bytes.
+
+| Measurement | Median | 95th percentile | Maximum |
+| --- | ---: | ---: | ---: |
+| County resolution | 3.2 ms | 5.2 ms | 9.9 ms |
+| Saved turn | 106.5 ms | 197.0 ms | 230.5 ms |
+
+The earlier backup implementation measured 357.1 ms at the 95th percentile during parallel browser tests and 246.9 ms in isolation. The table shows the revised implementation in isolation. Performance depends on the device, disk and other workloads.
+
+### Release coverage
+
+- All 39 packaged cases passed. The 32 existing cases include full seasons in Chromium, Firefox and WebKit, an export and restore, the full Circuit, race controls, sound, Olympic events and podiums. The seven new cases cover the two guest modes and alumni on 320 × 568 through 2560 × 1600 viewports. Each engine reproduced the same 240 comparison records.
+- All 38 rule, simulation and package commands passed, including 250 seasons with 64,000 fixtures. The longest campaign peaked at 4,356,755 characters. Syntax checks passed for 184 JavaScript files.
+- The [100-county balance study](./balance-results.json) used the same league rules in the preceding build. It covers 2,560,000 matches. The new story runs on a separate copy and the two-player cup uses isolated draws.
+- Browser checks used local HTTP and disposable profiles. Touch layouts were emulated. Physical phone performance, public hosting and independent human playtests remain unverified. Earlier build measurements follow. The ZIP link always points to the latest release.
+
+## Legends Circuit and career recovery
+
+[Play from source](../index.html) · [Pages archive](../Chicken-League-Pages.zip) · [Circuit](../design/legends-circuit.png) · [Moonwing](../design/moonwing.png)
+
+Build `33bf109d58ed` contains 115 files, 15,739,785 bytes before compression and 13,962,970 bytes in the ZIP. SHA-256 is `6FA1F6D0922CE2C41459D7C20C895A554E9539FC4783611CB985EF946CABE1CD`. The archive has 15 core cache entries including the directory route, 99 audio files and 10 matching HTML references. The 126 source scripts and styles ship in three files, including the separate Olympic sound bank.
+
+### First visit
+
+[Startup checks](./startup.cjs) used three fresh Chromium profiles at 390 × 844 on this desktop, reduced motion, a 10 Mbps link with 30 ms latency, and a local HTTP server with gzip compression. The direct play link reached an interactive yard with the terrain ready in **2.384, 2.350 and 2.282 seconds**. Each visit transferred 2,045,882 bytes (1.95 MiB) for the document and its resources. The measurement excludes background service worker installation. Other hosts, real phones and the opening film can have different timings.
+
+The lossless WebP terrain and source PNG produced the same SHA-256 over decoded RGBA pixels. Advancing the system clock in the test browser by 30 days, then rolling it back to 30 days before the start, left the entire career unchanged. The clock check also passed on the source opened from disk.
+
+### Career and competition
+
+| Check | Result |
+| --- | --- |
+| [Golden Egg](./championship.cjs) | Standard Backyard seed `Ascend-116` reached the homebred Crown title in season 5 using normal commands. The retired champion, parents and final replay remained in season 13. |
+| [Live coaching](./championship.cjs) | All 750 gates across 250 Crown seeds agreed with the scorecard, including the advanced rival call in `CrownAudit-102`. |
+| [Legends Circuit](./circuit.cjs) | Tested 1,064 race plans. Previously recruited guests can complete all 14 stages and collect all 42 feathers. The same league commands produced identical match records after the Circuit. |
+| [Career journal](./journey.cjs) and [scouting](./scouting.cjs) | Four starts, twelve badges, six additional goals, legacy careers, rival form, rematches, lineup privacy and selection before lock. |
+| [Save safety](./save-recovery.cjs) | Twelve suites covered quotas, rollback, concurrent writers, unavailable storage, malformed imports, future versions, damaged records and missing current saves. |
+| [Long careers](./season.cjs) | 100 seasons reached 1,966,653 serialized characters at peak. The separate 250-season campaign completed 64,000 fixtures and peaked at 4,356,755 characters. The 50-season [compaction check](./compaction.cjs) preserved champions from every farm and removed 832 unrelated birds. |
+
+### League balance
+
+The [100-county run](./balance.cjs) covered 100 seasons each, or 2,560,000 matches. Median ending cash was 512 coins and the 90th percentile was 843. Net cash grew by 1,192,394 coins across all counties. The mature-season run recorded zero feed relief, 0.59% of farm seasons in a three-year all-loan streak and a 59.45% buyer share. Buyers took 229,483 of 273,710 owner lots (83.84%). Mean retirement age was 4.97. The leading farms accounted for 3.43% of titles by the concentration measure in the test. Breeders led at 7.87 titles per simulated farm, followed by Tacticians at 7.57. Mean compressed career size was 267,953 bytes.
+
+### Packaged play
+
+- **32 of 32 final browser cases passed** against the extracted archive. All three engines completed an eight-day season, exported and imported a career, restored a backup and reopened the second season. An earlier Firefox run exceeded a 4.5-second reload limit during a concurrent balance study. Both the isolated rerun and the final packaged run passed with the original limit.
+- The browser checks used the extracted game on a nested local HTTP path. Chromium, Firefox and WebKit produced the same 240 comparison records in [the reproducibility test](./repro.cjs).
+- [Complete Circuit playthroughs](./circuit-browser.cjs) at 1366 × 900 in Chromium and 390 × 844 in WebKit used ordinary controls to collect every feather, equip Moonwing, reload and enter the league. Additional layout checks included 320 × 568 and 2560 × 1600, keyboard navigation, touch, playback and reduced motion.
+- [Recovery checks](./recovery-browser.cjs) removed or damaged the current IndexedDB record in disposable profiles. Both backup choices restored correctly. A future save remained protected while another slot was played.
+- [Offline tests](./offline-browser.cjs) installed the packaged service worker, warmed all 99 tracks, reopened a closed lineup without a connection, played and requested portions of cached audio, resolved a fixture offline and kept the resulting scorecard through a deferred update. An unrelated cache survived.
+- A previous run of [the feature test](./features.cjs) expected immediate confirmation. It now checks both backup choices and selects the latest before confirming. The revised test passed. All five season podium scenarios passed.
+
+These are local checks with automated players and emulated phone layouts. Physical devices, public hosting and independent human playtests remain unverified. The entries below describe earlier builds.
+
 ## Commentary, Dynasty Chronicle, oval replays, a11y, Crown AI and live browser polish
 
 Build `ee33c5d7c5f2` packages **153 files** (**12,547,452 bytes** uncompressed, **11,462,135 bytes** compressed; deterministic ZIP SHA256 `CC5053BAF77A429D31BB7BC93F122890FC12D53285AD4CE046A677A767500D8C`). Disk `index.html` stayed untouched (SHA256 `074EA515DF0C1BA334C0B660FC22C0F7150FF3891E530F841D24FE0F6D53C465`). Extracting the ZIP to a temporary directory and serving it locally returned **HTTP 200** with non-empty bodies on **153/153** checked routes (`/`, `/index.html`, `/manifest.webmanifest`, `/sw.js`, all **90** zero-MP3 `CORE_ASSETS`, and all **62** `AUDIO_ASSETS` MP3s).
@@ -15,6 +188,8 @@ Verified suites (all exit 0):
 - Live browser verification: 8/8 checks passed at `1366×850` and `390×844` (0 console errors, 0/50 failed requests, 0 horizontal overflow), followed by 3 UI polish fixes (`simBreed` `scrollIntoView` honoring `calm`, select caret alignment in `social.css`/`planner-ui.css`, `#/match` bottom padding in `arena.css`).
 
 ## Fair Night hatches and racing footprints
+
+The [hatch suite](./hatch-effects.cjs) checks the motion of all 15 breeds independently of their colors. It verifies foot lift, beak opening, settled feet, distinct motion and an identical final pose on replay. These checks passed in Chromium from the extracted build and in WebKit and Firefox on the local site. All 15 race previews also looped cleanly in Chromium. The course checks passed for all 48 headings and seven courses.
 
 The [hatch tests](./hatch-effects.cjs) passed from the archive in Chromium and WebKit, and in Firefox on the local site. Checks cover all 60 color and breed combinations, separate activation and trail layers, a backwards seek, and a saved Frost hatch with skip, replay, muted reduced motion and reload. WebKit played all 15 fallback clips. The offline test cached all 62 MP3s before disconnecting.
 
@@ -37,7 +212,9 @@ Extended verification runs:
 
 The [signature audio suite](./signature-audio.cjs) checked 30 distinct waveforms. Each farm sound was shorter and below 42% of its race counterpart's RMS level. Chromium and Firefox played the synthesized effects. The WebKit build without Web Audio used the generated MP3s. All 30 fallback files also passed a playback check in WebKit.
 
-The checks covered the Farm book speaker, farm contact timing and spacing, both lanes activating together, a second heat with one activation, 2× replay, mute, hidden pages and unchanged career records. The existing yard, ability, music and soundscape checks passed. The [comparison video](../design/chicken-sounds.mp4) shows each pair over 37.5 seconds.
+The checks covered the Farm book speaker, farm contact timing and spacing, both lanes activating together, a second heat with one activation, 2× replay, mute, hidden pages and unchanged career records. The existing yard, ability, music and soundscape checks passed. The [39-second preview](../design/chicken-sounds.mp4) shows all 15 race powers and farm walks together at 30 fps.
+
+The [ability checks](./abilities.cjs) also hold the camera and runner position fixed for each breed. Three samples of the race and walk effects must differ, and returning to the middle time must reproduce that exact image. The checks compare the underlying body gestures as well as the four palettes. Serve the game over HTTP for canvas comparisons so the browser can read pixels from the terrain texture.
 
 ## County score and chicken models
 
@@ -68,7 +245,7 @@ Extended verification runs:
 
 Build `d386e785eb42` contains 62 files. The extracted archive passed the opening checks in WebKit at 412 pixels under a project subpath and in Chromium at 375 pixels from disk. The offline Chromium [career test](./browser.cjs) also reached season two. The other browser and art scripts use `#/play` for direct career entry. Concurrent tabs, offline storage, a live partner auction and its fair-night hatch passed in Chromium.
 
-[Watch the 14-second preview](../design/opening-preview.mp4) with the original score and race effects. The [audio test](./opening-audio.cjs) passed on Chromium at 320 pixels, Firefox at 1366 and WebKit at 390. It verifies the sound prompt or autoplay, picture and audio sync, pause, mute, resume, skip, volume, replay, natural finish and entering the yard. The extracted Pages build also passed in WebKit on a project subpath at 412 pixels and Chromium from disk at 375 pixels. The stereo WAV and MP3 each decode to 11.65 seconds. The preview holds on the title for the remaining time.
+[Watch the 56-second preview](../design/opening-preview.mp4) with the score and the title reveal. The [opening checks](./front-door.cjs), which now step through all 23 shots, and the [audio test](./opening-audio.cjs) passed for the 51.5-second film on Chromium at 390 and 1366 pixels. The film has not run in the Firefox and WebKit suites since the recut. Nine moments of the 51.5-second version drew correctly in Firefox. The earlier film passed on Firefox at 1366 and WebKit at 390. It verifies the sound prompt or autoplay, picture and audio sync, pause, mute, resume, skip, volume, replay, natural finish, the last chord ringing under the title and entering the yard. The stereo WAV and MP3 each run 54.6 seconds, 3.1 past the picture. The MP3 measures −14.2 LUFS with a −0.6 dBFS peak. The film is capped at 30 fps. Playback averaged 27.8 fps at 1440×810, with no gap over 83 ms, and 27.2 fps at 390×844 with the CPU slowed four times, with no gap over 217 ms. The longest gaps come in the first 20 seconds, while later shots are still being prepared. The script heap peaked at 102 MB on desktop and 41 MB on the phone size. The slowest devices draw a coarser pixel grid. All 4,320 game poses still match the renderer without the film's additions pixel for pixel.
 
 ## Heritage and auctions
 

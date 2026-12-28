@@ -68,11 +68,11 @@ button.dayPlate:not(:disabled):active{transform:translate(-50%,2px)}
 }
 @media(max-width:640px){
  :root{--dock:71px}
- .hudInner{gap:4px;padding:6px;min-height:65px}
+ .hudInner{gap:4px;padding:5px 6px;min-height:62px}
  .daySun,.dayTicks,.farmName .prestige,.hudWallet .soundKey{display:none}
- .dayPlate{display:block;padding:8px;text-align:center;letter-spacing:.01em;font-size:12px;flex-shrink:0}
+ .dayPlate{display:block;padding:6px 7px;text-align:center;letter-spacing:.01em;font-size:12px;flex-shrink:0}
  .dayPlate b{font-size:15px}
- .farmPlate{flex:1;max-width:none;gap:5px}
+ .farmPlate{flex:1;max-width:none;gap:4px;padding:4px 6px 4px 4px}
  .farmSeal{height:34px;width:34px;border-width:2px}
  .farmPlate,.dayPlate{border-radius:12px;border-width:2px}
  .farmName>div{margin-top:2px}
@@ -92,7 +92,9 @@ button.dayPlate:not(:disabled):active{transform:translate(-50%,2px)}
  .gameDock [data-do="tab:nest"],.gameDock [data-do="tab:club"]{display:none}
 }
 @media(max-width:375px){.farmSeal{display:none}.farmPlate{padding-left:8px}.editFarm{font-size:15px}}
-@media(prefers-reduced-motion:reduce){.gameDock .itemIcon{transition:none}}
+body.calm .gameDock .itemIcon{transition:none}
+body.calm .gameDock button:hover .itemIcon{transform:none}
+@media(prefers-reduced-motion:reduce){.gameDock .itemIcon{transition:none}.gameDock button:hover .itemIcon{transform:none}}
 
 /* Give each management view a scrolling board between the HUD and dock. */
 body:not(.atFarm) #app{

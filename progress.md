@@ -247,6 +247,8 @@ The old map baked small ball models into the grandstands and a single pose into 
 
 Added a 40-frame loop of glances, nods, calls and wing lifts to the map clock. The exporter renders the actual seats at full depth and stores only changes from the still map. Reduced motion uses the still map, and fair night applies the terrain tint. Raised the racetrack camera framing and shifted phone nameplates clear of Fixtures. Rebuild both PNGs together with `node design/export-county.cjs` after changing the poses or seating.
 
+Verified the day and fair-night views, inspected 2560 × 1600, 1440 × 900, 390 × 844 and 320 × 640, and checked all 40 frames for clipped motion. The county test now checks visible changes at Rivals and both grandstands and confirms stillness with reduced motion. It passed on the local site and from the extracted archive on disk. League, scenery, track and offline tests passed. Chromium also reloaded the packaged game offline and animated the cached spectators without changing the save.
+
 ## Chicken Olympics · Worm Wars
 
 Added a four-farm, six-call coaching event. The seasonal entry saves the starting field and each call, using the same career transaction and revision checks as the league. Early tests exercised a complete match, validated every save and passed the homestead suite. Building the garden, coaching view and practice mode next.
@@ -266,3 +268,319 @@ Added the final polish pass while preserving all external animated title, county
 - **Live browser verification & polish**: 8/8 checks passed at `1366×850` and `390×844` (0 console errors, 0/50 failed requests, 0 horizontal overflow), plus 3 UI fixes (`simBreed` `scrollIntoView` respecting `calm`, `.social-field select` and `.nestPlan .parentPick select` caret alignment, `#/match` card bottom padding).
 
 Verified build `ee33c5d7c5f2` (153 files, 12,547,452 bytes, 11,462,135 compressed, deterministic ZIP SHA256 `CC5053BAF77A429D31BB7BC93F122890FC12D53285AD4CE046A677A767500D8C`, 153/153 HTTP 200). Passed `tests/pwa-offline.cjs` (90 core / 62 audio), `tests/balance-crown.cjs 20 20` (102,400 matches, `lowerTierSignals: 0`, `ownerClearancePct: 84.86%`, `prolongedAllLoanPct: 0.47%`, `matureRelief: 0`, 20/20 valid saves), `tests/loop.cjs 200`, and `tests/season.cjs 40`. No remote push.
+
+Worm Wars now opens from the yard, Farm desk and Clubhouse. Added a garden using the county scenery and animated chicken rig, pre-call rival intentions, scoreboards, a call log, a medal podium and a free practice field. Reload after the first saved call resumed the match. The visual pass caught overlapping raiders and a covered bronze label. Spread their approaches, raised the podium and adjusted the short-screen layout. The workspace received a separate commit during development that also captured the first pass of this feature.
+
+### Worm Wars verification
+
+The release archive built with 153 files. All four event files matched the source. The extracted package passed full practice and medal events on Chromium from disk, WebKit with reduced motion and Firefox with instant results from a project subpath. Verified the yard control at 14 viewport sizes. The 150-field simulation and season rollover passed, including shared places, simultaneous thieves, malformed calls and a paused event across days. Existing farm desk, league, career and offline checks passed. The preview is design/worm-wars.png.
+
+For future playtests, watch whether players notice an incoming raid in time to choose Bank and how often they prefer Dig over an unopposed Tug. These are balance questions for player feedback.
+
+## 2026-12-27 · Animated hatch and hurdle revision
+
+Replaced the shared thirteen-pose hatch with a 2.4 second reveal. All 15 types have opening hints, three shell knocks, a four-piece break at 800 ms, individual landing and beak timings, and separate foreground and background effects. The 3D chicken rig now accepts joint motion and a grazing backlight. The scene keeps only the active chick's poses. First checks exposed flat flames, pipe-shaped waves and flying shell pieces obscuring the effects. Changed the flame field, water crest and shell order.
+
+The live course now selects each stride from the distance between footprint contacts, gathers the feet at jumps and times the peck and flair to the obstacle. The initial abilities run caught a seam where the Farm book practice strip had a fractional final stride. Its eight footfalls now match one strip exactly. The Chromium ability, hatch, ceremony and course checks passed after the fix.
+
+## Chicken Olympics · Flight School
+
+The second event has an independent entry, three attempts and a single sprint. A run-up and angle lock at the ramp before the coach gets the actual wind and chooses a wingbeat. The saved field and calls reproduce the trajectory and marked distance. A boundary sweep caught runaway lift at high Dash and Flair. Capped the gust above the treetops and retested the extremes.
+
+The extended hatch tests passed on the extracted build in Chromium and on the local site in WebKit and Firefox. They now sample every breed's 3D joint motion, chirp, foot lift and resting pose, then reproduce the same frame after replay. The phone viewport displayed the complete Phoenix sequence. Inspected the hurdle and landing at nine points on the bend. Both design/hatch-comparison.mp4 (10.8 seconds) and design/hatching.mp4 (40.5 seconds) stay outside the Pages ZIP. Verified all six changed runtime scripts in that archive.
+
+### Flight School coaching and replays
+
+Added the event switcher, animated ramp and landing field, measured trajectory preview, wind check and three flap calls. The scorecard can replay any of the twelve flights. Practice uses a temporary field. The medal competition spends 1 Pep, saves both decisions on each jump and records the best mark and medal for the season. The Clubhouse counts both sports. Phone testing caught an inherited navigation style and movement of the field during playback. The event switcher now has its own layout and the field stays in place.
+
+The new rules check covers 1,296 extreme trajectories, 160 practice meets, a simultaneous Worm Wars entry, lineup locks, import guards, reload at the ramp, season recap and rollover. The browser check passed on Chromium with animation, WebKit with reduced motion and Firefox with instant results. Rechecked Worm Wars, farm desk, transactions, homestead, 20 league seasons and 50 seasons of save compaction.
+
+Checked the controls at 16 viewport sizes from 320 × 568 to 1920 × 1080, including landscape phones. Saved the coaching preview in design/flight-school.png. Rebuilt Chicken-League-Pages.zip and verified 157 files, offline cache coverage and the four Flight School sources against the working tree. Both events passed in the extracted build on Chromium. Flight School also passed there on WebKit and directly from index.html in Chromium.
+
+## Chicken Olympics · Obstacle Course
+
+The third event is a five-stage timed race for four farms. Added a checkpoint decision for each obstacle, skill-based route times, stamina recovery and a two-second stumble penalty. A first balance sweep compared 300 fields per starter. Choosing calls around the bird’s ratings won 64 and 65 golds respectively. The scorecard, field animation and season recap use the same saved calls. The player can pause at every checkpoint or watch a split again without another roll.
+
+### Obstacle Course verification
+
+Added scouting for later sections, an individual split and gap for each lane, a finish view for reduced motion and replays for all five sections. A first run exposed a filename collision with the league obstacle artwork. Restored game/obstacles.js from the verified earlier build, matched it against Git and named the event rules game/obstacle-course.js. Fixed hoop shading and depth order, aligned stepping stones with the jump arc and tested the coaching controls at 16 sizes from 320 × 568 to 1920 × 1080. Saved the coaching preview in design/obstacle-course.png.
+
+All 216 legal five-stage plans passed the rules test along with entry costs, invalid saves, concurrent events, ties, rewards and rollover. The browser checks passed with animation in Chromium, reduced motion in WebKit, and instant results in Firefox. Rechecked all three events from the extracted 161-file Pages build, plus instant play directly from index.html. Offline asset coverage, farm desk, transactions and a 20-season campaign passed.
+
+## 2026-12-27 · Special chicken race and pasture animation pass
+
+The 15 signatures and 15 quieter steps now use animated paths, lit pixel details and new joint tracks for the articulated chickens. Race movement follows the activation window and the existing sound cues. The walk cadence still drives each contact. A shared projection handles both the real course and Farm book. The first bend comparison showed overlapping powers and a jump in footprint positions at activation. The final pass keeps contact positions fixed, softens the marks during a power, narrows two simultaneous wakes, and orders them by depth before drawing the runners.
+
+The new motion checks hold the camera still and resample both effects after a backwards seek. The first harness pointed at the wrong part of the oval and was corrected using trackArt.position. Chromium passed on the extracted, locally served archive, including 60 looks, pose and motion checks, skip, replay and hatch regression. WebKit and Firefox passed the extended ability suite on the development site. Yard, track, audio and reduced motion checks also passed. Run canvas comparisons over HTTP because Chromium marks the terrain canvas as tainted over file URLs.
+
+The complete 39-second preview is design/chicken-sounds.mp4. The 13-second comparison in design/stride-comparison.mp4 uses five birds and the earlier renderer. Both stay outside the Pages archive. Verified the seven updated runtime JS files against the archive. No gameplay or audio changes.
+
+## Chicken Olympics · Relay Race
+
+Two active runners alternate over four legs. Flair helps the lead on bends and Dash helps the anchor on straights. The opening pace affects the first exchange. A moving handoff can use one whistle per team. Saved pairs, skills and calls determine the splits, dropped batons and podium. The Olympic race uses its own board entry, independent of the league Relay Shield. A 400-field trial with both starter orders found a 1.7 second mean difference for the same strategy.
+
+### Relay Race verification
+
+The shared race clock carries gaps forward during playback. Runners meet inside the exchange zone and a dropped baton costs 1.8 seconds. Tightened the short phone layout to keep the costs and odds visible. Consolidated the four event tabs and checked for overflow at 17 viewport sizes. Saved the coaching preview in design/relay-race.png.
+
+All 486 combinations of starter order, calls and whistle use passed, along with tests for ties, reserves, invalid saves, simultaneous entries, season records and the separate Relay Shield. Tested play and reload in Chromium, WebKit with reduced motion, Firefox with instant results and Chromium directly from index.html. All four sports passed in the extracted 165-file Pages build. Verified offline cache coverage, the four packaged relay files, transactions, save compaction and a 20-season campaign.
+
+## Chicken Olympics · Tug of War
+
+Added a four-farm bracket with a semifinal and a gold or bronze match for every pair. The lead uses Dash on a big heave, the anchor uses Forage to brace and the pair uses Flair on steady pulls. Saved calls replay against the same opponent forecasts. The relay and tug share roster snapshots and keep separate calls, scoring and records.
+
+### Tug of War verification
+
+The rope joins the projected beaks of the four posed chickens. The ribbon follows each saved mark and the finishing message reports the winning side even if the trailing team won the last pull. The results show both match margins. Saved the coaching preview in design/tug-of-war.png.
+
+With the starter pair in 350 fields, choosing the highest chance each pull won 160 golds against 93 from heaving whenever possible. Rules checks passed 500 tournaments, all nine call combinations, grip limits, deciders, early wins, imported saves, all five entries and season rollover. The five event tabs fit at 17 viewport sizes. Browser checks passed in Chromium, WebKit with reduced motion and Firefox with instant results. All 24 CI game tests, isolated league checks, direct file play, the offline cache test and all five sports in the extracted 170-file Pages build passed.
+
+## Chicken Olympics · Five-event refinement
+
+Added a season board with five illustrated events, entry costs, medal totals and resumable checkpoints. A single unfinished event still opens directly. Several unfinished events offer a choice. Added Worm Wars round replays and a still view for reduced motion. Flight School now compares actual wind with the forecast and highlights the best jump. Obstacle scouting shows possible arrival stamina. Relay whistles preview the change in drop risk. Tug of War shows the next grip level and summarizes successful counters. No changes to rule rolls, awards or career data.
+
+All five entry screens now preview Pep remaining per bird. Saved the season board preview in design/olympics.png and documented the new coaching controls in README.md.
+
+The new tests/olympics.cjs playthrough covered free practice, five simultaneous entries, a reload at the Flight School ramp, completing all five, and checking awards after reopening results. It passed in Chromium, Firefox and WebKit from the extracted 172-file Pages build and in Chromium from index.html. All five event browser tests, all 24 CI game tests and the offline cache test passed. Checked the board and coaching screens at 1440×900, 390×844 and 320×568. The smallest viewport uses vertical scrolling for some coaching screens.
+
+## 2026-12-27 · Cold opening recut
+
+Restaged the opening as a 21.5-second film that runs from night to day. A silhouetted rooster crows up the sun, which cuts to the Golden Egg as three banks of floodlights reveal the stadium. Letterbox bars close to a slit for three eye close-ups. Red lamps count down behind the gate, the hero leaves last, one slow stride lands on the drum, and he passes both rivals into a slow-motion photo finish. The frame freezes, blooms white, and the title slams down on the final hit. A skip still cuts straight to the menu.
+
+Close-ups use new optional renderer settings: `dim`, `keyline`, `window` and a directional `backlight` in game/sdf.js, plus an `asleep` expression in game/pixels.js. Everything else renders exactly as before. Poses are sculpted between frames and slower devices get coarser ones.
+
+design/mix-opening.cjs now synthesizes the whole score, so the two private source WAVs are no longer needed. It runs at 120 bpm in D minor and resolves to the D major of the title theme. Measured -14.3 LUFS, 10.1 LU range and -1.3 dBFS peak. Not yet checked by ear. design/export-opening.cjs renders the 26-second preview in parallel.
+
+tests/front-door.cjs and tests/opening-audio.cjs follow the new shots, reveal and ringing last chord. tests/art.cjs did not finish within 110 seconds here, with or without these changes. The same 4,320 poses passed when split across tabs. No public deployment.
+
+## Chicken Olympics · Coaching animations
+
+Added one playback clock for live calls and replays across all five events. Pause, half speed, skip and a keyboard-accessible timeline operate only on the settled turn. Reduced motion retains the still views. Added tests/olympic-playback.cjs for seeking backward and forward and checking the career state.
+
+Worm Wars shows live load transfers and basket protection. Flight School times each pose to the simulated wingbeat, shows wind, and marks the landing penalty. Course and relay playback keep the four-lane overview and render a second view of lane 1 on the same canvas. Obstacle calls use different footwork, routes, jump arcs and wing positions. Relay calls use a planted or moving exchange, a whistle cue, and a baton that tracks the projected beaks.
+
+Tug of War now shows the chosen calls above each side, the anchor planting, the lead heaving, both birds stepping together, changing grip and the distance gained on the rope. Captured design/olympics-in-motion.mp4 with design/export-olympics.cjs. The silent preview contains 733 frames at 30 fps from practice clips.
+
+The five animated coaching suites passed in Chromium. All five reduced-motion suites passed in WebKit, and the instant Tug of War replay passed in Firefox. The new timeline checks passed in all three engines, including identical canvas pixels after seeking, leaving a paused medal event and restoring the saved call. The 24 CI game tests passed. The direct-file test caught a new county dependency missing from index.html. Loading seaside.js before county-model.js restored startup, and the complete 320×568 local playback check passed. Rebuilt the Pages archive with that script order and verified the offline cache.
+
+## Chicken Olympics sound effects
+
+Added an offline bank of 19 original Sound effects and a stereo mixer for all five events. The mixer uses the same animation timings for Flight School, the obstacle course and the relay. Each sound follows the saved decision and result. Seeking stays quiet, and resuming starts at the displayed frame. No changes to scores, saves, rewards or music. Listened through the newly scored five-event preview and verified Web Audio playback in Chromium and Firefox. Windows Playwright WebKit provides an audio element without a Web Audio context, so a media fallback needs checking.
+
+The WebKit build rejected dynamically generated audio URLs. Added 30 short MP3 effects rendered from the same 19 samples and 11 synthesized accents via `node design/export-olympics.cjs --audio`. Media-only browsers now play these as the animation crosses each sound. Rebuilt the Pages archive with the Olympic sounds and the two county images needed by the current yard. The 24.43-second preview now includes the stereo mix from its actual practice clips.
+
+All 25 CI game tests and the offline archive test passed. Verified the packaged sound in Chromium, Firefox and WebKit, the five animated coaching suites, the full season board, a 320-pixel timeline check, direct-file playback in Chromium and a practice turn after reloading offline. The new audio tests exercise the three independent volume controls, playback speeds, mute, scrubbing, replay, switching events, blocked theft and dropped batons.
+
+## Matchday polish
+
+Playtested the opening yard, Olympic board, Worm Wars, lineup and results at desktop and phone widths. At 320 × 568 the map covered the lock button and the race choices began below the visible area. Planned a responsive matchday pass with heat ratings before lock, clearer forecast and Pep trade-offs, plus progress reminders for unfinished Olympics. Keep the existing simulation and saves intact.
+
+## 2026-12-27 · Cold opening redraw
+
+Redrew all seven shots on one pixel grid, with the cuts, timing and score unchanged. New sets: layered dawn clouds and ridges, stands filled with real miniature chickens, a lathe-turned winged cup with moving reflections, a gate street in perspective and a full-frame sun at the finish. The rooster now throws his wings open to crow, sprints with a lean and a wing beat, and leaps for the tape with wings spread. The rising sun reflects in his eyes before the start.
+
+game/opening-light.js is new and holds the film's lighting: dithered gradients, soft glows and rays, dust, the cup, and a grading pass that tints each finished sculpt and lights its outline. That pass replaced the `dim` and directional `backlight` settings from the recut, which are gone. game/pixels.js gained optional `gait`, `soar`, `wind` and `profile` settings, and game/sdf.js gained `bake`, which sculpts in short steps, and `fluff` and `dither` for close-ups. Nothing in the league uses them.
+
+Each shot prepares its set and main poses before the shot ahead of it is polished. A device that sculpts slowly gets a coarser grid and smaller poses. Passed the front-door and opening-audio suites in Chromium at 390 and 1366, and six moments drew correctly in Firefox. Safari's engine is untested. Re-exported design/opening-preview.mp4. The Pages archive has not been rebuilt with these changes. No public deployment.
+
+The yard now shows the starting skill on each heat, with a whistle readiness label and a more compact first-day coach hint. Selecting a heat previews the whistle against an unchanged Coast forecast, with ranges for possible rival choices and a projected Pep balance. The yard shows a count of medal entries that can be resumed. A final-day lock offers a return to each unfinished entry. The 320 × 640 compact test passed. The HUD test also identified undersized labels in the guide and Lookahead, now set to 12px.
+
+## Living county map
+
+Repainted the island coast with beaches, coves, a pier, a lighthouse, layered shallows and small islets, and varied the meadow greens. Added game/seaside.js for the sea and its models and game/county-life.js for everything that moves: neighbours, hay carts and hens with chicks on the roads, boats, whales, dolphins, balloons, clouds and surf, plus a lighthouse beam and fireworks on fair night. Positions depend only on the scene clock. No changes to scores, saves or rules. Reduced motion shows the still island.
+
+design/export-county.cjs now also writes assets/isles.png and assets/cover.png. The cover masks come from the depth buffer, so travellers pass behind trees and bridge rails and waves stay off rocks and hulls. Sprites are modelled a few milliseconds at a time and warmed while the page is idle.
+
+The county, yard, scenery, compact, hud, features, opening, front-door, soundtrack, browser, art and offline archive tests passed in Chromium. tests/locations.cjs now closes the hatch celebration before it opens the recap, and passes.
+
+## Matchday verification
+
+Added tests/matchday-polish.cjs, covering bird changes, heat selection and undo, the exact rival forecast, no career change during preview, actual versus projected Pep, and day-eight cancellation, resume and lock. It passed on the packaged game in Chromium and WebKit and on the local file in Firefox. Captured design/race-plan.png and design/olympic-deadline.png. The updated controls fit the first fixture at 320 × 568. The nine-size HUD test, yard and live coaching checks, compact browser flows, Olympics season board, all 25 CI game tests and the offline package test passed. Verified all 210 packaged files against the extracted build. For future layout changes, keep the longer heat names and five-bird tray in the phone test cases.
+
+## Season podium after the hatch
+
+A season that ends in promotion or the Golden Egg now opens its podium as soon as the hatch celebration closes. Before, a season with a hatch only offered it under View podium. The fanfare plays once, with the podium. tests/season-podium.cjs covers promotion, the Golden Egg, an ordinary season, no egg, Escape and reduced motion.
+
+tests/auction-pairs.cjs, tests/dynasty.cjs and tests/season-desk.cjs now close the auction and hatch celebrations before carrying on, and pass. season-desk also looks inside an open dialog first, since the Season 3 banner has a button for the same action.
+
+## League coaching in motion
+
+League films now read the recorded calls for each lane, vary the birds’ joint motion, leave distinct trails and carry Sprint fatigue and Focus into the next heat. The track, score, camera, commentary and stereo effects use one clock. The odds and the finish verdict come from the original record. Holding the whistle exposes only the committed heat. Follow zooms in, ½× slows playback, and dragging the rail pauses silently. The full oval remains the default. The race rules and save format are unchanged.
+
+The game and design/export-league.cjs share the Olympics sound bank and mixer. The two fixtures in design/league-in-motion.mp4 use Hazel-31 and Hazel-0. Run node tests/league-motion.cjs for motion and odds, or pass a local URL and browser name to exercise playback, sound cue positions and the live gate. Confirmed the season browser flow, signature playback, seven courses and eight viewport sizes, live coaching at 320px, reduced motion, the five Olympic audio timelines and the offline Pages archive.
+
+## 2026-12-27 · Night race in the cold opening
+
+Rebuilt the race from concept art. Gemini 4 Neon wrote a story and ten key frames through the Antigravity CLI, kept in design/opening-concepts. The race is now one night under the floodlights in six shots: the gate bursts open, dragon fire knocks the white rooster down on the bend, one claw comes down in the hush, the rooster charges through the flames between two shocked rivals, all three lunge for the tape in slow motion, and a side-on photo finish decides it. The gate and the close-ups before it moved to night to match, and the Golden Egg shows in the rooster's eyes. Two choices differ from the concepts: the dragon keeps its own small wings, and the rooster has no blue flame.
+
+game/opening-lens.js is the camera. It works out where every pixel lands in a 3D stadium once, so each frame is a lookup, and it shades fire, smoke and dust as one body. game/opening-race.js stages the six shots. game/sdf.js gained `roll` and `hub`, and game/pixels.js gained `look`, `gape`, `awe`, `trail` and `step`, for the film only. All 4,320 game poses are unchanged. The cuts at 16.3 and 19.65 are new. The hits in the score did not move, and the fire and the fall gained their own sounds.
+
+Lines, feathers and noise draw in fewer steps, and the slowest devices use a coarser grid. Passed front-door and opening-audio in Chromium at 390 and 1366, plus volume, soundtrack, hatch effects, story and juice. Six moments drew correctly in Firefox. Safari's engine is untested. Re-exported design/opening-preview.mp4 and design/title-screen.png. The Pages archive has not been rebuilt with these changes. No public deployment.
+
+## Post-race coaching review
+
+Each human league scorecard shows the actual heat odds beside coasting, the recorded roll, and when a call or its next-heat effect changed the winner. Compare calls holds the rival plan and the rolls fixed while showing score, win chance and Pep spent before Care. Plans are read-only and use the recorded ratings and personality. Records that cannot reproduce the original odds retain the old heat log. No rule or save format change.
+
+The examples in design/league-scorecard.png and design/compare-calls.png use Hazel-34 (Focus carried the second heat) and Hazel-6 (Sprint fatigue cost the second heat). tests/scorecard.cjs checks 759 alternatives against the race rules. tests/scorecard-browser.cjs covers both desktop and phones, lane 2, reload, saved replays, reduced motion and unchanged career state. Chromium and WebKit passed. Built the Pages archive and checked its offline asset coverage. No public deployment.
+
+## 2026-12-27 · A longer cold opening
+
+The opening now runs 51.5 seconds in 23 shots, up from 21.5 seconds in 10. Thirteen scenes are new. A small farm chick in a teal scarf ties them together. The white rooster and the chick train in the rain, the hen hops fence posts at sunset, and the dragon sets fire to straw birds under the moon. The rooster and the chick then see the stadium for the first time. The three racers walk out through the tunnel. The race gains a shoulder-to-shoulder run, a water jump, the fall in silence, the chick's crow from the stands, a chase past the hen and a wall of fire. It ends at sunrise with the rooster and the chick crowing together.
+
+game/opening-story.js is new and stages the added scenes. Neon wrote a second brief, kept in design/opening-concepts/story-2.md, but its image quota had run out, so these scenes were built without concept art. The chase and the wall of fire come before the burst through the flames, not after as Neon had them, because its order overtook the rivals twice.
+
+design/mix-opening.cjs scores the whole film. Each section keeps the clock it was written to, and `shift` moves it to its place in the film. Finished preparation jobs now release their buffers, which cut the peak desktop heap from 482 MB to 102 MB. Preparation also backs off during busy shots. Tapping Play with sound restarts the film only in the first 12 seconds.
+
+design/export-opening.cjs starts each worker at its own share of the film, so the longer preview exports in about 70 seconds. Passed front-door and opening-audio in Chromium at 390 and 1366, plus volume, soundtrack, hatch effects, story and juice. All 4,320 game poses are unchanged. Nine moments drew correctly in Firefox. Safari's engine is untested, and nobody has listened to the new score yet. Rebuilt the Pages archive as build `fb2e7f511795`, 218 files. The packaged game passed the offline, front-door and opening-audio tests. No public deployment.
+
+## 2026-12-27 · Visual finish
+
+game/finish.css is new and loads last. It gives every panel and dialog one look for tabs, notes, fields, switches, unavailable buttons and empty boards. Gold marks the open tab, and green is kept for commands. Settings uses switches and career cards, the ledger lists its figures in rows, and the Daily Cluck has a masthead and a framed picture of the bird in the lead story. The Daily Cup header, rival quotes and auction lots were reworked to match. The corners of the farm and town view are slightly darker, so labels and panels stand out.
+
+Mud puddles gained a wet bank, darker water and reeds, and rain rings the standing water. The podium has a carpet and a ring. On tall screens the race sits in dark forest instead of open sea. Dialogs, town panels and messages arrive with a short movement, which Reduced motion and the system setting both turn off.
+
+On landscape phones the Market, Nest and Clubhouse panels now stand beside their tabs, as League Square already did. Before, the auction and the breeding pair had a strip about 30 pixels high.
+
+No rule, odds or save format change. Captured about 60 screens at 1440×900 and 390×844, and the main ones at 820×1180, 844×390, 667×375 and 568×320, with no page errors. The browser and rules suites passed in Chromium. The balance, loop and season simulations were not run. Rebuilt the Pages archive with the county water as build `cedac2758dc0`, 219 files, and it passed the offline test. No public deployment.
+
+## County water
+
+Used LeanEntropy/cozywater's shore guide as a design reference for the existing Canvas 2D renderer. No library or external assets added. The original second panel of assets/cover.png was completely opaque. The export now checks terrain depth at each raster sample's own centre, exposes low bare sand for the swash, and bakes a third panel with a reflected camera below the water. The first panel still occludes road traffic. Built the new cover from the county models and checked the three panels in Chromium.
+
+The sea and creek now share a masked buffer with the reflections. Shallows use the county coast field to time the breaking crests, wash and retreat. Keep the cover and renderer together when packaging.
+
+The pier posts and swimming ducks send out rings. Boat wakes follow the shipping lane around bends. The overview samples the coast every two map units and warms its tiles while the farm is open. The close-up uses one sample per unit. The 18-second silent preview is design/county-water.mp4.
+
+Added checks in tests/county.cjs for uncovered pond, creek and sea, covered land and bridge, pier reflections and repeatable moving surf. County passed on HTTP and file URLs in Chromium, including reduced motion, as did yard and scenery on HTTP. Checked 2560×1600, 1440×900, 1152×648, 390×844 and 320×640, with additional close-ups in WebKit and Firefox. The separate scratch/water/pack build 1e5f9e156cd5 passed the offline archive test. The root Pages archive was left alone during parallel local changes. Nothing deployed.
+
+## Olympic Grounds
+
+Added the seventh county destination at #/grounds on the southeast headland. The medal icon and map pin open a plaza with the Digging Pits, Feather Heights, Training Grounds, Relay Stadium and Rope Arena. The central Olympic Pavilion opens the existing season board. Tap the individual signs or models to open the same coaches as the yard shortcut. There is no new save state, travel charge or practice cost.
+
+The county renderer now includes the plaza, paths, podium and venues. Rebuild the terrain, masks and spectator sheet together with node design/export-county.cjs. Visible practice birds run on the village clock and stop during dialogs and reduced motion. Medal flags and the sign status come from the season board. The Grounds use Pennant Hall and the racetrack ambience. Added desktop, phone and season results previews in design and updated the county map images.
+
+Verified tests/grounds.cjs and tests/olympics.cjs on Chromium and WebKit, plus county, locations, soundtrack, the web-game client and the 27 non-packaging workflow checks. Inspected the signs at 19 viewport sizes. Tested all five medal entries to completion in the packaged game, opened the Pavilion with the keyboard and returned to a locked lineup. Chicken-League-Pages.zip build 049594dc6f93 passed tests/pwa-offline.cjs. Nothing deployed.
+
+## 2026-12-27 · First Light title
+
+The title is now the inside of a barn at sunrise, with CHICKEN LEAGUE sawn through its doors. It replaces the painted barn, and follows the First Light preview approved the same day. The film is unchanged. Its last 0.68 seconds run on behind the doors, which shut at 51.75 on the last hit of the score. Start and Continue swing them open and the four birds run out. That adds about a second before the farm appears.
+
+game/opening-title.js holds the scene and the sound of the doors. game/opening.js runs the film and the title on one clock and one pixel grid. The barn-side lettering, meadow and grass are gone from game/opening-art.js.
+
+The shut barn is prepared first, then a half-size swing so that Start is never held up, then a full-size swing on quick devices. In Chromium here the barn was lit about 0.7 seconds after the menu appeared, and 1.6 seconds with the processor slowed five times. It is kept while a farm is open, so returning to the title is immediate.
+
+Keep the sound loops in opening-title.js as plain functions. Inside a generator they crashed Playwright's WebKit.
+
+A slow device draws larger pixels, which made Start wider than a phone. Menu type now stops at what fits the screen, and front-door checks the coarse pixel size as well.
+
+Passed front-door in Chromium, Firefox and WebKit at 390 and 1366 and from a file URL in Chromium, and opening-audio in all three, plus soundtrack, volume and hatch effects. Looked at nine screen sizes from 320x568 to 2560x1080. Not tried on a real phone. The door sounds were measured, not listened to. node design/export-opening.cjs now writes the opening preview, the title preview and the title image.
+
+Updated the four opening files in Chicken-League-Pages.zip (build 6d5fa9efde36) and passed front-door in Chromium and WebKit from the packaged copy. The Olympic Grounds sound was still being worked on, so the archive keeps the earlier version of those files. Rebuild it once that is finished. No public deployment.
+
+## Olympic Grounds audio and county scale
+
+The Grounds now have their own score, Parade by the Sea, and a separate loop of surf, flags and spectators. Each of the five venues has a distinct sound that follows its practice animation and plays more prominently when selected. Practice respects Ambience, Chickens and reduced motion. Selections follow Interface. The Grounds mix in design/export-soundtrack.py uses three original Sound recordings and the existing game effects. Listen to design/grounds-sound-tour.mp3 or .wav for all five.
+
+Reframed the county, towns, League Square and Grounds. Signs now scale with the view, clear open panels and sit on posts around the phone map. Scaled down passing characters and carts with matching occlusion. The terrain art and saves are unchanged. Updated the map and Grounds previews.
+
+Passed all 27 Node checks and the offline package test. Checked the map at 18 viewport sizes and reviewed screenshots including 320x568 and 390x844 touch layouts. Tested the Grounds sounds in Chromium and WebKit and from a local file in Chromium. Listened to the loop joins and venue tour. Mobile checks used browser emulation. The web game client reached Olympic Grounds, with the full scene visible in the separate page screenshots.
+
+Rebuilt Chicken-League-Pages.zip with the opening changes and new Grounds assets, build 504e5ccc422c. Verified all 230 packaged files including 99 audio assets. The extracted copy passed grounds-sound in Chromium and grounds in WebKit. No public deployment.
+
+## Larger landmarks on the county overview
+
+The overview now renders larger versions of all seven main 3D models at their usual ground pivots. The six buildings are 1.5 to 1.8 times their original size and the smaller infield Golden Egg is 2.25 times its original size. Each tile in assets/landmarks.png stores the changed parts of one depth render, including the new shadow. Run node design/export-county.cjs --landmarks to regenerate this layer alone. For a change to the underlying terrain run the full exporter. Normal close-ups and the live races retain their original models.
+
+Tap a building or its sign to travel. Adjusted the mobile signposts and used side labels on short maps to clear the taller models. Updated the county previews, README and tests/county.cjs. The web game client reached the overview. Reviewed full-page screenshots and verified all seven taps and unchanged saves in Chromium and WebKit from the extracted build. Checked 13 viewport sizes in each browser, including short landscape and portrait, and reviewed reduced motion and Fair night. These were emulated screens. County tests passed over HTTP and from a local file. Scenery, Grounds, all 27 Node checks and the offline package test passed.
+
+Rebuilt Chicken-League-Pages.zip as 9a4c5e787510 with 231 files including the new versioned landmark layer. No deployment.
+
+## Larger close-up landmarks
+
+The live county now uses larger main models at all seven locations. The barn grew 28%, the Nest 46%, the Market 44%, the Clubhouse and League Square 34%, the Golden Egg 62% and the Olympic Pavilion 30%. The overview keeps its previous sizes. Rebuilt the full terrain, road cover and overview layer from the original 3D geometry. The new rise values in county-model.js describe the projected height from each model's feet for framing and selection. Kept active races on the existing racing layout.
+
+Adjusted the building tap areas, lights, clock, flags, sparkles and the barn roof perches. The Racetrack trophy opens the board, and the county prop layer masks its silhouette so a puddle cannot appear on top of the egg. Made room for the tall Pavilion and medal poles and fixed the lower edge of a finished venue plaque opening a neighbouring pitch. The Market camera clears the gavel above its striped roof. The compact farm prioritizes room for the walking flock and team sheet. On the shortest phones some of the barn roof is behind the controls until the yard is expanded.
+
+Reviewed live screenshots and refreshed the location previews plus design/landmark-closeups.png. The skill client reached the Nest, Grounds and Market. Browser tests passed for the farm, art, track, HUD, county, all nine village counters, League Square, all five Grounds events, medal totals and keyboard navigation. Checked layouts at 18 emulated sizes in Chromium and WebKit. One concurrent WebKit check lost its page and the standalone rerun passed. No physical phone check. Passed all 27 Node checks and offline validation. Rebuilt Chicken-League-Pages.zip (224ea35f715b, 231 files) and verified the final Market framing and location interactions from the extracted copy. No deployment.
+
+## Farm controls on short phones
+
+Moved Daily Cup and grain below the barn, grouped Help and Expand across from them, and set the coach and calendar to the right of the roof. Landscape phones with a side ticket use one column of shortcuts. Fixed the ticket covering Restore yard in landscape. The camera uses the header height and keeps the barn above the team sheet with the larger landmark intact. The shortest layouts fit the name beside the bird actions. On exceptionally short screens the rest of the ticket still scrolls. Updated the README and both phone previews.
+
+Added barn clearance, control hit testing, landscape expand/restore and small roster layouts to the browser tests. Passed HUD, yard, county, 27 Node checks and offline validation. The game client opened the yard. Tested the extracted 231-file build 7beab7fcdf4c at 38 emulated sizes with two and five birds, using WebKit and Chromium including reduced motion. Both browsers passed taps on the coach, week, grain, help, news, Daily Cup, Olympics, expand/restore, barn and mill without changing the save. Checked scrolling to Lock in on short displays and simulated safe areas. No physical phone check or deployment.
+
+## Phone controls at the other six locations
+
+Separated signs from their buildings at the Nest, Market, Clubhouse, League Square and Olympic Grounds in the focused phone view. Each building and its sign still share one accessible button. The signs move below the scene in portrait and into side columns in short landscape. Open counters leave room above or beside them for the main building. On short screens a selected bid and its confirmation appear together above the filters. The Racetrack visit keeps the oval clear and the Golden Egg tappable. Race gameplay and the county overview retain their existing layouts.
+
+Added tests/phone-sites.cjs. The extracted ZIP passed all six locations at 11 emulated sizes in Chromium and WebKit, including taps on the actual buildings, sign positions, counter clearance and save isolation. Also checked normal motion at 320 × 568, 390 × 844 and 667 × 375, extra sizes, simulated safe areas, all five Olympic events and saved calls, all nine town stations, a full season with active auctions, League Square, the HUD and county navigation. The skill client reached Olympic Grounds. Updated README and phone previews. All 27 rule and simulation checks and the offline check passed. Rebuilt Chicken-League-Pages.zip (f118043b1cba, 231 files). Long lists scroll within their panel. No physical phone check or deployment.
+
+## Legends Circuit, career progression and release testing
+
+Coordinated four Antigravity CLI jobs with Gemini 4 Neon at extra-high effort for the career journal, rival scouting, save protection and a game audit. Some headless shell checks could not run inside the workers. Ran the tests in the project, fixed integration issues and retained the existing game and local artwork.
+
+Open the Season / Day sign for Road to the Golden Egg, 12 illustrated badges, six goals beyond Crown, rival scouting and Legends Circuit. Scouting works with public information, lets the player select a runner before lock and becomes read-only afterwards. Legends Circuit includes 14 fixed rivals, two tours, a full set of guest birds, call previews, race playback, 42 feathers and an equippable Moonwing crest. It shares the league's match engine and never charges the flock or moves the league clock. Verified all 1,064 starting plans and completed both tours with guest birds through visible controls.
+
+Reconciled public odds, live gates and scorecards when higher-tier opponents make advanced calls. Added a legal Backyard-to-Crown route and 750 live gate checks. Kept every farm's first Golden Egg champion and ancestry during compaction. The save UI supports recovery from two verified backups, missing heads, damaged records and protected newer versions. Fixed challenge modes, saved dynasty headlines, replay labels and keyboard access. Tested both storage engines and both backup choices in isolated profiles.
+
+Built Chicken-League-Pages.zip with ordered script and stylesheet bundles, deferred optional audio and map art, a verified lossless terrain encoding, scoped service worker caches, deferred upgrades and offline media range handling. The extracted build passed offline relaunch, audio playback, a saved turn and a worker update. The CI workflow includes browser smoke tests. The development client checked the calendar and locked lineup. Playwright captured the complete layered game across desktop and emulated mobile layouts. See tests/RESULTS.md for the final measurements, screenshots and limitations. No public deployment or physical phone tests.
+
+## Quick play and Flock alumni
+
+The design’s day-two sale and day-five reunion are playable from the title without a career. Mabel’s Return uses a repeatable county, regular buyer commitments and normal race rolls. All four choices, 28 legal runner and call combinations, six postcard endings and the construction budget have regression tests. The postcards share a six-bit collection on this browser. They survive a reload and stay outside the career files.
+
+Pass & Play offers two local players a best-of-three series on the same screen. A handoff removes the first player’s choice from the dialog. The first barn alternates and each barn uses a fresh guest each round. Lane markers and floor rings match team colors. Backing out of a new round or a rematch restores the last completed scorecard.
+
+Flock alumni reads transfers and recorded fixtures. It groups birds into five categories and links their buyer, next fixture and available replays. A temporary profile verified Mabel’s buyer before the return race and the reunion replay afterwards. New tests exercise both a fresh game and an existing career, check that guest play never writes a slot and cover the mobile title, handoffs and collection. The development client checked Quick play via render_game_to_text. Browser screenshots capture the full scene because the client’s canvas-only capture keeps the opening title.
+
+The four Neon 4 CLI jobs used extra-high effort. Two returned final reports. The interface and alumni jobs wrote their files before their 22-minute deadline and timed out during refinement. Their code was integrated and tested locally. See tests/RESULTS.md for the package and measurements.
+
+The final release 74fa59840623 passed 38 rule, simulation and package commands, 39 packaged browser cases and 184 syntax checks. A new 1,000-round benchmark found save latency close to the target. IndexedDB now leaves the newest valid backup untouched, checks the revision before rotation and handles older storage layouts. The 95th percentile was 197 ms for a saved turn after this change. Verified an offline upgrade from 33bf109d58ed with both backups intact, a new turn and a matching saved scorecard. The ZIP reproduced byte for byte.
+
+## Coop Carnival
+
+Added an optional party mode to Quick play and the Olympic event list. One to four players can share a keyboard, touch pads or controllers. Computer birds fill unused seats. The five Olympic venues now also support 12-second games with timed pecks, jumps, flaps, baton passes and team pulls. Free play runs one event. The Festival Trail combines 3, 5 or 10 rounds with spring spaces and feather boosts. Party scores expire when players leave. Career events and the existing two-player cup remain available.
+
+Playtesting uncovered and fixed a grounded flight state, inconsistent computer grip management and a first-round spring that rewarded second place more than first. Added coverage for input release, focus loss, rematches, board bonuses and career isolation. Checked Quick play with the web game client and reviewed full-page browser captures at desktop, portrait and landscape sizes.
+
+Build fbbfad476068 passed 360 tours, 2,160 simulated rounds, a full-speed three-player keyboard round with one computer rival, 19 packaged browser cases, 190 syntax checks, the first-visit budget and offline upgrade from 74fa59840623. The ZIP reproduced byte for byte and matched the local preview. See tests/RESULTS.md for measurements. Four-finger touch and gamepad tests used simulation. Physical keyboard rollover, controller mapping and touchscreen behavior remain to be checked on hardware.
+
+## Trained birds and passive local multiplayer
+
+Coop Carnival now snapshots Dash, Forage and Flair with completed drills from the active flock or any of 15 guests. Open it through Quick play, the Olympic board or a specific event’s local exhibition button. The picker compares all three ratings. Each event explains the relevant two, with a breakdown of catches, jumps, rings, passes or personal pull at the finish. Career Pep, fatigue, medal results, coins and dates stay separate.
+
+Each seat can play or watch independently. Tap the player’s score to switch during live action. Watch all runs an entire tour after the first start and adds double speed, immediate round completion and a pause between events. Spectators use Regular timing. Difficulty controls only unclaimed seats. Initial balance checks showed a fixed pulling schedule obscured the benefit of Forage. Automated birds now rest when grip runs low. Tests cover every stat trade, human timing, automatic inputs, interruptions, mixed control, roster changes and unmodified saved games.
+
+Build c87a8240ede7 passed 25 packaged browser cases, 16 targeted rules and packaging checks, 190 syntax checks, the offline smoke suite and a real upgrade from fbbfad476068. Rechecked the expanded guest comparison across 7,875 single-event simulations. A live browser run trained a hen, took her through the title screen and completed a three-round automatic race without input after starting. Reviewed play at 2560 × 1600 through 320 × 568. The rebuilt archive matched every file served locally. Physical input devices still need in-person testing. See tests/RESULTS.md for the skill comparisons.
+
+## Chicken Olympics career minigames
+
+The five Coop Carnival minigames now run inside their career events. Play and Watch use the same draw, entry-day skills, Pep charge and prizes. They share a single season entry with Coach. Free local exhibitions stay separate. Both relay runners contribute to Baton Blitz. Rope Riot supports a second local teammate and saves the semifinal before the gold or bronze match. Resume restarts an interrupted heat without another charge.
+
+Finishes add medals to the season and individual profiles, pay the farm once and award skill XP to each bird. First through fourth earn 24/14/8/0 coins, 5/3/1/0 prestige and 4/3/2/1 XP. Six XP grants one permanent point per skill per bird, separate from drills. The transaction replays recorded controls against the saved draw. Save validation checks the result and the next season retains the skill gains.
+
+Build 033c2275fa8f passed 80 simulated competitions, 31 packaged browser cases, 22 targeted rule and packaging checks, 194 syntax checks, the startup budget, offline smoke and an upgrade from c87a8240ede7. A normal-speed browser run earned gold in Worm Rush and silver in an unattended Rope Riot. Mabel gained a permanent Forage point. Reload kept the flock, 358 coins and 8 prestige. Reviewed layouts from 320 × 568 to 2560 × 1600. Physical controllers, keyboard rollover and touch hardware remain unverified. See tests/RESULTS.md and README.md for screenshots, controls and measurements.
+
+## Career Olympic board and rewards review
+
+The career Olympics now leads with the five minigames, their matching Olympic events and the skill each trains. Play and Watch share the same rewards. The Rewards panel previews every placement and the selected chickens’ XP before spending Pep. Each bird in a pair shows all three ratings. The board totals coins, prestige and individual XP earned this season. Reopening Olympics after one completed minigame returns to the board. An unfinished entry still resumes, and the separate exhibition is labeled “No rewards”.
+
+Build 4be095443661 passed 22 packaged browser checks, 80 medal competitions, 360 exhibition tours and 194 JavaScript syntax checks. Reviewed the full board from 320 × 568 to 2560 × 1600, plus the two-player controls at 844 × 390. A normal-speed manual gold and automatic bronze awarded 32 coins and 6 prestige, bringing Mabel to exactly 6 Forage XP and a permanent skill point. Reload and the upgrade from 033c2275fa8f preserved progress. The offline run covered all five career minigames. The ZIP reproduced with 115 files matching the preview.
+
+Investigated a cold launch over budget during this review. Open water at the edge of the phone yard was requesting the offscreen island sheet. It now loads on the first visible island. Verified the map, travel to Olympic Grounds and four mobile starts below the 2 MiB cap. Physical controller, keyboard rollover and touch hardware remain to be tested in person. See tests/RESULTS.md.
+
+## 2026-12-28 — Olympic board, controls and podium
+
+Gemini 4 Neon at extra-high effort in Antigravity CLI reviewed the visuals, gameplay and live score display. Three swarm agents worked on the arena, podium and startup cost. The board now features the actual entrants, previews Pep use and records medal colors. The live game shows time, the gap to the leader or team scores, and grip cues. The podium shows the chickens, previous and earned XP, permanent upgrades, both Rope Riot scores and the next event. The first finish animation respects reduced motion.
+
+Holding Pull through the countdown now counts on the first tick. Both teammates can watch a semifinal and take back control in the medal match. The next league match report excludes Olympic earnings already paid to the farm. Entry costs and payouts stay the same.
+
+The 23-case browser suite passed before the final label and focus styling changes. Build b5f0fef9c699 passed all 13 final browser runs, the cold offline upgrade from 4be095443661, offline smoke and three startup checks under 2 MiB. The real-time run earned gold manually and silver automatically. Also passed 80 seeded medal competitions and 360 exhibition tours. An earlier WebKit reload crashed once, then passed on retry and in the final build. Mobile coverage used emulated viewports. Physical touch, controllers and keyboard rollover remain unverified. See tests/RESULTS.md and the updated screenshots in design.
+
+## 2026-12-28 — Comprehensive code review and remediation
+
+Completed a full line-by-line review of all 104 JavaScript modules, all 38 stylesheets, `index.html`, `design/build-pages.py`, and `.github/workflows/ci-pages.yml` using a 7-worker swarm (`core-sim`, `ui-routing`, `minigames`, `render-world`, `opening-audio`, `css-infra`, and independent `qa-verifier`), resolving all confirmed P0, P1, and P2 defects without altering storage keys, RNG determinism, or gameplay balance.
+
+- **Security, crashes & validation**: escaped SVG attributes in `C.hudSymbol()`, fixed `grounds.js` / `county.js` Grounds→Title `U.s === null` crash, clamped `score.js` race ambience volume `<= 1` (preventing `IndexSizeError`), guarded `signature-audio.js` hatch breed bounds and zero-size canvas operations in `opening.js` and `ambience.js`, added digits 8–9 and non-negative loss guards in `league-art.js`, fixed `pixels.js` / `effect-art.js` OOB species/breed crashes, fixed concurrent `IDB_BLOCKED` session poisoning in `storage.js`, reordered hostile-JSON save validation and `recap` day-8 checks, made `engine.js` `morning()` atomic with strict integer checks across `rename`/`decor`/`pin`/`eggPlan`/`validateListing`, aligned 80-char name limits and `seasonReport` validation across `homestead.js` and all five Olympic validators, and preserved completed Daily Cup summaries across UTC midnight.
+- **UI, minigames, rendering, audio & CSS**: bound `#carnival` to `C.a11y` focus trapping with `Tab` pass-through and inert/closed-details/queued-close guards, preserved `U.readonly`/`U.stale` across reloads and Olympic coaches, stopped `carnival-ui.js` `release()` from resetting CPU `auto` seats on pause, cancelled rAF/timer/`ResizeObserver`/`ImageBitmap` leaks across `arena`, `studio`, `yard`, `locations`, `county`, `ceremony`, `olympics`, `olympic-podium`, `opening`, and `ambience`, synced `score.js` → `soundscape.sync()` to eliminate double-played ambience and disposed orphaned Web Audio nodes on suspended/interrupted contexts, fixed `opening.css` `body.calm .daylight` curtain freeze, fixed `#popup` sticky header padding/overflow across five stylesheets, upgraded WCAG focus-ring contrast, enforced `pointer-events: none` on passive HUD/FX overlays, and raised primary mobile controls to `>= 44px`.
+- **Verification**: added `tests/review-regressions.cjs` (21/21 pass). Verified 104/104 JS syntax checks, 39/39 pure-Node test suites, fresh `Chicken-League-Pages.zip` build `bdee331dadac` (115 files, 115/115 HTTP 200, `offline-browser.cjs --smoke` pass), 14/14 repo Playwright suites, and a 42-check multi-viewport live browser sweep (`1366×850`, `390×844`, `320×640`) with 0 console/page/HTTP errors and 0 horizontal overflows. See `tests/RESULTS.md` for full counts.

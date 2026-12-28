@@ -1,0 +1,60 @@
+// Test the real controls across a held countdown and an automated semifinal.
+'use strict';
+const assert=require('node:assert/strict');
+const [url,engine='chromium',width='1366',height='900']=process.argv.slice(2);
+(async()=>{
+  const browser=await require('playwright')[engine].launch();
+  try{
+    const p=await browser.newPage({viewport:{width:+width,height:+height},reducedMotion:'reduce'});
+    p.setDefaultTimeout(13000);
+    const errors=[];
+    p.on('pageerror',err=>errors.push(err.message));
+    const status=()=>p.evaluate(()=>JSON.parse(render_game_to_text()));
+    const advance=ms=>p.evaluate(t=>advanceTime(t),ms);
+    const action=name=>p.locator('[data-do="'+name+'"]:visible').first().click();
+    const cv=name=>p.locator('[data-cv="'+name+'"]:visible').first();
+    const key=async name=>{await cv(name).focus();await p.keyboard.press('Space')};
+    const shot=async name=>{
+      if(process.env.CTL_SHOTS)await p.screenshot({path:process.env.CTL_SHOTS+'/handoff-'+name+'-'+width+'.png'});
+    };
+    await p.goto(url+'#/play');await p.waitForSelector('.walker');
+    await action('olympics');await action('tug');
+    await p.locator('[data-do^="medalDuo:tug:"]').click();
+    await cv('pause').waitFor();
+    await p.keyboard.down('a');await p.keyboard.down('l');
+    await advance(3150);
+    assert.deepEqual((await status()).players.slice(0,2).map(x=>x.held),[true,true]);
+    await p.keyboard.up('a');await p.keyboard.up('l');
+    await cv('live:0').click();await cv('live:1').click();
+    await key('speed');assert.equal((await status()).rate,2);
+    await key('skip');
+    await p.waitForFunction(()=>JSON.parse(render_game_to_text()).round===2);
+    const final=await status();
+    assert.equal(final.humans,2);assert.equal(final.rate,2);
+    assert.ok(final.players.every(x=>x.auto));
+    assert.match(final.text,/Semi (won|lost)/);
+    await shot('final');
+    await advance(3100);
+    await key('live:1');
+    assert.equal((await status()).players[1].auto,false);
+    await p.keyboard.down('l');await advance(300);
+    assert.ok((await status()).players[1].held);
+    await p.keyboard.up('l');
+    await key('pause');assert.ok((await status()).paused);
+    await shot('paused');
+    await key('resume');await key('live:1');await key('skip');
+    await p.waitForSelector('#carnival',{state:'hidden'});
+    const done=await status();
+    assert.equal(done.olympics.mode,'results');
+    const [semi,medal]=done.olympics.heats;
+    assert.deepEqual(semi.moves.slice(0,2),[1,5]);
+    assert.deepEqual(medal.auto,[true,true]);assert.ok(medal.moves.some(n=>n%8===5));
+    assert.equal(done.olympics.earned.length,2);
+    await shot('result');
+    await p.reload();await p.waitForSelector('.walker');
+    const after=await status();
+    assert.deepEqual(after.flock,done.flock);assert.equal(after.coins,done.coins);
+    assert.equal(after.prestige,done.prestige);assert.deepEqual(errors,[]);
+    console.log('PASS held countdown, Space controls, two-seat handoff, medal save and reload',engine,width,height);
+  }finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});

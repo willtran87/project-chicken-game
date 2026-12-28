@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const EXPECTED_SCENES = ['title', 'yard', 'match', 'race', 'fair', 'market', 'nest', 'club', 'league', 'silent'];
+const EXPECTED_SCENES = ['title', 'yard', 'match', 'race', 'fair', 'market', 'nest', 'club', 'league', 'grounds', 'silent'];
 const EXPECTED_STINGERS = [
   'counter-clash',
   'signature-burst',
@@ -182,7 +182,7 @@ require('../game/soundscape.js');
 const S = globalThis.CTL.soundscape;
 const J = globalThis.CTL.juice;
 assert.ok(S && J, 'CTL.soundscape and CTL.juice should be exposed');
-assert.deepEqual([...S.scenes], EXPECTED_SCENES, 'scenes list must match all 10 scenes');
+assert.deepEqual([...S.scenes], EXPECTED_SCENES, 'scenes list must match all 11 scenes');
 assert.deepEqual([...S.stingers], EXPECTED_STINGERS, 'stingers list must match all 10 stingers');
 
 // Verify no-AudioContext safety for all scenes and stingers
@@ -248,7 +248,7 @@ assert.equal(S.stinger('gavel-sold'), true, 'birds=0 does not gate gavel-sold');
 prefs.birds = 85;
 console.log('PASS all 10 stingers, lazy resume, mute/volume/birds gating, node cleanup');
 
-// 3. All 6 scene transitions, crossfade cleanup, mute/ambience gating, document.hidden pause/resume
+// 3. All scene transitions, crossfade cleanup, mute/ambience gating, document.hidden pause/resume
 stats.stopped = 0;
 stats.disconnected = 0;
 for (const scene of EXPECTED_SCENES) {
@@ -313,7 +313,7 @@ doc.emit('visibilitychange');
 assert.equal(S.activeScene(), 'fair', 'returning visible resumes active scene');
 assert.equal(S.isPaused(), false);
 S.stop();
-console.log('PASS all 10 scene transitions, crossfade/stop disposal, ambience/mute & document.hidden pause/resume');
+console.log('PASS all 11 scene transitions, crossfade/stop disposal, ambience/mute & document.hidden pause/resume');
 
 // 4. Visual juice: clash & cheer normal + calm/reduced-motion + auto-cleanup
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));

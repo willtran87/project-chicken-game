@@ -104,8 +104,8 @@
       .filter(b => b && Array.isArray(b.rosettes) && b.rosettes.some(r => r && r.owner === 0));
     const honors = (s.honors || []).filter(h => h && (h.farm === 0 || s.birds?.[h.bird]?.breeder === 0));
     const rivals = Object.entries(s.series || {})
+      .filter(([, r]) => r && r.last)
       .map(([id, r]) => ({ id: Number(id), ...r }))
-      .filter(r => r.last)
       .sort((a, b) => (b.wins + b.losses) - (a.wins + a.losses))
       .slice(0, 10);
     const crestSvg = C.crest ? C.crest(me.crest || 0) : '';

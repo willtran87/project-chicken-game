@@ -705,8 +705,8 @@
 
         // Preserve a second start when the bench cannot cover tomorrow.
         // An extra day off or the fair removes this incentive.
-        if(hasTomorrow){
-          const thin=!o.roster.some(id=>id!==bird.id&&s.birds[id].pep>=2);
+        if(hasTomorrow&&Array.isArray(o.roster)&&s.birds){
+          const thin=!o.roster.some(id=>id!==bird.id&&(s.birds[id]?.pep||0)>=2);
           if(needsTomorrow)penalty+=thin?4.5:3;
           else if(thin)penalty+=3;
           if(C.mood(bird)==='C')penalty+=1.2;

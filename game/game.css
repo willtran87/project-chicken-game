@@ -10,7 +10,7 @@ button,select,input{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.18;font-weight:850;padding:0;transition:background .13s,box-shadow .13s,transform .13s,color .13s;touch-action:manipulation}
 button:not(:disabled):active{transform:translateY(1px)}
 button:disabled{cursor:not-allowed;opacity:.5}
-:focus-visible{outline:3px solid #3483d5;outline-offset:3px}
+:focus-visible{outline:3px solid #0c7782;outline-offset:3px}
 button svg,.ico{flex-shrink:0;vertical-align:middle}
 h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
 h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.1;letter-spacing:.005em}
@@ -36,7 +36,7 @@ main.league{max-width:1030px}
 .link{color:var(--green);text-align:left;overflow-wrap:anywhere}
 .link.muted{color:var(--muted)}
 h3 .link{font:inherit;color:inherit}
-.gold,.green,.outline{padding:10px 17px;border-radius:11px;min-height:43px;font-weight:900;border:1.5px solid transparent}
+.gold,.green,.outline{padding:10px 17px;border-radius:11px;min-height:44px;font-weight:900;border:1.5px solid transparent}
 .gold{background:linear-gradient(#ffda59,#ffc02e);border-color:#e4a02a;box-shadow:0 3px 0 #c57818;color:#30260c}
 .green{background:linear-gradient(#2a9463,#218759);color:white;box-shadow:0 2px 0 #165d43;border-color:#197a51}
 .outline{background:var(--paper);border-color:#c7cfca;box-shadow:0 2px 0 #dbe0d9}
@@ -249,7 +249,11 @@ dialog .row h3{margin:0}
 .alert{background:#f7ce6d;text-align:center;padding:14px}
 .loading{min-height:90vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px}
 .calm *{transition:none!important;animation:none!important}
-.calm .showbird:hover .chicken{transform:none}
+.calm .showbird:hover .chicken,.calm .gold:not(:disabled):hover,.calm .green:not(:disabled):hover,.calm button:not(:disabled):active{transform:none}
+@media(prefers-reduced-motion:reduce){
+ *{transition:none!important;animation:none!important}
+ .showbird:hover .chicken,.gold:not(:disabled):hover,.green:not(:disabled):hover,button:not(:disabled):active{transform:none}
+}
 @media(min-width:1700px) and (min-height:1050px){
  .frame{width:min(1360px,88%)}
  .hero{min-height:228px}

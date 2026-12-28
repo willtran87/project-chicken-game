@@ -35,6 +35,7 @@ const [url,engine='chromium',w='390']=process.argv.slice(2);
     await shot('target');await hit('bidId:182');
     assert.match(await p.locator('#hold').innerText(),/Jasper.*Mimic.*perch/);
     await p.fill('#bid','175');await hit('bid');
+    await p.waitForSelector('#popup .cerHammer');await hit('close');
     assert.equal(await p.inputValue('#pairBreed'),'13');await shot('paired');
     await hit('marketEgg:182');await reload();
     assert.deepEqual((await state()).farmBook.eggPlan,{hen:182,roo:196,breed:13});

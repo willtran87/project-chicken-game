@@ -1,0 +1,452 @@
+/* Rival scouting report dialog — pixel-farm wood, parchment & team colors.
+   Uncluttered, high-contrast, keyboard accessible, responsive 320px to desktop. */
+
+#popup:has(.scoutReport){width:min(686px,96vw)}
+#popup .scoutReport{color:#442516;display:grid;gap:12px;min-width:0}
+
+/* ---- Team-colored heraldic masthead ---- */
+.scoutReport .scMasthead{
+  background:var(--grain),var(--team-sec,#3d2318);
+  color:var(--team-lit,#fff6df);
+  border:2px solid #2e150e;
+  border-top:5px solid var(--team-pri,#b83a2a);
+  box-shadow:inset 0 0 0 2px var(--team-acc,#f2bf49),0 3px #3b1c12;
+  padding:11px 13px;
+  display:grid;
+  gap:9px;
+  image-rendering:pixelated
+}
+.scMastTop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.scMastId{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 220px}
+.scMastId .crest{width:48px;height:48px;flex:none;filter:drop-shadow(0 2px #1d0d08aa)}
+.scMastText{min-width:0}
+.scMastNameRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.scoutReport .scMasthead h3{
+  margin:0;
+  font:400 24px/1.05 var(--display);
+  color:var(--team-lit,#fff6df);
+  text-shadow:0 2px #1c0c08
+}
+.scoutReport .scMasthead small{color:var(--team-lit,#fff6df);opacity:.92;font-size:13px}
+.scoutReport .scMasthead .sim{background:#fff4cf;color:#3d1f11;box-shadow:none;padding:1px 5px;font-size:11px}
+.scPinBadge{display:inline-flex;align-items:center;padding:2px 4px;background:var(--team-acc,#f2bf49);color:#3a1c0e}
+.scMastRight{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+.scStylePill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 8px;
+  background:#1f110c99;
+  border:1.5px solid var(--team-acc,#f2bf49);
+  color:var(--team-lit,#fff6df);
+  font:800 12px/1.1 CoopText,system-ui,sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.03em
+}
+.scStylePill .cerArchetype{width:17px;height:17px;flex:none}
+.scFormPips{display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+.scFormPip{
+  display:inline-grid;place-items:center;
+  min-width:22px;height:20px;padding:0 4px;
+  font:900 11px/1 CoopText,system-ui,sans-serif;
+  border:1.5px solid #2b130c
+}
+.scFormPip.is-win{background:#66c255;color:#143311}
+.scFormPip.is-loss{background:#e26d4f;color:#3a0e08}
+.scFormPip.is-none{background:#fff2cc;color:#4f2818;font-weight:800}
+
+.scMastStats{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;
+  padding-top:7px;
+  border-top:1px dashed #ffffff44;
+  font-size:13px;font-weight:750;
+  color:var(--team-lit,#fff6df)
+}
+.scMastStats>span{display:inline-flex;align-items:center;gap:4px}
+.scRivalChip{
+  margin-left:auto;
+  padding:2px 7px;
+  background:var(--team-acc,#f2bf49);
+  color:#381a0d;
+  font-weight:900
+}
+.scCrestFallback{
+  display:inline-grid;place-items:center;width:44px;height:44px;
+  border:2px solid #2e150e;font:400 20px/1 var(--display)
+}
+
+/* ---- Reunion watch callout ---- */
+.scReunionAlert{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 11px;
+  background:var(--fibre),#dff1f8;
+  border:2px solid #255a74;
+  border-left:6px solid #255a74;
+  color:#143a4d;
+  font-size:13px;line-height:1.3
+}
+
+/* ---- Tabs: matches Farm book / Daily Cup timber tabs ---- */
+#popup .scoutTabs{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
+  padding:4px;
+  background:var(--grain),#5b2c1b;
+  border:2px solid #3f1d13;
+  box-shadow:inset 0 2px #40190f,0 2px #d9a55e
+}
+#popup .scoutTabs button{
+  min-height:44px;padding:7px 6px;border:0;
+  font:400 17px/1.05 var(--display);
+  color:#ffefd4;
+  background:var(--chestnut);
+  text-shadow:0 1px #4a1c11;
+  box-shadow:inset 0 2px #bd6f3c,inset 2px 0 #a85d31,inset -2px -3px #5f2a19;
+  image-rendering:pixelated
+}
+#popup .scoutTabs button.current,
+#popup .scoutTabs button[aria-selected="true"]{
+  background:var(--honey);
+  color:#482215;
+  text-shadow:0 1px #fff3a8;
+  box-shadow:inset 0 2px #fff6af,inset 2px 0 #ffe082,inset -2px -3px #cb792b
+}
+#popup .scoutTabs button:focus-visible{outline:3px solid #ffea8a;outline-offset:-3px}
+
+/* ---- Panel & section containers ---- */
+.scPanel{display:grid;gap:12px;min-width:0}
+.scSection{
+  background:var(--fibre),#fff4d2;
+  border:2px solid #b58044;
+  box-shadow:inset 0 2px #fffdf2,inset 0 -3px #e8ca8e;
+  padding:11px 12px;
+  display:grid;gap:9px;min-width:0
+}
+.scSubheadRow{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px}
+.scoutReport .scSubhead{margin:0;font:400 19px/1.1 var(--display);color:#422112}
+.scSpaceTop{margin-top:6px}
+.scoutReport .scHint{margin:0;font-size:13px;color:#5f3b21;line-height:1.35}
+.scMuted{color:#6d4728;font-size:13px;line-height:1.35}
+.scEmptyBox{
+  margin:0;padding:12px;text-align:center;
+  background:var(--fibre),#f8e6bd;border:2px dashed #b58347;color:#5d381d;font-size:14px
+}
+.scNoticeRow{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 11px;
+  background:var(--fibre),#eef0c4;border:2px solid #9fa650;color:#344c1a;font-size:13px
+}
+.scNoticeRow button{min-height:44px;padding:6px 12px;font-size:13px}
+
+/* ---- 4-tile Intel Strip ---- */
+.scIntelStrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.scIntelChip{
+  background:var(--fibre),#fff9e7;
+  border:2px solid #c28f4d;
+  box-shadow:inset 0 2px #fffdf5,inset 0 -2px #ead098;
+  padding:6px 8px;min-width:0
+}
+.scIntelChip small{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:#734926}
+.scIntelChip b{display:block;margin-top:2px;font-size:13px;line-height:1.2;color:#361c10;overflow-wrap:anywhere}
+
+/* ---- Course banner & heat pills ---- */
+.scCourseBanner{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.scEyebrow{display:block;font:800 11px/1.2 CoopText,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#8e3d1a}
+.scoutReport .scCourseBanner h3{margin:2px 0;font:400 22px/1.1 var(--display);color:#3a1c10}
+.scCourseHeats{display:flex;flex-wrap:wrap;gap:6px}
+.scHeatPill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 9px;
+  background:#fffaf0;border:2px solid #be8d4c;
+  font-size:13px;font-weight:800;color:#422312
+}
+.scGroundPill{
+  display:inline-flex;align-items:center;gap:4px;flex:none;
+  padding:2px 7px;border:1.5px solid currentColor;
+  font:850 11px/1.2 CoopText,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em
+}
+.scGroundPill.is-dry{background:#fde6b8;color:#6c3806}
+.scGroundPill.is-mud{background:#d2e7ec;color:#144457}
+.scGroundPill.is-neutral{background:#e8def5;color:#40266a}
+
+/* ---- Your flock comparison cards ---- */
+.scMyGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.scMyCard{
+  background:var(--fibre),#fffaf0;
+  border:2px solid #b58245;
+  box-shadow:inset 0 2px #fffdf6,inset 0 -3px #ecd29b,0 2px #7c472444;
+  padding:9px 10px;
+  display:flex;flex-direction:column;gap:7px;min-width:0
+}
+.scMyCard.is-suggested{border-color:#788f3d}
+.scMyCard.is-picked{
+  border-color:#7c3918;
+  background:var(--fibre),#fff0a8;
+  box-shadow:0 0 0 2px #ffac1b,inset 0 0 0 2px #fffbc8,inset 0 -4px #efc052
+}
+.scMyHead,.scRivalCardTop{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.scBirdLink{
+  display:flex;align-items:center;gap:8px;min-width:0;flex:1;
+  text-align:left;justify-content:flex-start;padding:0;min-height:44px
+}
+.scBirdLink:hover .scBirdTitle strong{color:#1b6e44;text-decoration:underline;text-underline-offset:3px}
+.scBirdLink:focus-visible,.scFormRow:focus-visible{outline:3px solid #0c7782;outline-offset:2px}
+.scBirdLink .portrait{width:48px;height:48px;flex:none}
+.scPortraitFallback{
+  width:48px;height:48px;display:grid;place-items:center;
+  background:#edd6a4;border:2px solid #8c5628;font:400 22px/1 var(--display);color:#422112
+}
+.scBirdTitle{display:flex;flex-direction:column;min-width:0}
+.scBirdTitle strong{font:400 18px/1.1 var(--display);color:#3a1d11;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.scBirdTitle small{font-size:12px;color:#633e22}
+.scSuggestMark{
+  padding:1px 5px;background:#e4f0bd;border:1px solid #597c2f;color:#274c15;
+  font:800 10px/1.2 CoopText,system-ui,sans-serif;text-transform:uppercase
+}
+.scFitBadge,.scEdgeTag{
+  flex:none;padding:2px 7px;border:1.5px solid #492416;
+  font:850 11px/1.2 CoopText,system-ui,sans-serif;text-transform:uppercase;white-space:nowrap
+}
+.scFitBadge.is-pos,.scEdgeTag.is-pos{background:#d4f0c5;border-color:#2b6c2e;color:#1b4e1e}
+.scFitBadge.is-mid,.scEdgeTag.is-mid{background:#f5e5ba;border-color:#8b642c;color:#543613}
+.scFitBadge.is-neg,.scEdgeTag.is-neg{background:#f9d6c6;border-color:#9b3720;color:#7a1f0f}
+
+.scMyRatings{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:5px;align-items:center;
+  background:#f7e8c2;border:1.5px solid #cba05e;padding:5px 7px
+}
+.scMyHeat{display:flex;align-items:center;justify-content:center;gap:4px;font-size:15px}
+.scMyHeat b{font:400 18px/1 var(--display);color:#381c10}
+.scMyHeat small{font-size:11px;color:#6b4423}
+.scMyTotal{
+  border-left:1.5px dashed #b98b49;padding-left:8px;text-align:right
+}
+.scMyTotal small{font-size:10px;text-transform:uppercase;color:#6d4423}
+.scMyTotal b{font:400 19px/1 var(--display);color:#2d5d28}
+
+.scTagLine,.scRivalMeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.scMiniTag{
+  display:inline-flex;align-items:center;gap:3px;
+  padding:2px 6px;border:1px solid #b48549;background:#fff4d4;
+  font-size:11px;font-weight:800;color:#4f2c16
+}
+.scMiniTag.is-pos{background:#e2f2cd;border-color:#618a39;color:#214d18}
+.scMiniTag.is-neg{background:#fbe0d0;border-color:#b24b2e;color:#7c2411}
+.scMiniTag.is-gold{background:#ffea9e;border-color:#9a5f19;color:#532c08}
+
+/* ---- Diverging Matchup Edge Chart ---- */
+.scVsList{display:grid;gap:6px;padding-top:4px;border-top:1px dashed #d3b27e}
+.scVsRow{display:grid;gap:3px}
+.scVsTop{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
+.scVsOpp{color:#492816;overflow-wrap:anywhere}
+.scVsOpp small{display:inline;font-size:11px;color:#744c2b}
+.scVsViz{display:grid;grid-template-columns:minmax(72px,1fr) auto;align-items:center;gap:7px}
+.scDivergeTrack{
+  position:relative;height:11px;
+  background:#ecd8aa;border:1.5px solid #7d4e24;
+  box-shadow:inset 0 2px #cfb175
+}
+.scDivergeMid{
+  position:absolute;left:50%;top:-1px;bottom:-1px;width:2px;margin-left:-1px;
+  background:#4a2514;z-index:2
+}
+.scDivergeFill{position:absolute;top:0;bottom:0;z-index:1}
+.scDivergeFill.is-pos{background:linear-gradient(180deg,#64c451 0 38%,#2d843c 38% 100%)}
+.scDivergeFill.is-neg{background:var(--team-pri,#b83a2a)}
+.scHeatDiffs{display:flex;align-items:center;gap:3px}
+.scHeatDiff{
+  display:inline-flex;align-items:center;gap:2px;
+  padding:1px 4px;border:1px solid #c39a5f;background:#fff8e3;
+  font:850 11px/1.1 CoopText,system-ui,sans-serif;font-variant-numeric:tabular-nums
+}
+.scHeatDiff.pos{background:#e3f3ce;border-color:#5b8a34;color:#1b4f1b}
+.scHeatDiff.neg{background:#fbe1d3;border-color:#b34c30;color:#7d2310}
+.scHeatDiff.mid{color:#5e4226}
+
+.scMyFoot{
+  margin-top:auto;padding-top:6px;border-top:1px solid #e7cfa0;
+  display:flex;align-items:center;justify-content:space-between;gap:8px
+}
+.scPepInline{display:inline-flex;align-items:center;gap:5px}
+.scPepInline .pips{width:64px;flex:none}
+.scPepInline small{display:inline;font-size:12px;color:#5c381d}
+#popup .scPickBtn{min-height:44px;padding:6px 12px;font-size:14px}
+
+/* ---- Rival active roster cards & skill pixel bars ---- */
+.scRivalGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.scRivalCard{
+  background:var(--fibre),#fff8e5;
+  border:2px solid #b58245;
+  border-left:5px solid var(--team-pri,#b83a2a);
+  box-shadow:inset 0 2px #fffdf6,inset 0 -2px #ead098;
+  padding:9px 10px;
+  display:grid;gap:7px;min-width:0
+}
+.scRivalCard.is-locked{border-color:#7d3b17;background:var(--fibre),#ffefc1}
+.scThreatTag{
+  flex:none;padding:2px 6px;border:1.5px solid #492416;
+  font:850 10px/1.2 CoopText,system-ui,sans-serif;text-transform:uppercase
+}
+.scThreatTag.is-fit{background:var(--team-acc,#f2bf49);color:#3a1b0d}
+.scThreatTag.is-locked{background:#b83a2a;color:#fff4d6}
+
+.scSkillBars{display:grid;gap:4px}
+.scSkillBarRow{display:grid;grid-template-columns:56px 1fr 42px;align-items:center;gap:6px;font-size:12px}
+.scSkillBarName{display:inline-flex;align-items:center;gap:3px;font-weight:800;color:#4f2d18}
+.scSkillBarRow.is-hot .scSkillBarName{color:#2f160a}
+.scPixelTrack{
+  display:block;height:10px;
+  background:#ead6aa;border:1.5px solid #7d4e24;
+  box-shadow:inset 0 2px #cbae74;overflow:hidden
+}
+.scPixelTrack i{display:block;height:100%;background:var(--team-pri,#b83a2a)}
+.scPixelTrack i.scSkillFill0{background:linear-gradient(180deg,#3bc0e8 0 38%,#1685b5 38% 100%)}
+.scPixelTrack i.scSkillFill1{background:linear-gradient(180deg,#f0b644 0 38%,#b9750a 38% 100%)}
+.scPixelTrack i.scSkillFill2{background:linear-gradient(180deg,#b784e8 0 38%,#8b5bc6 38% 100%)}
+.scSkillVal{text-align:right;font-variant-numeric:tabular-nums;color:#391d11}
+.scSkillVal small{display:inline;margin-left:2px;font-size:11px}
+.scSkillVal small.pos{color:#1b6a2c}
+.scSkillVal small.neg{color:#a12817}
+.scRivalCourseSum{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-top:5px;border-top:1px dashed #d3b27e;
+  font-size:12px;color:#5f3b21
+}
+.scRivalCourseSum b{font:400 18px/1 var(--display);color:#3b1d11}
+
+/* ---- Form & Habits tab ---- */
+.scSvgChart{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+.scTakeaways{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px;color:#422312;line-height:1.35}
+.scStyleCard{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:8px 10px;background:#fff9e8;border:2px solid #c69653
+}
+.scStyleCard b{color:#3c1e11;font-size:14px}
+.scStyleCard small{font-size:12px;color:#623d21}
+.scGroundSplits{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.scSplitCell{
+  display:flex;align-items:center;gap:5px;
+  padding:3px 6px;background:#f7e7c1;border:1.5px solid #c49758;font-size:12px
+}
+
+.scFormLog{display:grid;gap:5px}
+.scFormRow{
+  display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;
+  padding:7px 9px;min-height:44px;text-align:left;
+  background:var(--fibre),#fff9e8;border:2px solid #c49454;color:#412312
+}
+button.scFormRow:hover{background:#fff2c6;border-color:#885124}
+.scWlBadge{
+  flex:none;min-width:54px;text-align:center;padding:3px 6px;
+  border:1.5px solid #3c1b12;font:900 12px/1.1 CoopText,system-ui,sans-serif
+}
+.scWlBadge.is-win{background:#64c254;color:#113010}
+.scWlBadge.is-loss{background:#e47656;color:#3d0e07}
+.scFormInfo{flex:1;min-width:0}
+.scFormInfo b{display:block;font-size:13px;color:#381c10}
+.scFormInfo small{font-size:12px;color:#633e22}
+
+.scUsageList,.scMarketList,.scMemList{display:grid;gap:5px}
+.scUsageRow{display:grid;grid-template-columns:minmax(90px,130px) 1fr auto;align-items:center;gap:8px;font-size:12px}
+.scUsageName{font-weight:800;color:#3f2212;overflow-wrap:anywhere}
+.scUsageName small{display:inline;font-size:11px;color:#734b2b}
+.scMarketRow,.scMemRow{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:6px 8px;background:#fff9e8;border:1.5px solid #cca060;font-size:13px
+}
+.scMarketRow small{font-size:12px;color:#6c4525}
+.scBanterWrap{margin-top:4px}
+
+/* ---- Courses & H2H tab ---- */
+.scCourseChart{display:grid;gap:6px}
+.scCourseRow{
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(110px,1fr);align-items:center;gap:8px;
+  padding:7px 9px;background:#fff9e8;border:2px solid #c99a58
+}
+.scCourseRow.is-upcoming{border-color:#7d4216;background:#ffefb8;box-shadow:inset 0 0 0 1px #fffbe0}
+.scCourseLabel{min-width:0}
+.scCourseNameRow{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.scCourseNameRow b{font-size:13px;color:#371b0f}
+.scCourseMeta{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12px;color:#653f22;margin-top:2px}
+.scCourseFlag{
+  padding:1px 5px;border:1px solid #492416;
+  font:850 10px/1.15 CoopText,system-ui,sans-serif;text-transform:uppercase
+}
+.scCourseFlag.is-strong{background:#f7c552;color:#3d1b0a}
+.scCourseFlag.is-weak{background:#cdecc0;color:#174a1a}
+.scCourseFlag.is-up{background:#2d5d8a;color:#fff6e2}
+.scCourseBarWrap{display:flex;align-items:center;gap:7px}
+.scCourseBarTrack{
+  flex:1;height:13px;background:#ead6aa;border:1.5px solid #7d4e24;
+  box-shadow:inset 0 2px #cbae74;overflow:hidden
+}
+.scCourseBarTrack i{display:block;height:100%;background:var(--team-pri,#b83a2a)}
+.scCourseRow.is-strong .scCourseBarTrack i{background:linear-gradient(90deg,var(--team-pri,#b83a2a),var(--team-acc,#f2bf49))}
+.scCourseRow.is-weak .scCourseBarTrack i{background:#8d7860}
+.scCourseScore{min-width:24px;text-align:right;font:400 18px/1 var(--display);color:#391c10}
+
+.scTerrainBar{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+  padding:7px 9px;background:#f7e6bf;border:1.5px solid #c39452;font-size:13px
+}
+.scPeakGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.scPeakCell{
+  background:#fff9e8;border:1.5px solid #c99a58;padding:6px 8px;text-align:center
+}
+.scPeakCell>span{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#553219}
+.scPeakCell b{display:block;font:400 19px/1.15 var(--display);color:#391c10;margin-top:2px}
+.scPeakCell small{font-size:11px;color:#6c4525}
+
+.scRivalryBox{
+  background:#fff9e8;border:2px solid #c49352;padding:8px 10px;display:grid;gap:5px
+}
+.scRivalryHead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.scRivalryMeter{
+  position:relative;height:14px;background:#ead5a8;border:2px solid #6b3b1e;
+  box-shadow:inset 0 2px #c8aa70
+}
+.scRivalryMeter i{display:block;height:100%;background:linear-gradient(90deg,#e79d38,#c93e22)}
+.scTick{position:absolute;top:-2px;bottom:-2px;width:2px;background:#4b2314}
+.scTick.is-grudge{background:#8c1d14;width:3px}
+
+.scReunionList{display:grid;gap:6px}
+.scReunionRow{
+  display:flex;align-items:center;gap:9px;
+  padding:7px 9px;background:#e4f3f9;border:2px solid #306883
+}
+.scReunionRow .portrait{width:44px;height:44px;flex:none}
+.scReunionBody{flex:1;min-width:0}
+.scReunionBody b{color:#153c4f;font-size:14px}
+.scReunionBody b small{display:inline;font-size:12px;color:#335f74}
+.scReunionBody small{font-size:12px;color:#275368}
+
+.scReunionRow button{min-height:44px;flex:none}
+.scFooter{margin-top:2px;justify-content:space-between}
+.scFooter button{min-height:44px}
+
+/* ---- Reduced motion ---- */
+body.calm .scoutReport *{transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){.scoutReport *{transition:none!important;animation:none!important}}
+
+/* ---- Phone responsive (down to 320px) ---- */
+@media(max-width:600px){
+  .scIntelStrip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .scMastRight{align-items:flex-start;width:100%;flex-direction:row;justify-content:space-between;flex-wrap:wrap}
+  .scCourseRow{grid-template-columns:1fr;gap:5px}
+  .scPeakGrid{grid-template-columns:1fr}
+  .scPeakCell{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px}
+  .scPeakCell b{margin-top:0}
+  .scUsageRow{grid-template-columns:1fr auto}
+  .scUsageRow .scPixelTrack{grid-column:1/-1}
+  #popup .scoutTabs button{font-size:15px;padding:7px 3px}
+}
+@media(max-width:420px){
+  .scoutReport .scMasthead{padding:9px}
+  .scoutReport .scMasthead h3{font-size:20px}
+  .scMastId .crest{width:38px;height:38px}
+  .scSection{padding:8px}
+  .scMyGrid,.scRivalGrid{grid-template-columns:1fr}
+  .scVsViz{grid-template-columns:1fr;gap:4px}
+  .scMyFoot{flex-wrap:wrap}
+  #popup .scPickBtn{width:100%}
+  .scFooter{flex-direction:column;align-items:stretch}
+  .scFooter .compact{width:100%}
+  .scFooter .compact button,.scFooter>button{flex:1}
+}

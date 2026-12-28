@@ -118,6 +118,11 @@ draw('rotate-ccw',(b,l,d)=>{
   d(7.5,7.5,6.5,text);d(7.5,7.5,4.5,null);
   b(0,7,6,4,null);for(let i=0;i<6;i++)b(1+i,2+i,1,6-i);
 },null);
+draw('tug',b=>{
+  b(1,5,14,4,umber);b(1,5,14,2,gold);
+  for(let i=0;i<3;i++){b(1+i,5+i,2,1,milk);b(11+i,5+i,2,1,milk)}
+  b(6,4,4,6,wine);b(5,8,6,5,red);b(6,5,2,7,rose);b(7,12,2,1,wine);
+});
 draw('repeat-2',b=>{
   b(2,3,10,2);b(1,4,2,4);b(4,11,10,2);b(13,8,2,4);
   for(let i=0;i<4;i++){b(10+i,1+i,1,7-2*i);b(5-i,8+i,1,7-2*i)}
@@ -300,9 +305,12 @@ sprite('dumbbell',16,b=>{
     for(let j=0;j<w;j++)b(x+j,y+j-1,2,2,j===1?4:j<3?3:2);
 });
 
+const escAttr=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 C.hudSymbol=(name,size=18,cl='')=>{
-  const {n,art}=symbols.get(name)||symbols.get('circle-help');
-  return '<svg class="ico '+cl+'" data-glyph="'+name+'" width="'+size+'" height="'+size+
+  const key=String(name??'');
+  const {n,art}=symbols.get(key)||symbols.get('circle-help');
+  const px=Number.isFinite(Number(size))&&Number(size)>0?Number(size):18;
+  return '<svg class="ico '+escAttr(cl)+'" data-glyph="'+escAttr(key)+'" width="'+px+'" height="'+px+
     '" viewBox="0 0 '+n+' '+n+'" aria-hidden="true" focusable="false">'+art+'</svg>';
 };
 })();

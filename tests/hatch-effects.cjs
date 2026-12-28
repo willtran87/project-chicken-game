@@ -44,6 +44,28 @@ assert.equal(clips.size,15);
         ctx.save();ctx.scale(2,2);C.yardFX.racing(ctx,b,p,-1,false);ctx.restore();
         trails.add(cv.toDataURL());
       }
+      // Check the animated geometry, independently of the particle colors.
+      const sprite=C.sprite,moves=new Set();
+      for(let breed=1;breed<C.breeds.length;breed++){
+        const track=[],b={...base,breed,plume:0};
+        C.sprite=(bird,opt)=>{
+          if(opt.action==='hatch')track.push(opt);
+          return sprite(bird,opt);
+        };
+        const draw=ms=>C.hatchArt.render(cv,b,ms/C.hatchArt.duration);
+        draw(700);
+        if(track.length)throw Error('Chick visible before break');
+        for(const ms of [833,1033,1167,1333,1500,1567,1650,1900,2400])draw(ms);
+        if(!track.some(p=>p.motion.feet>3)||!track.some(p=>p.motion.gape>1)||
+           track.at(-1).motion.feet>.001||track.at(-1).expression==='happy')
+          throw Error('Missing jump, call or settling pose for '+breed);
+        const final=cv.toDataURL();
+        draw(300);draw(2400);
+        if(final!==cv.toDataURL())throw Error('Hatch replay changed the final pose');
+        moves.add(JSON.stringify(track.map(p=>[p.motion.feet,p.motion.spread,p.yaw])));
+      }
+      C.sprite=sprite;
+      if(moves.size!==15)throw Error('Reused hatch motion');
       // Exercise a real bend with one bonus and one ordinary lane.
       const root=document.createElement('div');root.innerHTML=C.racing.markup();
       const birds=[1,2].map(breed=>({...base,breed}));

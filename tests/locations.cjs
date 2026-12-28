@@ -97,7 +97,12 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     assert.equal((await state()).phase,'fair');await ready();
     await action('station:-1');await station(1);await station(0);await check();
     await action('fairEgg');await action('confirm');
+    await p.waitForSelector('#popup .cerHatch');await action('close');
     await ready();assert.equal((await state()).phase,'recap');
+    // A promoted flock gets its podium after the hatch dialog closes.
+    if(await p.evaluate(()=>CTL.ui.s.seasonReport.to<CTL.ui.s.seasonReport.div)){
+      await p.waitForSelector('#popup[open] .cerPodium');await action('close');
+    }
     await action('station:-1');await station(2);
     assert.equal(await p.locator('[data-do^="watch:"]').count(),1);
     await station(0);await action('season');

@@ -47,8 +47,33 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     await pg.keyboard.press('Home');
     const ready=()=>pg.waitForFunction(()=>!CTL.county.describe().travelling);
     await ready();
-    await pg.setViewportSize({width:390,height:844});
-    await pg.waitForTimeout(300);await ready();
+    // Measure the artwork, including the eaves and vane outside the barn button.
+    for(const [width,height] of [[320,568],[360,640],[375,667],[568,320],[667,375],[844,390],[390,844]]){
+      await pg.setViewportSize({width,height});
+      await pg.waitForTimeout(300);await ready();
+      const failures=await pg.evaluate(()=>{
+        const {towns,zoom:k}=CTL.county.describe(),{x,y}=towns.yard.screen;
+        const barn={left:x-214*k,right:x-44*k,top:y-180*k,bottom:y-20*k};
+        const overlaps=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
+        const issues=[];
+        if(barn.left<0||barn.top<0||barn.bottom>innerHeight)issues.push('barn cropped');
+        for(const el of document.querySelectorAll('.gameHud,.ticket,.gameDock,.yardCoach,.yardTools button')){
+          if(overlaps(barn,el.getBoundingClientRect()))issues.push('barn behind '+(el.id||el.className));
+        }
+        for(const el of document.querySelectorAll('.yardTools button,.yardCoach summary,.barnPlace,.millPlace')){
+          const r=el.getBoundingClientRect();
+          if(!el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))issues.push('blocked '+(el.id||el.className));
+        }
+        return issues;
+      });
+      assert.deepEqual(failures,[],width+'x'+height+' compact farm');
+      if(width===667){
+        await pg.locator('[data-do="pastureSize"]').tap();await ready();
+        assert.ok(await pg.locator('.ticket').isHidden());
+        await pg.locator('[data-do="pastureSize"]').tap();await ready();
+        assert.ok(await pg.locator('.ticket').isVisible());
+      }
+    }
     const tap=await pg.evaluate(()=>{
       const r=document.querySelector('.pastureWorld').getBoundingClientRect();
       for(const y of [210,230,178])for(let x=194;x<360;x+=12){

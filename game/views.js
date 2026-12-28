@@ -9,7 +9,7 @@ function tabs(key,items,selected){
   return '<div class="subnav">'+items.map(([id,t])=>btn(key+':'+id,t,selected===id?'current':'')).join('')+'</div>';
 }
 function worth(o){
-  return o.coins+[0,52,130][o.slots-3]+[...o.roster,...(o.pasture||[])].reduce((v,id)=>v+(U.s.birds[id].loan?0:C.value(U.s.birds[id])),0);
+  return o.coins+[0,52,130][o.slots-3]+[...o.roster,...(o.pasture||[])].reduce((v,id)=>v+(!U.s.birds[id]||U.s.birds[id].loan?0:C.value(U.s.birds[id])),0);
 }
 function gameRow(m){
   const score=m.score;
@@ -35,7 +35,7 @@ function standingsNote(s,d,order,i){
 }
 function marketFollow(){
   const list=U.s.watchlist||[];
-  return '<section class="panel pad"><h3>Watchlist</h3><p>Use a bird’s profile to follow its career through transfers and retirement.</p>'+list.map(id=>U.s.birds[id]).filter(Boolean).map(b=>listRow(b,b.status==='active'?farmLink(b.owner):esc(b.status))).join('')+'</section>';
+  return '<section class="panel pad"><h3>Watchlist</h3><p>Use a bird’s profile to follow its career through transfers and retirement.</p>'+btn('alumni',icon('feather')+'Flock alumni','green wide')+list.map(id=>U.s.birds[id]).filter(Boolean).map(b=>listRow(b,b.status==='active'?farmLink(b.owner):esc(b.status))).join('')+'</section>';
 }
 function starHint(b){
   const t=C.marketEntry(U.s,b);
@@ -78,7 +78,7 @@ function forecastEgg(ok){
   const s=U.s,o=me(),left=o.roster.map(id=>s.birds[id]).filter(b=>b.age<5&&!U.retire.includes(b.id));
   const count=left.length+Number(ok)-Number(ok&&left.length>=2&&left.some(b=>b.loan));
   const loans=Math.max(0,2-count),seats=count+loans,post=o.coins-(ok?C.eggPrice(s,o,U.dam,U.sire):0),dues=Math.floor(Math.max(0,post-500)/5);
-  return '<div class="projected"><b>'+(ok?'With one egg':'Without an egg')+' · Next opener</b><div>'+seats+'/'+o.slots+' perches · '+loans+' new loans · '+C.bill(seats,{...o,pasture:o.pasture?.filter(id=>s.birds[id].age<5)})+' daily feed</div><div>Egg '+(ok?C.eggPrice(s,o,U.dam,U.sire):0)+' · Dues '+dues+' · '+(post-dues)+' coins left</div><small>Projection using today’s roster and wallet.</small></div>';
+  return '<div class="projected"><b>'+(ok?'With one egg':'Without an egg')+' · Next opener</b><div>'+seats+'/'+o.slots+' perches · '+loans+' new loans · '+C.bill(seats,{...o,pasture:o.pasture?.filter(id=>s.birds[id]&&s.birds[id].age<5)})+' daily feed</div><div>Egg '+(ok?C.eggPrice(s,o,U.dam,U.sire):0)+' · Dues '+dues+' · '+(post-dues)+' coins left</div><small>Projection using today’s roster and wallet.</small></div>';
 }
 function titlesAt(id){
   const s=U.s;
@@ -114,7 +114,7 @@ function league(){
   const s=U.s,o=me(),page=leaguePages.find(([id])=>id===U.history);
   const rank=C.standings(s,o.div).indexOf(0)+1;
   const status='S'+s.season+' · '+C.division(o.div)+' · #'+rank;
-  const menu=leaguePages.map(([id,label])=>`<button data-do="league:${id}" ${id===U.history?'aria-current="true"':''}>${label}</button>`).join('');
+  const menu=leaguePages.map(([id,label])=>`<button type="button" data-do="league:${id}" ${id===U.history?'aria-current="true"':''}>${label}</button>`).join('');
   return U.place(status,'League Square',backToDay(),page?leagueContent(page[0]):'',menu);
 }
 function leagueContent(tab){
@@ -123,12 +123,12 @@ function leagueContent(tab){
   if(tab==='saved')return '<section class="panel pad"><h2>Saved stories</h2>'+((s.savedNews||[]).map(story).join('')||'<p>Star up to 32 stories in the Daily Cluck.</p>')+'</section>';
   if(tab==='paper'){
     const extras=C.ceremony?.dynastyHeadlines?C.ceremony.dynastyHeadlines(s).filter(n=>!s.news.some(x=>x.id===n.id)):[];
-    return '<section class="panel pad paper"><h2>The Daily Cluck</h2>'+(C.story?.frontPage?C.story.frontPage(s.news):s.news.map(story).join(''))+(extras.length?'<h3>Around the County</h3>'+extras.map(story).join(''):'')+'</section>'+(s.day===8&&C.story?.almanac?C.story.almanac(s):'');
+    return '<section class="panel pad paper"><h2 class="cluckMast"><small>Season '+s.season+'</small>The Daily Cluck<small>Day '+s.day+'</small></h2>'+(C.story?.frontPage?C.story.frontPage(s.news):s.news.map(story).join(''))+(extras.length?'<h3>Around the County</h3>'+extras.map(story).join(''):'')+'</section>'+(s.day===8&&C.story?.almanac?C.story.almanac(s):'');
   }
   if(tab==='results'){
     const days=[...new Set(s.matches.map(dayTag))].reverse();
     const day=days.includes(U.round)?U.round:days[0];
-    return '<section class="panel pad">'+(day?select('round','Results for',days.map(t=>[t,t]),day)+s.matches.filter(t=>dayTag(t)===day).sort((a,b)=>Number(!b.a||!b.b)-Number(!a.a||!a.b)).map(gameRow).join(''):'Play the first fixture to open the results board.')+'</section>'
+    return '<section class="panel pad">'+(day?select('round','Results for',days.map(t=>[t,t]),day)+s.matches.filter(t=>dayTag(t)===day).sort((a,b)=>Number(!b.a||!b.b)-Number(!a.a||!a.b)).map(gameRow).join(''):'<div class="emptyState">'+C.itemIcon('match')+'<b>No results yet</b><p>Play the first fixture to open the results board.</p></div>')+'</section>'
   }
   if(tab==='rivals'){
     const ordered=s.owners.slice(1).sort((a,b)=>Number(s.pins.includes(b.id))-Number(s.pins.includes(a.id))||(b.rivalry[0]||0)-(a.rivalry[0]||0));
@@ -147,52 +147,63 @@ function leagueContent(tab){
 }
 function owner(id){
   const s=U.s,r=s.owners[id];
+  if(!r)return '<p class="notice">Unknown farm.</p>';
   const badge=id&&C.ceremony?.archetypeBadge?C.ceremony.archetypeBadge(r.style):'';
   const banter=id&&C.ceremony?.banter?C.ceremony.banter(r,{favorite:r.favorite}):'';
   return `<div class="row item"><div class="row compact">${crest(id)}<div><b>${id?esc(r.name)+' · Simulated owner':'Your farm'}</b><small>${badge}${C.division(r.div)} · ${id?C.styles[r.style]:'Human'}</small></div></div>${id?ib('pin:'+id,s.pins.includes(id)?'pin-off':'pin','Toggle follow','outline'):''}</div>
-    ${banter?'<blockquote class="notice">'+banter+'</blockquote>':''}
+    ${banter?'<blockquote class="ownerQuote">'+banter+'</blockquote>':''}
     <div class="row item">${coin(r.coins)}<b>${r.prestige} prestige</b><b>${r.titles} titles</b></div>
     ${id?'<p>'+['Saves course specialists for tomorrow.','Pushes streaks even when the odds look close.','Shops for a breeding pair and keeps an open perch.','Moves trained birds and hunts for bargains.','Pays extra for unusual plumage.','Banks early and keeps feed costs low.'][r.style]+' Favors '+C.skills[r.favorite]+'.</p><div class="row item"><span>Rivalry with you</span><b>'+(r.rivalry[0]||0)+' / 100</b></div>':''}
-    ${id?U.seriesRow(id):''}
-    ${r.roster.map(k=>listRow(s.birds[k],stats(s.birds[k]))).join('')}
+    ${id?btn('scout:'+id,icon('eye')+'Scout this farm','green wide item')+U.seriesRow(id):btn('journey',icon('trophy')+'Road to the Golden Egg','gold wide item')}
+    ${r.roster.map(k=>s.birds[k]).filter(Boolean).map(b=>listRow(b,stats(b))).join('')}
     ${titlesAt(id)}<h3>Recent memories</h3>${r.memories.slice(0,12).map(x=>'<p>'+dayTag(x)+' · '+esc(x.message)+' · '+oname(x.other)+' +'+x.points+'</p>').join('')||'<p>No grudges yet.</p>'}${schedule(id)}`;
+}
+function podium(b){
+  if(!b.podium)return '';
+  const {xp,medals}=b.podium;
+  return '<div class="olyTraining"><strong>'+icon('medal',17)+' Olympic minigames · '+
+    medals.map((n,i)=>n+' '+C.medals.labels[i].toLowerCase()).join(' · ')+'</strong>'+
+    C.skills.map((k,i)=>'<span>'+U.skillIcon(i,16)+k+'<meter min="0" max="6" value="'+Math.min(6,xp[i])+'"></meter>'+
+      (xp[i]>=6?'+1 '+k+' · '+xp[i]+' XP':xp[i]+'/6 XP')+'</span>').join('')+
+    '<small>Earn 6 XP in a skill for a permanent +1. Each skill can gain one point.</small></div>';
 }
 function profile(b){
   const s=U.s,owned=me().roster.includes(b.id);
   return `<div class="profile">${C.viewer(b)}<div><b>${band(b)} · ${sex(b)} · Age ${b.age}</b>
   <p>${b.status==='active'?farmLink(b.owner):esc(b.status)}${b.loan?' · Cooperative loan':''}</p>
   <div class="row compact">${pip(b.pep)} <b>${b.pep} Pep</b></div><p>${b.breed?'Inherited · ':''}${b.mist===2?'Lavender':['Buff','Gold','Black','White'][b.color]} · ${b.stripe?'Barred':'Solid'}<br>${b.mist} mist · ${b.stripe} stripe tokens</p></div></div>
-  ${U.colorsButton(b)}${starHint(b)}
+  ${U.colorsButton(b)}${starHint(b)}${podium(b)}
   ${stats(b)}<p><b>${qname(b)}</b> · +1 ${C.skills[Math.floor(b.quirk/2)]} on ${b.quirk%2?'dry ground, −1 in mud':'mud, −1 on dry ground'}. Neutral on fair day.</p>
     ${owned?'<div class="twinActions">'+btn('book:0:'+b.id,'Racing builds','green')+(s.phase==='yard'?btn('train:'+b.id,icon('dumbbell')+'Train','outline'):'')+'</div>':''}
     <details><summary>${esc(C.breeds[b.breed||0][0])} · traits &amp; rosette</summary>${U.traitsCard(b)}${b.rosettes?.length?'':U.rosette(b)}</details>${b.rosettes?.length?U.rosette(b):''}
     <div class="row item"><span>${b.wins} wins in ${b.starts} starts</span><b>${b.titles} titles</b></div>
-  <div class="row item"><span>Run ${b.run} · Best ${b.best}</span><span>${b.golds||0} gold medal${b.golds===1?'':'s'}</span><b>${b.loan?'Loan':coin(C.value(b))}</b></div>
+  <div class="row item"><span>Run ${b.run} · Best ${b.best}</span><span>${b.golds||0} streak medal${b.golds===1?'':'s'}</span><b>${b.loan?'Loan':coin(C.value(b))}</b></div>
   ${b.finish?'<p>Best fair finish · #'+b.finish.place+' in the county, season '+b.finish.season+'</p>':''}
   ${b.upset?'<p>Longest odds beaten · '+b.upset.odds+'% against '+farmLink(b.upset.other)+' · '+dayTag(b.upset)+'</p>':''}
-  ${C.hallParent(s,b)?btn('desk:5','Plan a heritage egg','green wide item'):''}${b.legacyChick?'<p>Heritage chick · '+named(s.birds[b.legacyChick])+'</p>':''}${b.status==='retired'?'<div class="notice">'+icon('award')+' Final bow · '+esc(b.name)+' retired after '+b.starts+' starts.</div>':''}
-  <div class="row compact foot">${owned?btn('rename:'+b.id,icon('pencil-line')+'Rename','outline'):''}${btn('pedigree:'+b.id,icon('scroll-text')+'Family tree','outline')}${btn('exportCard:'+b.id,icon('download')+'Save card','outline')}${C.social?.exportBird?btn('copyBirdCode:'+b.id,icon('scroll-text')+'Copy code','outline'):''}${!b.loan&&b.status!=='lot'?btn('watchlist:'+b.id,icon('eye')+(s.watchlist?.includes(b.id)?'Unfollow':'Add to watchlist'),'outline'):''}
+  ${C.hallParent(s,b)?btn('desk:5','Plan a heritage egg','green wide item'):''}${b.legacyChick?'<p>Heritage chick · '+(s.birds[b.legacyChick]?named(s.birds[b.legacyChick]):'Bird B'+String(b.legacyChick).padStart(3,'0'))+'</p>':''}${b.status==='retired'?'<div class="notice">'+icon('award')+' Final bow · '+esc(b.name)+' retired after '+b.starts+' starts.</div>':''}
+  <div class="actionGrid">${owned?btn('rename:'+b.id,icon('pencil-line')+'Rename','outline'):''}${btn('pedigree:'+b.id,icon('scroll-text')+'Family tree','outline')}${btn('exportCard:'+b.id,icon('download')+'Save card','outline')}${C.social?.exportBird?btn('copyBirdCode:'+b.id,icon('scroll-text')+'Copy code','outline'):''}${!b.loan&&b.status!=='lot'?btn('watchlist:'+b.id,icon('eye')+(s.watchlist?.includes(b.id)?'Unfollow':'Add to watchlist'),'outline'):''}
   ${b.status==='retired'&&(b.breeder===0||b.playerOwned)?btn('sign:'+b.id,me().sign===b.id?'Remove yard sign':'Pin to yard','outline'):''}</div>
   <details><summary>Family &amp; transfers</summary>
   <p>${b.parents.length?'Bred by '+farmLink(b.breeder)+' · '+b.parents.map(i=>s.birds[i]?named(s.birds[i]):'Bird B'+i).join(' × '):b.loan?'County co-op':'Founding or hatchery stock'}</p>
   ${b.transfers.map(t=>'<p>'+dayTag(t)+' · '+oname(t.from)+' → '+oname(t.to)+' · '+coin(t.price)+'</p>').join('')}
-  ${Object.values(s.birds).filter(x=>x.parents.includes(b.id)).map(x=>listRow(x,'Offspring')).join('')}</details>`;
+  ${Object.values(s.birds).filter(x=>x?.parents?.includes(b.id)).map(x=>listRow(x,'Offspring')).join('')}</details>`;
 }
 function train(b){
   const count=b.drill.reduce((a,b)=>a+b,0),other=me().roster.find(id=>id!==b.id);
   const price=C.drillCost(me());
   const tracked=C.guide?.tracked?.();
   const needed=tracked?C.guide.neededSkills(U.s,tracked):[];
+  const noReserve=U.plan.bird===b.id&&other==null;
   return `<p>Train one reserve a day. ${C.installed(me(),1)?'Rest pavilion restores 1 Pep.':'Training replaces rest.'} Three career drills per chicken, up to two per skill. Your first drill equips its racing build.</p>
     ${U.traitsCard(b)}
-    ${U.plan.bird===b.id?'<p class="notice">'+esc(safeName(other))+' will enter instead.</p>':''}
+    ${U.plan.bird===b.id?(other!=null?'<p class="notice">'+esc(safeName(other))+' will enter instead.</p>':'<p class="notice">Need a second racer before training your starter.</p>'):''}
     ${C.skills.map((name,k)=>{
       const mark=needed.includes(k)&&tracked?' <span class="ctl-mode-badge">Tracked: '+esc(C.breeds[tracked][0])+'</span>':'';
-      return btn('drill:'+b.id+':'+k,skillIcon(k)+name+' '+C.total(b,k)+' → '+(C.total(b,k)+1)+'　'+coin(price)+'<small>'+C.builds[k+1][0]+' · '+C.breeds[k+1][0]+' eggs'+mark+'</small>','outline wide item trainBuild',b.drill[k]>=2||count>=3||C.spendable(me())<price);
+      return btn('drill:'+b.id+':'+k,skillIcon(k)+name+' '+C.total(b,k)+' → '+(C.total(b,k)+1)+'　'+coin(price)+'<small>'+C.builds[k+1][0]+' · '+C.breeds[k+1][0]+' eggs'+mark+'</small>','outline wide item trainBuild',noReserve||b.drill[k]>=2||count>=3||C.spendable(me())<price);
     }).join('')}
     <p>${count}/3 drills · ${C.spendable(me())} spendable after the feed reserve.</p>${U.plan.drill?btn('undrill','Cancel planned drill','outline wide'):''}`;
 }
-function safeName(id){return U.s.birds[id].name}
+function safeName(id){return U.s.birds[id]?.name||''}
 
 function tape(){
   return '<section class="panel pad"><h3>Recent sales</h3>'+(U.s.marketLog.slice(0,16).map(x=>'<div class="row item"><span><b>'+esc(x.name)+'</b> · '+dayTag(x)+'<small>'+oname(x.seller)+' → '+oname(x.winner)+'</small></span>'+coin(x.price)+'</div>').join('')||'<p>The first auction opens after day two.</p>')+'</section>';
@@ -223,8 +234,8 @@ function market(){
   }
   if(stage==='bid'){
     const cap=C.maxBid(s,o),lot=s.lots.find(x=>x.bird===U.bidId);
-    const own=o.roster.map(k=>s.birds[k]);
-    const best=C.skills.map((_,i)=>Math.max(...own.map(b=>C.total(b,i))));
+    const own=o.roster.map(k=>s.birds[k]).filter(Boolean);
+    const best=C.skills.map((_,i)=>own.length?Math.max(...own.map(b=>C.total(b,i))):0);
     const allPairs=C.pairLots(s),recipes=[...new Set(allPairs.flatMap(p=>p.recipes))].sort((a,b)=>a-b);
     const trackedBreed=C.guide?.tracked?.();
     const pairList=U.pairBreed==null?allPairs:C.pairLots(s,U.pairBreed),pairs=new Map(pairList.map(p=>[p.bird,p]));
@@ -289,7 +300,7 @@ function market(){
     </section>`);
 }
 function nest(){
-  const s=U.s,o=me(),live=s.phase==='fair',roster=o.roster.map(id=>s.birds[id]);
+  const s=U.s,o=me(),live=s.phase==='fair',roster=o.roster.map(id=>s.birds[id]).filter(Boolean);
   const elder=s.birds[C.board(s).legacy];
   const candidates=sex=>(elder?[elder,...roster]:roster).filter(b=>b.sex===sex&&C.parentOnFarm(s,o,b)).map(b=>[b.id,(b===elder?'Hall · ':'')+b.name+' · '+b.base.join('/')]);
   const hen=candidates('H'),roo=candidates('R');
@@ -322,11 +333,27 @@ function nest(){
     ${btn('station:0',icon('egg')+'Plan a pairing','green wide')}</section>`
   ]);
 }
+function liveSummary(report){
+  return U.olympicEvents.map(({key})=>{
+    const row=report[key];
+    if(!row?.live)return '';
+    const {skill,xp,coins,prestige}=C.medals.payout(key,row.place);
+    return '<p class="notice">'+icon('medal')+' '+C.medals.event(key).title+' · '+(row.names||[row.name]).map(esc).join(' &amp; ')+
+      ' · '+C.medals.labels[row.place-1]+' · '+row.score+' pts · '+coin(coins)+' · +'+prestige+' prestige · +'+xp+' '+C.skills[skill]+' XP</p>';
+  }).join('');
+}
 function club(){
   const s=U.s,o=me(),r=s.seasonReport,recap=s.phase==='recap';
+  const medalCount=U.olympicEvents.flatMap(e=>C[e.key].records(s).medals).reduce((a,b)=>a+b,0);
   const hall=Object.values(s.birds).filter(b=>b.status==='retired'&&(b.playerOwned||b.breeder===0));
   return U.place('Season '+s.season+' · '+C.division(o.div),recap?'Season recap':'Clubhouse',recap?btn('season','Start season '+(s.season+1)+icon('arrow-right'),'gold primary'):backToDay(),[
   (r?`<div class="panel pad"><h2>${r.title?'Tier champions!':r.div>r.to?'Promoted to '+C.division(r.to):'Season '+r.season+' · #'+r.rank+' in '+C.division(r.div)}</h2><p>${r.wins}–${7-r.wins} · Next stop ${C.division(r.to)} · County dues ${r.dues} · ${r.retired.length} retired · ${r.loans.length} loans</p>${r.harvest?'<div class="notice">Harvest Cup · '+r.harvest.rounds+' wins · '+r.harvest.work+' shifts · '+coin(r.harvest.earnings)+' earned'+(r.harvest.paid?' · Contract filled':'')+(r.harvest.stamp?' · Stamp earned':'')+(r.harvest.relay==='won'?' · Relay Shield won':'')+(r.harvest.heritage?' · Heritage returns S'+(r.season+3):'')+(r.star?' · Market Star −20 coins, +5 prestige':'')+(r.harvest.invested?' · '+coin(r.harvest.invested)+' invested':'')+'</div>':''}
+    ${liveSummary(r)}
+    ${r.worms&&!r.worms.live?'<p class="notice">'+icon('medal')+' Worm Wars · '+esc(r.worms.name)+' finished #'+esc(r.worms.place)+' with '+esc(r.worms.score)+' points</p>':''}
+    ${r.flight&&!r.flight.live?'<p class="notice">'+icon('medal')+' Flight School · '+esc(r.flight.name)+' finished #'+esc(r.flight.place)+' with '+(r.flight.score/10).toFixed(1)+' m</p>':''}
+    ${r.obstacles&&!r.obstacles.live?'<p class="notice">'+icon('medal')+' Obstacle Course · '+esc(r.obstacles.name)+' finished #'+esc(r.obstacles.place)+' in '+C.obstacles.seconds(r.obstacles.score)+'</p>':''}
+    ${r.relayRace&&!r.relayRace.live?'<p class="notice">'+icon('medal')+' Relay Race · '+r.relayRace.names.map(esc).join(' &amp; ')+' finished #'+esc(r.relayRace.place)+' in '+C.relayRace.seconds(r.relayRace.score)+'</p>':''}
+    ${r.tug&&!r.tug.live?'<p class="notice">'+icon('medal')+' Tug of War · '+r.tug.names.map(esc).join(' &amp; ')+' finished #'+esc(r.tug.place)+' · Net marks '+esc(r.tug.score)+'</p>':''}
     ${r.ribbon?'<p class="notice">'+icon('ribbon')+' Fair ribbon · #'+r.rank+' pair</p>':''}
     ${r.chick&&s.birds[r.chick]?U.hatchCard(s.birds[r.chick]):''}
     <details><summary>Tier champions</summary>${r.champions.map((id,i)=>'<div class="row item">'+C.tiers[i]+farmLink(id)+'</div>').join('')}</details></div>${C.story?.almanac?C.story.almanac(s):''}`:'')+
@@ -335,9 +362,11 @@ function club(){
       .map(([item,name,earned])=>`<div class="${earned?'earned':'locked'}">${C.itemIcon(item)}<span>${name}</span>
       <small>${earned?icon('check',13)+' Earned':icon('lock-keyhole',13)+' Locked'}</small></div>`).join('')}</div>
     <p class="notice">${o.golden?'Golden Egg won! Your homebred champion conquered Crown.':'Win the Crown final with a chicken you bred to earn the Golden Egg.'}</p>
+    ${btn('journey',icon('trophy')+'Road to the Golden Egg','green wide item')}
     ${[['Prestige',o.prestige],['Relay Shields',o.shields||0],['Tier titles',o.titles],['Career wins',o.career+' / '+o.played],['Raised Here',o.raised],['Farm value',coin(worth(o))]].map(([k,v])=>'<div class="row item">'+k+'<b>'+v+'</b></div>').join('')}
+    ${btn('circuit',icon('flag')+'Legends Circuit · '+C.circuit.feathers(s.circuit)+'/42','gold wide item')}
     ${btn('desk:0','Season goals & contracts','green wide item')}${btn('desk:4','Harvest Cup · '+(o.cups||0)+' trophies','gold wide item')}
-    ${btn('olympics',icon('medal')+' Chicken Olympics · '+C.worms.records(s).medals.reduce((a,b)=>a+b,0)+' medals','gold wide item')}
+    ${btn('olympics',icon('medal')+' Chicken Olympics · '+medalCount+(medalCount===1?' medal':' medals'),'gold wide item')}
     ${btn('book:1','Chicken types · '+Object.keys(s.discoveries||{}).length+'/'+(C.breeds.length-1),'green wide item')}${U.cabinet()}${titlesAt(0)}${milestones()}
     ${o.golden?btn('credits','View honors','gold'):''}${recap&&C.ceremony?.podium?btn('podium','View podium','outline wide item'):''}<div class="row compact foot">${btn('wallet','Ledger','outline')}${btn('rename:0','Edit farm','outline')}${btn('settings','Saves','outline')}</div>${C.plannerUI?.records?C.plannerUI.records(s):''}</section>`,
     `<section class="panel pad"><h3>Hall of Fame</h3>${btn('desk:5','Heritage pairing','outline wide')}<div class="hallList">${hall.map(b=>listRow(b,b.wins+' wins')).join('')||'<p>This porch awaits your first retiree.</p>'}</div>

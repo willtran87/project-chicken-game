@@ -1,26 +1,42 @@
 // Living county world layer rendered over the cached terrain and beneath
-// interactive landmarks. Uses precomputed pixel-accurate water masks, seamless
-// periodic pixel-art water tiles (ocean swell, braided downstream creek, and
-// lapping shoreline foam), pixel-continuous isometric ripples, real county.png
+// interactive landmarks. Uses the county depth mask for surface ripples,
+// reflections, travelling surf and creek currents, real county.png
 // wind displacement for wheat diamonds, tree canopies, and waving flags, smooth
 // cumulus cloud shadows, feathered lantern halos, and cached 3D-shaded SDF
 // wildlife sprites. Purely cosmetic: never mutates career state.
 (() => {
 'use strict';
-const C=CTL,U=C.ui,M=C.countyModel,{towns,villages,width,height,left,top,shore,riverX,plots}=M;
+const C=globalThis.CTL,U=C.ui,M=C.countyModel,L=C.countyLife,{towns,villages,width,height,left,top,shore,riverX,plots}=M;
 const {P,world,hash,makeRng}=C.countyArt;
 const {sin,cos,PI,abs,min,max,floor,round,sqrt,hypot}=Math;
-const TAU=PI*2,snap=n=>round(n*2)/2;
-const el=document.getElementById('living'),ctx=el.getContext('2d');
+const TAU=PI*2,snap=n=>round(n*2)/2,mod=(a,b)=>((a%b)+b)%b;
+const isCalm=()=>Boolean(U.prefs?.calm||(typeof document!=='undefined'&&document.body?.classList?.contains('calm')));
+const isFast=()=>Boolean(U.prefs?.fastGfx);
+const el=typeof document!=='undefined'?document.getElementById('living'):null,ctx=el?.getContext?.('2d')||null;
+if(!el||!ctx){
+  C.ambience={sync(){},paint(){},stop(){},advance(){},burst(){}};
+  return;
+}
 
 // Reusable scratch buffers for Fair-night tinting and viewport-masked water compositing.
 const scratch=document.createElement('canvas');
-scratch.width=max(420,...M.crowd.tiles.map(r=>r[2]*C.countyArt.iso.density));
-scratch.height=max(260,...M.crowd.tiles.map(r=>r[3]*C.countyArt.iso.density));
+scratch.width=max(1,max(M.mapSheet.w,...M.crowd.tiles.map(r=>r[2]))*C.countyArt.iso.density);
+scratch.height=max(1,max(M.mapSheet.h,...M.crowd.tiles.map(r=>r[3]))*C.countyArt.iso.density);
 const sctx=scratch.getContext('2d');
-const wbuf=document.createElement('canvas');wbuf.width=720;wbuf.height=480;
-const wctx=wbuf.getContext('2d');
-const spectators=new Image();
+const seabuf=document.createElement('canvas'),octx=seabuf.getContext('2d');
+let spectators=null,landmarks=null;
+const mapTiles=Object.values(M.landmarks);
+// The overview's own roofs, and the crowd. Both are fetched once the farm has
+// settled, so that opening the map does not have to wait for them.
+const fetched=new Set();
+function sheet(name,ready){
+  if(fetched.has(name))return;
+  fetched.add(name);
+  const url={landmarks:'./assets/landmarks.png',spectators:'./assets/spectators.png'}[name];
+  C.studio.sheet(url,()=>false,source=>{ready(source);render()});
+}
+const roofs=()=>sheet('landmarks',source=>{landmarks=source});
+const crowds=()=>sheet('spectators',source=>{spectators=source});
 
 let time=0,raf=0,last=0,getView=null,worldData=null,cache=null,waterAssets=null,softAssets=null;
 
@@ -31,40 +47,52 @@ const LAMPS=[
   [253,292.2],[411,292.2],[216,345.2],[448,345.2],[444,284.1],[499.1,311.7], // Club
   [194,-251.8],[398,-251.8],[218,-317.8],[374,-317.8] // League
 ];
-const WINDOWS=[
-  [-123.8,-55.5,6,8],[-88.5,-73.2,6,8],[-106.1,-91.8,7,7], // Barn
-  [128,-74.4,5,6], // Windmill
-  [-402.4,-247.1,9,7],[-281,-305.9,6,8],[-215,-317.6,6,8], // Nest
-  [314.9,254.1,7,10],[370.4,240.4,7,10], // Club lodge
-  [270.7,-314.6,6,9],[283.8,-318.3,6,9],[327.6,-330.3,6,9],[340.7,-334,6,9],[440,-282.6,7,9] // League
-];
+// Project details from the original model around its fixed ground pivot.
+function onModel(level,id,x,y,...size){
+  const m=M.landmarks[id],s=m[level];
+  return [m.x+(x-m.x)*s,m.y+(y-m.y)*s,...size.map(v=>v*s)];
+}
+const closeModel=(...args)=>onModel('focus',...args);
+function windows(level){
+  const at=(...args)=>onModel(level,...args);
+  return [
+    at('yard',-123.8,-55.5,6,8),at('yard',-88.5,-73.2,6,8),at('yard',-106.1,-91.8,7,7),
+    [128,-74.4,5,6],[-402.4,-247.1,9,7],
+    at('nest',-281,-305.9,6,8),at('nest',-215,-317.6,6,8),
+    at('club',314.9,254.1,7,10),at('club',370.4,240.4,7,10),
+    at('league',270.7,-314.6,6,9),at('league',283.8,-318.3,6,9),
+    at('league',327.6,-330.3,6,9),at('league',340.7,-334,6,9),[440,-282.6,7,9]
+  ];
+}
+const WINDOWS=windows('focus'),MAP_WINDOWS=windows('scale');
 // Cloth bounding rects [cx, cy, w, h] over actual flags for subtle county.png flutter.
 const FLAGS=[
-  [257.4,-317.4,18,13],[360.7,-345.9,18,13],
+  closeModel('league',257.4,-317.4,18,13),closeModel('league',360.7,-345.9,18,13),
   [98.9,-353.9,16,13],[493.1,-353.9,16,13],
   [237.5,178.3,16,13],[426.5,178.3,16,13],
-  [279.1,242.8,16,13],[392,214.8,16,13]
+  closeModel('club',279.1,242.8,16,13),closeModel('club',392,214.8,16,13)
 ];
 const FOUNTAINS=[[145,205.8,223.9],[519,205.8,223.9]];
-// Only the Nest porch has a real stone chimney; Clubhouse lodge has none.
-const CHIMNEYS=[[-419.4,-285,1.05]];
+// The Nest porch has a real stone chimney; Clubhouse lodge has none.
+// The keeper's cottage beside the lighthouse has a smaller hearth.
+const CHIMNEYS=[[-419.4,-285,1.05],[M.beacon.x-25,M.beacon.y-34,.72]];
 const NEST_TREE=[-95,-277];
 const CINEMA_SCREEN=[494.2,283.1];
 const CINEMA_PROJ=[476.5,307.5];
-const CLOCK=[310.5,-350.7];
-const SPIRE=[301.3,-396.7];
-const VANE=[-141.4,-149.6];
-const EGG_CUP=[608,-24.9];
+function roofDetails(level){
+  return {CLOCK:onModel(level,'league',310.5,-350.7),SPIRE:onModel(level,'league',301.3,-396.7),
+    VANE:onModel(level,'yard',-141.4,-149.6),EGG_CUP:onModel(level,'match',608,-24.9)};
+}
+const details=roofDetails('focus'),mapDetails=roofDetails('scale');
 const MARKET_SPOTS=[[-433,196.4],[-59,196.4],[-246,290],[-195,280],[-297,280]];
 const BRIDGES=[[249.8,22.3],[34.6,-249.5],[155.6,-123.5],[6.6,371.9]];
-const BRIDGE_MASKS=[
-  [237.6,13.2,PI/4],[34.6,-251.2,-PI/4],[155.6,-125.2,-PI/4],[6.6,370.2,PI/4]
-];
-const underBridge=(x,y)=>BRIDGE_MASKS.some(([cx,cy,yaw])=>{
-  const wx=x-cx,wz=(y-cy)*2,c=cos(yaw),s=sin(yaw);
-  const lx=wx*c-wz*s,lz=wx*s+wz*c;
-  return abs(lx)<58&&abs(lz)<21;
-});
+// Project the pier's posts onto the lower water plane.
+const posts=[];
+for(let i=1;i<=9;i++)for(const z of [-8,8]){
+  const {x,y,yaw}=M.harbour,u=12*i;
+  posts.push([x+u*cos(yaw)+z*sin(yaw),y+(z*cos(yaw)-u*sin(yaw))/2+6]);
+}
+
 const LILY_PADS=[[107,130],[95,142],[120,136],[192,102],[210,102],[240,142]];
 
 // Exact farm trees from pasture.js ([x, y, scale, isPine]).
@@ -77,7 +105,7 @@ const FARM_TREES=[
   [-38,190,1.23,0],[-259,173,1.4,0],[-136,198,1.1,0]
 ];
 const FARM_PERCHES=[
-  [-154.6,-132.8],[-119.4,-115.1],
+  closeModel('yard',-154.6,-132.8),closeModel('yard',-119.4,-115.1),
   [-222,21],[-186.6,3.3],[-151.3,-14.3],[-115.9,-32],
   [9.7,-77.2],[45,-59.5],[80.4,-41.8],
   [-105.3,77.8],[-70,95.5],[-34.6,113.2],[0.7,130.9],[18.7,122.2]
@@ -134,152 +162,55 @@ function getSoftAssets(){
   return softAssets;
 }
 
-// Precompute coarse-to-fine pixel-accurate water masks (840x520 = 0.5 px per world unit)
-// and seamless 8-frame periodic pixel-art water tiles matching P.lake.
+// A pair of crossing ripples. The field repeats at its edges, so a moving
+// crest can leave one tile and re-form in the next without a visible cut.
 function getWaterAssets(){
   if(waterAssets)return waterAssets;
-  const MW=840,MH=520,step=2; // 1 mask px = 2x2 world units
-  const mk=()=>document.createElement('canvas');
-  const cOcean=mk(),cCreek=mk(),cFoam=mk();
-  cOcean.width=cCreek.width=cFoam.width=MW;
-  cOcean.height=cCreek.height=cFoam.height=MH;
-  const oCtx=cOcean.getContext('2d'),rCtx=cCreek.getContext('2d'),fCtx=cFoam.getContext('2d');
-  const oImg=oCtx.createImageData(MW,MH),rImg=rCtx.createImageData(MW,MH),fImg=fCtx.createImageData(MW,MH);
-  const oBuf=new Uint32Array(oImg.data.buffer),rBuf=new Uint32Array(rImg.data.buffer),fBuf=new Uint32Array(fImg.data.buffer);
-  const WHITE=0xffffffff;
-
-  // Coarse 8x8 block culling keeps exact mask generation under ~15ms.
-  // cOcean = cutout mask (LAND + BRIDGES + CREEK) used with destination-out so ocean
-  // tiles seamlessly past the atlas edges with zero rectangular border cutoff!
-  const B=8;
-  for(let by=0;by<MH;by+=B){
-    const wyCenter=top+(by+B*.5)*step;
-    for(let bx=0;bx<MW;bx+=B){
-      const wxCenter=left+(bx+B*.5)*step;
-      const dC=shore(wxCenter,wyCenter*2);
-      if(dC>26){
-        for(let y=by;y<min(MH,by+B);y++)oBuf.fill(WHITE,y*MW+bx,y*MW+min(MW,bx+B));
-        continue;
-      }
-      const inPondC=hypot(wxCenter-213,(wyCenter-148)*2)<78;
-      const nearRiverC=abs(wxCenter-riverX(wyCenter))<34;
-      const nearBridgeC=BRIDGE_MASKS.some(([cx,cy])=>abs(wxCenter-cx)<74&&abs(wyCenter-cy)<46);
-      if(dC<-26&&!nearRiverC&&!nearBridgeC)continue;
-      for(let y=by;y<min(MH,by+B);y++){
-        const wy=top+(y+.5)*step;
-        const rx=riverX(wy);
-        const rowOff=y*MW;
-        for(let x=bx;x<min(MW,bx+B);x++){
-          const wx=left+(x+.5)*step;
-          const d=shore(wx,wy*2);
-          const idx=rowOff+x;
-          if(d>=-2.5||(nearBridgeC&&underBridge(wx,wy))){
-            oBuf[idx]=WHITE;
-            continue;
-          }
-          const inPond=inPondC||hypot(wx-213,(wy-148)*2)<78;
-          const isCreek=!inPond&&abs(wx-rx)<26&&d>-28;
-          if(isCreek){
-            rBuf[idx]=WHITE;
-            oBuf[idx]=WHITE;
-          }
-          if(d>-4.8&&d<-2.2)fBuf[idx]=WHITE;
-        }
+  const w=256,h=128,field=new Float32Array(w*h);
+  const octave=(x,y,sx,sy,seed)=>{
+    const i=floor(x/sx),j=floor(y/sy),u=x/sx-i,v=y/sy-j;
+    const at=(a,b)=>hash(a%(w/sx),b%(h/sy),seed)-.5;
+    return (at(i,j)*(1-u)+at(i+1,j)*u)*(1-v)+(at(i,j+1)*(1-u)+at(i+1,j+1)*u)*v;
+  };
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)
+    field[y*w+x]=octave(x,y,32,4,92)*.48+octave(x,y,16,2,99)*.38+octave(x,y,8,1,19)*.24;
+  const tile=document.createElement('canvas');tile.width=w;tile.height=h;
+  const g=tile.getContext('2d'),frame=g.createImageData(w,h),px=new Uint32Array(frame.data.buffer);
+  const [deep,blue,green,aqua,pearl]=C.countyArt.ramp('062d61 005584 23b8bc 81edde f2fff2');
+  // Interpolate the drift before quantizing to the pixel palette. This keeps
+  // slow movement smooth without softening the edges of the reflections.
+  function surface(t){
+    const a=t*2.25,b=t*1.4,fa=a%1,fb=b%1;
+    for(let y=0;y<h;y++){
+      const r=(y-floor(a))&127,s=(y+floor(b))&127;
+      const u=round(4*sin(y*TAU*6/h-t*.8)-t*4),v=round(3*cos(y*TAU*5/h+t)+t*3);
+      for(let x=0;x<w;x++){
+        const i=(x+u)&255,j=(x+v)&255;
+        const p=field[r*w+i]*(1-fa)+field[((r-1)&127)*w+i]*fa;
+        const q=field[s*w+j]*(1-fb)+field[((s+1)&127)*w+j]*fb;
+        const n=p+.78*q;
+        const color=n>.37?pearl:n>.28?aqua:n>.14?green:n<-.28?deep:blue;
+        const alpha=n>.37?170:n>.28?91:n>.14?43:n<-.28?55:n<-.14?27:0;
+        px[y*w+x]=(color&0xffffff)|(alpha<<24);
       }
     }
+    g.putImageData(frame,0,0);
+    return tile;
   }
-  oCtx.putImageData(oImg,0,0);rCtx.putImageData(rImg,0,0);fCtx.putImageData(fImg,0,0);
-
-  // Subtle horizontal P.lake pixel-art wave colors matching county-model.js sea().
-  const rgba=(r,g,b,a)=>((a&255)<<24)|((b&255)<<16)|((g&255)<<8)|(r&255);
-  const TROUGH=rgba(19,54,91,42);     // #13365b subtle swell band
-  const MID=rgba(21,117,146,56);      // #157592 gentle eddy shade
-  const AQUA=rgba(70,195,193,64);     // #46c3c1 mid-aqua wavelet
-  const CREST=rgba(122,218,199,78);   // #7adac7 delicate wave ridge
-  const FOAM=rgba(247,255,241,118);   // #f7fff1 delicate surf tip
-
-  const FRAMES=8;
-  // 1. Ocean & Pond crisp, wide horizontal 16-bit pixel-art wavelets (128x64, zero blotches!).
-  const oceanFrames=[];
-  for(let f=0;f<FRAMES;f++){
-    const c=mk();c.width=128;c.height=64;
-    const cx=c.getContext('2d'),im=cx.createImageData(128,64),px=new Uint32Array(im.data.buffer);
-    const phi=f*TAU/FRAMES;
-    for(let y=0;y<64;y+=2){
-      const rowHash=hash(y,7,91);
-      const waveLen=8+floor(rowHash*14);
-      const period=32+floor(hash(y,11,91)*3)*32;
-      const offset=floor(hash(y,3,91)*128);
-      const rowPhase=rowHash*TAU;
-      const pulse=.5+.5*sin(phi+rowPhase);
-      if(pulse<.2)continue;
-      const activeLen=max(3,round(waveLen*pulse));
-      const rowColor=pulse>.84?CREST:pulse>.55?AQUA:TROUGH;
-      for(let x=0;x<128;x++){
-        const local=((x+offset)%period+period)%period;
-        if(local<activeLen){
-          px[y*128+x]=rowColor;
-          // Crisp 1px top highlight on brightest calm swells.
-          if(pulse>.88&&local>1&&local<activeLen-2&&y>0)px[(y-1)*128+x]=rgba(177,238,218,74);
-        }
-      }
-    }
-    cx.putImageData(im,0,0);
-    oceanFrames.push(c);
+  // A ribbon of twisting streamlines. Each row is positioned
+  // relative to the creek centre, including when only a bend is in view.
+  const stream=document.createElement('canvas');stream.width=64;stream.height=256;
+  const r=stream.getContext('2d'),data=r.createImageData(64,256),flow=new Uint32Array(data.data.buffer);
+  for(let y=0;y<256;y++)for(let x=0;x<64;x++){
+    const u=x+sin(y*TAU/64)*2.4+sin(y*TAU/32+x*.35)*1.65;
+    const n=sin(u*.67+y*TAU/128)+.5*sin(u*1.1-y*TAU/32)+.7*cos(u*.39+y*TAU/64);
+    const ink=n>1.78?pearl:n>1.26?aqua:n<-.6?blue:green;
+    const alpha=n>1.78?177:n>1.26?96:n<-.6?78:36;
+    flow[y*64+x]=(ink&0xffffff)|(alpha<<24);
   }
-
-  // 2. Creek braided downstream current ripples (64x96, scrolls vertically in Y).
-  const streamFrames=[];
-  for(let f=0;f<FRAMES;f++){
-    const c=mk();c.width=64;c.height=96;
-    const cx=c.getContext('2d'),im=cx.createImageData(64,96),px=new Uint32Array(im.data.buffer);
-    const phi=f*TAU/FRAMES;
-    for(let y=0;y<96;y++){
-      const v=y*TAU/96;
-      for(let x=0;x<64;x++){
-        const u=x*TAU/64;
-        // Organic braided flow ridges that curve naturally along the stream.
-        const braid=sin(u*2+sin(v*2-phi)*1.4)*.45
-                   +sin(u*3-v*1+phi)*.25
-                   +cos(u*1+v*3-phi*2+.8)*.25;
-        const eddy=sin(v*2+u*1-phi)*.5+.5;
-        const val=braid*eddy;
-        const idx=y*64+x;
-        if(val>.52)px[idx]=FOAM;
-        else if(val>.34)px[idx]=CREST;
-        else if(val>.18)px[idx]=AQUA;
-        else if(val<-.28)px[idx]=MID;
-      }
-    }
-    cx.putImageData(im,0,0);
-    streamFrames.push(c);
-  }
-
-  // 3. Shoreline organic pulsing surf froth (64x64).
-  const foamFrames=[];
-  for(let f=0;f<FRAMES;f++){
-    const c=mk();c.width=64;c.height=64;
-    const cx=c.getContext('2d'),im=cx.createImageData(64,64),px=new Uint32Array(im.data.buffer);
-    const phi=f*TAU/FRAMES;
-    for(let y=0;y<64;y++){
-      const v=y*TAU/64;
-      for(let x=0;x<64;x++){
-        const u=x*TAU/64;
-        const s=sin(u*3+v*2-phi)*.4+sin(u*2-v*3+phi*2)*.35+cos(u*5+v*4+phi)*.25;
-        const idx=y*64+x;
-        if(s>.38)px[idx]=FOAM;
-        else if(s>.12)px[idx]=CREST;
-        else if(s>-.08)px[idx]=AQUA;
-      }
-    }
-    cx.putImageData(im,0,0);
-    foamFrames.push(c);
-  }
-
-  waterAssets={MW,MH,step,oceanPond:cOcean,creek:cCreek,shoreFoam:cFoam,oceanFrames,streamFrames,foamFrames};
-  return waterAssets;
+  r.putImageData(data,0,0);
+  return waterAssets={surface,stream};
 }
-
 // Pre-render crisp 3D-shaded SDF wildlife & meadow sprites once.
 function sprites(){
   if(cache)return cache;
@@ -469,30 +400,28 @@ function drawSprite(img,x,y,anchorY=.72){
 }
 
 // Exact integer-scanline 1px hollow isometric ellipse (zero polka dots!).
-function drawRing(x,y,rx,color){
+function drawRing(x,y,rx,color,g=ctx){
   const ry=max(1.5,rx*.46),cx=snap(x),cy=snap(y);
-  const segs=max(12,round(rx*3));
-  ctx.fillStyle=color;
+  g.fillStyle=color;
   const iRx=round(rx*2),iRy=round(ry*2);
   for(let i=-iRy;i<=iRy;i++){
     const f=i/(iRy||1),e=round(iRx*sqrt(max(0,1-f*f)));
     const py=cy+i*.5;
-    if(abs(i)===iRy){ctx.fillRect(cx-e*.5,py,max(.5,e),0.5)}
+    if(abs(i)===iRy){g.fillRect(cx-e*.5,py,max(.5,e),0.5)}
     else{
       const nf=min(1,(abs(i)+1)/(iRy||1)),ne=round(iRx*sqrt(max(0,1-nf*nf)));
       const w=max(.5,(e-ne)*.5+.5);
-      ctx.fillRect(cx-e*.5,py,w,.5);
-      ctx.fillRect(cx+e*.5-w,py,w,.5);
+      g.fillRect(cx-e*.5,py,w,.5);
+      g.fillRect(cx+e*.5-w,py,w,.5);
     }
   }
-  void segs;
 }
 
-function drawStar(x,y,s,col){
+function drawStar(x,y,s,col,g=ctx){
   const u=snap(x),v=snap(y);
-  ctx.fillStyle=col;
-  ctx.fillRect(u-s,v,s*2+1,1);
-  ctx.fillRect(u,v-s,1,s*2+1);
+  g.fillStyle=col;
+  g.fillRect(u-s,v,s*2+1,1);
+  g.fillRect(u,v-s,1,s*2+1);
 }
 
 // Precompute exact 4-vertex isometric wheat diamond clipped inside the oak frame.
@@ -623,14 +552,8 @@ function init(){
     {cx:70,cy:-210,rx:270,ry:125,spd:.12,ph:4.0,n:2},
     {cx:-290,cy:180,rx:240,ry:140,spd:-.1,ph:1.3,n:2}
   ];
-  const clouds=[
-    {ox:0,oy:120,w:240,h:112,spd:14},
-    {ox:540,oy:340,w:290,h:132,spd:11.5},
-    {ox:1120,oy:210,w:220,h:104,spd:16},
-    {ox:320,oy:740,w:270,h:124,spd:13}
-  ];
 
-  worldData={wheat,trees:validTrees,tufts,songbirds,rabbits,cat,butterflies,koi,dragonflies,flocks,clouds};
+  worldData={wheat,trees:validTrees,tufts,songbirds,rabbits,cat,butterflies,koi,dragonflies,flocks};
   return worldData;
 }
 
@@ -702,7 +625,7 @@ function updateActors(dt){
 }
 
 function burst(wx,wy){
-  if(U.prefs.calm||!worldData)return;
+  if(isCalm()||!worldData)return;
   const rng=makeRng(floor(time*1000)+round(wx+wy)+91);
   for(const b of worldData.songbirds){
     if(!b.flying&&hypot(b.x-wx,b.y-wy)<135)startBirdFlight(b,rng);
@@ -723,78 +646,93 @@ function weather(){
   return C.courses[f.course]?.ground||'Dry';
 }
 
-// Fast pixel-masked periodic water compositing using one reusable offscreen buffer.
-function paintWater(vx0,vx1,vy0,vy1,fair){
-  const WA=getWaterAssets();
-  const fullW=vx1-vx0,fullH=vy1-vy0;
-  const bw=max(1,min(720,round(fullW))),bh=max(1,min(480,round(fullH)));
-  if(wbuf.width!==bw||wbuf.height!==bh){wbuf.width=bw;wbuf.height=bh}
-  const fIdx=floor(time*4.8)%8;
-  const fSlow=floor(time*2.6)%8;
-  wctx.imageSmoothingEnabled=false;
-
-  // Map atlas mask coordinates into the full viewport buffer (zero edge cutoff!).
-  const mX0=max(0,(vx0-left)/WA.step),mY0=max(0,(vy0-top)/WA.step);
-  const mX1=min(WA.MW,(vx1-left)/WA.step),mY1=min(WA.MH,(vy1-top)/WA.step);
-  const mW=mX1-mX0,mH=mY1-mY0;
-  const toBufX=wx=>(wx-vx0)/fullW*bw,toBufY=wy=>(wy-vy0)/fullH*bh;
-
-  // Pass A: Seamless horizontal pixel-art ocean & pond wavelets extending past atlas borders.
-  const oTile=WA.oceanFrames[fSlow],ow=oTile.width,oh=oTile.height;
-  wctx.globalCompositeOperation='source-over';
-  wctx.clearRect(0,0,bw,bh);
-  const oxA=(((-vx0+time*8)%ow)+ow)%ow-ow;
-  const oyA=(((-vy0+sin(time*.4)*3)%oh)+oh)%oh-oh;
-  for(let y=oyA;y<bh;y+=oh)for(let x=oxA;x<bw;x+=ow)wctx.drawImage(oTile,x,y);
-  if(mW>1&&mH>1){
-    const dX=toBufX(left+mX0*WA.step),dY=toBufY(top+mY0*WA.step);
-    const dW=mW*WA.step/fullW*bw,dH=mH*WA.step/fullH*bh;
-    wctx.globalCompositeOperation='destination-out';
-    wctx.drawImage(WA.oceanPond,mX0,mY0,mW,mH,dX,dY,dW,dH);
+// Composite the surface once at map scale. All effects, including the sun
+// glints and bridge eddies, share the same depth cutout. Keep it still when
+// the image is loading, and cap the cost of the whole-county view.
+let seaView='',seaTime=-1;
+function paintWater(vx0,vx1,vy0,vy1,k,inView,fair,fast){
+  if(!L.masked()||!(vx1>vx0&&vy1>vy0&&k>0))return;
+  const open=L.openSea(vx0,vx1,vy0,vy1);
+  if(!open){
+    vx0=max(vx0,-60);vx1=min(vx1,328);
+    if(vx0>=vx1)return;
   }
-  ctx.globalAlpha=fair?.48:.78;
-  ctx.drawImage(wbuf,0,0,bw,bh,vx0,vy0,fullW,fullH);
-  ctx.globalAlpha=1;
+  const unit=max(k>3?.5:1,1/k,(vx1-vx0)/1024,(vy1-vy0)/720);
+  const bw=Math.ceil((vx1-vx0)/unit)+1,bh=Math.ceil((vy1-vy0)/unit)+1;
+  if(!(bw>0&&bh>0))return;
+  vx0=floor(vx0/unit)*unit;vy0=floor(vy0/unit)*unit;
+  const view=[vx0,vy0,bw,bh,unit,k,fair,!!C.county.islands].join();
+  if(view===seaView&&time>=seaTime&&time-seaTime<(fast?.14:.064)){
+    ctx.drawImage(seabuf,vx0,vy0,bw*unit,bh*unit);
+    return;
+  }
+  seaView=view;seaTime=time;
+  if(seabuf.width!==bw||seabuf.height!==bh){seabuf.width=bw;seabuf.height=bh}
+  octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,bw,bh);
+  octx.imageSmoothingEnabled=false;
+  octx.setTransform(1/unit,0,0,1/unit,-vx0/unit,-vy0/unit);
+  const {surface,stream}=getWaterAssets(),t=time;
+  L.reflections(octx,t,k,vx0,vx1,vy0,vy1,fair);
 
-  if(mW<=1||mH<=1)return;
-  const dstX=left+mX0*WA.step,dstY=top+mY0*WA.step,dstW=mW*WA.step,dstH=mH*WA.step;
-
-  // Pass B: Braided downstream creek current following the bend of riverX(y).
-  const sTile=WA.streamFrames[fIdx],tw=sTile.width,th=sTile.height;
-  wctx.globalCompositeOperation='source-over';
-  wctx.clearRect(0,0,bw,bh);
-  const flowY=(time*26)%th;
-  const strip=6;
-  for(let y=0;y<bh;y+=strip){
-    const wy=dstY+y/bh*dstH;
-    const ox=round(riverX(wy)-dstX);
-    const tx0=((ox%tw)+tw)%tw-tw;
-    const srcY=((round(y-flowY)%th)+th)%th;
-    const hTake=min(strip,th-srcY);
-    for(let x=tx0;x<bw;x+=tw){
-      wctx.drawImage(sTile,0,srcY,tw,hTake,x,y,tw,strip);
+  // A smaller, quieter pattern in the pond. Both scales stay fixed to the
+  // world when zooming out to reveal the ocean.
+  const pond=inView(213,148,110);
+  if(open||pond){
+    octx.fillStyle=octx.createPattern(surface(t),'repeat');
+    const repeat=(cell,alpha)=>{
+      octx.save();
+      octx.globalAlpha=alpha*(fair?.58:1);
+      octx.scale(cell,cell);
+      octx.fillRect(vx0/cell,vy0/cell,(vx1-vx0)/cell,(vy1-vy0)/cell);
+      octx.restore();
+    };
+    repeat(.875,.78);
+    if(open){
+      octx.save();octx.beginPath();octx.rect(vx0,vy0,vx1-vx0,vy1-vy0);
+      octx.rect(-68,-358,410,732);octx.clip('evenodd');
+      repeat(1.8,.37);
+      octx.restore();
+    }
+    octx.globalAlpha=1;
+  }
+  // Streamlines follow the actual projected river, not viewport rows.
+  const step=k<1.3?4:k<3?2:1;
+  for(let y=max(-462,floor(vy0/step)*step);y<min(vy1,466);y+=step){
+    const x=riverX(y-6);
+    if(x<vx0-32||x>vx1+32)continue;
+    const strength=min(1,(abs(y-153)-39)/15,(460-abs(y))/30);
+    if(strength<=0)continue;
+    octx.globalAlpha=strength*(fair?.55:.82);
+    const row=(y-round(t*13))&255;
+    octx.drawImage(stream,0,row,64,min(step,256-row),snap(x)-32,y,64,step);
+  }
+  octx.globalAlpha=1;
+  if(open)L.surf(octx,t,k,inView,fair);
+  if(open||pond)L.glints(octx,t,[vx0,vx1,vy0,vy1],drawStar,fair);
+  for(const [x,y] of posts){
+    if(!inView(x,y,10))continue;
+    const f=(t*.54+x*.09+y*.17)%1;
+    octx.globalAlpha=(1-f)*(fair?.35:.68);
+    drawRing(x,y,2.2+f*6,'#dbfff3',octx);
+  }
+  for(const [bx,by] of BRIDGES){
+    if(!inView(bx,by,30))continue;
+    for(let i=0;i<2;i++){
+      const f=(t*.75+i*.5)%1;
+      octx.globalAlpha=(1-f)*.45;
+      drawRing(bx+(i-.5)*6,by+f*11,2.5+f*6.5,'#e2fbf7',octx);
     }
   }
-  wctx.globalCompositeOperation='destination-in';
-  wctx.drawImage(WA.creek,mX0,mY0,mW,mH,0,0,bw,bh);
-  ctx.globalAlpha=fair?.55:.86;
-  ctx.drawImage(wbuf,0,0,bw,bh,dstX,dstY,dstW,dstH);
-  ctx.globalAlpha=1;
-
-  // Pass C: Subtle organic pulsing shoreline surf froth hugging every cove, pond rim, and creek bank.
-  wctx.globalCompositeOperation='source-over';
-  wctx.clearRect(0,0,bw,bh);
-  const fTile=WA.foamFrames[fIdx],fw=fTile.width,fh=fTile.height;
-  const fx0=(((sin(time*1.1)*2.5)%fw)+fw)%fw-fw;
-  const fy0=(((cos(time*.95)*1.5)%fh)+fh)%fh-fh;
-  for(let y=fy0;y<bh;y+=fh)for(let x=fx0;x<bw;x+=fw)wctx.drawImage(fTile,x,y);
-  wctx.globalCompositeOperation='destination-in';
-  wctx.drawImage(WA.shoreFoam,mX0,mY0,mW,mH,0,0,bw,bh);
-  ctx.globalAlpha=fair?.42:.62;
-  ctx.drawImage(wbuf,0,0,bw,bh,dstX,dstY,dstW,dstH);
-  ctx.globalAlpha=1;
+  octx.globalAlpha=1;
+  L.waterOnly(octx);
+  if(open&&C.county.islands){
+    octx.globalCompositeOperation='destination-out';
+    octx.setTransform(1/unit,0,0,1/unit,0,0);
+    C.seaside.drawIsles(octx,C.county.islands,(x,y)=>({x:x-vx0,y:y-vy0}),1,bw*unit,bh*unit);
+    octx.globalCompositeOperation='source-over';
+  }
+  ctx.drawImage(seabuf,vx0,vy0,bw*unit,bh*unit);
 }
-
 // Only changed pixels are in the sheet. The terrain holds a complete still
 // crowd for reduced motion, initial loading and offline image fallback.
 function paintSpectators(inView,fair,pixelScale){
@@ -802,8 +740,8 @@ function paintSpectators(inView,fair,pixelScale){
   const f=floor(time*10)%frames,ox=f%columns*w,oy=floor(f/columns)*h;
   for(const [x,y,sw,sh,u,v] of tiles){
     if(!inView(x+sw/2,y+sh/2,max(sw,sh)/2))continue;
-    if(!spectators.src)spectators.src='./assets/spectators.png';
-    if(!spectators.naturalWidth)return;
+    crowds();
+    if(!spectators)return;
     const sx=(ox+u)*d,sy=(oy+v)*d,pw=sw*d,ph=sh*d;
     ctx.imageSmoothingEnabled=pixelScale<1.65;
     if(fair){
@@ -814,41 +752,50 @@ function paintSpectators(inView,fair,pixelScale){
   }
 }
 
+// Cover the close-up roof pixels and their foliage animation, keeping the
+// streets, sky and weather live. Reduced motion uses this same still layer.
+function paintLandmarks(fair,pixelScale){
+  const {columns,w,h,ox,oy}=M.mapSheet,d=C.countyArt.iso.density;
+  ctx.save();
+  ctx.imageSmoothingEnabled=pixelScale<1.65;
+  for(const [i,{x,y}] of mapTiles.entries()){
+    const sx=i%columns*w*d,sy=floor(i/columns)*h*d;
+    if(fair){
+      tintCrop(landmarks,sx,sy,w*d,h*d,true);
+      ctx.drawImage(scratch,0,0,w*d,h*d,x-ox,y-oy,w,h);
+    }else ctx.drawImage(landmarks,sx,sy,w*d,h*d,x-ox,y-oy,w,h);
+  }
+  ctx.restore();
+}
+
 function paint(cam,w,h,scale,srcImage){
-  if(!cam||!el)return;
-  if(el.width!==round(w*scale)||el.height!==round(h*scale)){
-    el.width=round(w*scale);el.height=round(h*scale);
+  const cw=round(w*scale),ch=round(h*scale);
+  if(!cam||!el||!ctx||!(cw>0&&ch>0)||!(cam.k>0))return;
+  if(el.width!==cw||el.height!==ch){
+    el.width=cw;el.height=ch;
   }
   ctx.setTransform(1,0,0,1,0,0);
   ctx.clearRect(0,0,el.width,el.height);
-  if(U.prefs.calm||!U.s)return;
-
-  const D=init(),S=sprites(),SA=getSoftAssets(),t=time,fair=U.s.phase==='fair',mode=weather();
-  const ix=srcImage?srcImage.width/width:0,iy=srcImage?srcImage.height/height:0;
+  if(!U.s)return;
+  if(cam.landmarks)roofs();
+  const map=cam.landmarks&&!!landmarks,fair=U.s.phase==='fair',fast=isFast();
   const k=cam.k,pad=48;
+  ctx.setTransform(k*scale,0,0,k*scale,(w/2-cam.x*k)*scale,(h/2-cam.y*k)*scale);
+  ctx.imageSmoothingEnabled=false;
+  if(isCalm()){
+    if(map)paintLandmarks(fair,k*scale);
+    return;
+  }
+  const D=init(),S=sprites(),SA=getSoftAssets(),t=time,mode=weather();
+  const hasSrc=Boolean(srcImage&&srcImage.width>0&&srcImage.height>0);
+  const ix=hasSrc?srcImage.width/width:0,iy=hasSrc?srcImage.height/height:0;
   const vx0=cam.x-w/(2*k)-pad,vx1=cam.x+w/(2*k)+pad;
   const vy0=cam.y-h/(2*k)-pad,vy1=cam.y+h/(2*k)+pad;
   const inView=(x,y,m=0)=>x>=vx0-m&&x<=vx1+m&&y>=vy0-m&&y<=vy1+m;
 
-  ctx.setTransform(scale,0,0,scale,0,0);
-  ctx.translate(w/2-cam.x*k,h/2-cam.y*k);
-  ctx.scale(k,k);
-  ctx.imageSmoothingEnabled=false;
-
-  // 1. Masked seamless periodic water (ocean/pond swell, braided creek, lapping shore foam).
-  paintWater(vx0,vx1,vy0,vy1,fair);
-
-  // Crisp pixel-continuous eddy ripples just downstream of bridges.
-  for(const [bx,by] of BRIDGES){
-    if(!inView(bx,by,30))continue;
-    for(let i=0;i<2;i++){
-      const f=(t*.75+i*.5)%1;
-      ctx.globalAlpha=(1-f)*.42;
-      drawRing(bx+(i-.5)*6,by+f*11,2.5+f*6.5,'#e2fbf7');
-    }
-    ctx.globalAlpha=1;
-  }
-
+  paintWater(vx0,vx1,vy0,vy1,k,inView,fair,fast);
+  L.wildlife(ctx,t,inView,fair,drawRing);
+  L.boats(ctx,t,inView,fair,SA);
   // 2. Farm pond 3D-shaded wildlife: Koi fish, lily-pad rings, frog, duck family, dragonflies.
   if(inView(213,142,120)){
     for(const fk of D.koi){
@@ -877,20 +824,20 @@ function paint(cam,w,h,scale,srcImage){
     }else if(inView(107,130,18)){
       drawSprite(S.frogSit,107,130,.7);
     }
-    const da=t*.24,dx=210+cos(da)*31,dy=147+sin(da)*13;
-    const dir=-sin(da)>=0?1:-1,bob=floor(t*3)%2;
-    const trail=[
-      {img:(dir>0?S.duckR:S.duckL)[bob],x:dx,y:dy},
-      {img:(dir>0?S.ducklingR:S.ducklingL)[bob],x:210+cos(da-.28)*31,y:147+sin(da-.28)*13},
-      {img:(dir>0?S.ducklingR:S.ducklingL)[1-bob],x:210+cos(da-.5)*31,y:147+sin(da-.5)*13}
-    ];
-    for(let idx=0;idx<trail.length;idx++){
-      const unit=trail[idx],wf=(t*1.05+idx*.33)%1;
-      ctx.globalAlpha=(1-wf)*.38;
-      drawRing(unit.x-dir*(3+wf*5),unit.y+1.5,2.5+wf*4.5,'#e2fbf7');
-      ctx.globalAlpha=1;
-      drawSprite(unit.img,unit.x,unit.y,.68);
-    }
+    // A ring stays where each paddle stroke touched the pond. The family
+    // follows the same curve through the turns, even when swimming away.
+    const da=t*.24;
+    const trail=[da,da-.38,da-.7].map((a,i)=>{
+      const right=sin(a)<0,frames=i?(right?S.ducklingR:S.ducklingL):(right?S.duckR:S.duckL);
+      for(let j=0;j<2;j++){
+        const age=(t*.64+i*.19+j*.5)%1,back=a-.24*(age/.64+.18);
+        ctx.globalAlpha=(1-age)*.56;
+        drawRing(210+cos(back)*31,148+sin(back)*13,(i?2.1:3.2)+age*6,'#e2fbf7');
+      }
+      return {img:frames[floor(t*3+i*.5)%2],x:210+cos(a)*31,y:147+sin(a)*13};
+    });
+    ctx.globalAlpha=1;
+    for(const unit of trail.sort((a,b)=>a.y-b.y))drawSprite(unit.img,unit.x,unit.y,.68);
     for(const df of D.dragonflies){
       const a=t*df.spd+df.ph,x=df.cx+cos(a)*df.rx,y=df.cy+sin(a*1.7)*df.ry-8;
       const right=-sin(a)*df.spd>=0,fr=sin(t*28+df.ph)>0?0:1;
@@ -900,20 +847,12 @@ function paint(cam,w,h,scale,srcImage){
 
   paintSpectators(inView,fair,k*scale);
 
-  // 3. Smooth multi-lobe cumulus cloud shadows (no blocky staircase ovals).
-  if(!fair){
-    ctx.imageSmoothingEnabled=true;
-    for(const cl of D.clouds){
-      const x=left+((cl.ox+t*cl.spd)%(width+380))-190;
-      const y=top+((cl.oy+t*cl.spd*.28)%(height+240))-120;
-      if(!inView(x,y,cl.w*.6))continue;
-      ctx.drawImage(SA.cloud,x-cl.w/2,y-cl.h/2,cl.w,cl.h);
-    }
-    ctx.imageSmoothingEnabled=false;
-  }
+  // 3. Smooth shade beneath each passing cumulus cloud.
+  if(!fair)L.shade(ctx,t,k,inView,SA);
 
   // 4. Real county.png wind-displaced wheat diamonds, tree canopies & subtle 3D grass tufts.
-  if(srcImage){
+  if(hasSrc){
+    const stripStep=fast?5:2.5;
     for(const wp of D.wheat){
       if(!inView(wp.x,wp.y,max(wp.w,wp.h)))continue;
       ctx.save();
@@ -923,7 +862,7 @@ function paint(cam,w,h,scale,srcImage){
       ctx.closePath();
       ctx.clip();
       const useTint=fair&&prepareTinted(srcImage,wp.x0,wp.y0,wp.w,wp.h,ix,iy);
-      const src=useTint?scratch:srcImage,stripH=2.5;
+      const src=useTint?scratch:srcImage,stripH=stripStep;
       for(let rowY=wp.y0;rowY<wp.y0+wp.h;rowY+=stripH){
         const wave=sin(rowY*.095+wp.x*.045-t*2.6)*(.65+.35*sin(t*.5+wp.ph));
         const dx=snap(wave*1.3),dy=snap(max(0,wave)*.4);
@@ -953,7 +892,7 @@ function paint(cam,w,h,scale,srcImage){
         ctx.ellipse(tx,cy,rx,ry,0,0,TAU);
       }
       ctx.closePath();ctx.clip();
-      const hBox=yBot-yTop,stripH=2.5;
+      const hBox=yBot-yTop,stripH=stripStep;
       const useTint=fair&&prepareTinted(srcImage,xLeft,yTop,wBox,hBox,ix,iy);
       for(let rowY=yTop;rowY<yBot;rowY+=stripH){
         const hw2=.22+.78*(1-(rowY-yTop)/hBox);
@@ -971,14 +910,15 @@ function paint(cam,w,h,scale,srcImage){
       }
     }
     // Subtle real county.png flag cloth flutter (replaces flat colored rectangles).
+    const flagCol=fast?4:2;
     for(const [fx,fy,fw,fh] of FLAGS){
       if(!inView(fx,fy,22))continue;
       const x0=fx-fw/2,y0=fy-fh/2;
       const useTint=fair&&prepareTinted(srcImage,x0,y0,fw,fh,ix,iy);
-      for(let col=0;col<fw;col+=2){
+      for(let col=0;col<fw;col+=flagCol){
         const dy=snap(sin(t*5.4-col*.55+fx*.1)*.75);
-        if(useTint)ctx.drawImage(scratch,col*ix,0,2*ix,fh*iy,snap(x0+col),snap(y0+dy),2,fh);
-        else sampleStrip(srcImage,x0+col,y0,2,fh,0,dy,ix,iy);
+        if(useTint)ctx.drawImage(scratch,col*ix,0,flagCol*ix,fh*iy,snap(x0+col),snap(y0+dy),flagCol,fh);
+        else sampleStrip(srcImage,x0+col,y0,flagCol,fh,0,dy,ix,iy);
       }
     }
   }
@@ -1051,8 +991,11 @@ function paint(cam,w,h,scale,srcImage){
       ctx.fillRect(snap(CINEMA_SCREEN[0]+i*4-4),snap(CINEMA_SCREEN[1]+10+i*1.6),1.5,1.5);
     }
   }
+  if(map)paintLandmarks(fair,k*scale);
+  const {CLOCK,SPIRE,VANE,EGG_CUP}=map?mapDetails:details;
   if(inView(CLOCK[0],CLOCK[1],65)){
-    const angle=t*.65,hx=CLOCK[0]+sin(angle)*4.5,hy=CLOCK[1]-cos(angle)*4.5;
+    const hand=4.5*M.landmarks.league[map?'scale':'focus'];
+    const angle=t*.65,hx=CLOCK[0]+sin(angle)*hand,hy=CLOCK[1]-cos(angle)*hand;
     ctx.fillStyle='#201b34';
     ctx.fillRect(snap(hx),snap(hy),1.5,1.5);
     ctx.fillRect(snap((CLOCK[0]+hx)/2),snap((CLOCK[1]+hy)/2),1,1);
@@ -1071,6 +1014,8 @@ function paint(cam,w,h,scale,srcImage){
     ctx.fillStyle='#2b1c17';ctx.fillRect(snap(bx+1),snap(by),1,1);
     if(sin(t*29+i)>0){ctx.fillStyle='#ffffff';ctx.fillRect(snap(bx),snap(by-1),2,1)}
   }
+
+  L.roads(ctx,t,k,inView,fair);
 
   // 6. 3D-shaded wildlife: Barn cat, garden rabbits, songbirds, butterflies & soaring gulls.
   const cat=D.cat;
@@ -1120,15 +1065,18 @@ function paint(cam,w,h,scale,srcImage){
     }
   }
 
+  L.balloons(ctx,t,k,inView,fair,SA);
+  L.clouds(ctx,t,k,inView,fair);
+
   // 7. Seasonal cosmetic weather layer (0 Spring blossoms, 1 Summer fireflies/motes, 2 Autumn leaves, 3 Winter snow).
-  const seasonIdx=((U.s?.season||1)-1)%4;
-  if(!U.prefs.calm){
+  const seasonIdx=((U.s?.season||1)-1)%4,vw=vx1-vx0,vh=vy1-vy0,densityScale=fast?.5:1;
+  if(!isCalm()&&vw>0&&vh>0){
     if(seasonIdx===0){
-      const count=min(34,max(14,round((vx1-vx0)/26)));
+      const count=max(6,round(min(34,max(14,round(vw/26)))*densityScale));
       for(let i=0;i<count;i++){
         const f=(t*.16+hash(i,4,401))%1;
-        const x=vx0+((hash(i,5,401)*(vx1-vx0)+sin(t*1.1+i)*22+f*48)%(vx1-vx0));
-        const y=vy0+f*(vy1-vy0);
+        const x=vx0+mod(hash(i,5,401)*vw+sin(t*1.1+i)*22+f*48,vw);
+        const y=vy0+f*vh;
         ctx.globalAlpha=min(1,f*4,(1-f)*3)*.78;
         ctx.fillStyle=i%3===0?'#fff4e8':i%2?'#ffc4d1':'#ffa8be';
         ctx.fillRect(snap(x),snap(y),2,1.5);
@@ -1136,11 +1084,11 @@ function paint(cam,w,h,scale,srcImage){
       }
       ctx.globalAlpha=1;
     }else if(seasonIdx===1){
-      const count=min(28,max(12,round((vx1-vx0)/32)));
+      const count=max(6,round(min(28,max(12,round(vw/32)))*densityScale));
       for(let i=0;i<count;i++){
         const ph=t*1.3+i*2.07,g=.5+.5*sin(ph);
-        const x=vx0+((hash(i,1,402)*(vx1-vx0)+sin(t*.42+i)*20)%(vx1-vx0));
-        const y=vy0+((hash(i,2,402)*(vy1-vy0)+cos(t*.36+i)*14)%(vy1-vy0));
+        const x=vx0+mod(hash(i,1,402)*vw+sin(t*.42+i)*20,vw);
+        const y=vy0+mod(hash(i,2,402)*vh+cos(t*.36+i)*14,vh);
         ctx.globalAlpha=g*.45;ctx.fillStyle='#ffe89a';
         ctx.fillRect(snap(x-1),snap(y-1),3,3);
         ctx.globalAlpha=g*.85;ctx.fillStyle='#fffbe0';
@@ -1148,11 +1096,11 @@ function paint(cam,w,h,scale,srcImage){
       }
       ctx.globalAlpha=1;
     }else if(seasonIdx===3){
-      const count=min(54,max(20,round((vx1-vx0)/18)));
+      const count=max(10,round(min(54,max(20,round(vw/18)))*densityScale));
       for(let i=0;i<count;i++){
         const f=(t*(.22+hash(i,6,404)*.14)+hash(i,7,404))%1;
-        const x=vx0+((hash(i,8,404)*(vx1-vx0)+sin(t*.9+i*1.3)*14-f*20+(vx1-vx0))%(vx1-vx0));
-        const y=vy0+f*(vy1-vy0);
+        const x=vx0+mod(hash(i,8,404)*vw+sin(t*.9+i*1.3)*14-f*20,vw);
+        const y=vy0+f*vh;
         ctx.globalAlpha=min(1,f*5,(1-f)*4)*.82;
         ctx.fillStyle=i%4===0?'#e6f4ff':'#ffffff';
         ctx.fillRect(snap(x),snap(y),i%5===0?2:1.5,i%5===0?2:1.5);
@@ -1160,7 +1108,7 @@ function paint(cam,w,h,scale,srcImage){
       ctx.globalAlpha=1;
     }
   }
-  const leafCount=min(D.trees.length,seasonIdx===2?42:mode==='Dry'?36:26);
+  const leafCount=min(D.trees.length,round((seasonIdx===2?42:mode==='Dry'?36:26)*densityScale));
   for(let i=0;i<leafCount;i++){
     const [lx,ly]=D.trees[i],ph=i*1.91,f=(t*.2+ph/TAU)%1;
     const x=lx+sin(t*1.5+ph)*15+f*26,y=ly-24+f*44;
@@ -1176,22 +1124,24 @@ function paint(cam,w,h,scale,srcImage){
   // 8. Subtle warm late-afternoon light kiss on Days 6–7, rain on Mud days, glow on Fair night.
   if(!fair&&U.s.day>=6){
     ctx.fillStyle='rgba(255,196,102,.045)';
-    ctx.fillRect(vx0,vy0,vx1-vx0,vy1-vy0);
+    ctx.fillRect(vx0,vy0,vw,vh);
   }
-  if(mode==='Mud'&&!fair){
-    const count=min(68,max(26,round((vx1-vx0)/12)));
+  if(mode==='Mud'&&!fair&&vw>0&&vh>0){
+    const count=max(12,round(min(68,max(26,round(vw/12)))*densityScale));
     ctx.fillStyle='rgba(222,245,255,.52)';
     for(let i=0;i<count;i++){
       const f=(t*2.4+hash(i,1,303))%1;
-      const rx=vx0+((hash(i,2,303)*(vx1-vx0)-f*44+(vx1-vx0))%(vx1-vx0));
-      const ry=vy0+f*(vy1-vy0);
+      const rx=vx0+mod(hash(i,2,303)*vw-f*44,vw);
+      const ry=vy0+f*vh;
       ctx.fillRect(snap(rx),snap(ry),1,5);
       ctx.fillRect(snap(rx-1),snap(ry+4),1,2.5);
       if(f>.88){ctx.globalAlpha=(1-f)*4;drawRing(rx-1,ry+6,2+(f-.88)*16,'#e8faff');ctx.globalAlpha=1}
     }
   }
   if(fair){
-    for(const [wx,wy,ww,wh] of WINDOWS){
+    L.beam(ctx,t,inView,SA);
+    L.fireworks(ctx,t,inView);
+    for(const [wx,wy,ww,wh] of map?MAP_WINDOWS:WINDOWS){
       if(!inView(wx,wy,ww+10))continue;
       const glow=.78+.12*sin(t*3.1+wx);
       ctx.fillStyle=`rgba(255,208,104,${.42*glow})`;ctx.fillRect(snap(wx-ww/2-2.5),snap(wy-wh/2-2.5),ww+5,wh+5);
@@ -1204,7 +1154,8 @@ function paint(cam,w,h,scale,srcImage){
       ctx.drawImage(SA.halo,lx-32*pulse,ly-24*pulse,64*pulse,48*pulse);
     }
     ctx.imageSmoothingEnabled=false;
-    for(let i=0;i<32;i++){
+    const fireflyCount=fast?16:32;
+    for(let i=0;i<fireflyCount;i++){
       const ph=t*1.75+i*2.19,glow=sin(ph);
       if(glow<0)continue;
       const fx=left+hash(i,1,808)*width+sin(t*.48+i)*24;
@@ -1224,27 +1175,85 @@ function render(){
 }
 
 function advance(dt){
-  if(U.prefs.calm||document.getElementById('popup')?.open)return;
+  if(!el||!getView||isCalm()||document.getElementById('popup')?.open)return;
   time+=dt;updateActors(dt);render();
 }
 
+let primeSwatch=null,swatchTimer=0,sheetTimer=0;
 function stop(){
   if(raf){cancelAnimationFrame(raf);raf=0}
-  getView=null;
-  if(el){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,el.width,el.height)}
+  clearTimeout(swatchTimer);clearTimeout(sheetTimer);swatchTimer=sheetTimer=0;
+  if(primeSwatch){primeSwatch.remove();primeSwatch=null}
+  getView=null;seaView='';seaTime=-1;
+  if(el&&ctx){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,el.width,el.height)}
 }
 
-function sync(viewFn){
-  if(raf){cancelAnimationFrame(raf);raf=0}
-  getView=viewFn;
-  if(!U.prefs.calm){init();getWaterAssets();getSoftAssets()}
-  render();
-  if(!viewFn||U.prefs.calm)return;
+// A graphics card prepares a small program the first time it meets each kind of
+// drawing, and stops everything while it does. Meet them all during the first
+// load, when there is nothing moving yet to interrupt.
+function prime(){
+  const page=document.createElement('canvas'),dab=document.createElement('canvas');
+  page.width=page.height=dab.width=dab.height=256;
+  const g=page.getContext('2d'),d=dab.getContext('2d');
+  d.fillStyle='#fff';d.fillRect(0,0,99,99);
+  const shape=path=>{g.save();g.beginPath();path();g.clip();g.drawImage(dab,0,0,90,90);g.restore()};
+  const fade=(blend,make)=>{
+    const c=make();c.addColorStop(0,'#fff');c.addColorStop(.4,'#fff8');c.addColorStop(1,'#fff0');
+    g.globalCompositeOperation=blend;g.fillStyle=c;g.fillRect(0,0,99,99);
+    g.beginPath();g.moveTo(3,3);g.lineTo(90,30);g.lineTo(30,90);g.closePath();g.fill();
+    g.globalCompositeOperation='source-over';
+  };
+  for(const smooth of [false,true]){
+    g.imageSmoothingEnabled=smooth;
+    g.globalAlpha=1;g.drawImage(dab,0,0,90,70);
+    g.globalAlpha=.5;g.drawImage(dab,0,0,300,300);
+    g.globalAlpha=1;
+    shape(()=>g.ellipse(50,50,30,40,0,0,TAU));
+    shape(()=>{g.moveTo(9,9);g.lineTo(90,30);g.lineTo(40,80);g.closePath()});
+  }
+  g.save();g.beginPath();g.rect(0,0,99,99);g.rect(20,20,30,30);g.clip('evenodd');
+  g.fillStyle=g.createPattern(dab,'repeat');g.fillRect(0,0,99,99);g.restore();
+  g.fillStyle=g.createPattern(dab,'repeat');g.fillRect(0,0,99,99);
+  g.beginPath();g.moveTo(3,3);g.lineTo(90,30);g.lineTo(30,90);g.closePath();g.fillStyle='#1238';g.fill();
+  fade('source-over',()=>g.createLinearGradient(0,0,90,40));
+  fade('source-over',()=>g.createRadialGradient(50,50,3,50,50,90));
+  fade('lighter',()=>g.createRadialGradient(50,50,3,50,50,90));
+  for(const blend of ['multiply','destination-out','destination-in']){
+    g.globalCompositeOperation=blend;
+    g.fillStyle='#adb8ed';g.fillRect(0,0,50,50);g.drawImage(dab,0,0,60,60);
+  }
+  ctx.drawImage(page,0,0,1,1);
+  // The panels and boards of the other screens use fades the farm does not.
+  // Show one of each for a moment, a few pixels wide and behind the scenery.
+  // Square and rounded boxes count as different drawings, so show both.
+  const swatch=document.createElement('div');
+  swatch.setAttribute('aria-hidden','true');
+  swatch.style.cssText='position:fixed;left:0;top:0;display:flex;z-index:-1;pointer-events:none';
+  for(const fill of ['linear-gradient(#18291677,#221812b5)','linear-gradient(#ffe78a,#eda935)',
+    'linear-gradient(90deg,#fff3a8 50%,#482215 50%)','linear-gradient(90deg,#fff3a8 40%,#0000 40% 60%,#482215 60%)',
+    'repeating-linear-gradient(90deg,#fff3a8 0 2px,#482215 2px 4px)','repeating-conic-gradient(#ffd67a 0 15deg,#ffe7a6 15deg 30deg)'
+  ])for(const round of [0,4]){
+    const chip=document.createElement('i');
+    chip.style.cssText='width:12px;height:16px;border-radius:'+round+'px;background:'+fill;
+    swatch.append(chip);
+  }
+  primeSwatch=swatch;
+  document.body.append(swatch);
+  swatchTimer=setTimeout(()=>{swatchTimer=0;if(primeSwatch===swatch){swatch.remove();primeSwatch=null}},2500);
+}
+let settled=false;
+function startLoop(viewFn){
+  if(raf||!viewFn||isCalm()||document.hidden||!el.isConnected)return;
   last=performance.now();
   function tick(now){
-    if(getView!==viewFn||!el.isConnected)return;
-    if(document.hidden||document.getElementById('popup')?.open||U.playing())last=now;
-    else if(now-last>=1000/24){
+    if(getView!==viewFn||!el.isConnected||isCalm()||document.hidden){
+      raf=0;
+      if(getView===viewFn&&el.isConnected&&isCalm())render();
+      return;
+    }
+    const interval=isFast()?1000/12:1000/24;
+    if(document.getElementById('popup')?.open||U.playing?.())last=now;
+    else if(now-last>=interval){
       const dt=min(.1,(now-last)/1000);
       time+=dt;updateActors(dt);last=now;render();
     }
@@ -1252,12 +1261,32 @@ function sync(viewFn){
   }
   raf=requestAnimationFrame(tick);
 }
+function sync(viewFn){
+  if(raf){cancelAnimationFrame(raf);raf=0}
+  getView=viewFn;
+  if(!isCalm()){
+    if(!settled){
+      settled=true;prime();
+      sheetTimer=setTimeout(()=>{sheetTimer=0;if(getView&&!isCalm())C.studio.idle(()=>{roofs();crowds()})},1500);
+    }
+    init();getWaterAssets();L.prepare(getSoftAssets());
+  }
+  render();
+  if(!viewFn||isCalm())return;
+  startLoop(viewFn);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(raf){cancelAnimationFrame(raf);raf=0}}
+  else if(getView&&!isCalm())startLoop(getView);
+});
 
-const prevAdvance=window.advanceTime;
-window.advanceTime=ms=>{
-  if(prevAdvance)prevAdvance(ms);
-  if(Number.isFinite(ms))advance(max(0,min(30000,ms))/1000);
-};
+if(typeof window!=='undefined'){
+  const prevAdvance=window.advanceTime;
+  window.advanceTime=ms=>{
+    if(prevAdvance)prevAdvance(ms);
+    if(Number.isFinite(ms))advance(max(0,min(30000,ms))/1000);
+  };
+}
 
 C.ambience={sync,paint,stop,advance,burst};
 })();

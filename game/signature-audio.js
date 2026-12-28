@@ -108,6 +108,7 @@ function hatchSound(id,{air,wing,call,sparks,ping}){
   }
 }
 function samples(breed,mode=false){
+  if(!Number.isInteger(breed)||breed<1||breed>15)return null;
   const hatch=mode==='hatch',walk=mode===true;
   const out=new Float32Array(rate*(hatch?2:1));
   let end=0,seed=9497*breed+1327;
@@ -293,9 +294,11 @@ function samples(breed,mode=false){
   }
   // Match perceived size across sparse and sustained sounds while keeping
   // headroom for two simultaneous birds and the whistle.
+  if(!end)return null;
   const pcm=out.slice(0,end);
   let power=0,peak=0;
   for(const v of pcm){power+=v*v;peak=max(peak,Math.abs(v))}
+  if(!(power>0&&peak>0))return null;
   const trim=({3:.8,9:.83,12:.73})[breed]||1;
   const gain=trim*min((walk?.014:.061)/sqrt(power/end),(walk?.085:.36)/peak);
   for(let i=0;i<end;i++)pcm[i]*=gain;
@@ -303,8 +306,10 @@ function samples(breed,mode=false){
 }
 
 const buffers=new Map(),voices=new Set(),lastStep=new WeakMap();
-let nextStep=0;
+let nextStep=0,bufferCtx=null;
 function buffer(ac,breed,mode){
+  if(bufferCtx&&bufferCtx!==ac){buffers.clear();bufferCtx=ac}
+  else if(!bufferCtx)bufferCtx=ac;
   const key=breed+'/'+mode;
   if(!buffers.has(key)){
     const data=samples(breed,mode);
@@ -316,78 +321,113 @@ function buffer(ac,breed,mode){
   return buffers.get(key);
 }
 function level(kind){
-  const prefs=C.ui.prefs;
-  if(prefs.mute||document.hidden)return 0;
-  const birds=min(1,max(0,prefs.birds/100));
+  const prefs=C.ui?.prefs||{};
+  if(prefs.mute||(typeof document!=='undefined'&&document.hidden))return 0;
+  const rawBirds=Number(prefs.birds??85);
+  const birds=Number.isFinite(rawBirds)?min(1,max(0,rawBirds/100)):0;
   if(kind!=='yard')return birds;
-  if(!prefs.ambience||prefs.calm||document.getElementById('popup').open)return 0;
-  return birds*min(1.3,sqrt(prefs.ambienceVolume/39));
+  if(prefs.ambience===false||prefs.calm||(typeof document!=='undefined'&&document.getElementById('popup')?.open))return 0;
+  const rawAmb=Number(prefs.ambienceVolume??39);
+  const amb=Number.isFinite(rawAmb)?max(0,rawAmb):0;
+  return birds*min(1.3,sqrt(amb/39));
 }
 function release(v){
+  if(!v||v.released)return;
+  v.released=true;
   voices.delete(v);
+  clearTimeout(v.timer);
   if(v.media){
-    clearTimeout(v.timer);
-    v.media.onended=v.media.onerror=null;
-    v.media.pause();v.media.removeAttribute('src');
+    v.media.onended=v.media.onerror=v.media.onloadedmetadata=null;
+    try{v.media.pause();v.media.removeAttribute('src');v.media.load()}catch{}
     return;
   }
-  v.source.disconnect();v.gain.disconnect();v.stereo?.disconnect();
+  try{v.source.onended=null}catch{}
+  try{v.source.disconnect()}catch{}
+  try{v.gain.disconnect()}catch{}
+  try{v.stereo?.disconnect()}catch{}
 }
 function stop(kind){
-  for(const v of voices){
+  for(const v of Array.from(voices)){
     if(kind&&kind!==v.kind)continue;
     voices.delete(v);
     if(v.media){release(v);continue}
-    const t=v.source.context.currentTime;
-    v.gain.gain.cancelScheduledValues(t);
-    v.gain.gain.setTargetAtTime(0,t,.004);
-    v.source.stop(t+.022);
+    const ac=v.source?.context;
+    const t=ac?.currentTime??0;
+    if(!ac||ac.state!=='running'||v.startAt>t){
+      try{v.source.stop()}catch{}
+      release(v);
+      continue;
+    }
+    try{
+      const g=v.gain.gain,cur=Number.isFinite(g.value)?g.value:0;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(cur,t);
+      g.linearRampToValueAtTime(0,t+.018);
+      v.source.stop(t+.022);
+      v.timer=setTimeout(()=>release(v),60);
+    }catch{release(v)}
   }
 }
 function sync(scene){
-  for(const v of voices){
+  for(const v of Array.from(voices)){
     const vol=level(v.kind);
     if(!vol||scene==='silent'||(v.kind!=='preview'&&v.kind!==scene)){
       stop(v.kind);
-    }else if(v.media)v.media.volume=min(1,vol*v.level);
-    else v.gain.gain.setTargetAtTime(vol*v.level,v.source.context.currentTime,.014);
+    }else if(v.media)v.media.volume=min(1,max(0,vol*v.level));
+    else{
+      const ac=v.source?.context;
+      if(!ac||ac.state==='closed'){release(v);continue}
+      try{v.gain.gain.setTargetAtTime(vol*v.level,ac.currentTime,.014)}catch{}
+    }
   }
 }
 function play(kind,breed,mode,pan=0,scale=1,speed=1,delay=0,offset=0){
   const volume=level(kind)*scale;
-  if(!volume||!breed)return false;
-  const ac=C.soundscape.context();
+  if(!Number.isFinite(volume)||volume<=0||!breed)return false;
+  const safeSpeed=max(.25,min(4,Number.isFinite(speed)?speed:1));
+  const safeDelay=max(0,Number.isFinite(delay)?delay:0);
+  const safeOffset=max(0,Number.isFinite(offset)?offset:0);
+  const ac=C.soundscape?.context?.();
   if(!ac){
     if(typeof Audio==='undefined')return false;
     // Pre-rendered from samples() for media-only browsers.
     const file=mode==='hatch'?'hatch':mode?'footstep':'power';
     const url='./assets/'+file+'-'+breed+'.mp3';
     const media=new Audio(url),voice={kind,media,level:scale};
-    media.volume=min(1,volume);
-    if(offset)media.currentTime=offset;
-    media.preservesPitch=false;media.playbackRate=speed;
+    media.volume=min(1,max(0,volume));
+    if(safeOffset){
+      try{media.currentTime=safeOffset}catch{}
+      media.onloadedmetadata=()=>{
+        media.onloadedmetadata=null;
+        if(!voice.released&&media.currentTime<.05){
+          try{media.currentTime=safeOffset}catch{}
+        }
+      };
+    }
+    media.preservesPitch=false;media.playbackRate=safeSpeed;
     media.onended=media.onerror=()=>release(voice);
     voices.add(voice);
-    const start=()=>media.play().catch(()=>release(voice));
-    if(delay)voice.timer=setTimeout(start,delay*1000);
+    const start=()=>{if(!voice.released)Promise.resolve(media.play()).catch(()=>release(voice))};
+    if(safeDelay)voice.timer=setTimeout(start,safeDelay*1000);
     else start();
     return true;
   }
   if(ac.state==='closed'||(kind==='yard'&&ac.state!=='running'))return false;
   const clip=buffer(ac,breed,mode);
-  if(!clip)return false;
+  if(!clip||safeOffset>=clip.duration)return false;
   const source=ac.createBufferSource(),gain=ac.createGain(),stereo=ac.createStereoPanner?.();
-  const voice={source,gain,stereo,kind,level:scale};
-  source.buffer=clip;source.playbackRate.value=speed;
+  const startAt=ac.currentTime+safeDelay;
+  const voice={source,gain,stereo,kind,level:scale,startAt};
+  source.buffer=clip;source.playbackRate.value=safeSpeed;
   gain.gain.value=volume;
   source.connect(gain);
   if(stereo){
-    stereo.pan.value=pan;
+    stereo.pan.value=max(-1,min(1,Number(pan)||0));
     gain.connect(stereo);stereo.connect(ac.destination);
   }else gain.connect(ac.destination);
   source.onended=()=>release(voice);
   voices.add(voice);
-  source.start(ac.currentTime+delay,offset);
+  try{source.start(startAt,safeOffset)}catch{release(voice);return false}
   return true;
 }
 // Use the recorded heat masks, including on replays. A slight separation
@@ -403,11 +443,13 @@ function race(lanes,speed){
 // Only audible contacts count toward the spacing budget. Use audio time
 // so slow frames, tab switches and accelerated simulations never pile up.
 function step(actor,breed,index){
-  if(C.soundscape.currentScene()!=='yard'||!level('yard'))return;
-  const pan=C.county.yardPan(actor.x,actor.y);
-  if(pan===null)return;
-  const now=C.soundscape.context()?.currentTime??performance.now()/1000;
-  if(now<nextStep||now<(lastStep.get(actor)??0))return;
+  if(C.soundscape?.currentScene?.()!=='yard'||!level('yard'))return;
+  const pan=C.county?.yardPan?.(actor.x,actor.y);
+  if(pan===null||pan===undefined)return;
+  const now=C.soundscape?.context?.()?.currentTime??performance.now()/1000;
+  if(now<nextStep-2)nextStep=0;
+  const prev=lastStep.get(actor)??0;
+  if(now<nextStep||(prev<=now+10&&now<prev))return;
   const pitch=.94+((actor.id*3+index*7)%13)*.01;
   if(play('yard',breed,true,pan,1,pitch)){
     nextStep=now+1.65;

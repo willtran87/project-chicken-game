@@ -12,6 +12,32 @@ const sex=b=>b.sex==='H'?'Hen':'Rooster';
 const crest=id=>'<span class="crest">'+C.crest(id===0&&U.s.owners[0].crest?U.s.owners[0].crest:id)+'</span>';
 const birdPic=(b,flip=false)=>'<div class="portrait tone'+(b.mist===2?4:b.color)+'">'+C.chicken(b,{flip})+'</div>';
 const skillIcon=(i,size=17)=>icon(['wind','wheat','sparkles'][i],size,'skill'+i);
+// Both pair events use the same two roster slots. Choosing a bird in the
+// other slot swaps the roles, so a pair never contains the same bird twice.
+U.pairPicker=(sport,team,pick,roles)=>{
+  const pair=team.runners.map(b=>b.id);
+  const ratings=skills=>skills.map((v,i)=>skillIcon(i,15)+' '+v).join(' ');
+  const card=j=>{
+    const runner=team.runners[j],bird=U.s.birds[runner.id];
+    return btn(sport+'Pick:'+j,C.chicken(bird)+'<span><small>'+roles[j]+'</small><b>'+esc(bird.name)+
+      '</b><small>'+ratings(runner.skills)+'</small><small>'+bird.pep+' Pep</small></span>',
+      pick===j?'gold':'outline',false,'Choose '+(j?'anchor':'lead')+' · '+bird.name+' · '+runner.skills.map((v,i)=>C.skills[i]+' '+v).join(', ')+' · '+bird.pep+' Pep');
+  };
+  const roster=pick==null?'':'<div class="rrRoster">'+U.me().roster.map(id=>{
+    const b=U.s.birds[id];
+    return btn(sport+'Choose:'+id,'<b>'+esc(b.name)+'</b><small>'+ratings(C.olympicPairs.stats(b))+'</small><small>'+b.pep+' Pep</small>',
+      pair[pick]===id?'gold':'outline');
+  }).join('')+'</div>';
+  return '<div class="rrPair">'+card(0)+btn(sport+'Swap',icon('repeat-2',22)+'<small>Swap</small>','gold',false,'Swap roles')+card(1)+'</div>'+roster;
+};
+U.pickPair=(action,key,pair,pick,lineup)=>{
+  if(action.endsWith('Pick'))return lineup(pair,pick===+key?undefined:+key);
+  if(action.endsWith('Swap'))pair.reverse();
+  else if(pick==null)return lineup(pair);
+  else if(pair[1-pick]===+key)pair.reverse();
+  else pair[pick]=+key;
+  return lineup(pair);
+};
 const stats=b=>'<div class="stats">'+C.skills.map((k,i)=>`<div>${skillIcon(i,18)}<b>${C.total(b,i)}</b><small>${k}</small></div>`).join('')+'</div>';
 const qname=b=>['Mudlark','Roadrunner','Rooter','Crumb Counter','Splash Queen','Sunbather'][b.quirk];
 const nicePct=n=>(Math.round(n*10)/10).toFixed(1).replace(/\.0$/,'')+'%';
@@ -35,7 +61,7 @@ function head(){
         <div class="farmName">${btn('rename:0','<span>'+esc(o.farm)+'</span>'+icon('pencil-line',13),'editFarm',false,'Edit '+o.farm)}
         <div>${btn('tab:league',icon('trophy',13)+C.division(o.div)+(o.wins||o.heats?' #'+rank:''))}${btn('tab:club',icon('star',13)+o.prestige,'prestige',false,o.prestige+' prestige')}${C.modes?.modeBadge?.(s)||''}</div></div>
       </div>
-      <button class="dayPlate timber" data-do="dates" title="Calendar and fixtures">
+      <button class="dayPlate timber" data-do="dates" title="Calendar, goals and Legends Circuit">
         <span class="daySun">${icon(s.day===8?'moon':'sun',28)}</span>
         <span>Season ${s.season}<b>Day ${s.day} / 8</b></span>
         <span class="dayTicks">${Array.from({length:8},(_,i)=>'<i class="'+(i<s.day?'filled':'')+'"></i>').join('')}</span>
@@ -53,10 +79,16 @@ function head(){
 }
 function dates(){
   const s=U.s;
+  const road=C.journey.summary(s);
   return `<div class="calendarList">
     <h3>Season ${s.season} · Day ${s.day}</h3>
     <div class="row item"><span>Next auction</span><b>${[2,5,8].includes(s.day)&&!['receipt','recap','fair'].includes(s.phase)?'Today':s.day<2?'Day 2':s.day<5?'Day 5':s.day<8?'Day 8':'Next season'}</b></div>
     <div class="row item"><span>Breeding fair</span><b>Day 8</b></div>
+    <div class="item"><b>${esc(road.title)}</b><small>${esc(road.detail)}</small></div>
+    ${btn('journey',icon('trophy')+'Road to the Golden Egg · '+road.earned+'/'+road.total,'green wide item')}
+    ${btn('circuit',icon('flag')+'Legends Circuit · '+C.circuit.feathers(s.circuit)+'/42','gold wide item')}
+    ${btn('scout',icon('eye')+'Scout '+esc(rival().farm),'outline wide item')}
+    ${btn('quick',icon('flag')+'Quick play · Story & two players','outline wide item')}
     ${btn('league:schedule',icon('calendar-days')+' See fixtures','green wide item')}</div>`;
 }
 function newspaper(){
@@ -86,9 +118,9 @@ function pasture(){
     <div class="yardTools">
     ${btn('daily',C.itemIcon('daily')+'<span>Daily Cup</span>','sideKey',false,'Daily Cup')}
     ${btn('news',C.itemIcon('news')+'<span>News</span>','sideKey',false,'The Daily Cluck')}
-    ${btn('olympics',C.itemIcon('olympics')+'<span>Olympics</span>','sideKey olympicsKey',false,'Chicken Olympics · Worm Wars')}
+    ${U.olympics.shortcut()}
     ${ib('help','circle-help','How to play','sideHelp')}
-    ${!U.prefs.calm?'<button id="treat" type="button" title="Call the flock over for free">'+C.itemIcon('grain')+'<span>Scatter grain</span></button>':''}
+    ${!U.prefs.calm?'<button id="treat" aria-label="Scatter grain" type="button" title="Call the flock over for free">'+C.itemIcon('grain')+'<span>Scatter grain</span></button>':''}
     ${ib('pastureSize',U.farmWide?'minimize':'maximize',U.farmWide?'Restore yard':'Expand yard')}
     </div>
   </section>`;
@@ -100,7 +132,7 @@ function flockRow(b){
   const effect=free&&delta?'<span class="bonus '+(delta>0?'positive':'rust')+'">'+skillIcon(Math.floor(b.quirk/2),13)+(delta>0?'+1':'−1')+'</span>':'';
   const state=training?'Training':b.loan?'Co-op loan':b.breed?C.breeds[b.breed][0]:b.build?C.builds[b.build][0]:C.mood(b)?C.moods[C.mood(b)][0]:qname(b);
   return `<div class="flockRow ${picked?'active':''} ${training?'drilling':''}">
-    <button type="button" class="flockPick" data-do="${free?'choose':'bird'}:${id}" ${free?'aria-pressed="'+picked+'"':''} aria-label="${free?'Select':'Inspect'} ${esc(b.name)}">
+    <button type="button" class="flockPick" data-do="${free?'choose':'bird'}:${id}" ${free?'aria-pressed="'+picked+'"':''} aria-label="${free?'Select':'Inspect'} ${esc(b.name)} · ${b.pep} Pep${free?' · '+(b.pep>=3?'Whistle ready':'Coast only'):''}">
       ${free?'<span class="pickMark">'+(picked?icon('check',16):'')+'</span>':''}
       ${birdPic(b)}
       <span class="identity"><strong>${esc(b.name)}</strong><small>${state} ${effect}</small></span>
@@ -143,15 +175,30 @@ function courseView(course,tier=Math.floor(me().div/2),day=U.s.day){
   const key=[tier,fair,mode].join('/');
   if(!panoramas.has(key)){
     const site=C.trackArt.venue(tier,day,mode,1.5);
-    const image=site.draw({width:360,height:114,origin:[336,0,222]});
+    const image=site.draw({width:360,height:114,origin:[336,0,222],readable:true});
     panoramas.set(key,image.toDataURL());
   }
   return '<img class="courseView" src="'+panoramas.get(key)+'" alt="">';
 }
+// Conditional bonuses that depend on the opponent wait for the reveal.
+function yardHeats(){
+  const {bird,bank}=U.plan,b=U.s.birds[bird],c=C.courses[fixture().course];
+  if(!b)return [];
+  const entrant=bank.includes(bird)?{...b,run:0}:b;
+  return c.heats.map((k,h)=>({skill:C.skills[k],index:k,value:C.skill(entrant,k,c.ground,h,-1,-1)}));
+}
+function heatStrip(b){
+  if(!b)return '';
+  const rows=yardHeats(),name=esc(b.name);
+  return '<div class="heats yardHeats" role="group" aria-label="'+name+' · Starting skills before rival and whistle bonuses">'+
+    rows.map(({skill,index,value},i)=>'<span title="'+name+' · Heat '+(i+1)+' · '+skill+' '+value+' before rival and whistle bonuses">'+
+      skillIcon(index,17)+skill+' <b>'+value+'</b></span>').join(icon('chevron-right',12))+'</div>';
+}
+U.yardHeats=yardHeats;
 function ticket(){
   const s=U.s,f=fixture(),c=C.courses[f.course],them=rival(),p=U.plan,b=s.birds[p.bird],free=s.phase==='yard';
-  const banked=p.bank.reduce((sum,k)=>sum+C.pots[s.birds[k].run],0);
-  const shift=free&&C.shift(s,p.bird,p.drill?.bird);
+  const banked=p.bank.reduce((sum,k)=>sum+(C.pots[s.birds[k]?.run]||0),0);
+  const shift=free&&b&&C.shift(s,p.bird,p.drill?.bird);
   const floor=Math.max(0,me().coins+banked-(p.drill?C.drillCost(me()):0)+30+(shift?.coins||0)-C.bill(me().roster.length,me()))+(s.day===8?C.awards[C.standings(s,me().div).indexOf(0)]:0);
   const event=s.day===8?f.rank===1?'Tier final':'County fair':'Matchday '+s.day;
   const series=C.series(s,them.id);
@@ -166,21 +213,21 @@ function ticket(){
       </button>
       ${versus(0,them.id)}
       ${rivalry?'<div class="rivalTag">'+icon('flame',14)+rivalry+'</div>':''}
-      ${heats(f.course)}
+      ${free&&b?heatStrip(b):heats(f.course)}
     </div>
     <div class="matchPlan">
       ${roster()}
       <div class="matchActions">
-      ${free?`<div class="purseLine"><span>Win ${coin(54)} <small>/ Loss 30</small></span><span>After feed ≥ ${coin(floor)}</span></div>
+      ${free&&b?`<div class="purseLine"><span>Win ${coin(54)} <small>/ Loss 30</small></span><span>After feed ≥ ${coin(floor)}</span></div>
         ${p.drill||b.run>=2?'<div class="planNote">'+[p.drill?'Drill −'+C.drillCost(me()):'', b.run>=2?(p.bank.includes(b.id)?'Bank '+C.pots[b.run]+' · Reset run':'Risk '+C.pots[b.run]+' for '+C.pots[b.run+1]):''].filter(Boolean).join(' · ')+'</div>':''}
-        ${btn('lock','<span>Lock in '+esc(b.name)+'</span>'+icon('arrow-right',20),'playNow',false,'Lock lineup with '+b.name+' and choose a tactic')}`:backToDay()}
+        ${btn('lock','<span>Lock in '+esc(b.name)+'</span><small>'+(b.pep>=3?'Whistle ready':'Coast only')+'</small>'+icon('arrow-right',17),'playNow',false,'Lock lineup with '+b.name+(b.pep>=3?' and choose a tactic':'. Coast only, under 3 Pep'))}`:free?'<p class="notice">No active chickens available.</p>':backToDay()}
       </div>
     </div>
   </section>`;
 }
 function story(n){
   const m=n.match&&C.recordFor(U.s,n.match),starred=U.s.savedNews?.some(t=>t.id===n.id);
-  const action=m?'watch:'+m.id:n.bird&&U.s.birds[n.bird]?'bird:'+n.bird:'owner:'+n.owner;
+  const action=m?'watch:'+m.id:n.bird&&U.s.birds[n.bird]?'bird:'+n.bird:n.owner>=0&&U.s.owners[n.owner]?'owner:'+n.owner:'league:paper';
   const body='<span class="newscrest">'+crest(n.owner)+'</span><span><b>'+esc(n.title)+'</b> '+(n.owner?sim:'')+'<small>S'+n.season+' · D'+n.day+'　'+esc(n.text)+'</small></span>'+icon('chevron-right');
   return '<div class="storyRow">'+btn(action,body,'story')+(n.id?ib('story:'+n.id,'star',starred?'Unstar story':'Save story',starred?'starred':''):'')+'</div>';
 }

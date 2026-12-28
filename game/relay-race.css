@@ -1,0 +1,75 @@
+#popup:has(.relayRace){width:min(850px,96vw,103dvh);max-height:96dvh;padding-bottom:10px}
+#popup:has(.relayRace) .dialogHead{margin-bottom:6px}
+.relayRace{color:#472a20;line-height:1.12}
+.rrTrack canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border:3px solid #613522;background:#c26b43}
+.rrRoute{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--chestnut);color:#fff1bd;text-align:center;font:400 17px/1.1 var(--display)}
+.rrRoute>div{padding:4px 2px;border-right:1px solid #542517}
+.rrRoute span,.rrRoute small,.rrPair b,.rrRoster b,.rrPair small,.rrRoster small,.rrStage small{display:block}
+.rrRoute span,.rrPair b,.rrRoster b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400;max-width:100%}
+#popup .rrRoute small{font:700 13px/1.12 CoopText,sans-serif;color:inherit}
+.rrRoute .current{background:#ffcb4f;color:#542517}
+.rrRoute .passed{background:#386438}
+.rrPair,.rrRoster{display:grid;gap:6px;margin:7px 0}
+.rrPair{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+#popup .rrPair button,#popup .rrRoster button{min-width:0;gap:3px;padding:4px 6px 7px;font:400 19px/1.16 var(--display)}
+.rrPair button span{min-width:0}
+.rrPair .chicken{width:66px;height:66px}
+.rrPair .gold:first-child,.rrPair .gold:last-child{outline:2px solid #984815}
+.rrPair [data-do$="Swap"],.rrRoster button{flex-direction:column}
+.rrRoster{grid-template-columns:repeat(auto-fit,minmax(min(115px,45%),1fr))}
+.rrStage{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0;overflow-wrap:anywhere}
+.rrStage b{font:400 19px/1.15 var(--display)}
+#popup .rrStage button{flex:none;min-height:41px;padding:6px 10px 8px;font:400 17px/1.12 var(--display)}
+#popup .rrStage button:disabled{opacity:.7}
+#popup .rrStage small{color:#754223;margin-top:2px}
+#popup .relayRace .ocCalls button{padding-block:7px 9px;gap:4px}
+#popup .relayRace .ocCalls button small{color:#724027}
+.rrDetails:has(.rrLog):not(:has([open])){display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.relayRace .wwTicker,.relayRace .wwSkip,.relayRace .wwFoot{overflow-wrap:anywhere}
+@media(min-width:621px) and (max-height:795px){
+  #popup:has(.relayRace){width:min(96vw,91dvh)}
+  #popup:has(.relayRace) .dialogHead{padding-block:3px;margin-bottom:3px}
+  .rrRoute>div{padding:3px 2px}
+  .rrStage,.rrPair{margin:4px 0}
+  #popup .relayRace .ocCalls button{padding-block:4px 6px;gap:2px}
+}
+@media(max-width:620px){
+  #popup:has(.relayRace){width:97vw}
+  #popup:has(.relayRace) .dialogHead h2{font-size:19px}
+  .rrRoute,.rrStage b{font-size:15px}
+  #popup .rrRoute small{font-size:12px}
+  #popup .rrPair button,#popup .rrRoster button{font-size:16px;padding-inline:2px}
+  .rrPair [data-do*="Pick:"]{flex-direction:column}
+  .rrPair .chicken{width:45px;height:45px}
+  #popup .rrPair small,#popup .rrStage small{font-size:13px}
+  #popup .rrStage button{font-size:15px;padding-inline:5px}
+  .rrDetails:has(.rrLog):not(:has([open])){display:block}
+  .relayRace .wwSkip{gap:4px;font-size:14px}
+}
+@media(max-width:375px){
+  #popup .rrPair small,#popup .rrStage small,#popup .relayRace .ocCalls button small{font-size:12px}
+  .rrStage .ico{display:none}
+  .rrRoute{font-size:14px}
+  #popup .rrPair .ico{width:14px}
+}
+@media(max-width:620px) and (max-height:655px){
+  #popup:has(.relayRace) .dialogHead{padding-block:2px;margin-bottom:3px}
+  .relayRace .wwTitle{padding-bottom:2px}
+  .rrRoute>div{padding-block:3px}
+  .rrRoute span{display:none}
+  .rrStage,.rrPair,.relayRace .wwButtons,.relayRace .wwIntro{margin-block:3px}
+  #popup .relayRace .wwButtons button{font-size:15px}
+  #popup .relayRace .ocCalls button{padding-block:3px 5px;font-size:14px;gap:1px}
+  .relayRace .ocCalls b{min-height:18px}
+}
+@media(max-height:540px) and (min-width:660px){
+  #popup:has(.relayRace){width:96vw}
+  .relayRace{display:grid;grid-template-columns:45% 1fr;gap:0 9px;align-content:start}
+  .relayRace .wwTitle{grid-column:1/-1}
+  .rrRoute,.rrStage b{font-size:15px}
+  #popup .rrRoute small,#popup .rrStage small,#popup .rrPair small{font-size:12px}
+  #popup .rrStage button,#popup .rrPair button{font-size:15px;padding-inline:4px}
+  .rrPair .chicken{width:39px;height:39px}
+  .rrPair [data-do*="Pick:"]{flex-wrap:wrap}
+  .rrDetails:has(.rrLog):not(:has([open])){display:block}
+}

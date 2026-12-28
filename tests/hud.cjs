@@ -19,7 +19,7 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     });
     assert.equal(pixels.fonts.filter(([family,state])=>family==='CoopText'&&state==='loaded').length,2);
     assert.ok(pixels.count>=15&&pixels.raster,'Utility glyphs must use filled pixel runs');
-    const sizes=[[320,640],[360,740],[390,844],[768,1024],[1024,720],[1280,720],[1366,768],[1440,900],[2560,1600]];
+    const sizes=[[320,568],[320,640],[360,740],[375,667],[390,844],[768,1024],[1024,720],[1280,720],[1366,768],[1440,900],[2560,1600]];
     const check=async()=>{
       for(const [width,height] of sizes){
         await page.setViewportSize({width,height});

@@ -1,7 +1,9 @@
 """Make the in-game loops and a listening tour. Needs NumPy, SciPy and FFmpeg.
 
 Pass the directory with the eight named score WAVs and the country and town
-field recordings. The runtime needs only the resulting MP3s.
+field recordings. For --grounds supply a folder with the original 48 kHz
+stereo grounds.wav, seaside.wav and sports.wav from Sound.
+The runtime needs only the resulting MP3s.
 """
 import re
 import subprocess
@@ -83,6 +85,73 @@ def save_mix(name, buf):
     ff('-v', 'error', '-i', dest.with_suffix('.wav'), '-c:a', 'libmp3lame',
        '-q:a', 2, dest.with_suffix('.mp3'))
 
+
+def grounds():
+    # Sixteen bars at 108 BPM. Cross the join before the opening brass
+    # attack, and let the beach drift relative to each new phrase.
+    music = master('music-grounds', loop(read('grounds'), 0, 3840/108, .038, False), -18, 3)
+    field = master('ambience-grounds', loop(read('seaside'), .12, 23.4, 1.2, True), -26, 5)
+    reel = read('sports').mean(axis=1)
+    library = ASSETS / 'olympics'
+
+    def take(a, b):
+        cut = reel[round(a*RATE):round(b*RATE)].copy()
+        cut[:240] *= np.linspace(0, 1, 240)
+        cut[-1440:] *= np.linspace(1, 0, 1440)
+        return cut
+
+    # Layer close-up material recordings with the same sounds heard on
+    # the competition fields. A cue must also work as a short UI sound.
+    dry = {'grit': take(.08, .54), 'feathers': take(2.08, 2.47),
+           'patter': take(6.09, 6.98), 'baton': take(6.99, 7.52),
+           'rail': take(6.99, 7.23), 'pull': take(8.12, 9.49)}
+
+    def effect(name, *parts):
+        out = np.zeros(round(RATE*1.35))
+        for at, sound, gain, speed in parts:
+            if sound not in dry:
+                pcm = ff('-v', 'error', '-i', library/(sound+'.mp3'), '-ac', 1, '-ar', RATE,
+                         '-f', 'f32le', 'pipe:1').stdout
+                dry[sound] = np.frombuffer(pcm, dtype='<f4')
+            src = dry[sound]
+            data = np.interp(np.arange(0, len(src), speed), np.arange(len(src)), src)
+            data *= gain/max(.0001, np.abs(data).max())
+            i = round(at*RATE)
+            out[i:i+len(data)] += data
+        end = np.flatnonzero(np.abs(out) > .0005)[-1]+600
+        out = out[:end]
+        out[-960:] *= np.linspace(1, 0, 960)
+        stereo = np.column_stack((out, out))
+        return master('olympics/grounds-'+name, stereo, -17, 3)
+
+    (SOURCE/'olympics').mkdir(exist_ok=True)
+    sounds = [
+        effect('worms', (0,'grit',.72,1.32), (.15,'scratch',.66,1.55),
+               (.29,'grit',.5,1.7), (.44,'pop',.39,1.1)),
+        effect('flight', (0,'flap',.74,1.45), (.06,'feathers',.14,1.28),
+               (.16,'flutter',.62,1.45), (.31,'flap',.52,1.18), (.14,'air',.4,.8)),
+        effect('obstacles', (0,'knock',.58,1.3), (.09,'rail',.49,.72),
+               (.31,'thump',.95,.91), (.31,'hay',.75,.7), (.35,'brush',.39,1.42)),
+        effect('relayRace', (0,'patter',.67,1.82), (.04,'step',.4,1.14),
+               (.19,'step',.38,1.26), (.34,'baton',.91,1.38), (.38,'stick',.52,1.5)),
+        effect('tug', (0,'creak',.77,.9), (0,'pull',.32,1.82),
+               (.62,'twang',.74,.84), (.65,'scuff',.4,1.3))
+    ]
+    joins = [np.concatenate((s[-RATE:],s[:RATE])) for s in (music, field)]
+    wavfile.write(SOURCE/'joins.wav', RATE, np.rint(np.concatenate(joins)*32767).astype('<i2'))
+    # A short listening tour in map order. Leave room to hear each cue.
+    demo = music.copy()*.64 + np.resize(field, music.shape)*.55
+    for sec, sound, pan in zip((4, 10, 16, 22, 28), sounds, (-.35, .35, .35, -.35, 0)):
+        i = sec*RATE
+        demo[i:i+len(sound)] += sound*.83*np.sqrt([1-pan, 1+pan])
+    demo[-RATE:] *= np.linspace(1,0,RATE)[:,None]
+    assert np.abs(demo).max() < 1
+    save_mix('grounds-sound-tour', demo)
+
+
+if '--grounds' in sys.argv:
+    grounds()
+    sys.exit()
 
 reels = {k: read(k) for k in ('country', 'town')}
 tour = np.zeros((RATE*57, 2), dtype='float32')

@@ -7,13 +7,13 @@ globalThis.CTL={};require('../game/signature-audio.js');
 const {samples,rate}=CTL.signatureAudio;
 (async()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'chicken-hatches-'));
-  const browser=await chromium.launch(),fps=24,frames=56;
+  const browser=await chromium.launch(),fps=30;
   let count=0;
   try{
     const p=await browser.newPage({reducedMotion:'reduce'});
     await p.goto((process.argv[2]||'http://127.0.0.1:8563/project-chicken-game/')+'#/play');
     await p.waitForSelector('.walker');
-    const n=await p.evaluate(async()=>{
+    const {n,duration}=await p.evaluate(async()=>{
       await document.fonts.ready;
       const cv=document.createElement('canvas'),board=document.createElement('canvas');
       board.width=392;board.height=260;
@@ -21,7 +21,7 @@ const {samples,rate}=CTL.signatureAudio;
       g.font='18px '+getComputedStyle(document.body).getPropertyValue('--display');
       window.take=(breed,t)=>{
         const b={...CTL.ui.s.birds[1],breed};
-        CTL.hatchArt.render(cv,b,Math.min(1,t/2));
+        CTL.hatchArt.render(cv,b,Math.min(1,t*1000/CTL.hatchArt.duration));
         g.drawImage(cv,0,0);
         g.fillStyle='#29192b';g.fillRect(0,224,392,36);
         g.fillStyle='#ffbc60';g.fillRect(0,224,392,2);
@@ -33,8 +33,9 @@ const {samples,rate}=CTL.signatureAudio;
         }
         return board.toDataURL().split(',')[1];
       };
-      return CTL.breeds.length-1;
+      return {n:CTL.breeds.length-1,duration:CTL.hatchArt.duration};
     });
+    const frames=Math.ceil(duration*fps/1000)+9;
     const mix=new Float32Array(n*frames*rate/fps);
     for(let i=1;i<=n;i++){
       mix.set(samples(i,'hatch'),(i-1)*frames*rate/fps);

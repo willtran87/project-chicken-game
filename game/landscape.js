@@ -238,7 +238,7 @@ function venue(tier=3,day=1,mode='Neutral',scale=density,county){
     finish(at(p.x,p.y,-.32,gate===0?1.12:.65),gate===1?P.teal:P.tile,!gate);
   }
   // The Golden Egg and two small flower gardens fill the infield.
-  eggCup(local(0,0,-Q),m);
+  eggCup(local(0,0,-Q,county?.landmark),m);
   for(const sign of [-1,1]){
     for(let i=0;i<11;i++){
       const u=sign*(35+i*10);
@@ -378,16 +378,17 @@ function landscape(kind,tier=3,day=1,decor=[],mode='Neutral'){
   return remember(['track',tier,day===8,mode].join('|'),()=>scene(tier,day,mode));
 }
 function paddock(tone){
-  return remember('pen'+tone,()=>{
+  const idx=(((Number(tone)|0)%5)+5)%5;
+  return remember('pen'+idx,()=>{
     const g=world(208,136,{ground:()=>turf[5],horizon:91/sin(elevation),elevation,sky:sky(false)});
-    skyline(g,tone,false);
+    skyline(g,idx,false);
     for(const i of [0,1]){
-      tree(g.at(14+i*180,85,0,.75),tone+i,false,true);
+      tree(g.at(14+i*180,85,0,.75),idx+i,false,true);
       fence(g.at(-4+i*147,97,.18),3,22);
-      for(let j=0;j<6;j++)flower(g.at(8+i*162+j*6,111+(j%3)*6,0,.52),P[['hay','pink','white','tile','violet'][tone]]);
+      for(let j=0;j<6;j++)flower(g.at(8+i*162+j*6,111+(j%3)*6,0,.52),P[['hay','pink','white','tile','violet'][idx]]);
     }
     g.at(105,115).ball(P.hay,0,-1,0,74,2,32);
-    return g.draw();
+    return g.draw({readable:true});
   });
 }
 Object.assign(C,{landscape,paddock});

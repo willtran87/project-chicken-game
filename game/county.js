@@ -6,11 +6,11 @@ const C=CTL,U=C.ui,M=C.countyModel,{towns,villages,width,height,left,top}=M;
 const {min,max,round,abs,hypot}=Math,cap=(x,a,b)=>max(a,min(x,b));
 const root=document.getElementById('county'),land=document.getElementById('terrain'),living=document.getElementById('living');
 const surface=document.getElementById('objects'),ctx=land.getContext('2d',{alpha:false});
-const atlas=new Image();
 let image=null,sea,cam,w,h,scale,mode='focus',flight,queued,observer,resizeFrame,course,layoutKey;
 const points=new Map();
+let trackKey=null;
 // Let the browser cull offscreen keyboard targets without forcing a layout
-// on every pointer event. The minimap always exposes all six destinations.
+// on every pointer event. The minimap always exposes every destination.
 const visibleButtons=new IntersectionObserver(entries=>{
   for(const e of entries)e.target.tabIndex=e.isIntersecting?0:-1;
 },{root});
@@ -42,12 +42,14 @@ function navigation(){
 }
 function assets(){
   const pins=Object.entries(towns).map(([key,t])=>`<button data-do="fly:${key}" class="mapPin ${key===U.where()?'due':''}" aria-label="Visit ${t.name}">
-    ${C.itemIcon(key)}<b>${t.name}</b></button>`).join('');
-  return U.yardObjects()+villages.map(id=>C.locations.objects(id)).join('')+
-    `<button data-do="raceGate" class="trackGate">${U.icon('flag',18)} Racetrack ${U.icon('chevron-right',14)}</button>`+pins;
+    ${C.itemIcon(key)}<b>${t.name}</b><span class="mapModel" aria-hidden="true"></span></button>`).join('');
+  return U.yardObjects()+C.grounds.objects()+villages.map(id=>C.locations.objects(id)).join('')+
+    `<button data-do="raceGate" class="trackGate">${U.icon('flag',18)} Racetrack ${U.icon('chevron-right',14)}<span class="cupTarget" aria-hidden="true"></span></button>`+pins;
 }
+let seaCell=null;
 function seaTile(){
-  const tile=document.createElement('canvas');tile.width=tile.height=512;
+  if(seaCell)return ctx.createPattern(seaCell,'repeat');
+  const tile=seaCell=document.createElement('canvas');tile.width=tile.height=512;
   const t=tile.getContext('2d'),img=t.createImageData(512,512),pixels=new Uint32Array(img.data.buffer);
   for(let y=0;y<512;y++)for(let x=0;x<512;x++)pixels[y*512+x]=M.sea(left+(x+.5)/2,top*2+y+.5);
   t.putImageData(img,0,0);
@@ -56,14 +58,24 @@ function seaTile(){
 function loaded(source){
   image=source;root.classList.add('ready');if(cam)project();
 }
-atlas.onload=()=>loaded(atlas);
 // A missing terrain cache can be recovered directly from the source models.
-atlas.onerror=()=>loaded(M.draw());
-atlas.src='./assets/county.png';
+C.studio.sheet('./assets/county.png',()=>!!cam,source=>loaded(source||M.draw()),true);
+// The outlying islands are decoration, so the map never waits for them.
+let isles=null,charted=false;
+function chart(){
+  if(charted)return;
+  charted=true;
+  C.studio.sheet('./assets/isles.png',()=>false,source=>{isles=source;if(cam)project()});
+}
 function viewport(){
-  w=root.clientWidth;h=root.clientHeight;
+  const rw=root.clientWidth,rh=root.clientHeight;
+  if(!rw||!rh){
+    if(!w||!h){w=innerWidth||1;h=innerHeight||1;scale=min(devicePixelRatio||1,2,4096/max(w,h))}
+    return;
+  }
+  w=rw;h=rh;
   scale=min(devicePixelRatio||1,2,4096/max(w,h));
-  const W=round(w*scale),H=round(h*scale);
+  const W=max(1,round(w*scale)),H=max(1,round(h*scale));
   if(land.width!==W||land.height!==H){land.width=W;land.height=H;living.width=W;living.height=H;sea=null}
 }
 function pixel(n){return round(n*scale)/scale}
@@ -71,8 +83,12 @@ const at=(x,y)=>({x:w/2+(x-cam.x)*cam.k,y:h/2+(y-cam.y)*cam.k});
 const ground=(x,y)=>({x:cam.x+(x-w/2)/cam.k,y:cam.y+(y-h/2)/cam.k});
 function overview(){
   const margin=innerHeight>550?74:38;
-  const k=min((w-12)/width,(h-margin*2)/height);
-  return {x:left+width/2,y:0,k:max(.16,k)};
+  // On narrow portraits the camera can trim empty sea beyond both coasts.
+  const portrait=w<=600&&h>w*1.32;
+  // The tall egg basket and spire must clear the HUD in short landscape.
+  const headroom=w<=640?63:w<=800?75:85;
+  const k=min((w-12)/(portrait?1596:width),(h-margin*2)/height,(h-2*headroom)/926);
+  return {x:portrait?177:left+width/2,y:0,k:max(.16,k)};
 }
 function limits(c){
   c.k=cap(c.k,overview().k,upperZoom());
@@ -84,34 +100,97 @@ function limits(c){
   c.x=clamp(c.x,left,width,w/c.k);c.y=clamp(c.y,top,height,h/c.k);
   return c;
 }
+// Separate the place names from their buildings on phones. Keep the same
+// ground coordinates when switching between a focused stop and free pan.
+function phoneSites(){return w<=680||w<1020&&h<=540}
+function sideSites(){return w>=500&&h<=540}
 function target(id){
-  const t=towns[id];
+  const key=towns[id]?id:'yard';
+  const t=towns[key],model=M.landmarks[key];
+  const roof=t.y-model.y+model.rise*model.focus;
   let cx=w/2,cy=h/2,k;
-  if(id==='yard'){
+  if(key==='yard'){
     const ticket=document.querySelector('.yardgrid .ticket'),vp=document.querySelector('.pasture');
     const compact=vp&&getComputedStyle(vp).position==='relative';
     const wide=U.farmWide||!ticket;
     const right=!wide&&!compact?w-ticket.offsetLeft:0;
-    const available=wide?h:min(h,vp.clientHeight);
+    const available=wide?h:min(h,vp?.clientHeight||h);
     cx=compact?w/2:(w-right+min(w*.075,108))/2;
-    cy=available*(wide ? .51 : compact ? .55 : .47);
-    k=min((w-right)/(compact?435:488),available/(wide?335:compact?337:356));
+    // Keep the whole walking diamond above the team sheet, then spend
+    // the remaining headroom on the barn and its weather vane.
+    const stacked=compact&&!wide;
+    const bottom=available-(stacked?19:min(76,available*.09));
+    const phone=!wide&&(w<=919||h<=540);
+    const head=phone?(document.querySelector('.gameHud')?.offsetHeight||56)+4:w<=640?66:w<=800?80:100;
+    k=min((w-right)/(compact?451:488),available/(wide?335:compact?337:356));
+    k=max(.56,min(k,(bottom-head)/(roof+108)));
+    if(phone){
+      // The stacked farm has its coach on the right. In landscape leave
+      // a lane for the vertical toolbar beside the barn's left eave.
+      if(stacked)cx=min(cx,.40*w+44*k);
+      else cx=max(cx,54+214*k);
+    }
+    const guide=document.querySelector('.yardCoach');
+    const clearance=guide&&!wide?min(148,guide.offsetTop+44):head;
+    cy=min(bottom-108*k,max(available*.51,clearance+roof*k));
     if(!wide)document.body.style.setProperty('--yard-width',544*k+'px');
-  }else if(id==='match'){
+  }else if(key==='match'){
     // Frame the flags over the back straight as well as the near turn.
-    k=min(w/569,(h-125)/333,h/372);
-    cy+=14*k;
+    if(U.trackOnly&&phoneSites()){
+      const top=(document.querySelector('.gameHud')?.offsetHeight||56)+6;
+      const dock=document.querySelector('.gameDock')?.getBoundingClientRect().top??(h-60);
+      const bottom=dock-(sideSites()?8:68);
+      trackKey=sideSites()?{x:w*.115,y:h/2}:{x:w*.22+2.5,y:dock-34};
+      k=min(w/(sideSites()?940:548),(bottom-top)/315);
+      cy=(top+bottom)/2+18*k;
+    }else{
+      k=min(w/569,(h-125)/333,h/372);
+      cy+=14*k;
+    }
   }else{
     const map=document.querySelector('.fieldSpace'),r=map?.getBoundingClientRect();
     const content=r&&r.width&&r.height?r:{width:w,height:h-172,left:0,top:86};
     cx=content.left+content.width/2;cy=content.top+content.height/2;
-    const [fw,fh]=C.village.layout(false,id).fit;
-    k=min(content.width/fw,content.height/fh);
-    if(content.width<580)k=min(content.width/442,content.height/fh);
-    if(content.height>content.width*1.2)cy-=min(38,content.height*.06);
+    // Frame the actual top of the landmark and the lowest interactive
+    // row independently. Leave fixed pixels for nameplates on small screens.
+    const grounds=key==='grounds',league=key==='league';
+    const above=roof+(grounds?22:4),below=grounds?113:league?122:94;
+    if(phoneSites()&&document.getElementById('counter')){
+      // The open counter leaves a view of the main building. The overlay
+      // already owns input, so there is no need to fit its hidden signs.
+      k=min(content.width/198,(content.height-10)/(above+16));
+      cy+=(above-16)*k/2;
+    }else if(phoneSites()){
+      const side=sideSites(),top=content.top+8;
+      const bottom=(document.querySelector('.gameDock')?.getBoundingClientRect().top??(h-60))-12;
+      // In portrait reserve one row of signs, or two for the six venues.
+      // In landscape both columns start below the place name and return key.
+      const rows=grounds?3:2,signs=side?0:grounds?114:54;
+      const space=bottom-top-signs-(grounds?14:32);
+      k=max(.56,min((side?w*.56:w)/(grounds?376:412),space/(above+below)));
+      cy=top+above*k+max(0,space-(above+below)*k)*.48;
+      const start=side?(top+46+bottom-(rows*46-6))/2:cy+below*k+(grounds?14:32);
+      root.style.setProperty('--sign-offset',round(start-cy)+'px');
+    }else{
+      const fit=grounds?376:content.width<520?439:C.village.layout(false,key).fit[0];
+      const gap=grounds?24:league?12:31;
+      k=min(content.width/fit,(content.height-gap)/(above+below));
+      cy+=(above-below)*k/2-gap/2;
+      if(!grounds&&content.height>content.width*1.2)cy-=min(24,content.height*.04);
+    }
   }
-  k=max(.56,k);
+  const floor=key==='match'&&U.trackOnly&&sideSites() ? .5 : .56;
+  k=max(floor,k);
   return {x:t.x+(w/2-cx)/k,y:t.y+(h/2-cy)/k,k};
+}
+// Water deepens away from the shore. The gradient starts past the shallows.
+function offing(k){
+  const c=at(174,0),r=1700*k;
+  if(k>1.5)return;
+  ctx.save();ctx.translate(c.x,c.y);ctx.scale(1,.6);
+  const g=ctx.createRadialGradient(0,0,r*.62,0,0,r);
+  g.addColorStop(0,'rgba(10,44,92,0)');g.addColorStop(1,'rgba(10,40,92,.54)');
+  ctx.fillStyle=g;ctx.fillRect(-c.x-1,-c.y/.6-1,w+2,h/.6+2);ctx.restore();
 }
 function terrain(){
   const {k}=cam,p=at(left,top);
@@ -120,12 +199,17 @@ function terrain(){
   // always uses nearest neighbours so each sculpted pixel stays square.
   ctx.imageSmoothingEnabled=k*scale<1.65;
   if(!image){ctx.fillStyle='#358faa';ctx.fillRect(0,0,w,h);return}
-  if(p.x>0||p.y>0||p.x+width*k<w||p.y+height*k<h){
+  const openSea=p.x>0||p.y>0||p.x+width*k<w||p.y+height*k<h;
+  if(openSea){
     sea=sea||seaTile();
     ctx.save();ctx.translate(p.x,p.y);ctx.scale(k/2,k/2);
     ctx.fillStyle=sea;ctx.fillRect(-p.x*2/k-1,-p.y*2/k-1,w*2/k+2,h*2/k+2);ctx.restore();
   }
   ctx.drawImage(image,p.x,p.y,width*k,height*k);
+  offing(k);
+  // A portrait yard can show a strip of water without any islands in view.
+  if(isles)C.seaside.drawIsles(ctx,isles,at,k,w,h);
+  else if(openSea&&!charted)C.seaside.drawIsles(ctx,null,at,k,w,h,chart);
   if(U.s.phase==='fair'){
     ctx.save();
     ctx.globalCompositeOperation='multiply';
@@ -137,7 +221,7 @@ function terrain(){
   const card=C.leagueArt.scoreOverlay(...C.leagueArt.record(U.s,U.me()));
   ctx.drawImage(card,a.x,a.y,48*k,42*k);
   const b=at(towns.match.x-400,-232);
-  if(b.x<w&&b.x+800*k>0&&b.y<h&&b.y+464*k>0){
+  if(course!=null&&b.x<w&&b.x+800*k>0&&b.y<h&&b.y+464*k>0&&C.racing.prepare(course,3,1,true)){
     ctx.drawImage(C.racing.course(course,3,1,true),b.x,b.y,800*k,464*k);
   }
 }
@@ -172,10 +256,13 @@ function followCamera(far){
 }
 function project(){
   if(!cam||!U.s)return;
+  const k=cam.k;
+  const baseZoom=overview().k;
+  const far=mode==='all'||mode==='free'&&k<max(baseZoom*1.19,min(1.25,w/446));
+  // Switch the model detail during the fast part of a camera move.
+  cam.landmarks=far&&(mode!=='all'||k<=baseZoom*1.32);
   terrain();
   C.ambience?.paint(cam,w,h,scale,image);
-  const k=cam.k;
-  const far=mode==='all'||mode==='free'&&k<max(overview().k*1.19,min(1.25,w/446));
   followCamera(far);
   root.classList.toggle('distant',far);
   root.classList.toggle('smallScale',k<1.33);
@@ -193,34 +280,84 @@ function project(){
     center(el,x,y);
     el.style.width=544*k+'px';el.style.height=320*k+'px';
     el.classList.toggle('nearby',mode==='focus'&&id!==U.tab);
+    el.classList.toggle('phoneSites',mode==='focus'&&id===U.tab&&id!=='yard'&&phoneSites());
     // At intermediate scales the nearest square has full detail. Other
     // buildings are still selectable and reveal their signs on hover.
     el.classList.toggle('outlying',mode==='free'&&(abs(c.x-w/2)>max(w*.34,k*175)||abs(c.y-h/2)>max(h*.31,k*100)));
     return true;
   }
-  place(surface.querySelector('.pastureWorld'),'yard');
+  const pastureEl=surface.querySelector('.pastureWorld');
+  if(pastureEl)place(pastureEl,'yard');
   C.locations.project(k,place);
-  const track=surface.querySelector('.trackGate'),c=at(towns.match.x,62);
-  center(track,c.x,c.y);
-  track.hidden=c.x<-80||c.x>w+80||c.y<-40||c.y>h+40;
+  const track=surface.querySelector('.trackGate');
+  if(track){
+    const c=at(towns.match.x,62);
+    const cup=M.landmarks.match,point=at(cup.x,cup.y),reach=cup.rise*cup.focus*k;
+    if(mode==='focus'&&U.trackOnly&&phoneSites()&&trackKey)Object.assign(c,trackKey);
+    center(track,c.x,c.y);
+    const cupTarget=track.querySelector('.cupTarget');
+    if(cupTarget)cupTarget.style.cssText='width:'+reach+'px;height:'+(reach*1.2)+
+      'px;margin-left:'+pixel(point.x-c.x)+'px;margin-top:'+pixel(point.y-c.y-reach*.4)+'px';
+    track.hidden=c.x<-80||c.x>w+80||c.y<-40||c.y>h+40;
+  }
   const overviewVisible=mode==='all';
+  const coastLabels=overviewVisible&&w<=600&&h>w*1.32;
+  const sideLabels=overviewVisible&&!coastLabels&&k<.36;
+  root.classList.toggle('sideLabels',sideLabels);
+  root.classList.toggle('coastLabels',coastLabels);
   for(const pin of surface.querySelectorAll('.mapPin')){
     const id=pin.dataset.do.split(':')[1],t=towns[id],p=at(t.x,t.y);
     const other=mode==='focus'&&id!==U.tab;
-    const inset=w>590?92:55;
+    const inset=id==='grounds'?(w>590?121:62):w>590?92:55;
     const fits=p.x>inset&&p.x<w-inset&&p.y>92&&p.y<h-70;
-    pin.hidden=!overviewVisible&&(!fits||!far&&!other);
-    if(!pin.hidden)center(pin,p.x,p.y);
+    // The new sign rows and columns take priority over neighbouring pins.
+    const occupied=other&&phoneSites()&&U.tab!=='yard'&&(sideSites()||p.y>h-174);
+    pin.hidden=!overviewVisible&&(!fits||!far&&!other||occupied);
+    if(pin.hidden)continue;
+    // Keep the seven landmarks visible under their nameplates. On a phone
+    // put the two outside rows beyond the shore on short signposts.
+    let x=p.x,y=p.y;
+    const model=M.landmarks[id];
+    if(sideLabels){
+      // Space beside the short island is clearer than the paths between roofs.
+      if(id==='league')y+=max(29,66*k);
+      else if(id==='yard')y+=12*k;
+      else x+=(id==='match'||id==='grounds'?1:-1)*112*k;
+    }else if(coastLabels&&abs(t.y)>200){
+      const north=t.y<0;
+      y=h/2+(north?-502:456)*k+(north?-29:25);
+      const end=north?(id==='nest'?210:188):id==='grounds'?79:49;
+      pin.style.setProperty('--post',max(7,abs(y-p.y)-end*k-18)+'px');
+    }else if(coastLabels&&id==='match'){
+      y-=180*k+19;
+    }else if(far){
+      if(id==='nest')x-=max(0,60-22*k);
+      const low=id==='grounds'||id==='club'||id==='market';
+      const offset=low?86:id==='match'?98:62;
+      const dockSpace=h>540?112:89;
+      y+=min(max(32,offset*k),max(0,h-dockSpace-p.y));
+    }
+    center(pin,x,y);
+    // One keyboard target for both the nameplate and its building. Pointer
+    // drag and pinch still go through the county's usual gesture handling.
+    const target=pin.querySelector('.mapModel');
+    target.hidden=!cam.landmarks;
+    if(!target.hidden){
+      const point=at(model.x,model.y),[width,height]=model.hit;
+      target.style.cssText='margin-left:'+pixel(point.x-x)+'px;margin-top:'+pixel(point.y-y)+'px;'+
+        'width:'+max(30,width*k)+'px;height:'+max(30,height*k)+'px';
+    }
   }
   const rect=document.querySelector('.viewRect');
   if(rect){
     const a=ground(0,0);
     rect.style.cssText='left:'+(a.x-left)/width*100+'%;top:'+(a.y-top)/height*100+'%;width:'+w/k/width*100+'%;height:'+h/k/height*100+'%';
     const key=document.querySelector('.overviewKey');
-    if(key.getAttribute('aria-pressed')!==String(overviewVisible)){
+    if(key&&key.getAttribute('aria-pressed')!==String(overviewVisible)){
       key.setAttribute('aria-pressed',String(overviewVisible));
-      key.setAttribute('aria-label',overviewVisible?'Return to '+towns[U.tab].name:'Show the whole county');
-      key.querySelector('span').textContent=overviewVisible?'Back':'Map';
+      key.setAttribute('aria-label',overviewVisible?'Return to '+(towns[U.tab]?.name||'Farm'):'Show the whole county');
+      const label=key.querySelector('span');
+      if(label)label.textContent=overviewVisible?'Back':'Map';
     }
   }
 }
@@ -245,6 +382,7 @@ function move(to,animate=true){
   const run=flight={};
   function step(time){
     if(flight!==run)return;
+    if(document.hidden){cam=to;flight=null;project();arrive();return}
     const f=cap((time-start)/ms,0,1),u=f*f*(3-2*f);
     cam={x:from.x+(to.x-from.x)*u,y:from.y+(to.y-from.y)*u,
       k:(from.k+(to.k-from.k)*u)*(1-arc*4*u*(1-u))};
@@ -333,7 +471,7 @@ root.addEventListener('dblclick',e=>{
   if(cam&&!e.target.closest('button')&&!suppress)zoom(1.48,e.clientX,e.clientY);
 });
 function keyboard(e){
-  if(!cam||e.metaKey||e.ctrlKey||e.altKey||document.getElementById('popup').open||
+  if(!cam||e.metaKey||e.ctrlKey||e.altKey||document.getElementById('popup')?.open||
     e.target.closest('input,textarea,select,[contenteditable]'))return false;
   const key=e.key.toLowerCase();
   if(key==='m'){if(!e.repeat)whole()}
@@ -349,7 +487,7 @@ function keyboard(e){
 }
 function layout(){
   const field=document.querySelector('.fieldSpace');
-  return [root.clientWidth,root.clientHeight,document.querySelector('.pasture')?.offsetHeight,field?.clientWidth,field?.clientHeight].join('/');
+  return [root.clientWidth,root.clientHeight,devicePixelRatio||1,document.querySelector('.pasture')?.offsetHeight,field?.clientWidth,field?.clientHeight].join('/');
 }
 function resize(){
   resizeFrame=0;
@@ -362,6 +500,9 @@ function resize(){
   else if(mode==='focus')move(target(U.tab),false);
   else{cam=limits(cam);project()}
 }
+window.addEventListener('resize',()=>{
+  if(cam&&!resizeFrame)resizeFrame=requestAnimationFrame(resize);
+});
 function mount(){
   const focus=queued;
   queued=null;
@@ -370,13 +511,26 @@ function mount(){
   visibleButtons.disconnect();
   surface.innerHTML=assets();
   for(const el of surface.querySelectorAll('button'))visibleButtons.observe(el);
-  course=U.fixture().course;
+  const next=U.fixture();
+  course=next?.course??0;
+  // Set out today's obstacles on the map, then the whole track for the race.
+  C.racing.prepare(course,3,1,true,()=>{if(cam&&U.s)project()});
+  if(!U.prefs.calm&&next)C.racing.prepare(course,U.matchTier(next),U.s.day);
+  if(!seaCell)C.studio.idle(()=>{sea=sea||seaTile()});
+  // Portraits and race sounds for the lineup and the Nest.
+  if(!U.prefs.calm&&next){
+    for(const [id,flip] of [[0,false],[0,true],[C.opponent(next),true]]){
+      for(const k of U.s.owners[id]?.roster||[])C.spriteSoon(U.s.birds[k],{flip});
+    }
+    C.olympicAudio?.warm();
+  }
   C.yardScene.mount();C.locations.mount();
   C.ambience?.sync(()=>(cam&&image?{cam,w,h,scale,image}:null));
   const radar=document.querySelector('.radar');
-  radar.onclick=e=>{
-    if(e.target.closest('button'))return;
+  if(radar)radar.onclick=e=>{
+    if(e.target.closest('button')||!cam)return;
     const r=radar.getBoundingClientRect();
+    if(!r.width||!r.height)return;
     setMode('free');
     move(limits({x:left+width*(e.clientX-r.left)/r.width,y:top+height*(e.clientY-r.top)/r.height,k:max(cam.k,min(w/510,h/340))}));
   };
@@ -404,11 +558,13 @@ function pastureCrop(ctx,w,h){
 }
 function suspend(){
   clearTimeout(listenTimer);candidate=nearby=null;
+  if(resizeFrame){cancelAnimationFrame(resizeFrame);resizeFrame=0}
   stop();cam=null;observer?.disconnect();visibleButtons.disconnect();
   points.clear();dragging=false;root.classList.remove('dragging');
   surface.replaceChildren();
-  C.yardScene.mount();C.locations.mount();
+  C.yardScene.mount();C.locations.mount();C.grounds?.mount?.();
   C.ambience?.stop();
 }
-C.county={musicLocation,yardPan,suspend,pastureCrop,navigation,mount,request,station,whole,zoom,keyboard,describe};
+C.county={musicLocation,yardPan,suspend,pastureCrop,navigation,mount,request,station,whole,zoom,keyboard,describe,
+  get islands(){return isles}};
 })();

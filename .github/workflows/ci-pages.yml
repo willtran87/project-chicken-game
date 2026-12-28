@@ -2,9 +2,9 @@ name: Chicken League CI & Pages Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   pull_request:
-    branches: [main]
+    branches: [main, master]
 
 jobs:
   verify:
@@ -36,8 +36,26 @@ jobs:
         run: |
           node tests/traits.cjs
           node tests/coaching.cjs
+          node tests/championship.cjs
+          node tests/save-recovery.cjs
+          node tests/circuit.cjs
+          node tests/duel.cjs
+          node tests/carnival.cjs
+          node tests/medals.cjs
+          node tests/homecoming.cjs
+          node tests/alumni-history.cjs
+          node tests/journey.cjs
+          node tests/scouting.cjs
+          node tests/league-motion.cjs
+          node tests/scorecard.cjs
           node tests/transactions.cjs
           node tests/homestead.cjs
+          node tests/worms.cjs
+          node tests/flight.cjs
+          node tests/obstacles.cjs
+          node tests/relay-race.cjs
+          node tests/tug-of-war.cjs
+          node tests/olympic-mix.cjs
           node tests/investments.cjs
           node tests/market-star.cjs
           node tests/story.cjs
@@ -61,3 +79,10 @@ jobs:
         run: |
           python design/build-pages.py
           node tests/pwa-offline.cjs
+
+      - name: Play the packaged game and verify offline upgrades
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1
+          node node_modules/playwright/cli.js install --with-deps chromium
+          python -m zipfile -e Chicken-League-Pages.zip "$RUNNER_TEMP/chicken"
+          node tests/offline-browser.cjs "$RUNNER_TEMP/chicken" --smoke

@@ -119,6 +119,7 @@ console.log('PASS 270 trigger combinations, color choices, legacy defaults, vali
         checks++;
       }
       const cv=document.createElement('canvas');cv.width=392;cv.height=224;
+      const gestures=new Set(),gaits=new Set();
       for(let breed=1;breed<C.breeds.length;breed++){
         C.racing.preview(cv,{...bird,breed},0);
         const first=cv.toDataURL();
@@ -146,7 +147,35 @@ console.log('PASS 270 trigger combinations, color choices, legacy defaults, vali
           if(a.marks.length||tile.toDataURL()!==empty)throw Error('Persistent marks '+breed);
         }
         if(races.size!==4||steps.size!==4)throw Error('Reused effect palette '+breed);
+        // Keep the camera and the foot fixed. The effect itself must move,
+        // even if a replay first visited a later frame or the other lane.
+        const b={...bird,breed,plume:2};
+        const pose={...C.trackArt.position(0,.42,1),lane:1,progress:.42,jump:15,lift:7};
+        const actor={id:1,x:116,y:112,travel:4,marks:[]};
+        C.yardFX.step(actor,breed,32*C.farmArt.birdScale,0,112,112,1,.15);
+        for(const race of [true,false]){
+          const draw=t=>{
+            ctx.clearRect(0,0,224,192);
+            if(race){
+              ctx.save();ctx.translate(112-pose.x,112-pose.y);
+              C.raceFX.draw(ctx,b,pose,0,t,true);
+              ctx.restore();
+            }else C.yardFX.paint(ctx,b,actor,1+t);
+            return tile.toDataURL();
+          };
+          const samples=[.21,.38,.57].map(draw);
+          if(new Set(samples).size!==3||draw(.38)!==samples[1])
+            throw Error('Static or history-dependent effect '+[breed,race]);
+        }
+        const track=walk=>[.11,.21,.39,.78].map(t=>{
+          const {rise,pitch,tilt,nod,spread}=C.effectArt.accent(b,t,walk);
+          const joints=[rise,pitch,tilt,nod,spread];
+          if(!joints.every(Number.isFinite))throw Error('Invalid pose '+breed);
+          return joints;
+        });
+        gestures.add(JSON.stringify(track(false)));gaits.add(JSON.stringify(track(true)));
       }
+      if(gestures.size!==15||gaits.size!==15)throw Error('Reused running or walking gesture');
       return checks;
     });
     assert.equal(fxChecks,152);
