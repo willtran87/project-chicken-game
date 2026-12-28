@@ -125,7 +125,7 @@ function testArchetypesAndBanter() {
   assert.doesNotMatch(memHtml, /<Script>/);
   assert.match(memHtml, /Oak &amp; &quot;Pine&quot;/);
   assert.match(memHtml, /Lost &lt;b&gt;big&lt;\/b&gt;/);
-  assert.match(memHtml, /S2 D4/);
+  assert.match(memHtml, /Season 2, day 4/);
 
   const reunionHtml = C.ceremony.banter(rival, { formerBird: 'Clover<1>' });
   assert.match(reunionHtml, /Clover&lt;1&gt;/);
@@ -166,7 +166,9 @@ function testHatchAndPodium(s) {
     assert.match(calmDom.getDialog().body, /Legendary Cross/);
     assert.match(calmDom.getDialog().body, /Market Star/);
     assert.match(calmDom.getDialog().body, /Heritage/);
-    assert.match(calmDom.getDialog().body, /Chicken League/);
+    assert.match(calmDom.getDialog().body, /Dawn Cross/);
+    assert.match(calmDom.getDialog().body, /(She|He)’s best at (Dash|Forage|Flair)/);
+    assert.doesNotMatch(calmDom.getDialog().body, /Hold to look inside|cerSkip/);
   } finally {
     calmDom.cleanup();
   }
@@ -180,7 +182,11 @@ function testHatchAndPodium(s) {
     assert.equal(res.instant, false);
     assert.equal(res.durationMs, 2000);
     assert.ok(animDom.stingers.includes('egg-crack'));
-    assert.match(animDom.getDialog().body, /Skip reveal/);
+    // The dialog keeps the chick's name to itself until the shell breaks.
+    assert.equal(animDom.getDialog().title, 'A new egg');
+    assert.match(animDom.getDialog().body, /class="finMeet" hidden/);
+    assert.match(animDom.getDialog().body, /Hold to look inside/);
+    assert.match(animDom.getDialog().body, /cerSkip">Skip</);
     if (animDom.skipBtn.onclick) animDom.skipBtn.onclick();
     assert.ok(animDom.stingers.includes('hatch-fanfare'));
   } finally {
@@ -199,12 +205,32 @@ function testHatchAndPodium(s) {
     assert.equal(g.stinger, 'golden-egg');
     assert.ok(podDom.ducks.includes(1500));
     assert.ok(podDom.stingers.includes('golden-egg'));
-    assert.match(podDom.getDialog().body, /Golden Egg Champion/);
+    assert.equal(g.crown, true);
+    assert.match(podDom.getDialog().body, /Golden Egg champions/);
+    assert.match(podDom.getDialog().body, /7 wins, 0 losses/);
 
     s.owners[0].golden = false;
     const pr = C.ceremony.podium(s, { season: 2, div: 4, to: 2, rank: 2, wins: 5, title: false });
     assert.equal(pr.kind, 'promotion');
     assert.equal(pr.stinger, 'promotion-chime');
+    assert.equal(pr.crown, true);
+
+    // Any season gets an ending. A good one gets the crown, a poor one does not.
+    const end = report => {
+      const r = C.ceremony.podium(s, { season: 2, title: false, ...report });
+      return [r.kind, r.crown, r.headline.replace('\u00a0', ' '), podDom.getDialog().body.replace(/\u00a0/g, ' ')];
+    };
+    const good = end({ div: 6, to: 6, rank: 3, wins: 5 });
+    assert.deepEqual(good.slice(0, 3), ['season', true, '3rd in Backyard A']);
+    assert.match(good[3], /5 wins, 2 losses/);
+    assert.match(good[3], /you stay in Backyard A\./);
+    const poor = end({ div: 4, to: 6, rank: 8, wins: 1 });
+    assert.deepEqual(poor.slice(0, 3), ['season', false, '8th in Market A']);
+    assert.match(poor[3], /1 win, 6 losses/);
+    assert.match(poor[3], /you race in Backyard A\./);
+    assert.deepEqual(end({ div: 4, to: 4, rank: 5, wins: 3, ribbon: true }).slice(0, 2), ['ribbon', false]);
+    // Only the recap it came from can start the next season.
+    assert.doesNotMatch(poor[3], /data-do="season"/);
   } finally {
     podDom.cleanup();
   }

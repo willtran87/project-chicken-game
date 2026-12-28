@@ -890,5 +890,15 @@ function render(canvas,b,fraction){
   }
   ctx.resetTransform();
 }
-C.hatchArt={render,duration};
+// What a type stirs up around it, without the stage. Whoever draws the season
+// finale sets the scale and puts the chick's feet at (98, 81).
+function effects(ctx,b,s,front,sprite){
+  const k=beats[b.breed|0]?b.breed|0:0,c=k?palette(b):P.amber,t=s-.8;
+  ctx.imageSmoothingEnabled=false;pixels.fill(0);
+  if(t<0){if(!front)omen(ctx,b,c,s);return}
+  const pose={...poseAt(k,s),sprite};
+  tableau({b,k,c,t,pose,ctx},front);flush(ctx);
+  if(k===13&&!front&&sprite)reflections({ctx,t,pose});
+}
+C.hatchArt={render,duration,effects,poseAt};
 })();

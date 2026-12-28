@@ -6,8 +6,8 @@
 'use strict';
 const C=CTL;
 // Everything a model needs, in the order the page loads it.
-const parts=['engine','art','birds','league-motion','sdf','world','models','landscape','obstacles','pixels',
-  'pasture','effect-art','race-effects','race','seaside','grounds-art','county-model','county-life'];
+const parts=['engine','art','birds','league-motion','sdf','world','daylight','models','landscape','obstacles','pixels','pasture','barn-art','venues','finale-art','sale-art',
+  'effect-art','race-effects','race','seaside','grounds-art','county-model','county-life'];
 
 // The whole of a worker's program. It is started from its own source text and
 // cannot see anything outside this function.
@@ -26,8 +26,11 @@ function program(){
     bird:args=>CTL.farmArt.birdView(...args),
     life:([name,...args])=>CTL.countyLife.model(name,args),
     surf:args=>CTL.countyLife.swash(...args),
+    decor:args=>CTL.countyModel.dress(...args),
     sails:args=>CTL.farmArt.sweep(...args),
     course:args=>CTL.racing.course(...args),
+    barn:args=>CTL.barnArt.draw(args),
+    finale:args=>CTL.finaleArt.draw(args),
     portrait([bird,options,fast]){
       CTL.ui={prefs:{fastGfx:fast}};
       return CTL.sprite(bird,options);
@@ -60,7 +63,7 @@ function program(){
       return;
     }
     try{
-      const canvas=draw[data.kind](data.args);
+      const canvas=CTL.daylight.within(data.light,()=>draw[data.kind](data.args));
       if(data.kind==='portrait'){
         const blob=await canvas.convertToBlob();
         G.postMessage({id:data.id,image:new FileReaderSync().readAsDataURL(blob)});
@@ -90,7 +93,7 @@ function dispatch(){
       }else job=urgent.pop()||ahead.shift();
       if(!job)break;
       hand.jobs.add(job);
-      try{hand.worker.postMessage({id:job.id,kind:job.kind,args:job.args})}
+      try{hand.worker.postMessage({id:job.id,kind:job.kind,args:job.args,light:job.light})}
       catch(e){finish(hand,job,null)}
     }
   }
@@ -123,35 +126,39 @@ function hire(){
   }
   if(!window.Worker||!window.OffscreenCanvas||!/^http/.test(location.protocol)||!(files.sdf||files.league))return;
   const url=URL.createObjectURL(new Blob(['('+program+')()'],{type:'text/javascript'}));
-  for(let i=0;i<2;i++){
-    let worker;
-    try{worker=new Worker(url)}catch(e){return}
-    const hand={worker,ready:false,large:false,jobs:new Set()};
-    worker.onmessage=({data})=>{
-      if(data.ready){hand.ready=true;clearTimeout(hand.late)}
-      else if(data.failed)return dismiss(hand);
-      else{
-        const job=jobs.get(data.id);
-        if(job)finish(hand,job,data.image||null);
-      }
-      dispatch();
-    };
-    worker.onerror=e=>{e.preventDefault?.();dismiss(hand)};
-    hand.late=setTimeout(()=>{if(!hand.ready)dismiss(hand)},12000);
-    crew.push(hand);
-    worker.postMessage({parts,files});
-  }
+  try{
+    for(let i=0;i<2;i++){
+      let worker;
+      try{worker=new Worker(url)}catch(e){return}
+      const hand={worker,ready:false,large:false,jobs:new Set()};
+      worker.onmessage=({data})=>{
+        if(data.ready){hand.ready=true;clearTimeout(hand.late)}
+        else if(data.failed)return dismiss(hand);
+        else{
+          const job=jobs.get(data.id);
+          if(job)finish(hand,job,data.image||null);
+        }
+        dispatch();
+      };
+      worker.onerror=e=>{e.preventDefault?.();dismiss(hand)};
+      hand.late=setTimeout(()=>{if(!hand.ready)dismiss(hand)},12000);
+      crew.push(hand);
+      worker.postMessage({parts,files});
+    }
+  }finally{URL.revokeObjectURL(url)}
 }
 // Ask for a picture. `args` is only called for a new one. `done` receives the
-// picture, or nothing if it could not be made.
-function order(key,kind,args,done,rank='ahead'){
+// picture, or nothing if it could not be made. `light` is an hour of the day.
+function order(key,kind,args,done,rank='ahead',light=null){
   if(!crew.length)return false;
   const known=pending.get(key);
   if(known){known.done.push(done);return true}
-  const queue={urgent,ahead,large}[rank];
+  // `next` is for one big picture that somebody is already waiting for.
+  const queue={urgent,ahead,large,next:large}[rank];
   if(rank==='ahead'&&queue.length>=160)return false;
-  const job={id:++serial,key,kind,args:args(),done:[done]};
-  jobs.set(job.id,job);pending.set(key,job);queue.push(job);
+  const job={id:++serial,key,kind,light,args:args(),done:[done]};
+  jobs.set(job.id,job);pending.set(key,job);
+  if(rank==='next')queue.unshift(job);else queue.push(job);
   if(urgent.length>64){
     const old=urgent.shift();
     jobs.delete(old.id);pending.delete(old.key);
@@ -183,14 +190,17 @@ function afford(){
 }
 // Pictures of one kind, dropping the least recently used. Whoever has a `slot`
 // keeps their last picture until the next is ready. A first picture is made
-// here and now, unless the caller can `wait` for it with nothing to show.
-function shelf(kind,limit,make){
+// here and now, unless the caller can `wait` for it with nothing to show. What
+// lives on the farm is `lit` by the hour that is on show there.
+const hour=()=>C.county?.hour||null;
+function shelf(kind,limit,make,lit=false){
   const store=new Map(),worn=new Map(),refused=new Set(),name=kind+(++serial)+':';
   function put(key,image){
     if(store.size>=limit)store.delete(store.keys().next().value);
     store.set(key,image);
     return image;
   }
+  const dated=lit?key=>(hour()||'')+'|'+key:key=>key;
   function ask(key,args,rank){
     const known=pending.get(name+key);
     if(known){hurry(known);return true}
@@ -200,17 +210,18 @@ function shelf(kind,limit,make){
         if(refused.size>=400)refused.clear();
         refused.add(key);
       }
-    },rank);
+    },rank,lit?hour():null);
   }
   return {
     get(key,args,slot,wait=false){
+      key=dated(key);
       let image=store.get(key);
       if(image)store.delete(key);
       else{
         if(moving()&&slot!==undefined&&(wait||worn.has(slot))&&
           (!refused.has(key)&&ask(key,args,'urgent')||!afford()))return worn.get(slot);
         const from=performance.now();
-        image=make(...args());
+        image=lit?C.daylight.within(hour(),()=>make(...args())):make(...args());
         spent+=performance.now()-from;
       }
       put(key,image);
@@ -221,8 +232,9 @@ function shelf(kind,limit,make){
       return image;
     },
     held:slot=>worn.has(slot),
-    soon(key,args){
-      if(moving()&&!store.has(key)&&!refused.has(key)&&!pending.has(name+key))ask(key,args,'ahead');
+    soon(key,args,rank='ahead'){
+      key=dated(key);
+      if(moving()&&!store.has(key)&&!refused.has(key)&&!pending.has(name+key))ask(key,args,rank);
     }
   };
 }
@@ -239,7 +251,7 @@ function feed(kind,make){
     return latest;
   }};
 }
-const birds=limit=>shelf('bird',limit,(...args)=>C.farmArt.birdView(...args));
+const birds=(limit,lit)=>shelf('bird',limit,(...args)=>C.farmArt.birdView(...args),lit);
 // The painted sheets are too large to decode and hand to the graphics card in
 // one frame. Decode in the background, then pass over a strip a frame, or all
 // at once if the player is already `waiting` to see it. `ready` gets nothing
@@ -307,7 +319,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const advance=window.advanceTime;
   if(advance)window.advanceTime=ms=>exact(()=>advance(ms));
 });
-C.studio={shelf,feed,birds,sheet,idle,order,likeness,exact,waiting:key=>pending.has(key),
+C.studio={shelf,feed,birds,sheet,idle,order,likeness,exact,strict:()=>strict>0,waiting:key=>pending.has(key),
   staffed:()=>crew.length>0,
   describe:()=>({workers:crew.filter(h=>h.ready).length,waiting:urgent.length+ahead.length+large.length,made:serial})};
 })();

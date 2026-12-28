@@ -291,7 +291,10 @@ function world(width,height,opt={}){
     return C.sdf.scene(list,{width,height,origin,...settings,
       base:opt.ground?dst=>terrain(dst,settings):null,
       shade(dst,objects,pixels){
-        illuminate(dst,objects,pixels,settings);
+        const light=settings.light??C.daylight?.now;
+        const spec=light&&typeof light==='object'?light:C.daylight?.hours[light];
+        if(spec&&C.daylight?.shade)C.daylight.shade(dst,objects,pixels,settings,light);
+        else illuminate(dst,objects,pixels,settings);
         settings.depth?.(dst);
       }});
   }

@@ -1,5 +1,6 @@
 // Usage: node tests/front-door.cjs <base URL> [chromium|webkit|firefox] [width]
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium',size='1366']=process.argv.slice(2);
 (async()=>{
   const b=await require('playwright')[engine].launch({headless:true});
@@ -38,6 +39,7 @@ const [url,engine='chromium',size='1366']=process.argv.slice(2);
     const state=()=>p.evaluate(()=>JSON.parse(render_game_to_text()));
     const idle=()=>p.waitForFunction(()=>!CTL.ui.busy);
     const hit=async action=>{
+      action=await reach(p,action);
       await p.locator('button[data-do="'+action+'"]:visible').first().click();
       await idle();
       assert.deepEqual(errors,[]);

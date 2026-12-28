@@ -14,30 +14,32 @@ const wrap=(n,m)=>((n%m)+m)%m;
 // Everything here is modelled in the background by the studio, from a name and
 // plain values. Whoever has a `slot` keeps their last picture until the next
 // is ready. Where there is no studio, a first picture is made on the spot.
-const shelf=C.studio.shelf('life',900,(name,...args)=>models[name](...args));
+const shelf=C.studio.shelf('life',900,(name,...args)=>models[name](...args),true);
 let made=0;
 function sprite(slot,...args){
   return shelf.get(args.join(),()=>{made++;return args},slot,true);
 }
 const grounded={ground:()=>0,shadowPlane:true,fineShadow:true};
-const afloat=(w,h,foot,yaw,build,night)=>S.model(w,h,foot,yaw,build,{...grounded,night});
+const afoot=(w,h,foot,yaw,build)=>S.model(w,h,foot,yaw,build,{...grounded,room:30});
+// Water swallows all but the start of a shadow.
+const afloat=(w,h,foot,yaw,build)=>S.model(w,h,foot,yaw,build,{...grounded,reach:w*.24});
 
 // Every model on the map. Each picture depends only on the values given here.
 const models={
-  bird:(look,yaw,action,frame,night)=>birdView(looks[look],yaw*TAU/angles,action,frame,night),
-  cart:(load,yaw,turn,night)=>afloat(66,56,34,yaw*TAU/angles-PI/2,s=>wagon(s,loads[load],-turn*PI/9),night),
-  chick:(yaw,step,night)=>afloat(22,20,13,yaw*TAU/angles,s=>chick(s,step?1:-1),night),
-  boat(i,yaw,lean,night){
+  bird:(look,yaw,action,frame)=>birdView(looks[look],yaw*TAU/angles,action,frame),
+  cart:(load,yaw,turn)=>afoot(66,56,34,yaw*TAU/angles-PI/2,s=>wagon(s,loads[load],-turn*PI/9)),
+  chick:(yaw,step)=>afoot(22,20,13,yaw*TAU/angles,s=>chick(s,step?1:-1)),
+  boat(i,yaw,lean){
     const v=fleet[i],sloop=v.kind==='sloop',[w,h,foot]=hulls[v.kind];
     return afloat(w,h,foot,yaw*TAU/turns,s=>{
       const b=s.sub(0,-1.4,0,0,.88);
       if(sloop)S.sloop(b,v.mat,v.stripe,lean?.036:-.022,v.crew);else S.trawler(b,v.mat,v.crew);
-    },night);
+    });
   },
-  whale:(way,rise,night)=>afloat(86,52,34,way>0?0:PI,s=>whale(s,rise),night),
-  fluke:(way,rise,night)=>afloat(46,44,32,(way>0?0:PI)+.5*way,s=>fluke(s,rise),night),
-  dolphin:(way,q,night)=>afloat(34,40,31,way>0?0:PI,s=>dolphin(s,q),night),
-  balloon:(style,turn,night)=>S.model(56,98,88,0,s=>balloon(s,style,turn*PI/18),{night})
+  whale:(way,rise)=>afloat(86,52,34,way>0?0:PI,s=>whale(s,rise)),
+  fluke:(way,rise)=>afloat(46,44,32,(way>0?0:PI)+.5*way,s=>fluke(s,rise)),
+  dolphin:(way,q)=>afloat(34,40,31,way>0?0:PI,s=>dolphin(s,q)),
+  balloon:(style,turn)=>S.model(56,98,88,0,s=>balloon(s,style,turn*PI/18))
 };
 
 // ---- Roads ---------------------------------------------------------------
@@ -141,7 +143,7 @@ function prepare(SA){
     if(cloud<3)puff(cloud++);
     else{
       made=0;
-      balloons(blank,0,.5,all,false,SA);boats(blank,0,all,false);roads(blank,0,.5,all,false);
+      balloons(blank,0,.5,all,false,SA);boats(blank,0,all,false);roads(blank,0,.5,all);
       if(!made)return;
     }
     later(next);
@@ -221,23 +223,23 @@ function travellers(t,inView){
 }
 // Ten frames cover the same stride as the birds in the farmyard. Seen from
 // far off, every other one will do.
-function portrait(v,night,skip){
+function portrait(v,skip){
   const every=n=>n-n%skip;
   if(v.part==='bird'){
     const frame=every(v.walking?floor(v.s*10/11.52)%10:floor(v.t*4)%8),action=v.walking?'walk':'idle';
-    return sprite(v.id,'bird',v.look,v.yaw,action,frame,night);
+    return sprite(v.id,'bird',v.look,v.yaw,action,frame);
   }
   if(v.part==='cart'){
     const turn=v.walking?floor(v.s/1.6)%3:0;
-    return sprite(v.id,'cart',loads.indexOf(v.load),v.yaw,turn,night);
+    return sprite(v.id,'cart',loads.indexOf(v.load),v.yaw,turn);
   }
   const step=v.walking?floor(v.t*7+v.j)%2:0;
-  return sprite(v.id,'chick',v.yaw,step,night);
+  return sprite(v.id,'chick',v.yaw,step);
 }
-function roads(ctx,t,k,inView,night){
+function roads(ctx,t,k,inView){
   const list=[];
   for(const v of travellers(t,inView)){
-    const img=portrait(v,night,k<1?2:1),y=v.y-lift(v.x,v.y);
+    const img=portrait(v,k<1?2:1),y=v.y-lift(v.x,v.y);
     if(!img)continue;
     const hop=v.part==='chick'&&v.walking&&floor(v.t*7+v.j)%2?1:0;
     const [x0,y0]=v.part==='bird'?[footX,footY]:v.part==='cart'?[33,34]:[11,13+hop];
@@ -417,22 +419,38 @@ function surf(ctx,t,k,inView,fair){
 }
 // Pull uneven horizontal strips from the reflected view. The disturbance
 // stays in the water's coordinate system during a pan or a zoom.
-function reflections(ctx,t,k,x0,x1,y0,y1,fair){
+let reflected=null;
+function mirrored(){
+  const hour=C.county?.hour||'noon';
+  if(reflected?.hour===hour)return reflected.canvas;
+  const canvas=reflected?.canvas||document.createElement('canvas'),g=canvas.getContext('2d'),ink=C.daylight.css(hour);
+  canvas.width=width;canvas.height=height;
+  if(!g)return canvas;
+  g.drawImage(cover,0,-height*2);
+  if(ink){
+    g.globalCompositeOperation='multiply';g.fillStyle=ink;g.fillRect(0,0,width,height);
+    g.globalCompositeOperation='destination-in';g.drawImage(cover,0,-height*2);
+  }
+  reflected={hour,canvas};
+  return canvas;
+}
+function reflections(ctx,t,k,x0,x1,y0,y1){
   if(!covered||cover.height<height*3)return;
+  const mirror=mirrored();
   const lo=max(left,floor(x0)),hi=min(left+width,Math.ceil(x1));
   const step=k<3?3:1;
   if(lo>=hi)return;
   if(k<1.5){
-    ctx.globalAlpha=fair?.36:.48;
-    ctx.drawImage(cover,0,height*2,width,height,left,top,width,height);
+    ctx.globalAlpha=.48;
+    ctx.drawImage(mirror,left,top);
     ctx.globalAlpha=1;
     return;
   }
   for(let y=max(top,floor(y0/step)*step);y<min(y1,top+height);y+=step){
     const a=sin(y*.81-t*2.4),b=sin(y*.34+t*1.7);
     const row=cap(y-top+round(a+b),0,height-step);
-    ctx.globalAlpha=(fair?.48:.65)*(.75+.25*a);
-    ctx.drawImage(cover,lo-left,height*2+row,hi-lo,step,lo+snap(1.6*b+1.2*a),y,hi-lo,step);
+    ctx.globalAlpha=.65*(.75+.25*a);
+    ctx.drawImage(mirror,lo-left,row,hi-lo,step,lo+snap(1.6*b+1.2*a),y,hi-lo,step);
   }
   ctx.globalAlpha=1;
 }
@@ -451,7 +469,7 @@ function boat(ctx,v,x,y,dx,dy,t,night,SA,id){
   const yaw=wrap(round((atan2(dx,2*dy)-PI/2)*turns/TAU),turns);
   const bob=sin(t*1.7+v.at*40),[w,h,foot]=hulls[v.kind];
   const lean=bob>.35?1:0;
-  const img=sprite(id,'boat',fleet.indexOf(v),yaw,v.kind==='sloop'?lean:0,night);
+  const img=sprite(id,'boat',fleet.indexOf(v),yaw,v.kind==='sloop'?lean:0);
   if(!img)return;
   // Broken, shortened reflections of the sails and cabin below the hull.
   for(let j=1;j<foot-3;j+=3){
@@ -551,7 +569,7 @@ function splash(ctx,x,y,f,size,ring){
   }
   ctx.globalAlpha=1;
 }
-function wildlife(ctx,t,inView,night,ring){
+function wildlife(ctx,t,inView,ring){
   for(let lane=0;lane<2;lane++){
     const cycle=19,n=floor(t/cycle+lane*.5),f=(t/cycle+lane*.5-n)*cycle;
     // Cycle within the group that fits this screen, landscape or portrait.
@@ -564,7 +582,7 @@ function wildlife(ctx,t,inView,night,ring){
       if(rise>-9.9){
         ctx.globalAlpha=.5;ring(x,y,25+sin(t*2)*2,'#d9f8e8');ctx.globalAlpha=.3;ring(x-way*8,y+1,33+sin(t*2)*2,'#a8e8d5');ctx.globalAlpha=1;
       }
-      const img=sprite('whale'+lane+way,'whale',way,rise,night);
+      const img=sprite('whale'+lane+way,'whale',way,rise);
       if(img)ctx.drawImage(img,snap(x-43),snap(y-34),86,52);
       if(f>1.7&&f<4.1){
         const q=(f-1.7)/2.4,bx=x+way*9,by=y-10;
@@ -578,7 +596,7 @@ function wildlife(ctx,t,inView,night,ring){
       }
     }else{
       const u=(f-7.8)/2.7,rise=round(sin(u*PI)*5)*3-13,tx=x-way*17;
-      const img=sprite('fluke'+lane+way,'fluke',way,rise,night);
+      const img=sprite('fluke'+lane+way,'fluke',way,rise);
       if(img)ctx.drawImage(img,snap(tx-23),snap(y-32),46,44);
       if(u>.62)splash(ctx,tx,y,(u-.62)/.38,13,ring);
     }
@@ -591,7 +609,7 @@ function wildlife(ctx,t,inView,night,ring){
     if(u<0||u>1.5)continue;
     if(u<=1){
       const q=round(u*9)/9;
-      const img=sprite('dolphin'+i,'dolphin',way,q,night);
+      const img=sprite('dolphin'+i,'dolphin',way,q);
       if(img)ctx.drawImage(img,snap(x+way*(u*24-12)-17),snap(y-31),34,40);
     }
     if(u<.3)splash(ctx,x-way*13,y,u/.3,6,ring);
@@ -696,7 +714,7 @@ function balloons(ctx,t,k,inView,night,SA){
     }
     if(!inView(x,y,70))continue;
     const turn=floor(wrap(t*2+b.style,6));
-    const img=sprite('balloon'+b.style,'balloon',b.style,turn,night);
+    const img=sprite('balloon'+b.style,'balloon',b.style,turn);
     if(!img)continue;
     ctx.globalAlpha=near;ctx.drawImage(img,snap(x-28),snap(y-60),56,98);
     // The burner flares now and then to hold its height.

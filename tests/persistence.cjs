@@ -1,5 +1,6 @@
 // Additional browser checks for restore safety, offline turns, navigation and concurrent writers.
 const {chromium}=require('playwright'), assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 (async()=>{
   const b=await chromium.launch(),url=process.argv[2];
   try{
@@ -17,25 +18,28 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict');
     });
     assert.deepEqual(check,[]);
     for(const tab of ['market','nest','club','match','league','yard']){
-      await page.locator('nav [data-do="tab:'+tab+'"]').click();
+      const way=await reach(page,'tab:'+tab);await page.locator('[data-do="'+way+'"]:visible').first().click();await page.waitForSelector('main.'+tab,{state:'attached'});
       await page.reload();
       await page.waitForSelector('main.'+tab);
     }
     await page.goBack();await page.waitForSelector('main.league');
     await page.goForward();await page.waitForSelector('.hero');
     const other=await ctx.newPage();await start(other);
-    await page.locator('[data-do=lock]').click();await page.waitForSelector('.tactic');
+    await page.locator('[data-do=lock]').click();await page.waitForSelector('.heatCard');
     await other.locator('[data-do=lock]').click();await other.waitForSelector('.alert');
     assert.equal(await other.evaluate(()=>CTL.ui.stale),true);
-    await other.locator('[data-do=reload]').click();await other.waitForSelector('.tactic');
+    await other.locator('[data-do=reload]').click();await other.waitForSelector('.heatCard');
     await ctx.setOffline(true);
-    await page.locator('[data-do=compete]').click();await page.waitForSelector('.report');
-    assert.equal(await page.locator('.arena').count(),0);
+    await page.locator('[data-do=compete]').click();await page.waitForSelector('.winFirst');
+    assert.equal(await page.locator('.raceRail').count(),0);
     const saved=await page.evaluate(()=>CTL.ui.s);
     assert.equal(saved.matches.length,32);assert.equal(saved.revision,initial.revision+2);
     await ctx.setOffline(false);
     await page.addInitScript(()=>{const now=Date.now();Date.now=()=>now+30*86400000});
-    await page.reload();await page.waitForSelector('.report');
+    await page.reload();await page.waitForSelector('.winFirst');
+    // A month later the farm says welcome back before anything else.
+    await page.locator('#popup [data-do=close]:visible').first().click();
+    await page.locator('[data-do=howItHappened]').click();await page.waitForSelector('.report');
     assert.deepEqual(await page.evaluate(()=>CTL.ui.s),saved);
     const noStorage=await b.newPage();
     await noStorage.addInitScript(()=>{
@@ -44,7 +48,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict');
     });
     await start(noStorage);
     assert.match(await noStorage.locator('.alert').innerText(),/Session only/);
-    await noStorage.locator('[data-do=lock]').click();await noStorage.waitForSelector('.tactic');
+    await noStorage.locator('[data-do=lock]').click();await noStorage.waitForSelector('.heatCard');
     console.log('PASS damaged saves, hash routes, concurrent tabs, offline play, reduced motion, clock change, blocked storage');
   }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

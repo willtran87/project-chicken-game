@@ -10,7 +10,8 @@
     Object.freeze({
       heading: 'Yard & Farm',
       items: Object.freeze([
-        Object.freeze(['1–5', 'Select flock bird 1 to 5']),
+        Object.freeze(['1–5', 'Pick a bird for today’s race']),
+        Object.freeze(['1–3', 'Whistle a heat while planning']),
         Object.freeze(['B', 'Open Farm Book']),
         Object.freeze(['D', 'Open Farm Desk']),
         Object.freeze(['?', 'Toggle keyboard shortcuts'])
@@ -173,13 +174,17 @@
       return triggerElement(whistleBtn, e);
     }
 
+    // The book and desk open from the menu, so their keys work without it.
+    const atYard = C.ui?.s && C.ui.tab === 'yard';
     if (key === 'b') {
       const bookBtn = queryFirst('[data-do="book:0"], [data-do^="book:"]');
+      if (!bookBtn && atYard && !C.ui.quickGuest && !C.ui.shut?.('book', '0') && C.ui.book) { e.preventDefault?.(); C.ui.book(0); return true; }
       return triggerElement(bookBtn, e);
     }
 
     if (key === 'd') {
       const deskBtn = queryFirst('[data-do="desk:0"], [data-do^="desk:"]');
+      if (!deskBtn && atYard && !C.ui.quickGuest && !C.ui.shut?.('desk', '0') && C.ui.desk) { e.preventDefault?.(); C.ui.desk(0); return true; }
       return triggerElement(deskBtn, e);
     }
 
@@ -190,6 +195,8 @@
       if (flockBtns.length > idx && isVisibleAndEnabled(flockBtns[idx])) {
         return triggerElement(flockBtns[idx], e);
       }
+      const heatBtn = queryFirst(`[data-do="planHeat:${idx}"]`);
+      if (heatBtn) return triggerElement(heatBtn, e);
       const walkers = document.querySelectorAll('.walker[data-do^="roam:"]');
       if (walkers.length > idx && isVisibleAndEnabled(walkers[idx])) {
         return triggerElement(walkers[idx], e);

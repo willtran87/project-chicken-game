@@ -50,7 +50,7 @@ assert.equal(d1[1].isAuction, true);
 assert.equal(d1[0].isFair, false);
 assert.ok(d1[0].bestBird && Number.isFinite(d1[0].bestBird.score));
 const waHtml = C.plannerUI.weekAhead(s);
-assert.ok(waHtml.includes('Today · D1'));
+assert.ok(waHtml.includes('Today'));
 assert.ok(waHtml.includes('Auction'));
 assert.equal(JSON.stringify(s), beforeWA, 'weekAhead must never mutate state');
 

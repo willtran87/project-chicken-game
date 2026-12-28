@@ -62,8 +62,8 @@ assertOvalBird(S.lastSpar.guestBirds[1], 'lastSpar.guestBirds[1]');
 assert.equal(S.lastSpar.guestBirds[1].name, 'Comet Crest');
 assert.equal(S.lastSpar.guestBirds[1].breed, 12);
 assert.equal(S.lastSpar.guestBirds[1].farm, 'Starlight Coop');
-assert.ok(sparRes.html.includes('data-do="watchSpar"'), 'spar summary must render Watch on the oval button');
-assert.ok(sparRes.html.includes('Watch on the oval'));
+assert.ok(sparRes.html.includes('data-do="watchSpar"'), 'spar summary must render Watch race button');
+assert.ok(sparRes.html.includes('Watch race'));
 
 // 3. replayDialog() + runReplayCode() -> C.social.lastReplay oval-ready record + Watch on the oval button
 const rDialogHtml = S.replayDialog();
@@ -86,8 +86,8 @@ assert.equal(S.lastReplay.score, S.lastSpar.score);
 assert.equal(S.lastReplay.winner, S.lastSpar.winner);
 assert.equal(S.lastReplay.guestBirds[1].breed, 12);
 assert.equal(S.lastReplay.guestBirds[1].plume, 2);
-assert.ok(replayRes.html.includes('data-do="watchReplayCode"'), 'replay summary must render Watch on the oval button');
-assert.ok(replayRes.html.includes('Watch on the oval'));
+assert.ok(replayRes.html.includes('data-do="watchReplayCode"'), 'replay summary must render Watch race button');
+assert.ok(replayRes.html.includes('Watch race'));
 
 // Invalid replay code throws cleanly without overwriting lastReplay
 const prevReplay = S.lastReplay;
@@ -96,7 +96,7 @@ assert.equal(S.lastReplay, prevReplay, 'failed load must leave lastReplay intact
 
 // Zero mutation to U.s
 assert.equal(JSON.stringify(career), careerSnap, 'spar & replay inspection must never mutate U.s');
-console.log('PASS CLR1 lastReplay & spar lastSpar oval-ready records + Watch on the oval buttons + zero U.s mutation');
+console.log('PASS CLR1 lastReplay & spar lastSpar oval-ready records + Watch race buttons + zero U.s mutation');
 
 // 4. CTL.a11y focus trap, opener restoration, disconnected opener, double-bind guard, live region announce
 function makeEl(tag, opts = {}) {

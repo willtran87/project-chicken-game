@@ -18,9 +18,9 @@ if(!/^http/.test(url||''))throw Error('Pass a local web address. Background mode
     };
     const race=async({p,hit})=>{
       await hit('choose:1');await hit('lock');
-      await p.waitForSelector('.tactic');await hit('compete');
+      await p.waitForSelector('.heatCard');await hit('compete');
     };
-    const laid=p=>p.waitForFunction(()=>document.querySelector('.trackSurface')?.width===1600&&
+    const laid=p=>p.waitForFunction(()=>document.querySelector('.trackAction')?.dataset.ready&&
       document.querySelector('.raceWorld').style.visibility==='');
 
     const background=async page=>{
@@ -55,23 +55,25 @@ if(!/^http/.test(url||''))throw Error('Pass a local web address. Background mode
         compare('sails',await ask('sails',[9]),CTL.farmArt.sweep(9));
         compare('surf',await ask('surf',[true,3.7,[0,1,2,3]]),CTL.countyLife.swash(true,3.7,[0,1,2,3]));
         compare('course',await ask('course',[0,2,3,false]),CTL.racing.course(0,2,3,false));
+        for(const job of [['racer',S.likeness(birds[0]),'dash',3,250,'gold',0],['shade','horse',2,1],['track',3,.5,'dusk'],['earth',90,200,.6,'night-wet',2],['prop','cart',-.35,'night',1.15,2]])
+          compare('barn',await ask('barn',job),CTL.barnArt.draw(job));
         return most;
       });
       // Layers with soft edges may round one or two levels apart.
       for(const [kind,most] of Object.entries(drift))assert.ok(most<=({surf:1,course:2}[kind]||0),kind+' drifted by '+most);
 
-      // Hold the track back, start the race, then let it through.
+      // Hold the barn back, start the race, then let it through.
       await p.evaluate(()=>{
         const order=CTL.studio.order;window.held=[];
-        CTL.studio.order=(...job)=>job[1]==='course'?(held.push(()=>order(...job)),true):order(...job);
+        CTL.studio.order=(...job)=>job[1]==='barn'?(held.push(()=>order(...job)),true):order(...job);
       });
       await p.evaluate(()=>{const f=CTL.matchOf(CTL.ui.s.fixtures);f.course=(f.course+2)%CTL.courses.length;CTL.ui.render()});
       await race(page);
-      assert.equal(await p.locator('#comment').innerText(),'Raking the track…');
+      assert.equal(await p.locator('#comment').textContent(),'Opening the barn…');
       assert.equal(await p.locator('.raceWorld').evaluate(el=>getComputedStyle(el).visibility),'hidden');
       await p.evaluate(()=>held.splice(0).forEach(run=>run()));
       await laid(p);
-      await p.waitForFunction(()=>document.getElementById('comment').textContent!=='Raking the track…');
+      await p.waitForFunction(()=>document.getElementById('comment').textContent!=='Opening the barn…');
       assert.deepEqual(page.errors,[]);
       return drift;
     };

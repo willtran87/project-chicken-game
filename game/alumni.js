@@ -15,7 +15,7 @@ const btn=(d,b,cl='',dis=false,t='',ex='')=>`<button type="button" data-do="${es
 const coin=n=>U.coin?U.coin(n):`<span class="coinval"><span class="coin" aria-hidden="true">¢</span>${Number(n||0).toLocaleString('en-US')}</span>`;
 const farm=(s,id,neg='County Co-op')=>id<0?neg:s.owners?.[id]?.farm||'Farm #'+id;
 const div=d=>C.division?C.division(d):((C.tiers||['Crown','County','Market','Backyard'])[d>>1]||'Backyard')+' '+(d%2?'B':'A');
-const tag=(se,d)=>`S${se} D${d}`,after=(a,b)=>a.season>b.season||(a.season===b.season&&a.day>b.day);
+const tag=(se,d)=>`Season ${se}, day ${d}`,after=(a,b)=>a.season>b.season||(a.season===b.season&&a.day>b.day);
 const cmpD=(a,b)=>(a.season-b.season)||(a.day-b.day),put=(m,k,v)=>(m.get(k)||m.set(k,[]).get(k)).push(v);
 const watchOk=(s,id)=>Boolean(id&&!String(id).includes(':')&&(C.recordFor?C.recordFor(s,id):s.matches?.some(m=>m?.id===id)));
 const art=b=>{
@@ -103,19 +103,19 @@ function list(s){
     const ach=[],addA=(kind,label,postSale=true)=>ach.push({kind,label,postSale});
     const ev=[],addE=(era,season,day,ord,pri,kind,text,detail='',m=null)=>ev.push({era,season,day,ord,pri,kind,text,detail,matchId:m?.id||'',watchable:Boolean(m?.watchable)});
     const hIds=new Set(),exT=pt.filter(m=>!hon.some(h=>h.season===m.season));
-    if(hb){const h=(s.archive||[]).find(r=>r?.chick===b.id);addE(h?1:0,h?h.season:0,h?8:0,0,3,'origin','Hatched on your farm',h?'Fair · S'+h.season:'Homebred')}
+    if(hb){const h=(s.archive||[]).find(r=>r?.chick===b.id);addE(h?1:0,h?h.season:0,h?8:0,0,3,'origin','Hatched on your farm',h?'Fair · Season '+h.season:'Homebred')}
     for(const t of tr){
       const post=after(t,fs)||t.seq>fs.seq;
       if(t.from===0)addE(1,t.season,t.day,2,t===fs?9:6,'sale',`Sold to ${t.coop?'County Co-op':farm(s,t.to)} · ${t.price}¢`,t.bidders>1?`${t.bidders} bidders${t.fee!=null?' · fee '+t.fee+'¢':''}`:t.coop?'Co-op sale':'');
       else if(t.to===0)addE(1,t.season,t.day,2,post?6:2,'transfer',`${post?'Returned to':'Joined'} flock · ${t.price}¢`,'From '+farm(s,t.from,'Hatchery'));
       else if(post)addE(1,t.season,t.day,2,5,'transfer',`Moved to ${farm(s,t.to)} · ${t.price}¢`,'From '+farm(s,t.from,'Hatchery'));
     }
-    for(const h of hon){addA('honor','Raised Here · S'+h.season);if(h.match?.id)hIds.add(h.match.id);addE(1,h.season,8,1,8,'honor','Raised Here · Cup for '+farm(s,h.farm),'Final · S'+h.season,watchOk(s,h.match?.id)?{id:h.match.id,watchable:true}:null)}
-    for(const m of exT)addA('title',(m.tier?m.tier+' Cup':'Tier Cup')+' · S'+m.season);
+    for(const h of hon){addA('honor','Raised Here · Season '+h.season);if(h.match?.id)hIds.add(h.match.id);addE(1,h.season,8,1,8,'honor','Raised Here · Cup for '+farm(s,h.farm),'Final · Season '+h.season,watchOk(s,h.match?.id)?{id:h.match.id,watchable:true}:null)}
+    for(const m of exT)addA('title',(m.tier?m.tier+' Cup':'Tier Cup')+' · Season '+m.season);
     if((b.titles||0)>hon.length+exT.length)addA('career',`${b.titles} career title${b.titles===1?'':'s'}`,false);
-    for(const r of ros){addA('rosette','Rosette · '+tag(r.season,r.day));addE(1,r.season,r.day,1,6,'award','Rosette for '+farm(s,r.owner),'All 3 skills · S'+r.season)}
+    for(const r of ros){addA('rosette','Rosette · '+tag(r.season,r.day));addE(1,r.season,r.day,1,6,'award','Rosette for '+farm(s,r.owner),'All 3 skills · Season '+r.season)}
     if(b.status==='active'&&b.owner>0&&(b.run||0)>=2)addA('streak',b.run+'W streak');
-    if(pFin)addA('finish',`Fair #${pFin.place} · S${pFin.season}`);
+    if(pFin)addA('finish',`Fair #${pFin.place} · Season ${pFin.season}`);
     if(pUps)addA('upset',`Upset ${pUps.odds}% · ${tag(pUps.season,pUps.day)}`);
     if(kids.length){addA('family',`${kids.length} chick${kids.length===1?'':'s'}`,kids.some(k=>k.breeder>0));for(const k of kids.filter(x=>x.breeder>0).slice(0,2))addE(2,0,0,3,4,'family','Parent of '+k.name,'At '+k.breederFarm)}
     for(const m of pm){
@@ -153,7 +153,7 @@ function list(s){
 }
 const grouped=s=>{const a=list(s);return GROUPS.map(g=>({...g,items:a.filter(x=>x.groupId===g.id)})).filter(g=>g.items.length)};
 const byId=(s,id)=>Number.isInteger(id)?list(s).find(a=>a.id===id)||null:null;
-const subTag=a=>a.nextRematch?(a.nextRematch.today?'Rematch today':'Rematch D'+a.nextRematch.day):a.honors.length?'Cup winner':a.reunionRecord.count?`${a.reunionRecord.count} reunion${a.reunionRecord.count===1?'':'s'}`:a.ownerFarm;
+const subTag=a=>a.nextRematch?(a.nextRematch.today?'Rematch today':'Rematch day '+a.nextRematch.day):a.honors.length?'Cup winner':a.reunionRecord.count?`${a.reunionRecord.count} reunion${a.reunionRecord.count===1?'':'s'}`:a.ownerFarm;
 
 function profileHtml(s,a,idx,total){
   const b=a.bird,riv=b.status==='active'&&b.owner>0&&s.owners?.[b.owner],st=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`;

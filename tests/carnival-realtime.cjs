@@ -1,6 +1,7 @@
 // Unaccelerated three-player round and an unattended board race with a trained hen.
 'use strict';
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 (async()=>{
   const browser=await require('playwright').chromium.launch();
   const p=await browser.newPage({viewport:{width:1366,height:900}});
@@ -38,6 +39,7 @@ const assert=require('node:assert/strict');
     assert.deepEqual(errors,[]);
     console.log('PASS three local players + CPU · unaccelerated garden round',Date.now()-start,'ms',final.players.map(p=>p.score));
     const career=async key=>{
+      key=await reach(p,key);
       await p.locator('[data-do="'+key+'"]:visible').first().click();
       await p.waitForFunction(()=>CTL.ui.s&&!CTL.ui.busy);
     };

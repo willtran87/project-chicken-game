@@ -7,14 +7,14 @@ const valid=d=>C.checkImport(C.storage.validate(structuredClone(d.s)));
 const opening=H.open();
 assert.deepEqual(opening.reserves,[0,65,100,160]);
 assert.equal(opening.s.birds[1].run,2);
-assert.equal(C.spendable(opening.s.owners[0]),72);
+assert.equal(C.spendable(opening.s.owners[0]),52);
 assert.throws(()=>H.list(opening,70));
 assert.throws(()=>H.build(opening));
 assert.throws(()=>H.lock(opening,1));
 valid(opening);
 let paths=0;
 for(const [reserve,wallet,winner,price,fee,bids] of [
-  [0,140,null],[65,283,5,145,15,7],[100,265,20,125,13,2],[160,153,-1,0,0,0]
+  [0,120,null],[65,277,5,160,16,7],[100,268,20,150,15,4],[160,133,-1,0,0,0]
 ]){
   const d=H.open();
   H.list(d,reserve);valid(d);

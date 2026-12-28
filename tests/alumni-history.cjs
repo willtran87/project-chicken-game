@@ -6,7 +6,7 @@ assert.deepEqual(A.list(d.s),[]);
 H.list(d,65);
 const first=A.byId(d.s,1);
 assert.equal(first.ownerFarm,'Velvet Spur');
-assert.equal(first.firstSale.price,145);
+assert.equal(first.firstSale.price,160);
 assert.equal(first.nextRematch.day,5);
 assert.equal(first.reunionRecord.count,0);
 assert.equal(first.featuredReplay.beforeSale,true);

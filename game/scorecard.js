@@ -9,6 +9,7 @@ function analyse(m,birds){
   const me=Number(m.a!==0),them=1-me,course=C.courses[m.course];
   if(!course||!birds?.[me]||!birds?.[them])return null;
   const at=me?m.wb:m.wa,rivalAt=me?m.wa:m.wb,mode=m.signal||0,rivalMode=m.rivalSignal||0;
+  const rules=m.rules||1,{signature}=C.callRules[rules];
   const pep=m.energy[me],starter={breed:birds[me].breed,pep},temper=m.temper?.[me];
   const rolls=m.rolls.map(r=>me?101-r:r),recorded=m.p.map(p=>me?100-p:p);
   // Clockwork moves with its own whistle, Crystal with its opponent's.
@@ -17,7 +18,7 @@ function analyse(m,birds){
   function active(j,k,call){
     const breed=birds[j].breed;
     if(j===me&&breed===7||j===them&&breed===9)return call===k;
-    if(j===me&&mode===5&&k===at)return m.boosts[k]===3;
+    if(j===me&&mode===5&&k===at)return m.boosts[k]===signature;
     // The rival planner only forces a dormant ability. A Crystal responding
     // to our whistle was handled above.
     if(j===them&&rivalMode===5&&k===rivalAt)return false;
@@ -27,11 +28,11 @@ function analyse(m,birds){
   function plan(call,signal){
     const heats=course.heats.map((skill,k)=>{
       const power=active(me,k,call),rivalPower=active(them,k,call);
-      const mine=C.callPoints(signal,k,call,rivalAt,power);
-      const rival=C.callPoints(rivalMode,k,rivalAt,call,rivalPower);
+      const mine=C.callPoints(signal,k,call,rivalAt,power,rules);
+      const rival=C.callPoints(rivalMode,k,rivalAt,call,rivalPower,rules);
       const a=m.ratings[me][k]+mine+Number(power)-Number(active(me,k,at));
       const b=m.ratings[them][k]+rival+Number(rivalPower)-Number(active(them,k,at));
-      const odds=C.heatChance(a,b,m.runs[me],m.runs[them]);
+      const odds=C.heatChance(a,b,m.runs[me],m.runs[them],rules);
       return {skill,odds,roll:rolls[k],won:rolls[k]<=odds,mine,rival,power,rivalPower};
     });
     const spent=temper==null?null:Math.min(pep,C.signalCost(starter,call,heats[call]?.won,signal,temper));
@@ -66,7 +67,7 @@ function analyse(m,birds){
   const pick=win||cheaper||stronger||extra;
   const reason=win?'win':cheaper?'save':stronger?'odds':extra?'extra':others.length?'keep':'rest';
   const sample=pick||(at<0?others.sort(betterOdds)[0]:coast);
-  return {me,pep,breed:starter.breed,rivalBreed:birds[them].breed,rivalAt,rivalMode,actual,coast,changes,plans,reason,suggested:plans.indexOf(sample)};
+  return {me,pep,rules,breed:starter.breed,rivalBreed:birds[them].breed,rivalAt,rivalMode,actual,coast,changes,plans,reason,suggested:plans.indexOf(sample)};
 }
 C.analyseRace=analyse;
 })();

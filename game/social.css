@@ -4,29 +4,29 @@
 .hotkey-legend {
   display: grid;
   gap: 12px;
-  color: var(--ink, #173346);
-  font-family: CoopText, system-ui, sans-serif;
+  color: var(--ink, var(--ink));
+  font-family: CoopText, system-ui, sans-serif
 }
 
 .social-note {
   margin: 0;
-  color: var(--muted, #586d73);
-  font-size: 13px;
-  line-height: 1.4;
+  color: var(--muted, var(--team));
+  font-size: var(--t0);
+  line-height: 1.4
 }
 
 .social-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 10px
 }
 
 .social-field {
   display: grid;
   gap: 4px;
-  font-size: 13px;
+  font-size: var(--t0);
   font-weight: 800;
-  color: #462114;
+  color: var(--ink)
 }
 
 .social-field select,
@@ -35,12 +35,12 @@
   width: 100%;
   min-height: 44px;
   padding: 8px 10px;
-  border: 2px solid #9d6836;
+  border: 2px solid var(--line);
   border-radius: 0;
-  background-color: var(--paper, #fff5d8);
-  color: var(--ink, #173346);
-  font: 700 14px/1.35 CoopText, system-ui, sans-serif;
-  box-shadow: inset 0 2px #d8b57c55;
+  background-color: var(--paper, var(--linen));
+  color: var(--ink, var(--ink));
+  font: 700 var(--t1)/1.35 CoopText, system-ui, sans-serif;
+  box-shadow:none
 }
 
 @media (forced-colors: none) {
@@ -53,22 +53,21 @@
     background-position: right 10px center;
     background-repeat: no-repeat;
     image-rendering: pixelated;
-    line-height: 1.25;
-  }
-  .social-field select::picker-icon { display: none; }
+    line-height: 1.25}
+  .social-field select::picker-icon { display: none}
 }
 
 .social-field input:focus-visible,
 .social-field select:focus-visible,
 .social-field textarea:focus-visible {
-  outline: 3px solid #0c7782;
-  outline-offset: 2px;
+  outline: 3px solid var(--line);
+  outline-offset: 2px
 }
 
 .social-code {
-  font: 700 12px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+  font: 700 var(--t0)/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
   word-break: break-all;
-  resize: vertical;
+  resize: vertical
 }
 
 .social-banner {
@@ -78,37 +77,37 @@
   justify-content: space-between;
   gap: 8px;
   padding: 10px 14px;
-  border: 2px solid #3c1b12;
-  background: linear-gradient(#9f4b23 0 10%, #773218 10% 90%, #4d1e14 90%);
-  color: #fff8df;
-  box-shadow: inset 0 0 0 2px #ffe07c, 0 3px 0 #311710;
+  border: 2px solid var(--ink);
+  background:var(--plum);
+  color: var(--linen);
+  box-shadow: 0 3px 0 var(--drop)
 }
 
 .social-banner.is-win {
-  background: linear-gradient(#3b9e56 0 10%, #1e774a 10% 90%, #134d34 90%);
-  box-shadow: inset 0 0 0 2px #fff2a8, 0 3px 0 #163d28;
+  background:var(--green);
+  box-shadow: 0 3px 0 var(--drop)
 }
 
 .social-banner.is-loss {
-  background: linear-gradient(#c34729 0 10%, #982b1a 10% 90%, #631a12 90%);
-  box-shadow: inset 0 0 0 2px #ffcf75, 0 3px 0 #3e110c;
+  background:var(--plum);
+  box-shadow: 0 3px 0 var(--drop)
 }
 
 .social-banner strong {
-  font: 400 22px/1 var(--display, Coop, CoopText, system-ui, sans-serif);
+  font: 400 var(--t2)/1 var(--display, Coop, CoopText, system-ui, sans-serif)
 }
 
 .social-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 14px;
-  font-size: 13px;
-  color: #4d3320;
+  font-size: var(--t0);
+  color: var(--ink)
 }
 
 .social-heats {
   display: grid;
-  gap: 6px;
+  gap: 6px
 }
 
 .social-heat {
@@ -117,42 +116,42 @@
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  border: 2px solid #b5844a;
-  background: var(--fibre), #fff9e7;
-  box-shadow: inset 0 2px #fffdf2, inset 0 -2px #ead098, 0 2px #8a562c;
-  font-size: 13px;
+  border: 2px solid var(--line);
+  background: var(--fibre), var(--linen);
+  box-shadow: 0 2px var(--drop);
+  font-size: var(--t0)
 }
 
 .social-heat.is-win {
-  border-color: #218759;
-  background: #effae9;
+  border-color: var(--green);
+  background: var(--linen)
 }
 
 .social-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px
 }
 
 .social-actions button {
-  min-height: 44px;
+  min-height: 44px
 }
 
 .social-heat.is-loss {
-  border-color: #c25b3d;
-  background: #fff1eb;
+  border-color: var(--line);
+  background: var(--linen)
 }
 
 /* Hotkey legend */
 .hotkey-group {
   display: grid;
-  gap: 6px;
+  gap: 6px
 }
 
 .hotkey-group h4 {
   margin: 4px 0 2px;
-  font: 400 18px/1.1 var(--display, Coop, CoopText, system-ui, sans-serif);
-  color: #462114;
+  font: 400 var(--t2)/1.1 var(--display, Coop, CoopText, system-ui, sans-serif);
+  color: var(--ink)
 }
 
 .hotkey-row {
@@ -161,10 +160,10 @@
   justify-content: space-between;
   gap: 12px;
   padding: 6px 10px;
-  border: 2px solid #b5844a;
-  background: var(--fibre), #fffaf0;
-  box-shadow: inset 0 2px #fffdf2, inset 0 -2px #ead098, 0 2px #8a562c;
-  font-size: 14px;
+  border: 2px solid var(--line);
+  background: var(--fibre), var(--card);
+  box-shadow: 0 2px var(--drop);
+  font-size: var(--t1)
 }
 
 .hotkey-row kbd {
@@ -173,37 +172,34 @@
   min-width: 28px;
   min-height: 28px;
   padding: 2px 8px;
-  background: linear-gradient(#fff094 0 10%, #ffd457 10% 85%, #e39c2b 85%);
-  color: #3d1f11;
-  border: 2px solid #52271e;
-  box-shadow: 0 2px 0 #3a1c12;
-  font: 900 13px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+  background:var(--gold);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px 0 var(--drop);
+  font: 900 var(--t0)/1 ui-monospace, SFMono-Regular, Consolas, monospace
 }
 
 @media (max-width: 520px) {
   .social-grid {
-    grid-template-columns: 1fr;
-  }
+    grid-template-columns: 1fr}
 
   .social-heat {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
+    grid-template-columns: minmax(0, 1fr) auto}
 
   .social-heat strong {
-    grid-column: 1 / -1;
-  }
+    grid-column: 1 / -1}
 }
 
 @media (max-width: 420px) {
-  .social-panel, .hotkey-row { padding: 8px; }
-  .social-actions { flex-wrap: wrap; }
+  .social-panel, .hotkey-row { padding: 8px}
+  .social-actions { flex-wrap: wrap}
 }
 
 body.calm .social-banner,
 body.calm .social-heat,
 body.calm .hotkey-row kbd {
   transition: none !important;
-  animation: none !important;
+  animation: none !important
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -211,6 +207,5 @@ body.calm .hotkey-row kbd {
   .social-heat,
   .hotkey-row kbd {
     transition: none !important;
-    animation: none !important;
-  }
+    animation: none !important}
 }

@@ -1,6 +1,7 @@
 // Test the real controls across a held countdown and an automated semifinal.
 'use strict';
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium',width='1366',height='900']=process.argv.slice(2);
 (async()=>{
   const browser=await require('playwright')[engine].launch();
@@ -11,7 +12,7 @@ const [url,engine='chromium',width='1366',height='900']=process.argv.slice(2);
     p.on('pageerror',err=>errors.push(err.message));
     const status=()=>p.evaluate(()=>JSON.parse(render_game_to_text()));
     const advance=ms=>p.evaluate(t=>advanceTime(t),ms);
-    const action=name=>p.locator('[data-do="'+name+'"]:visible').first().click();
+    const action=async name=>{name=await reach(p,name);return p.locator('[data-do="'+name+'"]:visible').first().click()};
     const cv=name=>p.locator('[data-cv="'+name+'"]:visible').first();
     const key=async name=>{await cv(name).focus();await p.keyboard.press('Space')};
     const shot=async name=>{

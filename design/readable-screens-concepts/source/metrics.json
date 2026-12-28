@@ -1,0 +1,65 @@
+{
+  "c1-yard": {
+    "minFont": 16,
+    "minFontEl": "Day 1 of 8 (16px)",
+    "words": 29,
+    "jargon": false,
+    "overflow": false
+  },
+  "c1-plan": {
+    "minFont": 16,
+    "minFontEl": "Day 1 of 8 (16px)",
+    "words": 69,
+    "jargon": false,
+    "overflow": false
+  },
+  "c1-market": {
+    "minFont": 16,
+    "minFontEl": "1 open perch (16px)",
+    "words": 66,
+    "jargon": false,
+    "overflow": false
+  },
+  "c2-yard": {
+    "minFont": 16,
+    "minFontEl": "DRY (16px)",
+    "words": 37,
+    "jargon": false,
+    "overflow": false
+  },
+  "c2-plan": {
+    "minFont": 16,
+    "minFontEl": "Your bird (16px)",
+    "words": 61,
+    "jargon": false,
+    "overflow": false
+  },
+  "c2-market": {
+    "minFont": 16,
+    "minFontEl": "Mates for Dragon (16px)",
+    "words": 62,
+    "jargon": false,
+    "overflow": false
+  },
+  "c3-yard": {
+    "minFont": 16,
+    "minFontEl": "Day 1 / 8 (16px)",
+    "words": 21,
+    "jargon": false,
+    "overflow": false
+  },
+  "c3-plan": {
+    "minFont": 16,
+    "minFontEl": "Your runner (16px)",
+    "words": 47,
+    "jargon": false,
+    "overflow": false
+  },
+  "c3-market": {
+    "minFont": 16,
+    "minFontEl": "Day 2 (16px)",
+    "words": 48,
+    "jargon": false,
+    "overflow": false
+  }
+}

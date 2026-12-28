@@ -1,7 +1,7 @@
 // node tests/olympic-mix.cjs
 'use strict';
 const assert=require('node:assert/strict');
-globalThis.CTL={countyArt:{},obstacleField:{},olympicPairs:{}};
+globalThis.CTL={countyArt:{},obstacleField:{},olympicPairs:{},venues:{field:{daylit:f=>f}}};
 for(const module of ['relay-race','relay-field','olympic-foley','olympic-audio'])require('../game/'+module+'.js');
 const {mix,rate,sheet}=CTL.olympicAudio;
 const peak=a=>a.reduce((n,x)=>Math.max(n,Math.abs(x)),0);

@@ -1,6 +1,7 @@
 // Real keyboard and touch input, plus a simulated standard gamepad on Chromium.
 'use strict';
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium',w='1366',h='900',speed='motion']=process.argv.slice(2);
 const width=+w,height=+h,touch=width<900;
 (async()=>{
@@ -13,6 +14,7 @@ const width=+w,height=+h,touch=width<900;
   const state=()=>p.evaluate(()=>JSON.parse(render_game_to_text()));
   const saved=()=>p.evaluate(async()=>Promise.all([1,2,3].map(i=>CTL.storage.read(i))));
   const action=async(s,attr='data-cv')=>{
+      if(attr==='data-do')s=await reach(p,s);
     const el=p.locator('['+attr+'="'+s+'"]:visible').last();
     if(touch)await el.tap();else await el.click();
     await p.waitForFunction(()=>!CTL.ui.busy);assert.deepEqual(errors,[]);
@@ -138,7 +140,7 @@ const width=+w,height=+h,touch=width<900;
     await doGame('olympics');await doGame('carnival');
     const home=await p.evaluate(()=>CTL.ui.me().roster.map(id=>{
       const b=CTL.ui.s.birds[id];
-      return {id,skills:b.base.map((v,i)=>v+b.drill[i])};
+      return {id,skills:b.base.map((v,i)=>v+b.drill[i]+Number(b.knack===i))};
     }));
     assert.equal((await state()).seats[0].id,home[0].id);
     await action('pick:0');await shot('flock');await action('bird:'+home[1].id);

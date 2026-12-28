@@ -54,7 +54,7 @@ function assertMatch(m,expectedCourse,p0,p1){
   const expectedP=C.chances(x,y,expectedCourse,p0.call,p1.call,p0.signal,p1.signal);
   assert.deepEqual(m.p,expectedP);
   for(let h=0;h<3;h++){
-    assert.ok(Number.isInteger(m.p[h])&&m.p[h]>=15&&m.p[h]<=85);
+    assert.ok(Number.isInteger(m.p[h])&&m.p[h]>=C.callRules[2].low&&m.p[h]<=C.callRules[2].high);
     assert.ok(Number.isInteger(m.rolls[h])&&m.rolls[h]>=1&&m.rolls[h]<=100);
     assert.equal(m.heats[h],m.rolls[h]<=m.p[h]?0:1);
     const b0=C.boost(m.signal,h,m.wa,m.wb,x,c.heats[h],c.ground,y);

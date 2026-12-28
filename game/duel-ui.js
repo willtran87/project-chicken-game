@@ -3,7 +3,7 @@
 (()=>{
 'use strict';
 const C=globalThis.CTL,U=C.ui,{btn,icon,esc,skillIcon:skI,qname}=U;
-const T=['Red Barn','Blue Barn'],CALLS=[0,1,3],MOD={0:'+3',1:'+4/−1',3:'+2/+1'},GI={Dry:'sun',Mud:'cloud-rain',Neutral:'star'};
+const T=['Red Barn','Blue Barn'],CALLS=[0,1,3],R=C.callRules[C.RULES],MOD={0:'+'+R.whistle,1:'+'+R.sprint+'/−'+-R.tired,3:'+'+R.focus+'/+'+R.carry},GI={Dry:'sun',Mud:'cloud-rain',Neutral:'star'};
 let settled=null,d=null,pool=[],stage='idle',locked1=false,draft=null,seq=0;
 
 const D=()=>C.duel,course=i=>C.courses[i]||C.courses[0],brd=b=>C.breeds?.[b.breed||0]||['Classic',''];
@@ -42,18 +42,18 @@ function renderCurtain(){
 function tipHtml(b,c,call,sig){
   const br=brd(b),qm=qMod(b,c.ground),qn=qname?.(b)||'';
   const qt=qm.v?`${qn} ${sgn(qm.v)} ${C.skills[qm.k]}`:`${qn||'Ground'} · even`;
-  const lit=c.heats.map((k,h)=>C.signatureActive?.(b,k,c.ground,4,h,call,-1)?'H'+(h+1):'').filter(Boolean);
+  const lit=c.heats.map((k,h)=>C.signatureActive?.(b,k,c.ground,4,h,call,-1)?'heat '+(h+1):'').filter(Boolean);
   const k=c.heats[call],nk=call<2?c.heats[call+1]:-1,eff=C.skill(b,k,c.ground,call,call,-1)+C.boost(sig,call,call,-1,b,k,c.ground);
-  const tip=sig===1?(call===2?`Sprint adds 4 to ${C.skills[k]} (${eff}) in the last heat.`:`Sprint adds 4 to ${C.skills[k]} (${eff}), then costs 1 ${C.skills[nk]}.`):
-    sig===3?`Focus adds 2 to ${C.skills[k]} (${eff}), then 1 to ${C.skills[nk]}.`:
-    `Whistle adds 3 to ${C.skills[k]} (${eff}) for this heat.`;
+  const tip=sig===1?(call===2?`Sprint adds ${R.sprint} to ${C.skills[k]} (${eff}) in the last heat.`:`Sprint adds ${R.sprint} to ${C.skills[k]} (${eff}), then costs ${-R.tired} ${C.skills[nk]}.`):
+    sig===3?`Focus adds ${R.focus} to ${C.skills[k]} (${eff}), then ${R.carry} to ${C.skills[nk]}.`:
+    `Whistle adds ${R.whistle} to ${C.skills[k]} (${eff}) for this heat.`;
   return `<header><b>${esc(b.name)} · ${esc(br[0])}</b><span class="duTrait${qm.v>0?' pos':qm.v<0?' neg':''}">${esc(qt)}</span></header><small>${esc(br[1])}${lit.length?` <b>Active in ${lit.join(', ')}</b>`:''}</small><p>${icon('sparkles',14)}<span>${esc(tip)}</span></p>`;
 }
 function heatsHtml(b,c,call,sig){
   return `<div class="duHeats" role="group" aria-label="Choose heat">${c.heats.map((k,i)=>{
     const mod=C.boost(sig,i,call,-1,b,k,c.ground),tot=C.skill(b,k,c.ground,i,call,-1)+mod,on=i===call,no=sig===3&&i===2;
-    const tag=no?'No Focus H3':on?`${cName(sig)} +${mod}`:mod>0?`Carry +${mod}`:mod<0?'Tired −1':esc(c.beats[i]);
-    return `<button type="button" data-do="duoHeat:${i}" aria-pressed="${on}" class="${on?'on':mod>0?'up':mod<0?'dn':''}" ${no?'disabled':''}><span>H${i+1} ${skI(k,14)} ${C.skills[k]}</span><b>${tot}</b><small>${tag}</small></button>`;
+    const tag=no?'No Focus H3':on?`${cName(sig)} +${mod}`:mod>0?`Carry +${mod}`:mod<0?'Tired −'+-mod:esc(c.beats[i]);
+    return `<button type="button" data-do="duoHeat:${i}" aria-pressed="${on}" class="${on?'on':mod>0?'up':mod<0?'dn':''}" ${no?'disabled':''}><span>${i+1} ${skI(k,14)} ${C.skills[k]}</span><b>${tot}</b><small>${tag}</small></button>`;
   }).join('')}</div>`;
 }
 function rosterHtml(list,ok,c,t){
@@ -102,7 +102,7 @@ function result(m){
   const hi=d?.history?.indexOf(m),r=hi>=0?hi+1:d?.round||1,hist=d?.history?.length?d.history:[m];
   const farms=m.farms||T,c=course(m.course),bs=(m.guestBirds||[]).map(full),ns=m.names||bs.map((b,i)=>b?.name||T[i]);
   const sc=m.score??m.heats.filter(v=>v===a).length,wi=+(m.winner!==a),ci=w[0]>=2?0:w[1]>=2?1:wi;
-  const cTag=(s,at)=>at>=0?`${cName(s||0)} H${at+1}`:'Coast';
+  const cTag=(s,at)=>at>=0?`${cName(s||0)} in heat ${at+1}`:'Coast';
   const title=done?`${esc(farms[ci])} wins the series!`:`${esc(farms[wi])} takes Round ${r}!`;
   const sub=done?(Math.min(w[0],w[1])?'2–1 thriller':'2–0 sweep')+' · Best of 3':w[0]===w[1]?'Tied 1–1 · Decider next!':`${esc(farms[+(w[1]>w[0])])} leads 1–0 · First to 2`;
   const side=(i,s,at)=>`<div class="du${i}${wi===i?' won':''}">${pic(bs[i],i,128)}<b>${esc(ns[i])}</b><small>${esc(farms[i])} · ${esc(cTag(s,at))}</small></div>`;

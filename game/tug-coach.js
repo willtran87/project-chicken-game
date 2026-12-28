@@ -103,7 +103,7 @@ function show(e,{select=false,pick,play,replay=false}={}){
   const v=view={e,r,turn,final,select,pick,replay,match,elapsed:0,still:!!turn&&U.prefs.calm};
   const headline=select?'Pairs':final?'Results':(replay?'Replay · ':e.practice?'Practice · ':'')+match.title+' · '+pulls(match);
   U.olympicDialog(
-    '<section class="tugWar"><div class="wwTitle">'+U.olympicTabs('tug')+'<div>'+headline+'</div></div>'+
+    '<section class="tugWar"><div class="wwTitle">'+U.olympicTitle('tug')+'<div>'+headline+'</div></div>'+
     '<div class="twField"><canvas width="'+G.width*2+'" height="'+G.height*2+'" aria-label="Tug of War · '+headline+' · Your team pulls left"></canvas>'+
     (select||final?'':teams(v))+'</div><div class="ocPanel">'+
     (select?selection(v):final?scorecard(v):turn?playback(v):coach(v))+

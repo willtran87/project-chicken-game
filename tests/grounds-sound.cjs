@@ -1,6 +1,7 @@
 // node tests/grounds-sound.cjs <static URL or index.html file URL> [chromium|webkit]
 'use strict';
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium']=process.argv.slice(2);
 (async()=>{
   const browser=await require('playwright')[engine].launch();
@@ -13,6 +14,7 @@ const [url,engine='chromium']=process.argv.slice(2);
     await p.goto(url+'#/play');
     await p.waitForFunction(()=>window.CTL?.county?.describe()?.ready);
     const hit=async id=>{
+      id=await reach(p,id);
       await p.locator('[data-do="'+id+'"]:visible').first().click();
       await p.waitForFunction(()=>!CTL.ui.busy);
     };
@@ -31,7 +33,7 @@ const [url,engine='chromium']=process.argv.slice(2);
     await hit('tab:grounds');
     await p.waitForFunction(()=>{
       const s=CTL.score.describe();
-      return !CTL.county.describe().travelling&&s.music?.playing&&s.ambience?.playing;
+      return !CTL.county.describe().travelling&&s.music?.playing&&s.music.key!=='music-yard'&&s.ambience?.playing;
     });
     assert.equal((await stats()).music.key,'music-grounds');
     assert.equal((await stats()).ambience.key,'ambience-grounds');
@@ -55,10 +57,10 @@ const [url,engine='chromium']=process.argv.slice(2);
     await hit('venue:pavilion');await hit('flight');
     await p.waitForFunction(()=>heard.at(-1)?.id==='flight');
     await hit('close');
-    await hit('sound');await hit('venue:worms');
+    await hit('sound');await hit('close');await hit('venue:worms');
     assert.ok(!(await stats()).music&&!(await stats()).venue);
     assert.equal(await p.evaluate(()=>heard.at(-1)),null);
-    await hit('close');await hit('sound');await hit('tab:yard');
+    await hit('close');await hit('sound');await hit('close');await hit('tab:yard');
     await p.waitForFunction(()=>CTL.score.describe().music?.key==='music-yard');
     assert.equal(await save(),before);assert.deepEqual(errors,[]);
     console.log('PASS',engine,'Grounds loops, practice timing, five venue sounds, Pavilion, mute, exit and save isolation');

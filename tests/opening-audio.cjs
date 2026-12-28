@@ -1,5 +1,6 @@
 // node tests/opening-audio.cjs <base URL> [chromium|firefox|webkit] [width]
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium',size='390']=process.argv.slice(2);
 (async()=>{
   const b=await require('playwright')[engine].launch({headless:true});
@@ -10,6 +11,7 @@ const [url,engine='chromium',size='390']=process.argv.slice(2);
     p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
     p.setDefaultTimeout(6500);
     const hit=async key=>{
+      key=await reach(p,key);
       await p.locator('button:visible[data-do="'+key+'"]').first().click();
       await p.waitForFunction(()=>!CTL.ui.busy);
     };

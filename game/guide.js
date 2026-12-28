@@ -96,7 +96,7 @@ function coachStep(s) {
       return {
         tag: 'Day 1 · Live Call',
         title: 'Pick your opening whistle',
-        body: 'Whistle a heat (+3) if you want the edge for 3 Pep, or Coast to save stamina for Day 2.'
+        body: 'Whistle a heat (+6) if you want the edge for 3 Pep, or Coast to save stamina for Day 2.'
       };
     }
     if (phase === 'results') {
@@ -124,7 +124,7 @@ function coachStep(s) {
       return {
         tag: 'Day 2 · Hold & Counter',
         title: 'Hold to read the rival call',
-        body: 'With 3+ Pep you can Hold a heat first, watch whether your rival whistles, and answer with Counter (+6 on a match).'
+        body: 'With 3+ Pep you can Hold a heat first, watch whether your rival whistles, and answer with Counter (+9 on a match).'
       };
     }
     return {

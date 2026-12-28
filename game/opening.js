@@ -102,7 +102,7 @@ async function startMix(){
 function menu(s){
   const o=s?.owners?.[0];
   return '<div role="navigation" class="frontMenu" aria-label="Main menu">'+
-    btn('beginGame','<span>'+(s?'Continue':'Start game')+'</span>'+(s?'<small>'+esc(o?.farm||'Farm')+' · S'+esc(s.season)+' · Day '+esc(s.day)+'</small>':''),'beginGame')+
+    btn('beginGame','<span>'+(s?'Continue':'Start game')+'</span>'+(s?'<small>'+esc(o?.farm||'Farm')+' · Season '+esc(s.season)+', day '+esc(s.day)+'</small>':''),'beginGame')+
     btn('quick','Quick play')+btn('careers','Careers')+btn('watchIntro','Play intro')+'</div>';
 }
 function menuRoom(){

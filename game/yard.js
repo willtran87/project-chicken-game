@@ -4,7 +4,7 @@
 'use strict';
 const C=CTL,U=C.ui,{sails,detail,footX,footY,birdScale,density,W,H,border}=C.farmArt;
 const {makeRng}=C.countyArt;
-const sprites=C.studio.birds(480);
+const sprites=C.studio.birds(480,true);
 // At a 30° camera elevation, one unit of ground depth projects to half
 // the screen distance. The same conversion drives movement and rotation.
 const angleStep=Math.PI/24,snap=n=>Math.round(n*density)/density;
@@ -12,7 +12,7 @@ const angleStep=Math.PI/24,snap=n=>Math.round(n*density)/density;
 const strideLength=32*birdScale;
 const heading=(from,to)=>Math.atan2(to.x-from.x,2*(to.y-from.y));
 let run=null, prior=null;
-const poses={walk:10,idle:8,interact:6,emote:8};
+const poses={walk:10,idle:8,interact:6,emote:8,talk:8,nap:1,mope:8,cheer:8,huff:8,shake:2};
 const sq=(a,b)=>a*a+b*b;
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
 // Foot positions live inside the inset diamond between the two fence runs.
@@ -26,30 +26,112 @@ function constrain(x,y){
   y=clamp(194+(y-194)/t,x<210?158:143,262);
   return {x,y};
 }
+// Everybody has a spot of their own. Two birds never share one at once.
+function haunts(ids){
+  const taken=[];
+  return ids.map(id=>{
+    const {x,y,act}=C.pull.spot(U.s,U.s.birds[id]),p=constrain(x,y);
+    if(taken.some(t=>sq((t.x-p.x)/62,(t.y-p.y)/70)<1))return null;
+    taken.push(p);return {...p,act};
+  });
+}
+// Outside the back fence, where a rival can watch without joining in.
+const lookout={x:318,y:104};
+// The last race is still on everyone's mind the next morning.
+function news(s){
+  const m=s.phase!=='fair'&&s.last&&C.recordFor(s,s.last);
+  if(!m||m.season!==undefined&&m.season!==s.season||m.day!==s.day-1)return null;
+  const id=m.a===0?m.x:m.b===0?m.y:0;
+  return s.owners[0].roster.includes(id)?{id,won:m.winner===0}:null;
+}
 function model(key,ids){
   const rng=makeRng(6876+U.s.day+U.s.season*53);
   const spawns=ids.length<3?[[206,205],[326,221]]:
     [[181,201],[345,195],[263,244],[265,153],[126,175]];
+  const own=haunts(ids);
   const birds=ids.map((id,i)=>{
-    const [x,y]=spawns[i%spawns.length];
+    // Without motion the flock is drawn where it likes to be.
+    const [x,y]=U.prefs.calm&&own.every(Boolean)?[own[i].x,own[i].y]:spawns[i%spawns.length];
     const yaw=(i%2?-1:1)*Math.PI/4;
-    return {id,x,y,yaw,targetYaw:yaw,action:'idle',time:0,until:.65+i*.6,dir:i%2?'SW':'SE',goal:null,travel:0,marks:[]};
+    return {id,x,y,yaw,targetYaw:yaw,action:'idle',time:0,until:.65+i*.6,dir:i%2?'SW':'SE',goal:null,travel:0,marks:[],own:own[i]};
   });
-  return {key,rng,birds,time:0,grain:null};
+  const last=news(U.s),hero=last&&birds.find(b=>b.id===last.id);
+  if(U.prefs.calm){
+    for(const b of birds)if(b.own?.act==='nap'){b.action='nap';b.home=true}
+    if(hero)Object.assign(hero,{action:last.won?'cheer':'mope',time:.5,home:false});
+  }else if(hero&&last.won){
+    // The flock runs in to make a fuss of a winner.
+    Object.assign(hero,{action:'cheer',until:4.4});
+    const rest=birds.filter(b=>b!==hero).sort((a,b)=>sq(a.x-hero.x,a.y-hero.y)-sq(b.x-hero.x,b.y-hero.y));
+    for(const [i,b] of rest.entries()){
+      const spot=[[-64,6],[64,6],[-36,-46],[36,-46]].slice(i).map(([x,y])=>({x:hero.x+x,y:hero.y+y})).find(p=>inside(p.x,p.y));
+      if(spot)visit(b,{...spot,glad:true,face:hero});
+    }
+  }else if(hero){
+    Object.assign(hero,{action:'mope',until:9});
+    const friend=birds.find(b=>b!==hero);
+    if(friend)friend.kind=hero.id;
+  }
+  const guest=C.pull.visitor(U.s);
+  if(guest)birds.push({id:guest.id,guest:true,...lookout,yaw:-.5,targetYaw:-.5,action:'idle',time:0,until:3,dir:'SW',goal:null,travel:0,marks:[]});
+  return {key,rng,birds,time:0,grain:null,last,scenes:[]};
 }
 function crowded(state,b,x,y){
-  return state.birds.some(other=>other!==b&&sq((other.x-x)/59,(other.y-y)/66)<1);
+  return state.birds.some(other=>other!==b&&!other.guest&&sq((other.x-x)/59,(other.y-y)/66)<1);
 }
 function rest(state,b,eat){
   b.action=eat?'interact':'idle';
   b.time=0;b.goal=null;b.until=eat ? .69 : .85+state.rng()*1.65;
+  if(!eat&&state.last?.id===b.id&&state.rng()<.36){b.action=state.last.won?'cheer':'mope';b.until=state.last.won?1.5:3.4}
+  else if(!eat&&C.county.hour==='rain'&&state.rng()<.3){b.action='shake';b.until=.95}
   if(eat&&state.grain&&Math.hypot(b.x-state.grain.x,b.y-state.grain.y)<50)b.targetYaw=heading(b,state.grain);
 }
 function visit(b,goal){
   b.goal=goal;b.action='walk';b.time=0;
   b.targetYaw=heading(b,goal);
 }
+// Family, and birds that get on, say hello. Two roosters square up instead.
+const kin=(a,b)=>!!(a.parents?.includes(b.id)||b.parents?.includes(a.id)||a.parents?.some(id=>b.parents?.includes(id)));
+const cross=(a,b)=>!kin(a,b)&&(a.sex==='R'&&b.sex==='R'||(a.id+b.id)%5===0);
+function seek(state,b,mate){
+  for(const side of b.x<mate.x?[-1,1]:[1,-1]){
+    const x=mate.x+side*62,y=mate.y+1;
+    if(!inside(x,y)||crowded(state,b,x,y))continue;
+    visit(b,{x,y,mate:mate.id});
+    mate.goal=null;mate.home=false;mate.until=Math.max(mate.until,mate.time+5);
+    return true;
+  }
+  return false;
+}
+function meet(state,b,mate){
+  if(!mate||mate.goal||sq(b.x-mate.x,2*(b.y-mate.y))>4900)return rest(state,b,false);
+  const one=U.s.birds[b.id],two=U.s.birds[mate.id],sad=mate.action==='mope';
+  const kind=sad?'comfort':cross(one,two)?'squabble':'greet';
+  state.scenes.push({kind,x:(b.x+mate.x)/2,y:(b.y+mate.y)/2,time:0});
+  for(const [me,you] of [[b,mate],[mate,b]]){
+    me.goal=null;me.time=0;me.home=false;me.targetYaw=heading(me,you);
+    me.action=kind==='squabble'?'huff':sad&&me===mate?'mope':'talk';me.until=kind==='squabble'?1.7:2.1;
+    // Whoever started it has to give way. Friends part on a hop.
+    me.next=kind==='squabble'?(me===mate?['emote',1.5]:null):['cheer',.9];
+  }
+}
+// What a bird does once it is home: nap, dig, keep watch or crow.
+const pastimes={nap:['nap',7.5],watch:['idle',4.2],dig:['interact',2.1],crow:['emote',2]};
+function settle(state,b){
+  const [action,time]=pastimes[b.own.act];
+  b.action=action;b.time=0;b.goal=null;b.until=time;b.home=true;
+  if(b.own.act==='watch')b.targetYaw=b.x>264?2.6:-.7;
+}
 function ramble(state,b){
+  b.home=false;
+  const free=state.birds.filter(o=>o!==b&&!o.guest&&!o.goal&&o.action!=='nap'),friend=b.kind&&free.find(o=>o.id===b.kind);
+  b.kind=0;
+  if(friend&&seek(state,b,friend))return;
+  if(free.length&&state.rng()<.26&&seek(state,b,free[Math.floor(state.rng()*free.length)]))return;
+  if(b.own&&state.rng()<.5&&!crowded(state,b,b.own.x,b.own.y)){
+    if(sq(b.x-b.own.x,2*(b.y-b.own.y))<90)return settle(state,b);
+    return visit(b,{x:b.own.x,y:b.own.y,home:true});
+  }
   for(let i=0;i<16;i++){
     const angle=state.rng()*Math.PI*2,r=45+state.rng()*46;
     const x=b.x+Math.cos(angle)*r,y=b.y+Math.sin(angle)*r*.55;
@@ -59,6 +141,12 @@ function ramble(state,b){
   rest(state,b,false);
 }
 function move(state,b,dt){
+  if(b.guest){
+    // The rival stands and stares, and now and then says something about it.
+    b.time+=dt;
+    if(b.time>=b.until){b.action=b.action==='idle'?'talk':'idle';b.time=0;b.until=b.action==='idle'?4.5:1.6}
+    return;
+  }
   const delta=b.targetYaw-b.yaw;
   const turn=Math.atan2(Math.sin(delta),Math.cos(delta));
   b.yaw+=clamp(turn,-dt*5.8,dt*5.8);
@@ -67,7 +155,9 @@ function move(state,b,dt){
   b.time+=dt;
   if(!b.goal){
     if(b.time>=b.until){
-      if(b.action==='interact'||b.action==='emote')rest(state,b,false);
+      if(b.next){
+        [b.action,b.until]=b.next;b.time=0;b.next=null;
+      }else if(b.action!=='idle'&&b.action!=='nap')rest(state,b,false);
       else if(b.travel>0&&state.rng()<.22)rest(state,b,true);
       else ramble(state,b);
     }
@@ -87,6 +177,12 @@ function move(state,b,dt){
     if(contact)C.signatureAudio.step(b,breed,contact);
   }
   if(remaining<=step+.001){
+    if(b.goal.home)return settle(state,b);
+    if(b.goal.mate)return meet(state,b,state.birds.find(o=>o.id===b.goal.mate));
+    if(b.goal.glad){
+      b.targetYaw=heading(b,b.goal.face);b.goal=null;b.action='cheer';b.time=0;b.until=2.4+state.rng();
+      return;
+    }
     const facing=b.goal.facing;
     rest(state,b,b.goal.food||state.rng()<.64);
     if(facing){b.targetYaw=facing==='SE'?Math.PI/2:-Math.PI/2;b.until=1.34}
@@ -95,23 +191,25 @@ function move(state,b,dt){
 function scatter(state,x,y){
   const p=constrain(x,y);
   state.grain={...p,time:0};
+  for(const b of state.birds)b.next=null;
   C.ambience?.burst?.(p.x-272,p.y-160);
   // Two birds can approach opposite sides of one pile. Assign the nearer lane
   // first so both beaks reach the kernels without crossing the other bird.
-  if(state.birds.length===2){
+  const flock=state.birds.filter(b=>!b.guest);
+  if(flock.length===2){
     const center=constrain(x,y);
     center.y=clamp(center.y,158,257);
     const half=Math.min(113,146-2*Math.abs(center.y-194));
     center.x=clamp(center.x,264-half,264+half);
     Object.assign(state.grain,center);
-    [...state.birds].sort((a,b)=>a.x-b.x).forEach((b,i)=>visit(b,{
+    flock.sort((a,b)=>a.x-b.x).forEach((b,i)=>visit(b,{
       x:center.x+(i?31:-31),y:center.y,food:true,facing:i?'SW':'SE'
     }));
     return;
   }
   const targets=[];
   const distance=b=>sq(b.x-p.x,(b.y-p.y)*2);
-  for(const b of [...state.birds].sort((a,z)=>distance(a)-distance(z))){
+  for(const b of state.birds.filter(b=>!b.guest).sort((a,z)=>distance(a)-distance(z))){
     const a=Math.atan2((b.y-p.y)*2,b.x-p.x);
     for(let n=0;n<24;n++){
       const theta=a+Math.ceil(n/2)*(n%2?-1:1)*.55;
@@ -141,7 +239,6 @@ function sprite(b,actor,night=false,slot,wait){
   return image;
 }
 function air(ctx,t,paused=false){
-  const fair=U.s.phase==='fair',mode=C.courses[U.fixture()?.course]?.ground||'Dry';
   // Drifting seeds, fluttering butterflies.
   for(let i=0;i<19;i++){
     const phase=t*.73+i*1.7;
@@ -200,31 +297,23 @@ function air(ctx,t,paused=false){
     ctx.fillRect(x,y,i%3?1.5:2,1);
   }
   ctx.globalAlpha=1;
-  // Weather-matched foreground rain or Fair night fireflies & warm glow.
-  if(mode==='Mud'&&!fair){
-    ctx.fillStyle='rgba(218,242,255,.48)';
-    for(let i=0;i<28;i++){
-      const f=(t*2.4+i*.37)%1;
-      const rx=snap((i*97-f*44+W*2)%W),ry=snap(f*H);
-      ctx.fillRect(rx,ry,1,4);
-      ctx.fillRect(rx-1,ry+3,1,2);
-      if(f>.88){
-        ctx.fillStyle='rgba(232,250,255,.55)';
-        ctx.fillRect(rx-2,ry+5,4,1);
-        ctx.fillStyle='rgba(218,242,255,.48)';
-      }
-    }
-  }else if(fair){
-    for(let i=0;i<14;i++){
-      const ph=t*1.8+i*2.1,g=Math.sin(ph);
-      if(g<0)continue;
-      const fx=snap(60+(i*73)%430+Math.sin(t*.6+i)*14);
-      const fy=snap(90+(i*47)%190+Math.cos(t*.5+i)*9);
-      ctx.globalAlpha=g*.35;ctx.fillStyle='#ffda46';ctx.fillRect(fx-2,fy-2,5,5);
-      ctx.globalAlpha=g*.95;ctx.fillStyle='#fff8a6';ctx.fillRect(fx,fy,1.5,1.5);
-    }
-    ctx.globalAlpha=1;
+}
+// Dust, and a few feathers that take their time coming down.
+function scuffle(ctx,q){
+  const t=q.time;
+  for(let i=0;i<12;i++){
+    const f=(t*1.7+i*.083)%1,a=i*2.1,k=Math.min(1,Math.max(0,2-t)*2);
+    ctx.globalAlpha=(1-f)*.6*k;ctx.fillStyle=i%2?'#f0d6a4':'#c99a68';
+    ctx.fillRect(snap(q.x+Math.cos(a)*(5+f*17)),snap(q.y+2+Math.sin(a)*4-f*7),2.5-f,2-f);
   }
+  for(let i=0;i<5;i++){
+    const f=Math.min(1,Math.max(0,(t-i*.2)/1.5));
+    if(!f||f>=1)continue;
+    ctx.globalAlpha=Math.min(1,(1-f)*3);ctx.fillStyle=i%2?'#fff4d6':'#ffc76a';
+    const x=snap(q.x+(i-2)*8+Math.sin(f*9+i)*4),y=snap(q.y-14-Math.sin(Math.min(1,f*2)*1.57)*18+f*30);
+    ctx.fillRect(x,y,2.5,.5);ctx.fillRect(x+.5,y+.5,1.5,.5);
+  }
+  ctx.globalAlpha=1;
 }
 function paint(view){
   const {ctx,field,state,targets}=view;
@@ -244,6 +333,7 @@ function paint(view){
       ctx.drawImage(detail(2),x-7.5,y-7.5,15,15);
     }
   }
+  if(!view.paused)for(const q of state.scenes)if(q.kind==='squabble')scuffle(ctx,q);
   for(const actor of [...state.birds].sort((a,b)=>a.y-b.y)){
     const b=U.s.birds[actor.id];
     if(!b)continue;
@@ -257,6 +347,28 @@ function paint(view){
     }
     const img=sprite(b,actor,false,'yard'+b.id);
     if(img)ctx.drawImage(img,x-footX,y-footY,img.width/density,img.height/density);
+    if(!view.paused&&actor.action==='shake'&&actor.time<.8){
+      // Rain flies off in every direction.
+      for(let i=0;i<16;i++){
+        const a=i*2.4,f=(actor.time*2.4+i*.13)%1,r=8+f*19;
+        ctx.globalAlpha=1-f;ctx.fillStyle=i%3?'#dff0fb':'#8fb4d2';
+        ctx.fillRect(snap(x+Math.cos(a)*r),snap(y-18-Math.sin(a)*r*.6+f*f*16),1,i%3?1:1.5);
+      }
+      ctx.globalAlpha=1;
+    }
+    // A nap drifts off in small z's.
+    if(actor.action==='nap'){
+      for(let i=0;i<3;i++){
+        const f=view.paused?.3+i*.28:(t*.34+i*.33)%1,k=(2+(f>.5))/density,zx=snap(x+25+f*9+Math.sin(f*7)*2),zy=snap(y-22-f*32);
+        ctx.globalAlpha=Math.min(1,(1-f)*2.2);
+        // A dark rim first, so the letter reads on grass and on a path.
+        for(const [ink,rim] of [['#3b2a4a',k],['#fffbe6',0]]){
+          ctx.fillStyle=ink;
+          for(const [cx,cy,w] of [[0,0,5],[3,1,1],[2,2,1],[1,3,1],[0,4,5]])ctx.fillRect(zx+cx*k-rim,zy+cy*k-rim,w*k+2*rim,k+2*rim);
+        }
+      }
+      ctx.globalAlpha=1;
+    }
     if(!view.paused&&actor.action==='interact'){
       // Tiny bouncing crumbs near the beak when pecking.
       const bx=x+Math.sin(actor.yaw)*9,by=y+Math.cos(actor.yaw)*4;
@@ -286,6 +398,8 @@ function paint(view){
 function advance(view,seconds){
   const {state}=view;
   if(state.grain&&(state.grain.time+=seconds)>5)state.grain=null;
+  for(const q of state.scenes)q.time+=seconds;
+  state.scenes=state.scenes.filter(q=>q.time<2.2);
   while(seconds>0){
     const step=Math.min(seconds,.035);
     state.time+=step;
@@ -306,7 +420,8 @@ function mount(){
   const canvas=document.getElementById('range');
   if(!canvas)return;
   const o=U.me(),s=U.s,ids=o.roster;
-  const key=[U.slot,s.seed,s.season,s.day,...ids].join('/');
+  const guest=C.pull.visitor(s);
+  const key=[U.slot,s.seed,s.season,s.day,...ids,guest?.id].join('/');
   const state=prior?.key===key?prior:model(key,ids);
   prior=state;
   if(U.prefs.calm)for(const b of state.birds)b.marks.length=0;
@@ -315,36 +430,13 @@ function mount(){
   const frame=canvas.parentElement;
   canvas.style.cssText='position:absolute;width:'+border.width/W*100+'%;height:'+border.height/H*100+'%;left:'+-border.left/W*100+'%;top:'+-border.top/H*100+'%';
   const strip=document.querySelector('.flockStrip');
-  const [prev,next]=document.querySelectorAll('.flockNav');
-  const trayCount=document.querySelector('.trayCount');
-  function arrows(){
-    // A queued scroll can arrive after navigating from the farm to a race.
-    if(!strip?.isConnected||!trayCount?.isConnected)return;
-    const count=strip.children.length;
-    if(!count){
-      trayCount.textContent='';
-      if(prev)prev.hidden=true;
-      if(next)next.hidden=true;
-      return;
-    }
-    const stride=(strip.children[0].offsetWidth||1)+8;
-    const first=Math.round(strip.scrollLeft/stride)+1;
-    trayCount.textContent=count>2?first+'–'+Math.min(count,first+1)+' of '+count:'';
-    if(prev)prev.hidden=strip.scrollLeft<2;
-    if(next)next.hidden=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-2;
-  }
-  const ticket=document.querySelector('.yardgrid .ticket');
+  // On a phone the cards scroll sideways. Keep the chosen one in view.
   function fit(){
     if(view)view.fitFrame=0;
-    if(!ticket||!strip||!ticket.isConnected)return;
-    const panel=document.querySelector('.yardgrid .pasture');
-    if(panel)panel.style.setProperty('--plan-size',ticket.offsetHeight+'px');
-    const selected=strip.querySelector('.active');
-    if(selected&&strip.scrollWidth>strip.clientWidth){
-      const center=selected.getBoundingClientRect().left-strip.getBoundingClientRect().left+selected.offsetWidth/2;
-      if(center<0||center>strip.clientWidth)strip.scrollLeft+=center-strip.clientWidth/2;
-    }
-    arrows();
+    const selected=strip?.isConnected&&strip.querySelector('.active');
+    if(!selected||strip.scrollWidth<=strip.clientWidth)return;
+    const a=selected.getBoundingClientRect(),b=strip.getBoundingClientRect();
+    if(a.left<b.left||a.right>b.right)strip.scrollLeft+=a.left-b.left-(b.width-a.width)/2;
   }
   let view=null;
   const observer=new ResizeObserver(()=>{
@@ -353,19 +445,14 @@ function mount(){
   });
   ctx.setTransform(density,0,0,density,border.left*density,border.top*density);
   ctx.imageSmoothingEnabled=false;
-  const field=C.countyModel.decor(o,Math.floor(o.div/2),s.day,C.pennants(s));
-  view=run={canvas,ctx,field,state,observer,targets:new Map(),hover:0,paused:U.prefs.calm,frame:0,fitFrame:0,last:0,tick:null};
-  if(strip){
-    strip.onscroll=arrows;
-    for(const arrow of [prev,next])if(arrow){
-      arrow.onclick=()=>{
-        if(!strip.children.length)return;
-        strip.scrollBy({left:(arrow===next?1:-1)*((strip.children[0].offsetWidth||1)+8),behavior:U.prefs.calm?'instant':'smooth'});
-      };
-    }
-    arrows();fit();
-    observer.observe(strip);if(ticket)observer.observe(ticket);
-  }
+  view=run={canvas,ctx,field:null,state,observer,targets:new Map(),hover:0,paused:U.prefs.calm,frame:0,fitFrame:0,last:0,tick:null};
+  // The farm's own additions are drawn elsewhere, and join the yard when ready.
+  const dress=()=>C.countyModel.decor(o,Math.floor(o.div/2),s.day,C.pennants(s),C.pull.raceLine(s),C.county.hour,C.pull.hall(s),()=>{
+    if(view!==run||!canvas.isConnected)return;
+    view.field=dress();paint(view);
+  });
+  view.field=dress();
+  if(strip){fit();observer.observe(strip)}
   for(const el of canvas.parentElement.querySelectorAll('.walker')){
     const id=Number(el.dataset.band);
     view.targets.set(id,el);
@@ -388,8 +475,7 @@ function mount(){
     const x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
     if(!view.paused&&inside(x,y))grain(x,y);
   };
-  const treat=document.getElementById('treat');
-  if(treat)treat.onclick=()=>grain(263+Math.sin(state.time*2)*62,199+Math.sin(state.time)*20);
+  view.treat=()=>grain(263+Math.sin(state.time*2)*62,199+Math.sin(state.time)*20);
   paint(view);
   if(view.paused)return;
   view.last=performance.now();
@@ -444,5 +530,5 @@ function cheer(birdId){
   }
   C.juice?.cheer?.(el,bird?.name);
 }
-C.yardScene={mount,describe,sprite,cheer};
+C.yardScene={mount,describe,sprite,cheer,treat:()=>run?.treat()};
 })();

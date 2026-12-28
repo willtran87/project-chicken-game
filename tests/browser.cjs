@@ -1,5 +1,6 @@
 // Usage: node tests/browser.cjs <static site URL> [chromium|firefox|webkit] [width]
 const assert=require('node:assert/strict'),path=require('node:path');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium',size='1366']=process.argv.slice(2);
 (async()=>{
   const browser=await require('playwright')[engine].launch({headless:true,executablePath:process.env.CTL_BROWSER});
@@ -19,6 +20,7 @@ const [url,engine='chromium',size='1366']=process.argv.slice(2);
       assert.equal(errors.length,0);
     };
     const hit=async key=>{
+      key=await reach(page,key);
       if(width<480&&['tab:nest','tab:club'].includes(key))await page.locator('nav [data-do=more]').click();
       await page.locator('[data-do="'+key+'"]:visible').first().click();
       await idle();
@@ -34,7 +36,8 @@ const [url,engine='chromium',size='1366']=process.argv.slice(2);
     await hit('train:1');await hit('drill:1:2');assert.equal((await state()).decision.bird,2);
     await hit('tab:league');await hit('league:rivals');await hit('pin:3');
     await hit('owner:3');await shot('owner');await hit('close');
-    for(const tab of ['prestige','wealth','schedule','paper','results','division'])await hit('league:'+tab);
+    for(const tab of ['schedule','results','paper','division'])await hit('league:'+tab);
+    for(const list of ['prestige','wealth'])await page.locator('#div').selectOption(list);
     await shot('stand');await hit('tab:nest');await hit('tab:club');await hit('tab:match');await hit('tab:market');
     await hit('tab:yard');
     for(let day=1;day<=8;day++){
@@ -42,15 +45,16 @@ const [url,engine='chromium',size='1366']=process.argv.slice(2);
       if(day===1||day===2)await hit('choose:'+day);
       await hit('lock');await phase('lineup');
       if(day===1){
-        await reload('lineup');await hit('tactic:1');await shot('whistle');
+        await reload('lineup');await hit('planHeat:1');await shot('whistle');
       }
       await hit('compete');await phase('results');
       if(day===1){
-        await hit('speed');await page.waitForTimeout(550);await shot('race');await hit('skip');await shot('results');
+        await hit('speed');await page.waitForTimeout(550);await shot('race');await hit('skip');await shot('win');
+        await hit('howItHappened');await shot('results');
         const m=await page.evaluate(()=>CTL.ui.s.last);
         await hit('keep:'+m);await hit('watch:'+m);
         await page.evaluate(()=>window.advanceTime(12000));
-        await reload('results');await hit('settings');await hit('pref:instant');await hit('close');
+        await reload('results');await hit('howItHappened');await hit('settings');await hit('pref:instant');await hit('close');
       }
       await hit('next');
       if([2,5,8].includes(day)){
@@ -62,7 +66,7 @@ const [url,engine='chromium',size='1366']=process.argv.slice(2);
         }
         await hit('list');await phase('bid');
         if(day===2){
-          await reload('bid');await hit('sort:2');await shot('catalogue');
+          await reload('bid');await page.locator('#lotSort').selectOption('2');await idle();await shot('catalogue');
           await page.locator('[data-do^="bidId:"]:enabled').first().click();
           await page.locator('#bid').fill('150');await shot('bid');await hit('bid');
         }else await hit('pass');

@@ -111,7 +111,7 @@ function show(e,mode,plan,attempt,index=0,replay=false,focus){
   const lobbyOpen=mode==='selection',final=mode==='results';
   const headline=lobbyOpen?'Four farms':final?'Podium':(replay?'Replay ':e.practice?'Practice ':'Jump ')+(n+1)+' / '+F.rounds;
   U.olympicDialog(
-    '<section class="flightSchool"><div class="wwTitle">'+U.olympicTabs('flight')+'<div>'+headline+'</div></div>'+
+    '<section class="flightSchool"><div class="wwTitle">'+U.olympicTitle('flight')+'<div>'+headline+'</div></div>'+
     '<canvas width="'+G.width*2+'" height="'+G.height*2+'" aria-label="Flight School runway. The dotted line shows the flight path."></canvas>'+
     '<div class="fsPanel">'+(lobbyOpen?lobby(e):coaching(v))+(playing?'':(lobbyOpen?'':log(v))+guide())+'</div></section>');
   v.canvas=popup.querySelector('.flightSchool canvas');

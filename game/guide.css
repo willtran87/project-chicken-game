@@ -1,52 +1,18 @@
 /* Contextual Season-1 coach, milestones, and breed tracking controls. */
 /* Unified with the county's pixel wood / brass / parchment design system. */
-.yardCoach {
-  position: absolute;
-  z-index: 5;
-  pointer-events: auto;
-  top: calc(102px + env(safe-area-inset-top));
-  left: calc(50% - var(--side) / 2);
-  transform: translateX(-50%);
-  width: min(560px, 55vw);
-  max-height: calc(100dvh - 160px);
-  overflow: auto;
-}
-.yardCoach :is(.ctl-guide-card, .ctl-milestone) { margin: 0; }
-.yardCoach .ctl-guide-head:before { display: none; }
-.yardCoach .ctl-guide-head { min-height: 36px; padding: 5px 8px; gap: 6px; }
-.yardCoach details:not([open]) .ctl-guide-head { flex-wrap: nowrap; }
-.yardCoach details:not([open]) .ctl-guide-title {
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
-  order: 0;
-  font-size: 16px;
-}
-@media (max-width: 900px) {
-  .yardCoach { left: 50%; top: 88px; width: min(500px, 100vw - 148px); }
-}
-@media (max-width: 640px) {
-  .yardCoach { top: calc(64px + env(safe-area-inset-top)); left: 50%; width: calc(100vw - 156px); }
-  .yardCoach:has(details[open], .ctl-milestone) { width: min(400px, 100vw - 20px); }
-  .yardCoach details:not([open]) .ctl-guide-title { white-space: normal; font-size: 13px; line-height: 1.12; }
-  .yardCoach details:not([open]) .ctl-guide-tag { display: none; }
-}
-@media (orientation: landscape) and (max-height: 540px) {
-  .yardCoach { left: 32%; width: 42vw; }
-}
 
 .ctl-guide-card,
 .ctl-milestone {
   position: relative;
   margin: 0 0 14px;
-  border: 2px solid #5a2e18;
+  border: 2px solid var(--ink);
   border-radius: 0;
-  background: var(--fibre), #fff2cc;
-  color: #3e2514;
-  box-shadow: inset 0 0 0 2px #fff2be, inset 0 -3px #dfc082, 0 3px #3b1c12;
+  background: var(--fibre), var(--linen);
+  color: var(--ink);
+  box-shadow: 0 3px var(--drop);
   overflow: hidden;
   font-family: CoopText, system-ui, sans-serif;
-  image-rendering: pixelated;
+  image-rendering: pixelated
 }
 
 .ctl-milestone {
@@ -56,16 +22,16 @@
   justify-content: space-between;
   gap: 10px 14px;
   padding: 12px 14px;
-  border-color: #6b3b18;
-  background: var(--fibre), linear-gradient(#fff6bf 0 10%, #ffe694 10% 88%, #e4ba5d 88%);
-  box-shadow: inset 0 0 0 2px #fff9c7, inset 0 -3px #d29d39, 0 3px #3b1c12;
+  border-color: var(--ink);
+  background: var(--fibre),var(--straw);
+  box-shadow: 0 3px var(--drop)
 }
 
 .ctl-milestone-breed {
-  border-color: #20441c;
-  background: var(--fibre), linear-gradient(#f0fce2 0 10%, #dcf2cb 10% 88%, #b8db9e 88%);
-  box-shadow: inset 0 0 0 2px #f6ffea, inset 0 -3px #90bd79, 0 3px #1d3c1a;
-  color: #193b2a;
+  border-color: var(--green);
+  background: var(--fibre),var(--mint);
+  box-shadow: 0 3px var(--drop);
+  color: var(--ink)
 }
 
 .ctl-guide-head {
@@ -76,16 +42,16 @@
   padding: 8px 12px;
   cursor: pointer;
   list-style: none;
-  user-select: none;
+  user-select: none
 }
 
 .ctl-guide-head::-webkit-details-marker {
-  display: none;
+  display: none
 }
 
 .ctl-guide-head:focus-visible {
-  outline: 3px solid #0c7782;
-  outline-offset: -3px;
+  outline: 3px solid var(--line);
+  outline-offset: -3px
 }
 
 .ctl-guide-tag,
@@ -95,86 +61,84 @@
   flex-shrink: 0;
   padding: 2px 7px;
   border-radius: 0;
-  border: 1.5px solid #3c1c12;
+  border: 1.5px solid var(--ink);
   background: var(--oak);
-  color: #ffe37d;
-  box-shadow: inset 0 1px #e29950, 0 1px #2b130e;
-  font-size: 12px;
+  color: var(--gold);
+  box-shadow: 0 1px var(--drop);
+  font-size: var(--t0);
   font-weight: 850;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  white-space: nowrap;
-  text-shadow: 0 1px #3b1712;
+  white-space: nowrap
 }
 
 .ctl-milestone-breed .ctl-milestone-tag {
-  border-color: #1a3b1a;
+  border-color: var(--green);
   background: var(--grass);
-  color: #f6ffdf;
-  box-shadow: inset 0 1px #b6ee6b, 0 1px #173617;
-  text-shadow: 0 1px #183a1b;
+  color: var(--linen);
+  box-shadow: 0 1px var(--drop)
 }
 
 .ctl-guide-title {
   flex: 1 1 auto;
   min-width: 0;
   font-family: Coop, CoopText, system-ui, sans-serif;
-  font-size: 17px;
+  font-size: var(--t1);
   font-weight: 400;
   line-height: 1.15;
-  color: #3e2514;
-  overflow-wrap: anywhere;
+  color: var(--ink);
+  overflow-wrap: anywhere
 }
 
 .ctl-guide-chevron {
   flex-shrink: 0;
-  font-size: 14px;
-  color: #6b4322;
-  transition: transform 0.16s ease;
+  font-size: var(--t1);
+  color: var(--mute);
+  transition: transform 0.16s ease
 }
 
 .ctl-guide-card:not([open]) .ctl-guide-chevron {
-  transform: rotate(-90deg);
+  transform: rotate(-90deg)
 }
 
 .ctl-guide-body {
   padding: 0 12px 12px;
-  border-top: 2px dashed #b9894b;
+  border-top: 2px dashed var(--line)
 }
 
 .ctl-guide-body p,
 .ctl-milestone-copy p {
   margin: 8px 0 0;
-  font-size: 14px;
+  font-size: var(--t1);
   line-height: 1.45;
-  color: #4f311b;
+  color: var(--ink)
 }
 
 .ctl-milestone-copy {
   flex: 1 1 220px;
-  min-width: 0;
+  min-width: 0
 }
 
 .ctl-milestone-copy strong {
   display: block;
   margin-top: 4px;
   font-family: Coop, CoopText, system-ui, sans-serif;
-  font-size: 18px;
+  font-size: var(--t2);
   font-weight: 400;
   line-height: 1.15;
-  color: inherit;
+  color: inherit
 }
 
 .ctl-guide-track {
   margin-top: 8px;
   padding: 6px 10px;
   border-radius: 0;
-  background: var(--fibre), #fffaf0;
-  border: 1.5px solid #9f7038;
-  box-shadow: inset 0 2px #ebd7ad;
-  font-size: 13px;
+  background: var(--fibre), var(--card);
+  border: 1.5px solid var(--line);
+  box-shadow:none;
+  font-size: var(--t0);
   font-weight: 700;
-  color: #264d31;
+  color: var(--green)
 }
 
 .ctl-guide-actions,
@@ -184,12 +148,12 @@
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 10px
 }
 
 .ctl-milestone-actions {
   margin-top: 0;
-  flex-shrink: 0;
+  flex-shrink: 0
 }
 
 .ctl-guide-btn,
@@ -202,100 +166,90 @@
   min-height: 44px;
   padding: 6px 14px;
   border-radius: 0;
-  border: 2px solid #52271e;
+  border: 2px solid var(--ink);
   font-family: CoopText, system-ui, sans-serif;
-  font-size: 14px;
+  font-size: var(--t1);
   font-weight: 850;
   line-height: 1.1;
   cursor: pointer;
   touch-action: manipulation;
   image-rendering: pixelated;
-  transition: none;
+  transition: none
 }
 
 .ctl-guide-btn {
   background: var(--honey);
-  border-color: #52271e;
-  color: #462114;
-  text-shadow: 0 1px #fffbc5;
-  box-shadow: inset 0 0 0 2px #fff3aa, inset 0 -4px #c97624, 0 2px #4b1c1a;
+  border-color: var(--ink);
+  color: var(--ink);
+  box-shadow: 0 2px var(--drop)
 }
 
 .ctl-guide-dismiss {
-  background: var(--fibre), #fff0cb;
-  border-color: #8a562d;
-  color: #4f311b;
-  box-shadow: inset 0 2px #fffcea, inset 0 -3px #f0ca82, 0 2px #6b3b1e;
+  background: var(--fibre), var(--linen);
+  border-color: var(--line);
+  color: var(--ink);
+  box-shadow: 0 2px var(--drop)
 }
 
 .ctl-track-btn {
   min-height: 36px;
   padding: 5px 11px;
-  background: var(--fibre), #fff0cb;
-  border-color: #8a562d;
-  color: #4f311b;
-  font-size: 13px;
-  box-shadow: inset 0 2px #fffcea, inset 0 -3px #f0ca82, 0 2px #6b3b1e;
+  background: var(--fibre), var(--linen);
+  border-color: var(--line);
+  color: var(--ink);
+  font-size: var(--t0);
+  box-shadow: 0 2px var(--drop)
 }
 
 .ctl-track-btn.is-tracked {
   background: var(--honey);
-  border-color: #52271e;
-  color: #462114;
-  text-shadow: 0 1px #fffbc5;
-  box-shadow: inset 0 0 0 2px #fff3aa, inset 0 -4px #c97624, 0 2px #4b1c1a;
+  border-color: var(--ink);
+  color: var(--ink);
+  box-shadow: 0 2px var(--drop)
 }
 
 .ctl-guide-btn:focus-visible,
 .ctl-guide-dismiss:focus-visible,
 .ctl-track-btn:focus-visible {
-  outline: 3px solid #0c7782;
-  outline-offset: 2px;
+  outline: 3px solid var(--line);
+  outline-offset: 2px
 }
 
 @media (hover: hover) {
   .ctl-guide-btn:hover,
   .ctl-track-btn.is-tracked:hover {
-    filter: brightness(1.06);
-  }
+    filter: brightness(1.06)}
   .ctl-guide-dismiss:hover,
   .ctl-track-btn:not(.is-tracked):hover {
-    background: var(--fibre), #fff7dc;
-    border-color: #5a2e18;
-  }
+    background: var(--fibre), var(--linen);
+    border-color: var(--ink)}
 }
 
 @media (max-width: 480px) {
   .ctl-guide-head {
     flex-wrap: wrap;
     gap: 5px 8px;
-    padding: 8px 10px;
-  }
+    padding: 8px 10px}
   .ctl-guide-title {
     flex-basis: calc(100% - 24px);
     order: 3;
-    font-size: 16px;
-  }
+    font-size: var(--t1)}
   .ctl-guide-chevron {
-    margin-left: auto;
-  }
+    margin-left: auto}
   .ctl-milestone {
-    padding: 10px;
-  }
+    padding: 10px}
   .ctl-milestone-actions {
     width: 100%;
-    justify-content: stretch;
-  }
+    justify-content: stretch}
   .ctl-milestone-actions > button {
-    flex: 1 1 auto;
-  }
+    flex: 1 1 auto}
 }
 
 body.calm .ctl-guide-chevron,
 body.calm .ctl-guide-btn,
 body.calm .ctl-guide-dismiss,
 body.calm .ctl-track-btn {
-  transition: none;
+  transition: none
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -303,6 +257,5 @@ body.calm .ctl-track-btn {
   .ctl-guide-btn,
   .ctl-guide-dismiss,
   .ctl-track-btn {
-    transition: none;
-  }
+    transition: none}
 }

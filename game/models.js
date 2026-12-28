@@ -89,6 +89,24 @@ function bunting(s,n,length,m,lantern=false){
     }
   }
 }
+// The season on a rope: a pennant in the color of the skill that won each
+// race, a bare peg for a loss and an empty stretch for a day still to come.
+// On Fair night the gaps are filled with lanterns.
+function seasonRope(s,line,length,fair=false){
+  const n=8,h=t=>-sin(t*PI)*length*.065;
+  for(let i=0;i<n;i++){
+    const x=length*i/n,d=length/n,y=h((i+.5)/n),won=line[i]>=0;
+    s.beam(P.oak,[x,h(i/n),0],[x+d,h((i+1)/n),0],1);
+    if(won){
+      const mat=[P.teal,P.amber,P.violet][line[i]];
+      for(let k=0;k<8;k++)s.box(k===1?P.white:mat,x+d/2,y-1.55*k-.6,0,(8-k)*1.72,1.75,1,.2,0,0,0,1.2);
+    }else if(fair){
+      s.drum(P.oak,x+d/2,y-1,0,2.5,1.9);
+      s.ball(i%2?P.amber:P.tile,x+d/2,y-4.4,0,3.4,4,3.4,3.9);
+      s.ball(P.cream,x+d/2,y-4.2,2.8,2,2.3,1.1,6);
+    }else if(line[i]===-1)s.box(P.wood,x+d/2,y-1.6,0,1.7,4,1.6,.4);
+  }
+}
 // The same rig and planted feet as the flock. Seat numbers, not career
 // owners or the simulation RNG, determine team colours and reactions.
 const crowdFrames=40;
@@ -116,5 +134,5 @@ function windowPane(s,w=10,h=12){
   for(const y of [-1,0,1])s.box(P.cream,0,y*h*.5,2,w+1.4,h*.09,1.3);
   s.box(P.white,0,-h/2-1,1.6,w+4,1.6,4);
 }
-Object.assign(A,{tree,hedge,fence,hay,barrel,flower,bunting,spectator,crowdFrames,windowPane});
+Object.assign(A,{tree,hedge,fence,hay,barrel,flower,bunting,seasonRope,spectator,crowdFrames,windowPane});
 })();

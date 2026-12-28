@@ -10,7 +10,7 @@ const colours=['#11558f','#a5292a'],bright=['#51cee9','#ff7546'];
 const poses=new WeakMap();
 const clamp=x=>min(1,max(0,x));
 const ease=x=>x*x*(3-2*x);
-let base;
+const F=C.venues.field;
 function box(g,c,x,y,w,h){
   g.fillStyle=c;g.fillRect(round(x),round(y),round(w),round(h));
 }
@@ -28,22 +28,17 @@ function sign(g,text,x,y,c){
   box(g,c,x-half+1,y-13,2*half-2,19);
   g.fillStyle='#fffadd';g.fillText(text,x,y+1);
 }
-function meadow(){
+function meadow(hour){
   const cv=document.createElement('canvas');cv.width=width*2;cv.height=height*2;
-  const g=cv.getContext('2d'),rng=A.makeRng(725);
+  const g=cv.getContext('2d');
   g.scale(2,2);
-  box(g,'#92dbef',0,0,width,height);
-  for(let i=0;i<12;i++)oval(g,i%2?'#71b994':'#a4d274',i*49,48,65,20+floor(rng()*24));
-  box(g,'#85ba37',0,40,width,164);
-  for(let j=0;j<9;j++)box(g,j%2?'#accc45':'#99c042',0,66+j*14,width,14);
-  for(let x=0;x<width;x+=3){
-    const top=92+floor(rng()*6),bottom=174+floor(rng()*6);
-    box(g,'#cd853f',x,top,3,bottom-top);
-    box(g,'#e7a857',x,top+4,3,bottom-top-8);
-    box(g,'#efba6c',x,top+12,3,bottom-top-24);
-  }
-  for(let j=0;j<2200;j++)box(g,rng()<.5?'#fff4a854':'#762c1b24',rng()*width,76+rng()*114,1+rng()*5,1);
-  const scene=A.world(width,height,{scale:2}),{at}=scene;
+  F.horizon(g,width*2,112,.62,hour);
+  F.turf(g,width,46,height,(x,y)=>{
+    const edge=5*A.noise(x,y,7);
+    return y>92+edge&&y<178-edge?F.trodden(x,y,1.8):F.lawn(x,y,1.8);
+  });
+  F.tone(g,hour,0,46,width,height-46);
+  const scene=A.world(width,height,F.plane),{at}=scene;
   for(const x of [9,75,450,512])A.tree(at(x,45,0,1.22),x,false,true);
   for(let i=0;i<26;i++){
     const x=21*i;
@@ -80,6 +75,7 @@ function meadow(){
   }
   return cv;
 }
+const scenery=F.daylit(meadow);
 function pose(b,side,lean,stride,plant){
   let cache=poses.get(b);
   if(!cache){cache=new Map();poses.set(b,cache)}
@@ -120,7 +116,7 @@ function ribbon(g,x,y,sway){
 function paint(canvas,v,phase){
   const g=canvas.getContext('2d'),t=v.elapsed/1000,m=v.match;
   g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
-  base??=meadow();g.drawImage(base,0,0,width,height);
+  g.drawImage(scenery(),0,0,width,height);
   const push=clamp((phase-.34)/.42);
   const strain=ease(clamp(phase/.23))*(1-ease(clamp((phase-.73)/.2)));
   const start=v.final?m.after:m.position,change=v.turn?m.after-m.position:0;
@@ -197,5 +193,5 @@ function paint(canvas,v,phase){
     box(g,['#f94939','#fffbce','#5ac9ef','#ffcf1c'][j%4],(j*113+sin(t+j)*10)%width,(j*67+t*39)%height,3,2);
   return {marker:knot,actors,position:mark};
 }
-C.tugField={paint,width,height,centre,step,backdrop:()=>base??=meadow()};
+C.tugField={paint,width,height,centre,step,backdrop:scenery};
 })();

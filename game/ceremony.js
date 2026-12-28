@@ -135,32 +135,7 @@
     return finish;
   }
 
-  // --- Shared pixel drawing helpers ---
-
-  function drawSparkle(ctx, x, y, r, color) {
-    ctx.fillStyle = color;
-    ctx.fillRect(Math.round(x - r), Math.round(y), Math.round(r * 2 + 1), 2);
-    ctx.fillRect(Math.round(x), Math.round(y - r), 2, Math.round(r * 2 + 1));
-  }
-
-  function drawBirdSprite(ctx, bird, cx, bottomY, size) {
-    if (!C.sprite || !bird) {
-      ctx.fillStyle = '#4e2715';
-      ctx.font = 'bold 20px Coop, system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(bird?.name || '?', cx, bottomY - size * 0.45);
-      ctx.textAlign = 'left';
-      return;
-    }
-    try {
-      const sp = C.sprite(bird, {
-        resolution: 180, span: 78, pivot: 1.0, yaw: 0.44, elevation: 0.16, shadow: true, scarf: true
-      });
-      if (sp) ctx.drawImage(sp, Math.round(cx - size / 2), Math.round(bottomY - size), size, size);
-    } catch { /* fallback omitted */ }
-  }
-
-  // --- 1. Interactive Egg-Hatch Reveal ---
+  // --- 1. Hold the egg to the light, and hatch it ---
 
   function hatchRibbons(b, s, opts = {}) {
     const out = [];
@@ -180,6 +155,29 @@
     return out;
   }
 
+  const inDialog = el => el.isConnected !== false && (!el.closest || !!el.closest('dialog[open]'));
+
+  // Press anywhere and keep pressing. Space and Enter hold it too, and a screen
+  // reader's single activation holds it to the end.
+  function holdable(button, hold) {
+    const press = on => { button.classList.toggle('held', on); hold(on); };
+    const key = e => e.key === ' ' || e.key === 'Enter';
+    button.onpointerdown = e => {
+      if (e.button) return;
+      try { button.setPointerCapture(e.pointerId); } catch { /* the press still counts */ }
+      press(true);
+    };
+    button.onpointerup = button.onpointercancel = button.onlostpointercapture = () => press(false);
+    // Safari takes the focus off a button as it is pressed. Only a key needs the focus to stay.
+    let keyed = false;
+    button.onkeydown = e => { if (key(e)) { e.preventDefault(); if (!e.repeat) { keyed = true; press(true); } } };
+    button.onkeyup = e => { if (key(e)) { e.preventDefault(); keyed = false; press(false); } };
+    button.onblur = () => { if (keyed) { keyed = false; press(false); } };
+    button.onclick = e => { if (e.detail === 0) press(true); };
+    button.oncontextmenu = e => e.preventDefault();
+  }
+
+  // `opts.next` shows how the season ended. Without it, the chick is met alone.
   function hatch(birdInput, opts = {}) {
     const s = opts.state || getState();
     const bird = typeof birdInput === 'object' && birdInput ? birdInput : s?.birds?.[Number(birdInput)];
@@ -204,135 +202,122 @@
 
     if (!hasDomDialog()) return { ...meta, ok: false, reason: 'no-dom' };
 
+    const best = stats.reduce((a, b) => b.value > a.value ? b : a);
+    const hen = bird.sex === 'H';
+    const kind = (meta.plume ? meta.plume + ' ' : '') + meta.breed + (hen ? ' hen' : ' rooster');
     const ribbonHtml = ribbons.length
-      ? `<div class="cerRibbons">${ribbons.map(r => `<span class="cerRibbon cerRibbon-${esc(r.key)}">${esc(r.label)}</span>`).join('')}</div>`
+      ? `<p class="cerRibbons">${ribbons.map(r => `<span class="cerRibbon">${esc(r.label)}</span>`).join('')}</p>`
       : '';
-    const statsHtml = `<div class="cerStats">${stats.map(st => `<div><b>${st.value}</b><small>${esc(st.name)}</small></div>`).join('')}</div>`;
-    const body = `<section class="cerHatch" aria-label="Egg hatch reveal for ${esc(bird.name)}">
-      <div class="cerStage"><canvas width="392" height="224" role="img" aria-label="${esc(bird.name)} hatching"></canvas></div>
-      <div class="cerInfo">
-        <span class="cerBand">${esc(meta.band)} · ${esc(bird.sex === 'H' ? 'Hen' : 'Rooster')}</span>
-        <h3>${esc(bird.name)}</h3>
-        <small>${esc(meta.breed)}${meta.plume ? ' · ' + esc(meta.plume) : ''}</small>
+    const body = `<section class="finale cerHatch" data-stage="${instant ? 'met' : 'egg'}">
+      <canvas class="finScene" role="img" aria-label="An egg on a lamp in a dark barn, with the flock looking on"></canvas>
+      ${instant ? '' : '<button type="button" class="finHold"><span>Hold to look inside</span></button>'}
+      <div class="finMeet"${instant ? '' : ' hidden'}>
         ${ribbonHtml}
-        ${statsHtml}
+        <h3 style="--long:${Math.max(5, String(bird.name).length)}">${esc(bird.name)}</h3>
+        <p class="finBest">${hen ? 'She' : 'He'}’s best at ${esc(best.name)}</p>
+        <p class="finTraits"><span>${esc(kind)}</span>${stats.map(st => `<span>${esc(st.name)} <b>${st.value}</b></span>`).join('')}</p>
       </div>
-      <div class="row foot cerActions">
-        ${instant ? '' : '<button type="button" class="outline cerSkip">Skip reveal</button>'}
-        ${btn('close', 'Welcome to Chicken League', 'gold cerDone')}
+      <div class="finWay">
+        ${instant ? '' : '<button type="button" class="finQuiet cerSkip">Skip</button>'}
+        <button type="button" class="gold cerDone"${opts.next ? '' : ' data-do="close"'}${instant ? '' : ' hidden'}>${opts.next ? 'See your season' : 'Done'}</button>
       </div>
     </section>`;
 
-    ui().dialog('Egg Hatch · ' + bird.name, body);
-    const canvas = document.querySelector('#popup .cerHatch canvas');
-    const skipBtn = document.querySelector('#popup .cerSkip');
-    if (canvas) {
-      const special = !!(bird.breed && C.signatureAudio);
-      const present = () => canvas.isConnected !== false && (!canvas.closest || !!canvas.closest('dialog[open]'));
-      function reveal() {
-        let played = false;
-        const render = t => {
-          if (!present()) return;
-          if (C.hatchArt) C.hatchArt.render(canvas, bird, t);
-          else drawBirdSprite(canvas.getContext('2d'), bird, 196, 172, 140);
-          if (!special && !played && (instant || t * durationMs >= 800) && !opts.silent) {
-            played = true;
-            safeStinger('hatch-fanfare');
-          }
-        };
-        // Build the static stage before starting either clock on slower devices.
-        render(instant ? 1 : 0);
-        if (!opts.silent) {
-          if (!special || (!ui().prefs?.mute && ui().prefs?.birds !== 0)) safeDuck(instant ? 1200 : durationMs);
-          if (special) C.signatureAudio.preview(bird.breed, 'hatch', instant ? .8 : 0);
-          else if (!instant) safeStinger('egg-crack');
-        }
-        if (instant) return;
-        if (skipBtn) skipBtn.textContent = 'Skip reveal';
-        const finish = scheduleAnim(durationMs, render, () => {
-          if (skipBtn) {
-            skipBtn.textContent = 'Replay hatch';
-            skipBtn.onclick = reveal;
-          }
-          canvas.onclick = reveal;
-        }, present);
-        const skip = () => {
-          if (special) C.signatureAudio.stop('preview');
-          finish();
-        };
-        if (skipBtn) skipBtn.onclick = skip;
-        canvas.onclick = skip;
-      }
-      reveal();
+    ui().dialog(instant ? bird.name : 'A new egg', body);
+    const find = sel => document.querySelector('#popup .cerHatch ' + sel);
+    const canvas = find('canvas'), skipBtn = find('.cerSkip'), holdBtn = find('.finHold'), done = find('.cerDone');
+    if (!canvas) return meta;
+    const section = canvas.closest?.('.cerHatch');
+    const special = !!(bird.breed && C.signatureAudio);
+    const present = () => inDialog(canvas);
+    if (done && opts.next) done.onclick = opts.next;
+    let scene, played = false, met = false;
+
+    // Nothing gives the chick away until the shell breaks.
+    function meet() {
+      if (met) return;
+      met = true;
+      const meetEl = find('.finMeet'), title = document.querySelector('#popup #dialog-title');
+      if (section) section.dataset.stage = 'met';
+      if (meetEl) meetEl.hidden = false;
+      if (title) title.textContent = bird.name;
+      canvas.setAttribute?.('aria-label', `${bird.name}, a ${kind}, standing in the broken shell. The barn is bright and the flock is cheering.`);
+      if (!instant) C.a11y?.announce?.(`${bird.name} hatched. ${hen ? 'She' : 'He'}’s best at ${best.name}.`);
     }
+    function chime() {
+      if (special || played || opts.silent) return;
+      played = true;
+      safeStinger('hatch-fanfare');
+    }
+    function finished() {
+      scene?.done();
+      if (skipBtn) { skipBtn.textContent = 'Hatch again'; skipBtn.onclick = begin; }
+      if (done?.hidden) {
+        done.hidden = false;
+        done.focus?.({ preventScroll: true });
+      }
+    }
+    function begin() {
+      played = false;
+      if (holdBtn && !holdBtn.hidden) { const held = document.activeElement === holdBtn; holdBtn.hidden = true; if (held) skipBtn?.focus?.({ preventScroll: true }); }
+      if (!opts.silent) {
+        if (!special || (!ui().prefs?.mute && ui().prefs?.birds !== 0)) safeDuck(durationMs);
+        if (special) C.signatureAudio.preview(bird.breed, 'hatch', 0);
+        else safeStinger('egg-crack');
+      }
+      if (section && !met) section.dataset.stage = 'hatching';
+      if (skipBtn) skipBtn.textContent = 'Skip';
+      const finish = scheduleAnim(durationMs, t => {
+        if (!present()) return;
+        scene?.at(t * durationMs / 1000);
+        if (t * durationMs >= 800) { meet(); chime(); }
+      }, finished, present);
+      if (skipBtn) skipBtn.onclick = () => {
+        if (special) C.signatureAudio.stop('preview');
+        finish();
+      };
+    }
+
+    try {
+      scene = C.finale?.hatch(canvas, {
+        state: s, bird, still: instant, full: begin,
+        spied: () => { if (!opts.silent) safeStinger('pet-chirp'); }
+      });
+    } catch { /* the words and the sound can stand alone */ }
+    if (instant) {
+      meet();
+      if (!opts.silent) {
+        if (!special || (!ui().prefs?.mute && ui().prefs?.birds !== 0)) safeDuck(1200);
+        if (special) C.signatureAudio.preview(bird.breed, 'hatch', .8);
+        chime();
+      }
+      done?.focus?.({ preventScroll: true });
+      return meta;
+    }
+    if (!scene || !holdBtn) { begin(); return meta; }
+    const label = holdBtn.querySelector('span');
+    holdable(holdBtn, on => {
+      scene.hold(on);
+      label.textContent = on ? 'Keep holding' : 'Hold to look inside';
+    });
+    holdBtn.focus({ preventScroll: true });
+    if (skipBtn) skipBtn.onclick = () => {
+      holdBtn.hidden = true;
+      scene.at(durationMs / 1000);
+      meet();
+      if (!opts.silent && special) {
+        if (!ui().prefs?.mute && ui().prefs?.birds !== 0) safeDuck(1200);
+        C.signatureAudio.preview(bird.breed, 'hatch', .8);
+      }
+      chime(); finished();
+    };
     return meta;
   }
 
-  // --- 2. Podium Celebration (Crown / Golden Egg / Promotion) ---
+  // --- 2. How the season ended (Golden Egg / title / promotion / the rest) ---
 
-  function drawPodiumFrame(canvas, heroBird, kind, t) {
-    const W = 400, H = 240;
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.imageSmoothingEnabled = false;
-
-    // Fair-night sky
-    const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#18102b');
-    sky.addColorStop(0.58, '#3a2242');
-    sky.addColorStop(1, '#26181f');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, W, H);
-
-    // Lantern string
-    ctx.fillStyle = '#533528';
-    ctx.fillRect(0, 26, W, 3);
-    for (let lx = 34; lx < W; lx += 56) {
-      const sway = Math.round(Math.sin(t * Math.PI * 2 + lx) * 1.5);
-      ctx.fillStyle = '#ffd55e';
-      ctx.fillRect(lx + sway - 5, 29, 10, 12);
-      ctx.fillStyle = '#fff9d6';
-      ctx.fillRect(lx + sway - 2, 32, 4, 5);
-    }
-
-    // Confetti particles
-    const colors = ['#ffca39', '#ff6e54', '#56d4ab', '#f4d9ff', '#fff5b8'];
-    for (let i = 0; i < 24; i++) {
-      const px = (i * 47 + 19) % W;
-      const py = (t === 1 ? ((i * 31 + 52) % 165) : ((i * 31 + t * 190) % 180));
-      ctx.fillStyle = colors[i % colors.length];
-      ctx.fillRect(Math.round(px), Math.round(py), 5, 4);
-    }
-
-    // 3-step timber podium
-    const step = (x, y, w, h, label) => {
-      ctx.fillStyle = '#3c1e14';
-      ctx.fillRect(x, y, w, h);
-      ctx.fillStyle = '#8b4e26';
-      ctx.fillRect(x + 3, y + 3, w - 6, h - 6);
-      ctx.fillStyle = '#f2c257';
-      ctx.fillRect(x + 3, y + 3, w - 6, 5);
-      ctx.fillStyle = '#ffe59c';
-      ctx.font = 'bold 14px CoopText, system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(label, x + w / 2, y + 20);
-      ctx.textAlign = 'left';
-    };
-    step(72, 182, 74, 58, '2');
-    step(254, 190, 74, 50, '3');
-    step(146, 152, 108, 88, '1');
-
-    // Golden Egg / Trophy emblem on right corner of top step
-    ctx.fillStyle = kind === 'golden' ? '#ffca39' : '#e8b648';
-    ctx.fillRect(228, 128, 18, 22);
-    ctx.fillStyle = '#fff8c4';
-    ctx.fillRect(232, 132, 6, 8);
-
-    // Hero bird on center podium
-    drawBirdSprite(ctx, heroBird, W / 2, 156, 120);
-  }
+  const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+  const count = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many);
 
   function podium(sOpt, reportOpt, opts = {}) {
     const s = getState(sOpt);
@@ -340,28 +325,29 @@
     if (!s || !report) return { ok: false, reason: 'no-report' };
 
     const me = s.owners?.[0] || { farm: 'Your farm', div: report.div ?? 0, roster: [] };
-    const promoted = Number.isInteger(report.div) && Number.isInteger(report.to) && report.to < report.div;
+    const moved = Number.isInteger(report.div) && Number.isInteger(report.to) ? report.div - report.to : 0;
+    const promoted = moved > 0;
     const isGolden = Boolean(me.golden && ((report.title && (report.div ?? me.div) < 2) || (s.goldenMatch && s.goldenMatch.season === report.season)));
     const kind = isGolden ? 'golden' : report.title ? 'title' : promoted ? 'promotion' : report.ribbon ? 'ribbon' : 'season';
     const stinger = kind === 'golden' ? 'golden-egg' : (kind === 'title' || kind === 'promotion') ? 'promotion-chime' : 'milestone-chime';
     const instant = Boolean(opts.instant ?? isInstant());
-    const durationMs = instant ? 0 : 2200;
 
+    const best = C.pull?.birdOfSeason?.(s, report.season) || null;
     const matchRec = report.match && C.recordFor ? C.recordFor(s, report.match) : null;
     const matchBirdId = matchRec ? (matchRec.a === 0 ? matchRec.x : matchRec.y) : null;
-    const heroBird = (isGolden && s.birds?.[me.goldenBird]) || s.birds?.[matchBirdId] || s.birds?.[report.chick] || s.birds?.[me.roster?.[0]] || null;
+    const heroBird = (isGolden && s.birds?.[me.goldenBird]) || s.birds?.[best?.id] || s.birds?.[matchBirdId] || s.birds?.[report.chick] || s.birds?.[me.roster?.[0]] || null;
 
-    if (!opts.silent) {
-      safeDuck(1500);
-      safeStinger(stinger);
-    }
-
+    const wins = report.wins ?? 0, losses = Math.max(0, 7 - wins);
+    // The crown is for a season worth one: a prize, a climb, or more wins than losses.
+    const crown = kind !== 'season' && kind !== 'ribbon' || moved >= 0 && wins > losses;
+    // A league's letter stays with its name.
+    const league = div => divName(div).replace(/ (\w)$/, '\u00a0$1');
     const titleMap = {
-      golden: 'Golden Egg Champion!',
-      title: `${tierName(report.div)} Cup Champions!`,
-      promotion: `Promoted to ${divName(report.to)}!`,
-      ribbon: `Fair Ribbon · #${report.rank}`,
-      season: `Season ${report.season} Complete`
+      golden: 'Golden Egg champions',
+      title: `${tierName(report.div)} champions`,
+      promotion: `Up to ${league(report.to)}`,
+      ribbon: 'Fair ribbon winners',
+      season: report.rank ? `${ordinal(report.rank)} in ${league(report.div)}` : `Season ${report.season} is over`
     };
     const meta = {
       ok: true,
@@ -373,129 +359,161 @@
       rank: report.rank,
       wins: report.wins,
       birdId: heroBird?.id ?? null,
+      crown,
       instant,
-      durationMs,
       headline: titleMap[kind]
     };
 
+    if (!opts.silent) {
+      safeDuck(1500);
+      safeStinger(stinger);
+    }
     if (!hasDomDialog()) return { ...meta, ok: false, reason: 'no-dom' };
 
-    const body = `<section class="cerPodium cerPodium-${esc(kind)}" aria-label="${esc(meta.headline)}">
-      <div class="cerStage"><canvas width="400" height="240" role="img" aria-label="Podium celebration"></canvas></div>
-      <div class="cerInfo">
-        <span class="cerBand">Chicken League · Season ${report.season}</span>
+    const star = heroBird && best?.id === heroBird.id && best.starts > 0
+      ? `${heroBird.name} ${best.wins === best.starts && best.starts > 1 ? 'never lost a race' : best.wins ? `won ${best.wins} of ${count(best.starts, 'race')}` : `ran ${count(best.starts, 'race')}`}.`
+      : isGolden && heroBird ? `${heroBird.name} won the Golden Egg.` : '';
+    const next = !Number.isInteger(report.to) ? ''
+      : kind === 'promotion' ? `You finished ${ordinal(report.rank ?? 1)} in ${league(report.div)}.`
+      : `Next season, you ${moved ? 'race' : 'stay'} in ${league(report.to)}.`;
+    // Starting the next season belongs to the recap this one came from.
+    const fresh = s.phase === 'recap' && s.seasonReport === report;
+    const body = `<section class="finale cerPodium cerPodium-${esc(kind)}">
+      <canvas class="finScene" role="img" aria-label="${esc(heroBird ? `${heroBird.name}’s shadow fills the barn wall${crown ? ', wearing a crown' : ''}.` : 'A lamp lights the barn wall.')}"></canvas>
+      <div class="finStory">
         <h3>${esc(meta.headline)}</h3>
-        <small>${esc(me.farm)} · ${report.wins ?? 0}–${Math.max(0, 7 - (report.wins ?? 0))} · #${report.rank ?? 1} in ${esc(divName(report.div))}${promoted ? ' → ' + esc(divName(report.to)) : ''}</small>
-      </div>
-      <div class="row foot cerActions">
-        ${instant ? '' : '<button type="button" class="outline cerSkip">Skip</button>'}
-        ${btn('close', 'Continue', 'gold cerDone')}
+        <p class="finRecord">${count(wins, 'win')}, ${count(losses, 'loss', 'losses')}</p>
+        ${star ? `<p>${esc(star)}</p>` : ''}${next ? `<p>${esc(next)}</p>` : ''}
+        <div class="finGo">
+          ${fresh ? btn('season', `Start season ${report.season + 1}`, 'gold primary cerDone') + btn('close', 'See the full recap', 'finQuiet') : btn('close', 'Done', 'gold primary cerDone')}
+        </div>
       </div>
     </section>`;
 
     ui().dialog(meta.headline, body);
     const canvas = document.querySelector('#popup .cerPodium canvas');
-    const skipBtn = document.querySelector('#popup .cerSkip');
     if (canvas) {
-      const present = () => canvas.isConnected !== false && (!canvas.closest || !!canvas.closest('dialog[open]'));
-      const render = t => drawPodiumFrame(canvas, heroBird, kind, t);
-      if (instant) render(1);
-      else {
-        const finish = scheduleAnim(durationMs, render, () => {
-          if (skipBtn) skipBtn.style.display = 'none';
-        }, present);
-        if (skipBtn) skipBtn.onclick = finish;
-        canvas.onclick = finish;
-      }
+      const flock = (me.roster || []).map(id => s.birds[id]).filter(Boolean);
+      try {
+        C.finale?.close(canvas, { still: instant, best: heroBird, flock, chick: s.birds[report.chick] || null, crown, golden: isGolden, glad: crown || kind === 'ribbon' });
+      } catch { /* the words stand alone */ }
+      document.querySelector('#popup .cerPodium .cerDone')?.focus?.({ preventScroll: true });
     }
     return meta;
   }
 
-  // --- 3. Auction Hammer Reveal ---
+  // --- 3. How the bidding ended. The last lantern lit takes the bird home. ---
+
+  const few = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+  function saleStory(s, lot, myId) {
+    const b = s?.birds?.[lot.bird], name = b?.name || band({ id: lot.bird }), bids = lot.bids || [];
+    const mine = bids.find(v => v.owner === myId), next = bids[1];
+    if (!(lot.winner >= 0)) {
+      return { name, title: `Nobody bid on ${name}`, line: `You asked for ${lot.reserve}, so ${b?.sex === 'H' ? 'she' : 'he'}’s coming home with you`,
+        scene: `${name} is back with your flock beside a lit lantern.` };
+    }
+    const buyer = farmName(s, lot.winner), price = lot.price || 0, tied = bids[0]?.max === next?.max;
+    if (lot.winner === myId) {
+      const close = bids.filter(v => v.owner !== myId && v.max === next?.max), who = close.length > 1 ? `${few[close.length] || close.length} farms` : farmName(s, next?.owner);
+      return { name, title: `${name} is yours`, price, scene: `${name} wears your scarf beside the last lit lantern. Your flock is cheering.`,
+        line: !next ? 'Nobody else bid' : tied ? `${who} matched you, and the draw went your way` : `${who} stopped at ${next.max}` };
+    }
+    if (lot.seller === myId) {
+      const fee = lot.fee || 0;
+      return { name, title: `${buyer} bought ${name}`, price: price - fee, scene: `${name} stands with ${buyer} beside the last lit lantern.`,
+        line: fee ? `The price was ${price} and the auction took ${fee}` : '' };
+    }
+    return { name, title: `${buyer} took ${name}`, price, scene: `Your lantern is out. ${name} stands with ${buyer} beside the last lit one.`,
+      line: mine && mine.max >= bids[0].max ? 'You both bid that much, and the draw went their way' : mine ? `You stopped at ${mine.max}` : '' };
+  }
+
+  // Farm names stand over the lights that are left. Any that would touch move up a row.
+  function nameLights(box, spots, you, state) {
+    if (!box?.replaceChildren) return;
+    const wide = box.clientWidth, set = [];
+    // Left of the bird on the bale or right of it, never across its face.
+    const label = (text, x, y, cls = '', from = 0, to = wide) => {
+      const el = document.createElement('span');
+      el.textContent = text;
+      if (cls) el.className = cls;
+      box.append(el);
+      const w = el.offsetWidth, h = el.offsetHeight, left = Math.max(6, Math.min(wide - w - 6, Math.max(from, Math.min(to - w, x - w / 2))));
+      let top = y - h;
+      for (let i = 0; i < 8; i++) {
+        const hit = set.find(r => left < r.left + r.w + 8 && r.left < left + w + 8 && top < r.top + r.h && r.top < top + h);
+        if (!hit) break;
+        top = hit.top - h;
+      }
+      el.style.left = Math.round(left) + 'px';
+      el.style.top = Math.round(top) + 'px';
+      set.push({ left, top, w, h });
+    };
+    box.replaceChildren();
+    if (you) label(state.out.has(0) ? 'You’re out' : 'You', you.x, you.y, state.out.has(0) ? 'out' : 'you');
+    const lit = spots.filter(r => !state.out.has(r.owner));
+    // A full ring has no room for names. They come up as it empties.
+    if (lit.length <= 4) lit.sort((a, b) => b.y - a.y).forEach(r => label(farmName(state.s, r.owner), r.x, r.y, '', r.from, r.to));
+  }
 
   function hammer(sales, myId = 0, opts = {}) {
     const involved = (Array.isArray(sales) ? sales : []).filter(l =>
       l && (l.seller === myId || (Array.isArray(l.bids) && l.bids.some(b => b && b.owner === myId)))
     );
-    if (!involved.length) return false;
-    const instant = Boolean(opts.instant ?? isInstant());
-    if (instant) return false;
+    if (!involved.length || (opts.instant ?? ui().prefs?.instant)) return false;
+    // Your own bird goes first, then the one you came for.
+    involved.sort((a, b) => Number(b.seller === myId) - Number(a.seller === myId));
 
-    const s = opts.state || getState();
-    const lead = involved.find(l => l.winner >= 0) || involved[0];
-    const lotSummary = involved.map(l => ({
-      birdId: l.bird,
-      name: s?.birds?.[l.bird]?.name || band({ id: l.bird }),
-      winner: l.winner,
-      price: l.price || 0,
-      sold: l.winner >= 0
-    }));
+    const s = opts.state || getState(), still = isCalm();
+    const tales = involved.map(l => saleStory(s, l, myId));
+    const lots = involved.map((l, i) => ({ birdId: l.bird, name: tales[i].name, winner: l.winner, price: l.price || 0, sold: l.winner >= 0 }));
+    if (!hasDomDialog()) return { ok: false, reason: 'no-dom', count: involved.length, lots };
 
-    if (!hasDomDialog()) {
-      return { ok: false, reason: 'no-dom', count: involved.length, lots: lotSummary };
-    }
-
-    const soldAny = lead.winner >= 0;
-    let gavelPlayed = false;
-    const playGavel = () => {
-      if (gavelPlayed || opts.silent || !soldAny) return;
-      gavelPlayed = true;
-      safeStinger('gavel-sold');
+    const show = i => {
+      const lot = involved[i], tale = tales[i], next = tales[i + 1], sold = lot.winner >= 0;
+      ui().dialog(still ? tale.title : `Bidding on ${tale.name}`, `<section class="finale sale cerHammer" data-stage="${still ? 'over' : 'bidding'}">
+        <canvas class="finScene" role="img" aria-label="${esc(still ? tale.scene : `${tale.name} stands on a hay bale in a dark tent, inside a ring of lanterns.`)}"></canvas>
+        ${still ? '' : `<div class="saleNames" aria-hidden="true"></div><p class="saleBid" aria-hidden="true">${coin(lot.reserve)}</p>`}
+        <div class="saleStory"${still ? '' : ' hidden'} style="--long:${Math.max(12, tale.title.length)}">
+          <h3>${esc(tale.title)}</h3>
+          ${tale.price == null ? '' : `<p class="salePrice">${coin(tale.price)}</p>`}
+          ${tale.line ? `<p class="saleLine">${esc(tale.line)}</p>` : ''}
+          ${next ? `<button type="button" class="gold cerDone">Next up: ${esc(next.name)}</button>` : btn('close', 'See all sales', 'gold cerDone')}
+        </div>
+        ${still ? '' : `<div class="finWay">${btn('close', 'Skip', 'finQuiet cerSkip')}</div>`}
+      </section>`);
+      const find = sel => document.querySelector('#popup .cerHammer ' + sel);
+      const canvas = find('canvas'), box = find('.saleNames'), bid = find('.saleBid'), done = find('.cerDone'), lights = { s, out: new Set() };
+      let spots = [], you = null, called = false;
+      if (done && next) done.onclick = () => show(i + 1);
+      const sound = (kind, duck) => { if (!opts.silent) { if (duck) safeDuck(duck); safeStinger(kind); } };
+      // Nothing gives the result away until the last light swells.
+      const over = () => {
+        if (called) return;
+        called = true;
+        const section = canvas?.closest?.('.cerHammer'), story = find('.saleStory'), way = find('.finWay'), title = document.querySelector('#popup #dialog-title');
+        if (section) section.dataset.stage = 'over';
+        for (const el of [box, bid, way]) if (el) el.hidden = true;
+        if (story) story.hidden = false;
+        if (title) title.textContent = tale.title;
+        canvas?.setAttribute?.('aria-label', tale.scene);
+        if (sold) sound('gavel-sold', 1200);
+        if (!still) C.a11y?.announce?.(`${tale.title}. ${tale.price == null ? '' : tale.price + ' coins. '}${tale.line}${tale.line ? '.' : ''}`);
+        done?.focus?.({ preventScroll: true });
+      };
+      let scene = null;
+      try {
+        scene = canvas && C.sale?.open(canvas, {
+          state: s, lot, still, end: over,
+          price: (n, step) => { if (bid) bid.innerHTML = coin(n); if (step) sound('bid-tick'); },
+          out: owners => { lights.out = new Set(owners); nameLights(box, spots, you, lights); sound('lamp-out'); },
+          place: (at, mine) => { spots = at; you = mine; nameLights(box, spots, you, lights); }
+        });
+      } catch { /* the words and the sound can stand alone */ }
+      if (still || !scene) over();
+      else find('.cerSkip')?.focus?.({ preventScroll: true });
     };
-
-    const leadName = s?.birds?.[lead.bird]?.name || band({ id: lead.bird });
-    const winnerName = lead.winner >= 0 ? farmName(s, lead.winner) : 'Unsold';
-    const body = `<section class="cerHammer" aria-label="Auction hammer reveal">
-      <div class="cerGavelCard">
-        <div class="cerGavelCall" role="status">Going once…</div>
-        <h3>${esc(leadName)}</h3>
-        <div class="cerGavelOutcome">${soldAny ? `${esc(winnerName)} · ${coin(lead.price || 0)}` : 'Reserve not met'}</div>
-      </div>
-      <div class="cerLotList">
-        ${lotSummary.map(l => `<div class="cerLotRow"><span>${esc(l.name)}</span><b>${l.sold ? esc(farmName(s, l.winner)) + ' · ' + coin(l.price) : 'Unsold'}</b></div>`).join('')}
-      </div>
-      <div class="row foot cerActions">
-        <button type="button" class="outline cerSkip">Skip</button>
-        ${btn('close', 'View receipts', 'gold cerDone')}
-      </div>
-    </section>`;
-
-    ui().dialog('Auction Hammer', body);
-    const callEl = document.querySelector('#popup .cerGavelCall');
-    const outEl = document.querySelector('#popup .cerGavelOutcome');
-    const skipBtn = document.querySelector('#popup .cerSkip');
-    if (outEl) outEl.style.opacity = '0.15';
-
-    const timers = [];
-    const pop = typeof document !== 'undefined' && typeof document.getElementById === 'function' ? document.getElementById('popup') : null;
-    const isPresent = () => Boolean(callEl && callEl.isConnected !== false && (!callEl.closest || callEl.closest('dialog[open]')));
-    const clearTimers = () => {
-      while (timers.length) clearTimeout(timers.pop());
-      pop?.removeEventListener?.('close', onClose);
-    };
-    const onClose = () => {
-      if (pop?.open) return;
-      clearTimers();
-    };
-    const finish = () => {
-      clearTimers();
-      if (!isPresent()) return;
-      if (callEl) callEl.textContent = soldAny ? 'SOLD!' : 'Passed';
-      if (outEl) outEl.style.opacity = '1';
-      if (skipBtn) skipBtn.style.display = 'none';
-      playGavel();
-    };
-
-    if (typeof setTimeout === 'function') {
-      pop?.addEventListener?.('close', onClose);
-      timers.push(setTimeout(() => { if (isPresent() && callEl) callEl.textContent = 'Going twice…'; }, 550));
-      timers.push(setTimeout(finish, 1150));
-    } else {
-      finish();
-    }
-    if (skipBtn) skipBtn.onclick = finish;
-
-    return { ok: true, count: involved.length, lots: lotSummary };
+    show(0);
+    return { ok: true, count: involved.length, lots };
   }
 
   // --- 4. Rival Archetype Pixel Badges & Contextual Banter ---
@@ -546,7 +564,7 @@
       source = `${style} · Reunion`;
     } else if (mem) {
       const msg = String(mem.message);
-      const tag = mem.season && mem.day ? `S${mem.season} D${mem.day}` : '';
+      const tag = mem.season && mem.day ? `Season ${mem.season}, day ${mem.day}` : '';
       quote = `${msg}${tag ? ' (' + tag + ')' : ''} — we have not forgotten.`;
       source = `${style} · Memory`;
     } else {
@@ -613,7 +631,7 @@
             owner: o.id,
             bird: promoMatch.winner === promoMatch.a ? promoMatch.x : promoMatch.y,
             title: `${o.farm} climbs into Crown`,
-            text: `After taking the ${tierName(promoMatch.div)} trophy in S${promoMatch.season}, ${o.farm} now races in ${divName(o.div)}.`
+            text: `After taking the ${tierName(promoMatch.div)} trophy in season ${promoMatch.season}, ${o.farm} now races in ${divName(o.div)}.`
           });
         }
       }

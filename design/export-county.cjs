@@ -5,7 +5,7 @@ const {spawnSync}=require('node:child_process');
   const browser=await chromium.launch();
   try{
     const p=await browser.newPage();
-    await p.evaluate(()=>{window.CTL={}});
+    await p.evaluate(()=>{window.CTL={studio:{shelf(){},feed(){},birds(){}}}});
     for(const name of ['sdf','world','models','pixels','seaside','pasture','landscape','league-art','village','grounds-art','county-model'])
       await p.addScriptTag({path:path.resolve(__dirname,'../game/'+name+'.js')});
     // Render both versions through the same depth pass. Save only changed

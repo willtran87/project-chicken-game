@@ -108,7 +108,7 @@ function show(e,{select=false,play,replay=false,scout}={}){
   const height=final?C.flightField.height:G.height+(turn?G.lens:0);
   const scene=select?'Obstacle course preview':final?'Obstacle course podium':O.stages[scout??n].name+' · Your chicken is in lane 1';
   U.olympicDialog(
-    '<section class="obstacleCourse"><div class="wwTitle">'+U.olympicTabs('obstacles')+'<div>'+headline+'</div></div>'+
+    '<section class="obstacleCourse"><div class="wwTitle">'+U.olympicTitle('obstacles')+'<div>'+headline+'</div></div>'+
     '<div class="ocTrack"><canvas width="'+G.width*2+'" height="'+height*2+'" aria-label="'+scene+'"></canvas>'+
     (final||turn?'':course(v))+'</div><div class="ocPanel">'+(select?selection(e):(turn?'':scores(v))+coaching(v))+
     (turn?'':'<div class="ocDetails">'+(select?'':log(v))+guide()+'</div>')+'</div></section>');

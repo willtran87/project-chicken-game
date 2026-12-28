@@ -1,6 +1,7 @@
 'use strict';
 // Simulate interrupted writes only inside a disposable Playwright profile.
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium',w='1366']=process.argv.slice(2),width=Number(w);
 async function damage(page,kind){
   return page.evaluate(kind=>new Promise((resolve,reject)=>{
@@ -32,6 +33,7 @@ async function damage(page,kind){
       page.setDefaultTimeout(12000);
       page.on('pageerror',e=>{console.error(e);errors.push(e.message)});
       const hit=async a=>{
+      a=await reach(page,a);
         const loc=page.locator('[data-do="'+a+'"]:visible').first();
         if(width<640)await loc.tap();else await loc.click();
         await page.waitForFunction(()=>!CTL.ui.busy);
@@ -55,14 +57,14 @@ async function damage(page,kind){
       if(mode==='crown'){
         await page.keyboard.press('d');await wait('#popup[open]');
         await page.keyboard.press('Escape');
-        await hit('lock');await wait('.tactic');
-        await hit('compete');await wait('.report');
+        await hit('lock');await wait('.heatCard');
+        await hit('compete');await wait('.winFirst');
         await reopen('missing');
         assert.equal(await page.locator('[data-do^="repairBackup:"]').count(),2);
         await hit('repairBackup:1');await hit('confirm');await wait('.walker');
         assert.deepEqual(await info(),['ok',mode,coins,2]);
         await reopen('broken');
-        await hit('repairBackup:0');await hit('confirm');await wait('.tactic');
+        await hit('repairBackup:0');await hit('confirm');await wait('.heatCard');
         assert.equal((await info())[3],2);
         await reopen('future');
         assert.equal(await page.locator('[data-do^="repair"]').count(),0);

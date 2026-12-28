@@ -4,28 +4,29 @@
 const C=globalThis.CTL;
 const requireRule=(ok,message)=>{if(!ok)throw Error(message)};
 const signals=[
-  ['Whistle','+3 now. Usual Pep cost.'],
-  ['Sprint','+4 now, −1 next heat. Costs 4 Pep.'],
-  ['Pace','+1 now. Costs only 2 Pep, even on a miss.'],
-  ['Focus','+2 now and +1 next heat. Usual Pep cost.'],
-  ['Counter','+6 against their whistle, +2 otherwise.'],
-  ['Signature','+3 and trigger your special bonus now. Does not stack. Costs 4 Pep.']
+  ['Whistle','+6 now. Usual Pep cost.'],
+  ['Sprint','+8 now, −2 next heat. Costs 4 Pep.'],
+  ['Pace','+3 now. Costs only 2 Pep, even on a miss.'],
+  ['Focus','+4 now and +2 next heat. Usual Pep cost.'],
+  ['Counter','+9 against their whistle, +3 otherwise.'],
+  ['Signature','+7 and trigger your special bonus now. Does not stack. Costs 4 Pep.']
 ];
 function canSignal(x,h,n){
   return C.tactics(x).includes(h)&&Number.isInteger(n)&&!!signals[n]&&(!n||
     h>=0&&(n!==3||h<2)&&(n!==1&&n!==5||x.pep===4)&&(n!==5||!!x.breed));
 }
 // Scorecards can use the original signature state even years after a race.
-function callPoints(n,h,call,counter,active){
+function callPoints(n,h,call,counter,active,rules=C.RULES){
   if(call<0)return 0;
-  if(h===call+1)return n===1?-1:n===3?1:0;
+  const r=C.callRules[rules];
+  if(h===call+1)return n===1?r.tired:n===3?r.carry:0;
   if(h!==call)return 0;
-  if(n===5)return 3+Number(!active);
-  return [3,4,1,2,call===counter?6:2][n];
+  if(n===5)return r.signature+Number(!active);
+  return [r.whistle,r.sprint,r.pace,r.focus,r.counter[Number(call!==counter)]][n];
 }
-function boost(n,h,call,counter,x,k,ground,y){
+function boost(n,h,call,counter,x,k,ground,y,rules){
   const active=n===5&&h===call&&call>=0&&C.signatureActive(x,k,ground,x.pep,h,call,counter,y);
-  return callPoints(n,h,call,counter,active);
+  return callPoints(n,h,call,counter,active,rules);
 }
 function signalCost(b,call,success,n=0,temper){
   return n===1||n===5?4:n===2?2:C.pepCost(b,call,success,temper);
@@ -132,7 +133,7 @@ function finishDay(s,m){
   const transfer=marketEntry(s,b);
   if(transfer&&!transfer.won&&m.winner===0){
     transfer.won=s.season;
-    notes.push('Market Star · Use an active partner by S'+(transfer.season+1)+' for −'+prices.star+' coins and +5 prestige');
+    notes.push('Market Star · Use an active partner by season '+(transfer.season+1)+' for −'+prices.star+' coins and +5 prestige');
   }
   if(w){
     o.shifts=(o.shifts||0)+1;
@@ -267,7 +268,7 @@ function playCup(s,bird,tactic){
     const rolls=p.map((_,k)=>1+C.int(s,100,'cup-heat',n,a,b,k));
     const heats=p.map((pc,k)=>rolls[k]<=pc?a:b),score=heats.filter(v=>v===a).length,winner=score>=2?a:b;
     next.push(winner);
-    if(!a)m={tournament:true,stage:n,a,b,x:x.id,y:y.id,...C.raceLook(x,y,course,wa,wb),season:s.season,day:s.day,names:[x.name,y.name],course,p,rolls,heats,score,wa,wb,winner,field:next,prize:0};
+    if(!a)m={tournament:true,rules:C.RULES,stage:n,a,b,x:x.id,y:y.id,...C.raceLook(x,y,course,wa,wb),season:s.season,day:s.day,names:[x.name,y.name],course,p,rolls,heats,score,wa,wb,winner,field:next,prize:0};
   }
   card.x.pep--;
   if(!m.winner){
@@ -337,7 +338,8 @@ function validateHome(s){
   r.rounds.forEach((m,i)=>{
     ok(m&&m.tournament===true&&m.stage===i&&m.season===s.season&&num(m.day,s.day)&&m.day>(r.rounds[i-1]?.day||0)&&!r.rounds[i-1]?.winner);
     ok(m.a===0&&num(m.b,63)&&m.b>0&&num(m.x)&&num(m.y)&&s.birds[m.x]&&s.birds[m.y]&&num(m.course,6)&&num(m.score,3)&&num(m.prize,25));
-    ok(nums(m.p,3,85)&&m.p.every(v=>v>=15)&&nums(m.rolls,3,100)&&m.rolls.every(v=>v>=1)&&nums(m.heats,3,63)&&nums(m.energy,2,4)&&[m.wa,m.wb].every(w=>[-1,0,1,2].includes(w)));
+    ok(m.rules===undefined||C.callRules[m.rules]);
+    ok(nums(m.p,3,C.rulesOf(m).high)&&m.p.every(v=>v>=C.rulesOf(m).low)&&nums(m.rolls,3,100)&&m.rolls.every(v=>v>=1)&&nums(m.heats,3,63)&&nums(m.energy,2,4)&&[m.wa,m.wb].every(w=>[-1,0,1,2].includes(w)));
     ok(m.heats.every((id,h)=>id===(m.rolls[h]<=m.p[h]?0:m.b))&&m.score===m.heats.filter(id=>!id).length);
     ok(nums(m.field,4>>i,63)&&new Set(m.field).size===m.field.length&&m.field[0]===m.winner&&m.winner===(m.score>=2?0:m.b));
     ok(Array.isArray(m.names)&&m.names.length===2&&m.names.every(name=>typeof name==='string'&&name.length>=1&&name.length<=80));

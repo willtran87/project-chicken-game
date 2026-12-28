@@ -1,6 +1,7 @@
 // node tests/olympic-playback.cjs <URL> [chromium|webkit|firefox] [width]
 'use strict';
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium',width='1280']=process.argv.slice(2);
 (async()=>{
   const browser=await require('playwright')[engine].launch();
@@ -13,7 +14,8 @@ const [url,engine='chromium',width='1280']=process.argv.slice(2);
     const state=()=>p.evaluate(()=>JSON.parse(render_game_to_text()).olympics);
     const save=()=>p.evaluate(()=>JSON.stringify(CTL.ui.s));
     const hit=async key=>{
-      await p.locator((key==='olympics'?'#app':'dialog[open]')+' [data-do="'+key+'"]:visible').first().click();
+      key=await reach(p,key);
+      await p.locator('dialog[open] [data-do="'+key+'"]:visible').first().click();
       await idle();
     };
     const seek=async n=>{

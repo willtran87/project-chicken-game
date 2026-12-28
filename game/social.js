@@ -333,6 +333,7 @@
 
     const match = {
       id: 'spar-' + resolvedSeed + '-' + courseIdx,
+      rules: C.RULES,
       exhibition: true,
       seed: resolvedSeed,
       season: 1,
@@ -381,7 +382,7 @@
     const courseMax = (C.courses?.length || 7) - 1;
     if (!isIntIn(match.course, 0, courseMax)) throw new Error('Invalid course in match.');
     if (!isIntIn(match.wa, -1, 2) || !isIntIn(match.wb, -1, 2)) throw new Error('Invalid tactics in match.');
-    if (!Array.isArray(match.p) || match.p.length !== 3 || !match.p.every(v => isIntIn(v, 15, 85))) {
+    if (!Array.isArray(match.p) || match.p.length !== 3 || !match.p.every(v => isIntIn(v, C.rulesOf(match).low, C.rulesOf(match).high))) {
       throw new Error('Invalid heat odds in match.');
     }
     if (!Array.isArray(match.rolls) || match.rolls.length !== 3 || !match.rolls.every(v => isIntIn(v, 1, 100))) {
@@ -419,7 +420,9 @@
       winner,
       [nameA, nameB],
       [farmA, farmB],
-      [compactLook(birdA), compactLook(birdB)]
+      [compactLook(birdA), compactLook(birdB)],
+      // Older codes stop here and replay under the first rule set.
+      ...(match.rules > 1 ? [match.rules] : [])
     ];
     return encodeJson(REPLAY_PREFIX, spec, MAX_REPLAY_CODE_LEN);
   }
@@ -462,17 +465,17 @@
 
   function importReplay(code) {
     const raw = decodeJson(REPLAY_PREFIX, code, MAX_REPLAY_CODE_LEN);
-    if (!Array.isArray(raw) || raw.length !== 12) {
+    if (!Array.isArray(raw) || raw.length !== 12 && !(raw.length === 13 && raw[12] === C.RULES)) {
       throw new Error('CLR1 payload has invalid field count.');
     }
-    const [course, season, day, tactics, p, rolls, heats, score, winner, names, farms, looks] = raw;
+    const [course, season, day, tactics, p, rolls, heats, score, winner, names, farms, looks, rules = 1] = raw;
     const courseMax = (C.courses?.length || 7) - 1;
     if (!isIntIn(course, 0, courseMax)) throw new Error('Invalid course in CLR1 replay.');
     if (!isIntIn(season, 1, 999999) || !isIntIn(day, 1, 8)) throw new Error('Invalid season/day in CLR1 replay.');
     if (!Array.isArray(tactics) || tactics.length !== 2 || !isIntIn(tactics[0], -1, 2) || !isIntIn(tactics[1], -1, 2)) {
       throw new Error('Invalid tactics in CLR1 replay.');
     }
-    if (!Array.isArray(p) || p.length !== 3 || !p.every(v => isIntIn(v, 15, 85))) {
+    if (!Array.isArray(p) || p.length !== 3 || !p.every(v => isIntIn(v, C.callRules[rules].low, C.callRules[rules].high))) {
       throw new Error('Invalid heat odds in CLR1 replay.');
     }
     if (!Array.isArray(rolls) || rolls.length !== 3 || !rolls.every(v => isIntIn(v, 1, 100))) {
@@ -504,6 +507,7 @@
 
     return {
       id: 'replay-S' + season + 'D' + day + '-C' + course,
+      rules,
       exhibition: true,
       course,
       season,
@@ -554,7 +558,7 @@
       </div>
       <div class="social-heats">${rows}</div>
       <div class="social-actions">
-        <button type="button" class="green primary wide" data-do="watchSpar">Watch on the oval</button>
+        <button type="button" class="green primary wide" data-do="watchSpar">Watch race</button>
       </div>
       ${guest ? `<small class="social-note">Guest champion from ${esc(guest.farm)} (${guest.wins}W · ${guest.titles}T)</small>` : ''}
       ${replayCode ? `<label class="social-field"><span>Match replay code (CLR1)</span>
@@ -578,7 +582,7 @@
     return `<div class="social-panel social-replay-result">
       <div class="social-banner ${won ? 'is-win' : 'is-loss'}">
         <strong>${esc(match.names[match.winner])} won ${Math.max(match.score, 3 - match.score)}–${Math.min(match.score, 3 - match.score)}</strong>
-        <span>${esc(course.name)} (${esc(course.ground)}) · S${match.season} D${match.day}</span>
+        <span>${esc(course.name)} (${esc(course.ground)}) · Season ${match.season}, day ${match.day}</span>
       </div>
       <div class="social-meta">
         <span>${esc(match.names[0])} (${esc(match.farms[0])}): <b>${esc(tactName(match.wa))}</b></span>
@@ -586,14 +590,14 @@
       </div>
       <div class="social-heats">${rows}</div>
       <div class="social-actions">
-        <button type="button" class="green primary wide" data-do="watchReplayCode">Watch on the oval</button>
+        <button type="button" class="green primary wide" data-do="watchReplayCode">Watch race</button>
       </div>
     </div>`;
   }
 
   function renderReplayForm() {
     return `<div class="social-panel social-replay">
-      <p class="social-note">Paste a Chicken League match replay code (CLR1-…) to inspect its heats and watch it on the oval. Zero impact on your career save.</p>
+      <p class="social-note">Paste a Chicken League match replay code (CLR1-…) to inspect its heats and watch the race. Zero impact on your career save.</p>
       <label class="social-field"><span>Match replay code (CLR1-…)</span>
         <textarea id="social-replay-code" rows="3" maxlength="${MAX_REPLAY_CODE_LEN}" class="social-code" placeholder="Paste a CLR1-... replay code"></textarea>
       </label>

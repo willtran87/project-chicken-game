@@ -95,7 +95,7 @@ function show(e,{select=false,pick,play,replay=false,whistle=false}={}){
   const v=view={e,r,n,turn,final,select,pick,whistle,options,replay,elapsed:0,still:!!turn&&U.prefs.calm,times:turn?turn.before:r.times};
   const headline=select?'Pairs':final?'Podium':(replay?'Replay ':e.practice?'Practice ':'Leg ')+(n+1)+' / 4';
   U.olympicDialog(
-    '<section class="relayRace"><div class="wwTitle">'+U.olympicTabs('relayRace')+'<div>'+headline+'</div></div>'+
+    '<section class="relayRace"><div class="wwTitle">'+U.olympicTitle('relayRace')+'<div>'+headline+'</div></div>'+
     '<div class="rrTrack"><canvas width="'+G.width*2+'" height="'+(G.height+(turn?C.obstacleField.lens:0))*2+'" aria-label="Relay Race · '+headline+' · Your pair runs in lane 1"></canvas>'+
     (final||turn?'':route(v))+'</div><div class="ocPanel">'+(select?selection(v):(turn?'':scores(v))+coaching(v))+
     (turn?'':'<div class="rrDetails">'+(select?'':log(v))+guide()+'</div>')+'</div></section>');

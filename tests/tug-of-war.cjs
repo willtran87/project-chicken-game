@@ -15,15 +15,15 @@ for(const pair of [[1],[1,1],[2,3],[1,2,3],null])bad('tugEnter',{pair});
 bad('tugCall',{round:0,k:0});
 s.birds[2].pep=0;bad('tugEnter',{pair:[1,2]});s.birds[2].pep=4;
 const test=T.draw(s,[1,2]).field[0],swapped=T.draw(s,[2,1]).field[0];
-assert.deepEqual(T.calls.map((_,k)=>T.strength(test,k)),[5,5,6]);
-assert.equal(T.strength(swapped,2),4);
+assert.deepEqual(T.calls.map((_,k)=>T.strength(test,k)),[5,5.5,8]);
+assert.equal(T.strength(swapped,2),3);
 const equal={runners:[{skills:[5,5,5]},{skills:[5,5,5]}]};
 for(let k=0;k<3;k++){
   assert.equal(T.chance(test,test,k,k),50);
   assert.equal(T.chance(equal,equal,k,(k+2)%3),74);
   assert.equal(T.chance(equal,equal,k,(k+1)%3),26);
 }
-assert.equal(T.chance(test,test,0,2),70);
+assert.equal(T.chance(test,test,0,2),62);
 // Exercise all legal calls at each observed grip level across different fields.
 // The rival cannot react to the player's hidden choice on the same pull.
 const seen=new Set(),calls=new Set();

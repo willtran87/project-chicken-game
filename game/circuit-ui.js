@@ -67,7 +67,7 @@ function update(){
   el.querySelector('.lcHeatBox').innerHTML=heats(m);
   if(focus)el.querySelector('.lcPick')?.focus({preventScroll:true});
   for(const b of el.querySelectorAll('[data-do^="lcSignal:"]'))b.setAttribute('aria-pressed',b.dataset.do==='lcSignal:'+m.signal);
-  el.querySelector('.lcHint').textContent=({0:'+3 skill in one heat.',1:'+4 skill now, −1 in the next heat.',3:'+2 skill now, +1 in the next heat.'})[m.signal];
+  el.querySelector('.lcHint').textContent=({0:'+6 skill in one heat.',1:'+8 skill now, −2 in the next heat.',3:'+4 skill now, +2 in the next heat.'})[m.signal];
   el.querySelector('.lcProjection').textContent=m.score+' of 3 clear';
   el.querySelector('select').value=String(plan.runner);
   el.querySelector('.lcQuote').textContent=m.names[1]+' · “'+voices[m.stage]+'”';
@@ -93,7 +93,7 @@ function open(stage,previous){
     '<div class="lcHeatBox"></div><small>Match two targets to win. A tie counts.</small>'+
     awards(m,s.circuit?.[stage]||0)+
     btn('lcRun',icon('flag',19)+' Race '+esc(m.names[1]),'green wide primary',U.readonly||U.stale)+
-    '<details><summary>How to play · '+D.feathers(s.circuit)+' / 42 feathers</summary><p>Race a recorded rival. The left number is your pace, the right is their fixed target. Each point of skill changes your pace by 5, up to 85. Pick a bird and move your call between heats to see the change.</p>'+
+    '<details><summary>How to play · '+D.feathers(s.circuit)+' / 42 feathers</summary><p>Race a recorded rival. The left number is your pace, the right is their fixed target. Each point of skill changes your pace by 5, up to 90. Pick a bird and move your call between heats to see the change.</p>'+
     '<p>Win to recruit your rival for Circuit races. Earn the other two feathers by clearing all three heats and by winning with the named guest and call. You can earn them on separate attempts.</p>'+
     '<p>Both birds start at full Pep with no streak. Your flock, coins and fixtures stay untouched. Beat all seven Sunrise rivals to open the Moonlight tour. Collect all 42 feathers to unlock the Moonwing farm crest.</p></details></section>');
   const select=document.querySelector('.lcRacer select');

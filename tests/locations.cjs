@@ -1,5 +1,6 @@
 // Usage: node tests/locations.cjs <static URL or local file>
 const assert=require('node:assert/strict'),{chromium}=require('playwright');
+const reach=require('./lib/open-menu.cjs');
 const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path').resolve('index.html')).href;
 (async()=>{
   const browser=await chromium.launch();
@@ -15,12 +16,13 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     const state=()=>p.evaluate(()=>JSON.parse(render_game_to_text()));
     const ready=()=>p.waitForSelector('main.painted',{timeout:30000});
     const click=async selector=>{await p.locator(selector).first().click();await idle()};
-    const action=key=>click('[data-do="'+key+'"]:visible');
-    const station=i=>click('.landmark[data-do="station:'+i+'"]');
+    const action=async key=>{key=await reach(p,key);return click('[data-do="'+key+'"]:visible')};
+    // The open auction strip covers the signs, so its own tabs change stalls.
+    const station=async i=>click((await p.locator('.strip').count()?'.strip .counterTabs':'.landmark').replace(/tabs$/i,'Tabs ')+'[data-do="station:'+i+'"]');
     const check=async()=>{
       const problems=await p.evaluate(()=>{
         const fail=[];
-        const rect=el=>el.getBoundingClientRect(),dock=rect(document.querySelector('.gameDock')),hud=rect(document.querySelector('.gameHud'));
+        const rect=el=>el.getBoundingClientRect(),dock={top:innerHeight,bottom:innerHeight},hud=rect(document.querySelector('.gameHud'));
         for(const el of document.querySelectorAll('.landmark span,.guest span,#counter,.counterBody,.counterTabs button')){
           if(!el.getClientRects().length||el.closest('[inert]'))continue;
           const r=rect(el),key=el.className||el.textContent;
@@ -36,7 +38,7 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
       errors.push(...problems);
     };
     const initial=await saved();
-    const panels={market:['Auction days','Yard supplies','Watchlist'],nest:['Breeding pair','Retirement porch','Family tree'],club:['Trophy cabinet','Hall of Fame','Pinned replays']};
+    const panels={market:['Auction','Coop','Watching'],nest:['Breeding pair','Retirement porch','Family tree'],club:['Trophy cabinet','Hall of Fame','Replays']};
     for(const [tab,titles] of Object.entries(panels)){
       await action('tab:'+tab);await ready();
       const scene=(await state()).location;
@@ -56,7 +58,8 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
           if(width===1024){await el.focus();await p.keyboard.press('Enter');await idle()}
           else await el.click();
           await p.waitForSelector('#counter');await ready();
-          assert.ok((await p.locator('.counterBody').innerText()).includes(titles[i]));
+          assert.equal((await state()).location.station,titles[i]);
+          assert.match(await p.locator('#counter .counterTabs [aria-current],#counter .counterTabs .on,#counter .counterTabs [aria-pressed="true"]').first().innerText(),new RegExp(titles[i].split(' ')[0],'i'));
           await check();
           if(width===1024){
             await p.keyboard.press('Escape');
@@ -75,10 +78,11 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     await action('settings');await action('pref:instant');await action('close');
     for(let day=1;day<=8;day++){
       await action('lock');await action('compete');
+      if(day===1)await action('howItHappened');
       if(day===1)await action('keep:'+await p.evaluate(()=>CTL.ui.s.last));
       await action('next');
       if(![2,5,8].includes(day))continue;
-      await ready();assert.equal((await state()).location.station,'Auction house');
+      await ready();assert.equal((await state()).location.station,'Auction');
       if(day===2){
         await action('station:-1');await station(1);
         await action('decor:0');await action('confirm');
@@ -91,6 +95,7 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
         const draft=await p.locator('#bid').inputValue();
         await p.keyboard.press('Escape');await station(2);await station(0);
         assert.equal(await p.locator('#bid').inputValue(),draft);
+        await action('cancelbid');
       }
       await action('pass');await check();await action('leave');
     }
@@ -98,11 +103,9 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     await action('station:-1');await station(1);await station(0);await check();
     await action('fairEgg');await action('confirm');
     await p.waitForSelector('#popup .cerHatch');await action('close');
+    // How the season ended follows the chick.
+    await p.waitForSelector('#popup[open] .cerPodium');await action('close');
     await ready();assert.equal((await state()).phase,'recap');
-    // A promoted flock gets its podium after the hatch dialog closes.
-    if(await p.evaluate(()=>CTL.ui.s.seasonReport.to<CTL.ui.s.seasonReport.div)){
-      await p.waitForSelector('#popup[open] .cerPodium');await action('close');
-    }
     await action('station:-1');await station(2);
     assert.equal(await p.locator('[data-do^="watch:"]').count(),1);
     await station(0);await action('season');

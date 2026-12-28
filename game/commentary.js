@@ -87,9 +87,11 @@
     return Number.isInteger(sigIdx) && sigIdx >= 0 && sigIdx < SIGNAL_NAMES.length ? sigIdx : 0;
   }
 
+  const matched = ctx => 'Counter +' + (C.callRules?.[ctx.rules || C.RULES]?.counter[0] ?? 9);
+
   function signalLabel(sigIdx, rivalCalledSameHeat) {
     if (sigIdx < 0) return '';
-    if (sigIdx === 4 && rivalCalledSameHeat) return 'Counter +6';
+    if (sigIdx === 4 && rivalCalledSameHeat) return matched({});
     return C.signals?.[sigIdx]?.[0] || SIGNAL_NAMES[sigIdx] || 'Whistle';
   }
 
@@ -119,13 +121,13 @@
     const h = hash32(ctx.seed ?? 0, heat, ctx.roll ?? 0, nameA, nameB, winnerLane, ground, skill);
     const parts = [];
 
-    // 1. Lead action: dual signature collision, Counter +6, single signature, or beat label
+    // 1. Lead action: dual signature collision, matched Counter, single signature, or beat label
     if (sigAName && sigBName) {
       parts.push(`${esc(sigAName)} collides with ${esc(sigBName)} on ${esc(beatLabel)}!`);
     } else if (actA === 4 && actB >= 0) {
-      parts.push(`${esc(nameA)} lands Counter +6 against ${esc(nameB)}'s ${esc(signalLabel(actB, true))} on ${esc(beatLabel)}!`);
+      parts.push(`${esc(nameA)} lands ${matched(ctx)} against ${esc(nameB)}'s ${esc(signalLabel(actB, true))} on ${esc(beatLabel)}!`);
     } else if (actB === 4 && actA >= 0) {
-      parts.push(`${esc(nameB)} lands Counter +6 against ${esc(nameA)}'s ${esc(signalLabel(actA, true))} on ${esc(beatLabel)}!`);
+      parts.push(`${esc(nameB)} lands ${matched(ctx)} against ${esc(nameA)}'s ${esc(signalLabel(actA, true))} on ${esc(beatLabel)}!`);
     } else if (sigAName) {
       parts.push(`${esc(nameA)} ignites ${esc(sigAName)} through ${esc(beatLabel)}!`);
     } else if (sigBName) {

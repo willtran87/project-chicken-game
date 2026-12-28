@@ -7,10 +7,10 @@ const score=p=>p.wins+'–'+(3-p.wins);
 const label=p=>p.call<0?'Coast':p.name+' in Heat '+(p.call+1);
 const signed=v=>v<0?'−'+Math.abs(v):'+'+v;
 let review;
-function headline({actual:a,coast,changes,reason,rivalAt}){
+function headline({actual:a,coast,changes,reason,rivalAt,rules}){
   if(reason==='rest')return 'Coast was your only option';
   if(a.call<0)return 'You coasted through all three heats';
-  const name=a.signal===4?'Counter '+(a.call===rivalAt?'matched +6':'unmatched +2'):a.name;
+  const name=a.signal===4?'Counter '+(a.call===rivalAt?'matched +'+C.callRules[rules].counter[0]:'unmatched +'+C.callRules[rules].counter[1]):a.name;
   const gain=changes.indexOf(1),loss=changes.indexOf(-1);
   if(gain>=0&&loss>=0)return name+' won Heat '+(gain+1)+' but cost you Heat '+(loss+1);
   if(loss>=0)return name+' cost you Heat '+(loss+1)+(coast.wins>=2&&a.wins<2?' and the race':'');
@@ -90,11 +90,12 @@ function compareCalls(){
     const p=r.plans[Number(select.value)];if(!p)return;
     const result=h=>'<td class="'+(h.won?'won':'lost')+'">'+(h.won?'Win':'Loss')+' · '+h.odds+'%</td>';
     const row=(name,x,y)=>'<tr><th scope="row">'+name+'</th><td>'+x+'</td><td>'+y+'</td></tr>';
-    const effect=p.signal===1&&p.call===2?'+4 in the last heat. No fatigue penalty. Costs 4 Pep.':
+    const power=C.callRules[r.rules],after=n=>n>0?'+'+n:'−'+-n;
+    const effect=p.signal===1&&p.call===2?'+'+power.sprint+' in the last heat. No fatigue penalty. Costs 4 Pep.':
       p.call<0?'No call bonus or carryover.':p.signal===4?
-      (p.call===r.rivalAt?'Matched the rival call for +6.':'No rival call in this heat, so Counter adds +2.'):
-      p.signal===5?(p.heats[p.call].mine===4?'The +4 includes the newly triggered power.':'The power was already active, so Signature adds +3.'):
-      C.signals[p.signal][1];
+      (p.call===r.rivalAt?'Matched the rival call for +'+power.counter[0]+'.':'No rival call in this heat, so Counter adds +'+power.counter[1]+'.'):
+      p.signal===5?(p.heats[p.call].mine>power.signature?'The +'+(power.signature+1)+' includes the newly triggered power.':'The power was already active, so Signature adds +'+power.signature+'.'):
+      r.rules===C.RULES?C.signals[p.signal][1]:'+'+[power.whistle,power.sprint,power.pace,power.focus][p.signal]+' now'+(p.signal===3?' and '+after(power.carry)+' next heat.':p.signal===1?', '+after(power.tired)+' next heat.':'.');
     const opponent=r.rivalAt<0?'Rival coasted':'Rival used '+C.signals[r.rivalMode][0]+' in Heat '+(r.rivalAt+1);
     const trade=p.chance-a.chance;
     const change=Math.abs(trade)<.05?'Race odds stay the same.':'Race odds '+(trade>0?'rise':'fall')+' by '+Number(Math.abs(trade).toFixed(1))+(Number(Math.abs(trade).toFixed(1))===1?' percentage point.':' percentage points.');

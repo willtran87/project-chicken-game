@@ -26,37 +26,22 @@ function label(g,text,x,y,bg='#422034'){
   box(g,'#371d1e',x-w-1,y-13,2*w+2,18);box(g,bg,x-w,y-12,2*w,15);
   g.fillStyle='#fff6cd';g.fillText(text,x,y);
 }
-function cloud(g,x,y,k){
-  for(const [color,dy] of [['#c0e7ef',3],['#fffcde',0]]){
-    for(const [a,b,r] of [[0,0,19],[19,1,12],[-9,-6,12],[4,-8,8],[-21,0,10]]){
-      oval(g,color,x+a*k,y+(b+dy)*k,r*k,(r*.53)*k);
-    }
-  }
-}
-let scenery;
-function landscape(){
+const F=C.venues.field;
+function landscape(hour){
   const cv=document.createElement('canvas');cv.width=width*2;cv.height=height*2;
   const g=cv.getContext('2d'),rand=A.makeRng(87);
   g.scale(2,2);
-  for(let y=0;y<=125;y+=3){
-    const v=y/125;
-    box(g,'rgb('+round(73+167*v)+','+round(168+76*v)+','+round(226-22*v)+')',0,y,width,3);
-  }
-  for(const [r,c] of [[29,'#fff9b326'],[23,'#fff9b348'],[18,'#ffe893'],[16,'#fffbcd']])oval(g,c,370,41,r,r);
-  cloud(g,329,55,.86);cloud(g,215,26,.56);cloud(g,459,40,1.47);cloud(g,70,53,1.3);
-  for(const [j,color] of ['#88babe','#579da4','#438c7c','#70aa5a','#a0c543'].entries()){
-    for(let x=0;x<width;x++){
-      const h=round(92+j*10-(20-3*j)*sin(x*.019+j*4)-10*sin(.047*x+j)-A.noise(x,j*77,8)*7);
-      box(g,color,x,h,1,155-h);
-      if(j>1&&rand()<.23)box(g,color,x,h-2,2,3);
-    }
-  }
-  for(const [y,h,c] of [[130,13,'#b4d14b'],[143,9,'#84b23c'],[152,21,'#e3a759'],[173,13,'#a0c93d'],[186,17,'#69922c']])box(g,c,0,y,width,h);
-  for(let i=0;i<2400;i++){
-    const x=rand()*width,y=131+rand()*70;
-    box(g,rand()<.55?'#fff68b4a':'#69341c25',x,y,rand()*5,1);
-  }
-  const world=A.world(width,height,{scale:2,elevation:.22}),{at}=world;
+  // Open farmland under a wide sky, with the sun over the start of the runway.
+  F.horizon(g,width*2,264,1.05,hour,[236,74,30]);
+  F.turf(g,width,126,height,(x,y)=>{
+    const edge=3*A.noise(x,y,9);
+    return y>150+edge&&y<175+edge*.6?F.trodden(x,y):F.lawn(x,y);
+  });
+  F.tone(g,hour,0,126,width,height-126);
+  // What stands at the back has open country behind it, so only the front row
+  // throws a shadow on the grass.
+  const back=A.world(width,height,{scale:2,elevation:.22,hero:true});
+  let {at}=back;
   C.farmArt.windmill(at(419,124,-.25,.52));
   C.farmArt.rotor(at(415,92,-.25,.52),.32);
   C.farmArt.barn(at(350,126,-.55,.53));
@@ -65,6 +50,8 @@ function landscape(){
     if(x<323||x>447)A.tree(at(x,129,0,.27+rand()*.53),100+i,i%3===0);
     A.hedge(at(x,133,0,.68+rand()*.47),i+7);
   }
+  g.drawImage(back.draw(),0,0,width,height);
+  const world=A.world(width,height,{...F.plane,elevation:.22});({at}=world);
   A.fence(at(0,145,0,.72),30,22.3);
   for(let j=0;j<4;j++){
     const x=j*133;
@@ -80,6 +67,7 @@ function landscape(){
   g.drawImage(world.draw(),0,0,width,height);
   return cv;
 }
+const scenery=F.daylit(landscape);
 function windsock(g,t,wind){
   const x=55,y=30,direction=wind<0?-1:1;
   box(g,'#47313c',x-2,y,4,107);box(g,'#eee1ba',x-1,y,2,107);
@@ -185,7 +173,7 @@ function gusts(g,t,wind){
 function paint(canvas,{field,weather,shot,plan,phase,time,mode,leader,places,index=0}){
   const g=canvas.getContext('2d'),b=C.ui.s.birds[field[index].id];
   g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
-  scenery??=landscape();g.drawImage(scenery,0,0,width,height);
+  g.drawImage(scenery(),0,0,width,height);
   if(places){podium(g,field,places,time);return null}
   const flying=mode==='air',running=mode==='run',ready=mode==='cue';
   const scale=min(17,330/Math.max(shot.distance/10,leader/10),98/shot.apex);
@@ -255,5 +243,5 @@ function paint(canvas,{field,weather,shot,plan,phase,time,mode,leader,places,ind
   return {x:round(x),y:round(y),action,metres:flying?round(dist*10)/10:0,altitude:flying?round(altitude*10)/10:weather.height,
     wingbeat:beating,mark:landed?shot.mark/10:undefined};
 }
-C.flightField={width,height,paint,strokeWindow,touchdown,runShare,backdrop:()=>scenery??=landscape()};
+C.flightField={width,height,paint,strokeWindow,touchdown,runShare,backdrop:scenery};
 })();

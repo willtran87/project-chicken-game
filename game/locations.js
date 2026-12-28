@@ -5,8 +5,8 @@
 const C=CTL,U=C.ui,V=C.village,{btn,ib,esc,icon}=U;
 const {density,footX,footY}=C.farmArt;
 const stops={
-  league:[['Standings','trophy','division'],['Rivals','shield-check','rivals'],['Daily Cluck','scroll-text','paper'],['Fixtures','calendar-days','schedule']],
-  market:[['Auction house','gavel'],['Yard supplies','wheat'],['Watch & sales','eye']],
+  league:[['Standings','trophy','division'],['Rivals','shield-check','rivals'],['Daily Cluck','scroll-text','paper'],['Races','calendar-days','schedule']],
+  market:[['Auction','gavel'],['Coop','wheat'],['Watching','eye']],
   nest:[['Breeding pair','egg'],['Retirement porch','warehouse'],['Family tree','feather']],
   club:[['Trophy cabinet','trophy'],['Hall of Fame','star'],['Replays','circle-play']]
 };
@@ -40,24 +40,38 @@ function visitors(tab){
   if(tab==='club')ids=[s.seasonReport?.chick,...o.roster.slice().sort((a,b)=>(s.birds[b]?.wins||0)-(s.birds[a]?.wins||0))];
   return [...new Set(ids)].filter(id=>s.birds[id]).slice(0,2);
 }
-function place(status,title,action,sections,menu){
+// A strip hangs across the bottom so the stalls stay in view above it.
+function strip(title,action,section,{ask,tools,note,label},live){
+  const station=U.station,items=stops.market;
+  const tab=([name,glyph],i)=>`<button data-do="station:${i}" ${station===i?'aria-current="true"':''}>${icon(glyph,18)}${name}</button>`;
+  return `<aside id="counter" class="strip ${mounted?'':'arriving'}" data-station="${station}" aria-label="${items[station][0]}">
+    <h2 class="ask cap">${ask[station]}</h2>
+    <div class="counterTop cap"><div class="counterTabs">${items.map((item,i)=>tab(i?item:label,i)).join('')}</div>
+      <div class="stripTools">${station===0?tools:''}</div>${ib('station:-1','x','Close and look around the market')}</div>
+    <div class="counterBody" tabindex="0" role="region" aria-label="${items[station][0]}">${section}</div>
+    ${live||note[station]?`<div class="counterFoot"><div class="footNote">${note[station]}</div>${live?station===0?action:btn('station:0',icon('chevron-left',20)+label[0],'gold'):''}</div>`:''}
+  </aside>`;
+}
+function place(status,title,action,sections,menu,hung){
   const id=U.tab,items=stops[id];
   if(!items)return '';
   const station=U.station,open=station>=0&&station<items.length,live=U.where()===id;
   const tabs=menu||items.map(([name,glyph],i)=>`<button data-do="station:${i}" ${station===i?'aria-current="true"':''}>${icon(glyph,16)}${name}</button>`).join('');
-  const sign=`<div class="villageSign">${C.itemIcon(id)}<div><h1>${labels[id]}</h1><small>${status}</small></div></div>`;
+  // The top bar already names the place, so only screen readers get a title.
+  const name=`<h1 class="visuallyHidden">${labels[id]} · ${status}</h1>`;
   const arriving=open&&!mounted;
+  const hanging=hung&&open?strip(title,action,sections[station],hung,live):'';
   mounted=open;
-  const drawer=open?`<aside id="counter" class="${arriving?'arriving':''}" data-station="${station}" aria-label="${items[station][0]}">
+  const drawer=hanging||(open?`<aside id="counter" class="${arriving?'arriving':''}" data-station="${station}" aria-label="${items[station][0]}">
     <div class="counterTop">${C.itemIcon(id)}<div><h2>${menu||station===0?title:items[station][0]}</h2><small>${status}</small></div>
       ${ib('station:-1','x','Close and explore '+labels[id])}</div>
     <div class="counterTabs">${tabs}</div>
     <div class="counterBody" tabindex="0" role="region" aria-label="${items[station][0]}">${menu?sections:sections[station]}</div>
     ${live?'<div class="counterFoot">'+(station===0?action:btn('station:0',icon(items[0][1])+title+icon('arrow-right'),'gold'))+'</div>':''}
-  </aside>`:'';
+  </aside>`:'');
   const next=live?btn('station:0',title+icon('arrow-right'),'gold'):action;
   return `<div class="villageMap">
-    ${open?'':'<div class="villageBar">'+sign+next+'</div>'}
+    ${open?'':name+'<div class="villageBar">'+next+'</div>'}
     <div class="fieldSpace"></div>
   </div>${drawer}`;
 }
@@ -79,7 +93,7 @@ function show(index){
   if(U.tab==='league'&&index===-1)U.history=null;
   U.station=index;C.county.request(U.tab);U.render();
   const target=index<0?document.querySelectorAll('.landmark')[last]:
-    document.querySelector('.counterTop button');
+    document.querySelector('.strip .counterTabs [aria-current],.counterTop button');
   target?.focus({preventScroll:true});
 }
 function escape(){
@@ -99,7 +113,8 @@ function passersby(id){
 }
 function objects(id){
   const here=id===U.tab,items=stops[id],station=here?U.station:-1;
-  const entry=items.map(([name,glyph,link],i)=>{
+  // No signs go up outside a place that has not opened yet.
+  const entry=(here||!U.shut('visit',id)?items:[]).map(([name,glyph,link],i)=>{
     const command=link?'league:'+link:here?'station:'+i:'visit:'+id+':'+i;
     const label=name;
     return `<button class="siteSign ${here?'landmark':''}" data-do="${command}" aria-label="${label}" aria-expanded="${station===i}">
@@ -185,10 +200,11 @@ function mount(){
 }
 function project(k,place){
   C.grounds.project(k,place);
+  const hour=C.county?.hour;
   for(const v of live){
     const visible=place(v.field,v.id);
-    if(visible&&(!v.visible||v.k!==k)){
-      v.k=k;draw(v);
+    if(visible&&(!v.visible||v.k!==k||v.hour!==hour)){
+      v.k=k;v.hour=hour;draw(v);
     }
     v.visible=visible;
   }
@@ -234,16 +250,7 @@ function draw(view){
     actor.el.style.width=Math.max(42,k*35)+'px';
     actor.el.style.height=Math.max(40,k*32)+'px';
   }
-  if(view.night){
-    for(let j=0;j<11;j++){
-      const phase=time*1.75+j*4.2;
-      if(Math.sin(phase)<-.1)continue;
-      const x=Math.round(109*Math.sin(j*4.7)+6*Math.sin(time*.6+j)),y=Math.round((j*37)%135-21+8*Math.cos(j+time));
-      ctx.fillStyle='#ffda4633';ctx.fillRect(x-2,y-2,5,5);
-      ctx.fillStyle='#fff69a';ctx.fillRect(x,y,1.5,1.5);
-    }
-  }else if(!paused){
-    const fair=U.s.phase==='fair',mode=C.courses[U.fixture()?.course]?.ground||'Dry';
+  if(!view.night&&!paused){
     if(view.id==='nest'){
       const x=Math.round(83+Math.sin(time*.43)*13),y=Math.round(b+8+Math.sin(time*1.47)*4);
       ctx.drawImage(C.farmArt.detail(1,Number(Math.sin(time*13)>0)),x-7.5,y-7.5,15,15);
@@ -278,24 +285,6 @@ function draw(view){
         ctx.fillRect(Math.round(-98+((j*37+f*76)%200)+Math.sin(time*1.8+j)*9),Math.round(-20+f*134),2.5,1.5);
       }
       ctx.globalAlpha=1;
-    }
-    if(fair){
-      for(let j=0;j<11;j++){
-        const g=Math.sin(time*2+j*2.1);
-        if(g<0)continue;
-        const x=Math.round(-98+(j*31)%198+Math.sin(time*.7+j)*9);
-        const y=Math.round(8+(j*27)%98+Math.cos(time*.6+j)*7);
-        ctx.globalAlpha=g*.4;ctx.fillStyle='#ffda46';ctx.fillRect(x-2.5,y-2.5,6,6);
-        ctx.globalAlpha=g*.96;ctx.fillStyle='#fff8a6';ctx.fillRect(x,y,2,2);
-      }
-      ctx.globalAlpha=1;
-    }else if(mode==='Mud'){
-      ctx.fillStyle='rgba(222,245,255,.55)';
-      for(let j=0;j<16;j++){
-        const f=(time*2.5+j*.23)%1;
-        const rx=Math.round(-112+((j*23-f*26+224)%224)),ry=Math.round(-28+f*148);
-        ctx.fillRect(rx,ry,1,4);
-      }
     }
   }
 }

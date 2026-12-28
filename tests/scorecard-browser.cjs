@@ -1,6 +1,7 @@
 // node tests/scorecard-browser.cjs <game URL> [chromium|webkit|firefox]
 'use strict';
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium']=process.argv.slice(2);
 (async()=>{
   const browser=await require('playwright')[engine].launch();
@@ -11,6 +12,7 @@ const [url,engine='chromium']=process.argv.slice(2);
     page.on('pageerror',e=>errors.push(e.message));
     const idle=()=>page.waitForFunction(()=>window.CTL?.ui?.s&&!CTL.ui.busy);
     const hit=async key=>{
+      key=await reach(page,key);
       await page.locator('[data-do="'+key+'"]:visible').first().click();await idle();
     };
     const read=()=>page.evaluate(()=>JSON.parse(render_game_to_text()).scorecard);
@@ -21,14 +23,14 @@ const [url,engine='chromium']=process.argv.slice(2);
     await page.waitForFunction(()=>CTL.ui.slot===2&&!CTL.ui.busy);
     await hit('choose:1');await hit('lock');await hit('coach');await hit('signals');await hit('signal:3');
     assert.equal(await read(),null);
-    await hit('skip');
+    await hit('skip');await hit('howItHappened');
     const text=await page.locator('.coachSheet').innerText();
     assert.match(text,/Focus/);assert.match(text,/Heat 2/);
     const state=await read(),before=await save();
     assert.equal(state.actual.wins,2);
     assert.equal(state.coast.wins,1);
     assert.deepEqual(state.changes,[0,1,0]);
-    assert.deepEqual(state.actual.heats.map(h=>[h.odds,h.roll]),[[50,3],[60,56],[25,54]]);
+    assert.deepEqual(state.actual.heats.map(h=>[h.odds,h.roll]),[[70,3],[65,56],[50,54]]);
     assert.equal(state.suggested.name,'Pace');assert.equal(state.suggested.spent,2);
     const fit=selector=>page.locator(selector).evaluate(el=>el.scrollWidth<=el.clientWidth+2);
     for(const [width,height] of [[1366,768],[320,568],[390,844],[820,640]]){
@@ -53,8 +55,8 @@ const [url,engine='chromium']=process.argv.slice(2);
     }
     assert.equal(await save(),before);
     await page.locator('.heatSummary summary').click();
-    assert.match(await page.locator('.heatSummary tbody tr').nth(1).innerText(),/60%\s+56/);
-    await page.reload();await idle();
+    assert.match(await page.locator('.heatSummary tbody tr').nth(1).innerText(),/65%\s+56/);
+    await page.reload();await idle();await hit('howItHappened');
     assert.deepEqual(await read(),state);
     const id=await page.evaluate(()=>CTL.ui.s.last);
     await hit('keep:'+id);await hit('next');

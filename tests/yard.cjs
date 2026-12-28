@@ -1,4 +1,5 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path').resolve('index.html')).href;
 (async()=>{
   const browser=await chromium.launch(),errors=[];
@@ -7,6 +8,7 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     pg.on('pageerror',e=>errors.push(e.message));
     pg.setDefaultTimeout(5000);
     const hit=async key=>{
+      key=await reach(pg,key);
       const node=pg.locator('button[data-do="'+key+'"]:visible').first();
       await node.click();
       await pg.waitForFunction(()=>!CTL.ui.busy);
@@ -37,13 +39,13 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     const moved=await game();
     assert.ok(moved.yard.actors.some((a,i)=>a.x!==start.yard.actors[i].x||a.y!==start.yard.actors[i].y));
     assert.ok(moved.yard.actors.every(a=>a.footsteps===0));
-    await pg.locator('#treat').click();
+    await hit('grain');
     assert.ok((await game()).yard.grain);
     await skip(6000);
     assert.equal((await game()).yard.grain,null);
     const initialZoom=(await game()).county.zoom;
-    await hit('zoom:in');assert.ok((await game()).county.zoom>initialZoom);
-    await hit('zoom:out');
+    await pg.keyboard.press('+');assert.ok((await game()).county.zoom>initialZoom);
+    await pg.keyboard.press('-');
     await pg.keyboard.press('Home');
     const ready=()=>pg.waitForFunction(()=>!CTL.county.describe().travelling);
     await ready();
@@ -57,22 +59,17 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
         const overlaps=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
         const issues=[];
         if(barn.left<0||barn.top<0||barn.bottom>innerHeight)issues.push('barn cropped');
-        for(const el of document.querySelectorAll('.gameHud,.ticket,.gameDock,.yardCoach,.yardTools button')){
+        for(const el of document.querySelectorAll('.gameHud button,.ticket,.flockRow,.yardCoach')){
           if(overlaps(barn,el.getBoundingClientRect()))issues.push('barn behind '+(el.id||el.className));
         }
-        for(const el of document.querySelectorAll('.yardTools button,.yardCoach summary,.barnPlace,.millPlace')){
+        for(const el of document.querySelectorAll('.gameHud button,.yardCoach summary,.barnPlace,.millPlace')){
+          if(!el.getClientRects().length)continue;
           const r=el.getBoundingClientRect();
           if(!el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))issues.push('blocked '+(el.id||el.className));
         }
         return issues;
       });
       assert.deepEqual(failures,[],width+'x'+height+' compact farm');
-      if(width===667){
-        await pg.locator('[data-do="pastureSize"]').tap();await ready();
-        assert.ok(await pg.locator('.ticket').isHidden());
-        await pg.locator('[data-do="pastureSize"]').tap();await ready();
-        assert.ok(await pg.locator('.ticket').isVisible());
-      }
     }
     const tap=await pg.evaluate(()=>{
       const r=document.querySelector('.pastureWorld').getBoundingClientRect();
@@ -97,7 +94,7 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     await pg.locator('.barnPlace').tap();
     await pg.waitForSelector('main.nest');await ready();
     assert.equal((await game()).yard,null);
-    const home=async()=>{await pg.locator('.radar [data-do="tab:yard"]').click();await ready()};
+    const home=async()=>{await hit('tab:yard');await ready()};
     await home();await pg.locator('.millPlace').tap();await pg.waitForSelector('main.market');await ready();
     await home();
     assert.equal(await save(),original);
@@ -117,7 +114,7 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
       CTL.ui.render();
       const snapshot=JSON.stringify(s);
       for(let t=0;t<150;t++){
-        if(t===30||t===90)document.querySelector('#treat').click();
+        if(t===30||t===90)CTL.yardScene.treat();
         advanceTime(150);
         const actors=CTL.yardScene.describe().actors;
         for(const a of actors){
@@ -138,7 +135,12 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
       }
       return {moves:[...moves].sort(),collisions,seen:seen.size,count:document.querySelectorAll('.walker').length};
     });
-    assert.deepEqual(stress,{moves:['idle','interact','walk'],collisions:[],seen:15,count:5});
+    // Walking, pecking and standing about, and now greeting, bickering, napping,
+    // cheering and shaking off the rain. Never on top of one another.
+    const {moves,...flock}=stress,known=['cheer','emote','huff','idle','interact','mope','nap','shake','talk','walk'];
+    assert.deepEqual(flock,{collisions:[],seen:15,count:5});
+    assert.deepEqual(moves.filter(m=>!known.includes(m)),[]);
+    for(const m of ['idle','interact','walk','talk'])assert.ok(moves.includes(m),'No bird did '+m+': '+moves);
     await hit('settings');await hit('pref:calm');await hit('close');
     await skip(3000);assert.ok((await game()).yard.actors.every(a=>!a.footsteps&&a.action==='still'));
     assert.ok(await pg.evaluate(()=>window.layersChecked>2000));

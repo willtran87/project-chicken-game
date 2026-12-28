@@ -2,28 +2,27 @@
    Gold & green pixel farm art style, phone-first responsive, keyboard accessible. */
 
 #popup:has(.ctlJourney) {
-  width: min(678px, 96vw);
+  width: min(678px, 96vw)
 }
 
 .jrnHeadPill {
   flex: none;
   margin-left: auto;
   padding: 4px 10px;
-  font: 400 17px/1 var(--display, Coop, system-ui, sans-serif);
-  color: #fff6c8;
-  background: var(--grass, linear-gradient(#59af36, #2d7a36));
-  border: 2px solid #1d441f;
-  box-shadow: inset 0 2px #b6ef6b, inset 0 -2px #1c5a2a, 0 2px #3b1c12;
-  text-shadow: 0 1px #173d1d;
-  image-rendering: pixelated;
+  font: 400 var(--t1)/1 var(--display, Coop, system-ui, sans-serif);
+  color: var(--linen);
+  background: var(--grass, linear-gradient(var(--green), var(--green)));
+  border: 2px solid var(--green);
+  box-shadow: 0 2px var(--drop);
+  image-rendering: pixelated
 }
 
 .ctlJourney {
   display: grid;
   gap: 12px;
-  color: #462514;
+  color: var(--ink);
   font-family: CoopText, system-ui, sans-serif;
-  min-width: 0;
+  min-width: 0
 }
 
 /* ---- Journal Tabs (wood & honey gold) ---- */
@@ -32,9 +31,9 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
-  background: var(--grain, none), #5b2c1b;
-  border: 2px solid #3f1d13;
-  box-shadow: inset 0 2px #40190f, 0 2px #d9a55e;
+  background: var(--grain, none), var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px var(--gold)
 }
 
 #popup .jrnNav button {
@@ -46,55 +45,51 @@
   min-height: 46px;
   padding: 6px 4px;
   border: 0;
-  color: #ffefd4;
-  background: var(--chestnut, #8f4722);
-  font: 400 17px/1.05 var(--display, Coop, system-ui, sans-serif);
-  text-shadow: 0 1px #4a1c11;
-  box-shadow: inset 0 2px #bd6f3c, inset 2px 0 #a85d31, inset -2px -3px #5f2a19;
-  image-rendering: pixelated;
+  color: var(--linen);
+  background: var(--chestnut, var(--plum));
+  font: 400 var(--t1)/1.05 var(--display, Coop, system-ui, sans-serif);
+  box-shadow:none;
+  image-rendering: pixelated
 }
 
 #popup .jrnNav button small {
-  font: 800 12px/1 CoopText, system-ui, sans-serif;
-  color: #ffd894;
-  text-shadow: none;
+  font: 800 var(--t0)/1 CoopText, system-ui, sans-serif;
+  color: var(--gold)
 }
 
 #popup .jrnNav button.current {
-  background: var(--honey, linear-gradient(#fff094, #ffbe39));
-  color: #482215;
-  text-shadow: 0 1px #fff3a8;
-  box-shadow: inset 0 2px #fff6af, inset 2px 0 #ffe082, inset -2px -3px #cb792b;
+  background: var(--honey, linear-gradient(var(--straw), var(--gold)));
+  color: var(--ink);
+  box-shadow:none
 }
 
 #popup .jrnNav button.current small {
-  color: #6c3814;
+  color: var(--ink)
 }
 
 #popup .jrnNav button:focus-visible {
-  outline: 3px solid #ffea8a;
-  outline-offset: -3px;
+  outline: 3px solid var(--line);
+  outline-offset: -3px
 }
 
 #popup .jrnStepBtn:focus-visible,
 #popup .jrnFilterBtn:focus-visible,
 #popup .jrnBadgeLink:focus-visible {
-  outline: 3px solid #0c7782;
-  outline-offset: 2px;
+  outline: 3px solid var(--line);
+  outline-offset: 2px
 }
 
 @media (hover: hover) {
   #popup .jrnNav button:hover,
   #popup .jrnStepBtn:hover,
   #popup .jrnFilterBtn:hover {
-    filter: brightness(1.06);
-  }
+    filter: brightness(1.06)}
 }
 
 .jrnPane {
   display: grid;
   gap: 12px;
-  min-width: 0;
+  min-width: 0
 }
 
 /* ---- Graphic Road Diorama ---- */
@@ -102,35 +97,35 @@
   display: grid;
   gap: 8px;
   padding: 8px;
-  background: var(--fibre, none), #fff4d2;
-  border: 2px solid #7c4620;
-  box-shadow: inset 0 0 0 2px #fffbe0, inset 0 -3px #e1be7c, 0 3px #4b2415;
+  background: var(--fibre, none), var(--linen);
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px var(--drop)
 }
 
 .jrnRoadSvg {
   display: block;
   width: 100%;
   height: auto;
-  border: 2px solid #4d2616;
-  background: #b7e4ea;
-  box-shadow: inset 0 0 0 1px #fff4bc;
-  image-rendering: pixelated;
+  border: 2px solid var(--ink);
+  background: var(--sky);
+  box-shadow:none;
+  image-rendering: pixelated
 }
 
 @keyframes jrnPulse {
-  0%, 100% { opacity: 0.25; }
-  50% { opacity: 0.78; }
+  0%, 100% { opacity: 0.25}
+  50% { opacity: 0.78}
 }
 
 .jrnBeacon {
-  animation: jrnPulse 1.8s ease-in-out infinite;
+  animation: jrnPulse 1.8s ease-in-out infinite
 }
 
 /* ---- 5 Interactive Milestone Nodes ---- */
 .jrnSteps {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
+  gap: 5px
 }
 
 #popup .jrnStepBtn {
@@ -141,16 +136,16 @@
   gap: 3px;
   min-height: 50px;
   padding: 6px 3px;
-  border: 2px solid #a97640;
-  background: var(--fibre, none), #fff8e4;
-  color: #55341c;
-  box-shadow: inset 0 2px #fffdf5, inset 0 -3px #e8cc92, 0 2px #7c4d26;
-  text-align: center;
+  border: 2px solid var(--line);
+  background: var(--fibre, none), var(--linen);
+  color: var(--ink);
+  box-shadow: 0 2px var(--drop);
+  text-align: center
 }
 
 #popup .jrnStepBtn strong {
-  font: 800 12px/1.1 CoopText, system-ui, sans-serif;
-  overflow-wrap: anywhere;
+  font: 800 var(--t0)/1.1 CoopText, system-ui, sans-serif;
+  overflow-wrap: anywhere
 }
 
 .jrnStepNum {
@@ -158,44 +153,44 @@
   place-items: center;
   width: 20px;
   height: 20px;
-  font: 900 12px/1 CoopText, system-ui, sans-serif;
-  border: 2px solid #6b4120;
-  background: #f2dfb3;
-  color: #543118;
+  font: 900 var(--t0)/1 CoopText, system-ui, sans-serif;
+  border: 2px solid var(--ink);
+  background: var(--linen);
+  color: var(--ink)
 }
 
 #popup .jrnStepBtn.is-done {
-  border-color: #266a3c;
-  background: var(--fibre, none), #e3f4cf;
-  color: #194b2a;
-  box-shadow: inset 0 2px #f4ffe8, inset 0 -3px #aed888, 0 2px #1c4c2a;
+  border-color: var(--green);
+  background: var(--fibre, none), var(--mint);
+  color: var(--green);
+  box-shadow: 0 2px var(--drop)
 }
 
 #popup .jrnStepBtn.is-done .jrnStepNum {
-  border-color: #164424;
-  background: #278849;
-  color: #fffbe0;
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--linen)
 }
 
 #popup .jrnStepBtn.is-current {
-  border-color: #8f4e18;
-  background: var(--honey, linear-gradient(#fff094, #ffbe39));
-  color: #421e0f;
-  box-shadow: inset 0 0 0 2px #fff7bf, inset 0 -3px #c97624, 0 2px #582714;
+  border-color: var(--ink);
+  background: var(--honey, linear-gradient(var(--straw), var(--gold)));
+  color: var(--ink);
+  box-shadow: 0 2px var(--drop)
 }
 
 #popup .jrnStepBtn.is-current .jrnStepNum {
-  border-color: #4f220e;
-  background: #4f220e;
-  color: #ffe371;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--gold)
 }
 
 #popup .jrnStepBtn.is-selected {
-  box-shadow: 0 0 0 2px #1a7a4c, inset 0 2px #fffdf5, inset 0 -3px #d9b56c;
+  box-shadow: 0 0 0 2px var(--drop)
 }
 
 #popup .jrnStepBtn.is-current.is-selected {
-  box-shadow: 0 0 0 2px #1a7a4c, inset 0 0 0 2px #fff7bf, inset 0 -3px #c97624;
+  box-shadow: 0 0 0 2px var(--drop)
 }
 
 /* ---- Selected Milestone Detail Strip ---- */
@@ -205,53 +200,53 @@
   justify-content: space-between;
   gap: 10px;
   padding: 9px 11px;
-  background: var(--fibre, none), #fff9e8;
-  border: 2px solid #b68449;
-  border-left: 5px solid #9c6a32;
+  background: var(--fibre, none), var(--card);
+  border: 2px solid var(--line);
+  border-left: 5px solid var(--line)
 }
 
 .jrnStepDetail.is-done {
-  background: var(--fibre, none), #ebf6d8;
-  border-color: #6a9c4b;
-  border-left-color: #217a45;
+  background: var(--fibre, none), var(--mint);
+  border-color: var(--green);
+  border-left-color: var(--green)
 }
 
 .jrnStepDetail.is-current {
-  background: var(--fibre, none), #fff1bd;
-  border-color: #b77722;
-  border-left-color: #c96816;
+  background: var(--fibre, none), var(--straw);
+  border-color: var(--line);
+  border-left-color: var(--line)
 }
 
 .jrnStepDetail > div {
   min-width: 0;
-  flex: 1;
+  flex: 1
 }
 
 .jrnStepStatus {
   display: block;
-  font: 850 12px/1.2 CoopText, system-ui, sans-serif;
+  font: 850 var(--t0)/1.2 CoopText, system-ui, sans-serif;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: #6d3d18;
+  color: var(--mute)
 }
 
 .jrnStepDetail.is-done .jrnStepStatus {
-  color: #1a5c32;
+  color: var(--green)
 }
 
 .jrnStepDetail p {
   margin: 3px 0 0;
-  font-size: 14px;
+  font-size: var(--t1);
   line-height: 1.35;
-  color: #432615;
+  color: var(--ink)
 }
 
 #popup .jrnCompactBtn {
   flex: none;
   min-height: 40px;
   padding: 6px 12px;
-  font-size: 14px;
-  white-space: nowrap;
+  font-size: var(--t1);
+  white-space: nowrap
 }
 
 /* ---- Contextual Next Steps ---- */
@@ -260,19 +255,19 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 4px 10px;
+  gap: 4px 10px
 }
 
 #popup .ctlJourney .jrnSectionHead h3 {
   margin: 0;
-  font: 400 20px/1.1 var(--display, Coop, system-ui, sans-serif);
-  color: #3f2012;
+  font: 400 var(--t2)/1.1 var(--display, Coop, system-ui, sans-serif);
+  color: var(--ink)
 }
 
 .jrnActionList {
   display: grid;
   gap: 7px;
-  margin-top: 6px;
+  margin-top: 6px
 }
 
 .jrnActionCard {
@@ -281,56 +276,56 @@
   justify-content: space-between;
   gap: 10px;
   padding: 9px 11px;
-  background: var(--fibre, none), #fffaea;
-  border: 2px solid #ba874c;
-  box-shadow: inset 0 2px #fffdf5, inset 0 -3px #ebd096, 0 2px #7c4c27;
+  background: var(--fibre, none), var(--card);
+  border: 2px solid var(--line);
+  box-shadow: 0 2px var(--drop)
 }
 
 .jrnActionCopy {
   min-width: 0;
-  flex: 1;
+  flex: 1
 }
 
 .jrnTag {
   display: inline-block;
   margin-bottom: 3px;
   padding: 2px 6px;
-  font: 850 11px/1.1 CoopText, system-ui, sans-serif;
+  font: 850 var(--t0)/1.1 CoopText, system-ui, sans-serif;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  background: var(--oak, #7d3e1e);
-  color: #ffe37e;
-  border: 1px solid #3f1c11;
+  background: var(--oak, var(--plum));
+  color: var(--gold);
+  border: 1px solid var(--ink)
 }
 
 .jrnActionCopy strong {
   display: block;
-  font: 400 17px/1.15 var(--display, Coop, system-ui, sans-serif);
-  color: #3a1d10;
+  font: 400 var(--t1)/1.15 var(--display, Coop, system-ui, sans-serif);
+  color: var(--ink)
 }
 
 .jrnActionCopy small {
   margin-top: 2px;
-  font-size: 13px;
+  font-size: var(--t0);
   line-height: 1.3;
-  color: #5f3d23;
+  color: var(--ink)
 }
 
 #popup .jrnActionBtn {
   flex: none;
   min-height: 44px;
   padding: 7px 14px;
-  font-size: 14px;
-  white-space: nowrap;
+  font-size: var(--t1);
+  white-space: nowrap
 }
 
 /* ---- Badges Meter & Filters ---- */
 .jrnMeterBar {
   padding: 9px 11px;
-  background: var(--oak, #7d3e1e);
-  color: #fff3cb;
-  border: 2px solid #3f1d13;
-  box-shadow: inset 0 0 0 2px #cf8b40, 0 2px #3b1c12;
+  background: var(--oak, var(--plum));
+  color: var(--linen);
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px var(--drop)
 }
 
 .jrnMeterHead {
@@ -338,62 +333,60 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 6px
 }
 
 .jrnMeterHead strong {
-  font: 400 19px/1.1 var(--display, Coop, system-ui, sans-serif);
-  text-shadow: 0 2px #42190f;
+  font: 400 var(--t2)/1.1 var(--display, Coop, system-ui, sans-serif)
 }
 
 .jrnMeterHead small {
-  color: #ffe29e;
-  font-size: 13px;
+  color: var(--gold);
+  font-size: var(--t0)
 }
 
 .jrnTrack {
   height: 12px;
-  background: #3d1c12;
-  border: 2px solid #26100a;
-  box-shadow: inset 0 2px #26100a;
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow:none
 }
 
 .jrnTrack i {
   display: block;
   height: 100%;
-  background: linear-gradient(180deg, #b8ef6a 0 28%, #54b84b 28% 72%, #237a3b 72%);
-  box-shadow: inset -2px 0 #ffdf64;
+  background:var(--green);
+  box-shadow:none
 }
 
 .jrnFilters {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 6px
 }
 
 #popup .jrnFilterBtn {
   min-height: 40px;
   padding: 6px 12px;
-  font: 800 13px/1 CoopText, system-ui, sans-serif;
-  color: #522e18;
-  background: var(--fibre, none), #fff2cc;
-  border: 2px solid #9f6d3a;
-  box-shadow: inset 0 2px #fffdf2, inset 0 -2px #e6c686, 0 2px #7c4d26;
+  font: 800 var(--t0)/1 CoopText, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--fibre, none), var(--linen);
+  border: 2px solid var(--line);
+  box-shadow: 0 2px var(--drop)
 }
 
 #popup .jrnFilterBtn.is-active {
-  color: #fff8dc;
-  background: var(--grass, #288246);
-  border-color: #1a441e;
-  text-shadow: 0 1px #173b1a;
-  box-shadow: inset 2px 2px #b7ef6b, inset -2px -2px #1c5a2a, 0 2px #3b1c12;
+  color: var(--linen);
+  background: var(--grass, var(--green));
+  border-color: var(--green);
+  box-shadow: 0 2px var(--drop)
 }
 
 /* ---- Pixel Badge Cards ---- */
 .jrnBadgeGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 8px
 }
 
 .jrnBadgeCard {
@@ -402,15 +395,15 @@
   gap: 9px;
   padding: 9px;
   min-width: 0;
-  border: 2px solid #b68449;
-  background: var(--fibre, none), #fff7e0;
-  box-shadow: inset 0 2px #fffdf6, inset 0 -3px #ead098, 0 2px #7a4b26;
+  border: 2px solid var(--line);
+  background: var(--fibre, none), var(--linen);
+  box-shadow: 0 2px var(--drop)
 }
 
 .jrnBadgeCard.is-earned {
-  border-color: #2a7842;
-  background: var(--fibre, none), #ebf7d4;
-  box-shadow: inset 0 0 0 2px #f7ffe9, inset 0 -3px #b7dc8c, 0 2px #1d4e2a;
+  border-color: var(--green);
+  background: var(--fibre, none), var(--mint);
+  box-shadow: 0 2px var(--drop)
 }
 
 .jrnBadgeFrame {
@@ -419,75 +412,75 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  border: 2px solid #7b4a24;
-  background: linear-gradient(#f5dfa8, #dfc080);
-  box-shadow: inset 0 2px #fff7db, inset 0 -2px #b68a4c;
-  image-rendering: pixelated;
+  border: 2px solid var(--ink);
+  background:var(--sand);
+  box-shadow:none;
+  image-rendering: pixelated
 }
 
 .jrnBadgeCard.is-earned .jrnBadgeFrame,
 .jrnCrownBanner.is-won .jrnBadgeFrame {
-  border-color: #215b31;
-  background: radial-gradient(circle at 50% 42%, #fff8be 0 38%, #ffd252 38% 72%, #3b9c52 72%);
-  box-shadow: inset 0 0 0 2px #fff5ad, 0 2px #1c4c28;
+  border-color: var(--green);
+  background: radial-gradient(circle at 50% 42%, var(--straw) 0 38%, var(--gold) 38% 72%, var(--green) 72%);
+  box-shadow: 0 2px var(--drop)
 }
 
 .jrnBadgeSvg {
   display: block;
   width: 36px;
   height: 36px;
-  image-rendering: pixelated;
+  image-rendering: pixelated
 }
 
 .jrnBadgeSvg.is-open {
   filter: sepia(0.55) saturate(0.45) brightness(0.92);
-  opacity: 0.78;
+  opacity: 0.78
 }
 
 .jrnBadgeBody {
   flex: 1;
   min-width: 0;
   display: grid;
-  gap: 3px;
+  gap: 3px
 }
 
 .jrnBadgeTop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 6px
 }
 
 .jrnBadgeTop strong {
-  font: 400 17px/1.1 var(--display, Coop, system-ui, sans-serif);
-  color: #3a1d10;
-  overflow-wrap: anywhere;
+  font: 400 var(--t1)/1.1 var(--display, Coop, system-ui, sans-serif);
+  color: var(--ink);
+  overflow-wrap: anywhere
 }
 
 .jrnBadgeCard.is-earned .jrnBadgeTop strong {
-  color: #174926;
+  color: var(--green)
 }
 
 .jrnBadgePill {
   flex: none;
   padding: 2px 6px;
-  font: 850 11px/1.1 CoopText, system-ui, sans-serif;
+  font: 850 var(--t0)/1.1 CoopText, system-ui, sans-serif;
   text-transform: uppercase;
-  border: 1px solid #966636;
-  background: #f5e2b5;
-  color: #6b411e;
+  border: 1px solid var(--line);
+  background: var(--straw);
+  color: var(--mute)
 }
 
 .jrnBadgeCard.is-earned .jrnBadgePill {
-  border-color: #1b502a;
-  background: #278748;
-  color: #fffad8;
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--linen)
 }
 
 .jrnBadgeDesc {
-  font-size: 13px;
+  font-size: var(--t0);
   line-height: 1.28;
-  color: #5c3b20;
+  color: var(--ink)
 }
 
 .jrnBadgeFoot {
@@ -496,36 +489,36 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px 8px;
-  margin-top: 2px;
+  margin-top: 2px
 }
 
 .jrnBadgeProg {
-  font: 800 12px/1.2 CoopText, system-ui, sans-serif;
-  color: #6e4522;
+  font: 800 var(--t0)/1.2 CoopText, system-ui, sans-serif;
+  color: var(--mute)
 }
 
 .jrnBadgeCard.is-earned .jrnBadgeProg {
-  color: #1a6337;
+  color: var(--green)
 }
 
 #popup .jrnBadgeLink {
-  font: 850 12px/1.2 CoopText, system-ui, sans-serif;
+  font: 850 var(--t0)/1.2 CoopText, system-ui, sans-serif;
   min-height: 28px;
   padding: 2px 0;
-  color: #166a3d;
+  color: var(--green)
 }
 
 .jrnEmpty {
   padding: 18px 12px;
   text-align: center;
-  background: var(--fibre, none), #fff8e2;
-  border: 2px dashed #b98b51;
+  background: var(--fibre, none), var(--linen);
+  border: 2px dashed var(--line)
 }
 
 .jrnEmpty strong {
   display: block;
-  font: 400 20px/1.2 var(--display, Coop, system-ui, sans-serif);
-  color: #4b2615;
+  font: 400 var(--t2)/1.2 var(--display, Coop, system-ui, sans-serif);
+  color: var(--ink)
 }
 
 /* ---- Beyond / Post-Win Banner & Footer ---- */
@@ -534,99 +527,87 @@
   align-items: center;
   gap: 11px;
   padding: 10px 12px;
-  background: var(--fibre, none), #fff2c2;
-  border: 2px solid #9d682a;
-  box-shadow: inset 0 2px #fffbe0, inset 0 -3px #e3be74, 0 2px #582f15;
+  background: var(--fibre, none), var(--straw);
+  border: 2px solid var(--line);
+  box-shadow: 0 2px var(--drop)
 }
 
 .jrnCrownBanner.is-won {
-  background: var(--fibre, none), linear-gradient(#fff6bf 0 12%, #e6f5c9 12% 88%, #b9dc8d 88%);
-  border-color: #216134;
-  box-shadow: inset 0 0 0 2px #fffbd4, 0 3px #1d4a26;
+  background: var(--fibre, none),var(--mint);
+  border-color: var(--green);
+  box-shadow: 0 3px var(--drop)
 }
 
 .jrnCrownBanner strong {
   display: block;
-  font: 400 20px/1.1 var(--display, Coop, system-ui, sans-serif);
-  color: #3a1d10;
+  font: 400 var(--t2)/1.1 var(--display, Coop, system-ui, sans-serif);
+  color: var(--ink)
 }
 
 .jrnCrownBanner small {
   margin-top: 2px;
-  font-size: 13px;
+  font-size: var(--t0);
   line-height: 1.32;
-  color: #54341c;
+  color: var(--ink)
 }
 
 .jrnBeyondFoot {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 7px
 }
 
 #popup .jrnBeyondFoot button {
   flex: 1 1 140px;
   min-height: 44px;
-  font-size: 14px;
+  font-size: var(--t1)
 }
 
 /* ---- Reduced Motion ---- */
 body.calm .jrnBeacon {
   animation: none;
-  opacity: 0.45;
+  opacity: 0.45
 }
 
 @media (prefers-reduced-motion: reduce) {
   .jrnBeacon {
     animation: none;
-    opacity: 0.45;
-  }
+    opacity: 0.45}
 }
 
 /* ---- Phone Responsive (320px - 560px) ---- */
 @media (max-width: 560px) {
   .jrnBadgeGrid {
-    grid-template-columns: 1fr;
-  }
+    grid-template-columns: 1fr}
   .jrnSteps {
-    gap: 3px;
-  }
+    gap: 3px}
   #popup .jrnStepBtn {
     min-height: 46px;
-    padding: 5px 2px;
-  }
+    padding: 5px 2px}
   #popup .jrnStepBtn strong {
-    font-size: 11px;
-  }
+    font-size: var(--t0)}
   .jrnStepDetail,
   .jrnActionCard {
     flex-direction: column;
-    align-items: stretch;
-  }
+    align-items: stretch}
   #popup .jrnCompactBtn,
   #popup .jrnActionBtn {
-    width: 100%;
-  }
+    width: 100%}
 }
 
 @media (max-width: 390px) {
   #popup .jrnNav button {
-    font-size: 15px;
-    padding: 5px 2px;
-  }
+    font-size: var(--t1);
+    padding: 5px 2px}
   .jrnRoadFrame {
-    padding: 6px;
-  }
+    padding: 6px}
   .jrnBadgeFrame {
     width: 42px;
-    height: 42px;
-  }
+    height: 42px}
   .jrnBadgeSvg {
     width: 32px;
-    height: 32px;
-  }
+    height: 32px}
   .jrnCrownBanner {
     flex-direction: column;
-    text-align: center;
-  }
+    text-align: center}
 }

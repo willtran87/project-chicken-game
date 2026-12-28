@@ -1,5 +1,6 @@
 // Use an actual 3rd-season career for controls, charges, reload and a combined fair-night purchase.
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const {setup,act,fixture,valid}=require('./investments.cjs');
 const [url,engine='chromium',size='390']=process.argv.slice(2);
 (async()=>{
@@ -11,6 +12,7 @@ const [url,engine='chromium',size='390']=process.argv.slice(2);
     p.setDefaultTimeout(12000);
     // An open dialog covers the page, which can hold a button for the same action.
     const hit=async k=>{
+      k=await reach(p,k);
       const button='[data-do="'+k+'"]:visible',open=await p.locator('#popup[open]').count();
       await p.locator(open?'#popup '+button:button).first().click();await idle();
     };
@@ -40,6 +42,8 @@ const [url,engine='chromium',size='390']=process.argv.slice(2);
     assert.match(await p.locator('[data-do="fairEgg"]:visible').first().innerText(),/130/);
     await hit('fairEgg');await hit('confirm');
     await p.waitForSelector('#popup .cerHatch');await hit('close');
+    // How the season ended follows the chick.
+    await p.waitForSelector('#popup[open] .cerPodium');await hit('close');
     const fair=valid(await snapshot());assert.equal(fair.seasonReport.harvest.invested,155);
     assert.equal(fair.seasonReport.harvest.relay,'won');
     assert.equal(fair.birds[1].legacyChick,fair.seasonReport.chick);

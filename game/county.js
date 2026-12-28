@@ -2,15 +2,15 @@
 // any, is open. No pointer or camera operation writes to the career.
 (() => {
 'use strict';
-const C=CTL,U=C.ui,M=C.countyModel,{towns,villages,width,height,left,top}=M;
+const C=CTL,U=C.ui,M=C.countyModel,D=C.daylight,{towns,villages,width,height,left,top}=M;
 const {min,max,round,abs,hypot}=Math,cap=(x,a,b)=>max(a,min(x,b));
 const root=document.getElementById('county'),land=document.getElementById('terrain'),living=document.getElementById('living');
 const surface=document.getElementById('objects'),ctx=land.getContext('2d',{alpha:false});
-let image=null,sea,cam,w,h,scale,mode='focus',flight,queued,observer,resizeFrame,course,layoutKey;
+let image=null,hour=null,sea,cam,w,h,scale,mode='focus',flight,queued,observer,resizeFrame,course,layoutKey;
 const points=new Map();
 let trackKey=null;
 // Let the browser cull offscreen keyboard targets without forcing a layout
-// on every pointer event. The minimap always exposes every destination.
+// on every pointer event. The map view always shows every destination.
 const visibleButtons=new IntersectionObserver(entries=>{
   for(const e of entries)e.target.tabIndex=e.isIntersecting?0:-1;
 },{root});
@@ -22,27 +22,16 @@ function station(){
   return queued?.index;
 }
 function navigation(){
-  const sites=Object.entries(towns).map(([key,t])=>{
-    const label='Center on '+t.name;
-    return `<button data-do="tab:${key}" class="beacon ${key===U.where()?'due':''}"
-      aria-label="${label}" title="${label}" style="left:${(t.x-left)/width*100}%;top:${(t.y-top)/height*100}%">${C.itemIcon(key)}</button>`;
-  }).join('');
-  return `<nav class="gameDock countyNav timber" aria-label="County map and camera">
-    <div class="radar" title="Click the map to travel">
-      <div class="viewRect"></div>${sites}
-    </div>
-    <div class="mapKeys">
-      <button data-do="more" class="overviewKey" aria-label="Show the whole county" title="Whole county (M)">${U.icon('maximize',16)}<span>Map</span></button>
-      <button data-do="zoom:out" aria-label="Zoom out" title="Zoom out (−)">−</button>
-      <button data-do="zoom:in" aria-label="Zoom in" title="Zoom in (+)">+</button>
-    </div>
+  return `<nav class="gameDock" aria-label="Map camera">
+    <button type="button" data-do="zoom:out" class="hudKey" aria-label="Zoom out" title="Zoom out (−)">−</button>
+    <button type="button" data-do="zoom:in" class="hudKey" aria-label="Zoom in" title="Zoom in (+)">+</button>
   </nav>
   <div class="mapHint">Drag to explore · Pinch to zoom</div>
   <div class="mapPrompt">${U.btn('continue',C.itemIcon(U.where())+U.phaseText()+U.icon('arrow-right',16),'gold')}</div>`;
 }
 function assets(){
-  const pins=Object.entries(towns).map(([key,t])=>`<button data-do="fly:${key}" class="mapPin ${key===U.where()?'due':''}" aria-label="Visit ${t.name}">
-    ${C.itemIcon(key)}<b>${t.name}</b><span class="mapModel" aria-hidden="true"></span></button>`).join('');
+  const pins=Object.entries(towns).map(([key,t])=>`<button data-do="fly:${key}" class="mapPin ${key===U.where()?'due':''} ${U.shut('fly',key)?'shut':''}" aria-label="${U.shut('fly',key)||'Visit '+t.name}">
+    ${C.itemIcon(key)}<b>${t.name}${U.shut('fly',key)?' <small>Day '+C.pull.places[key][0]+'</small>':''}</b><span class="mapModel" aria-hidden="true"></span></button>`).join('');
   return U.yardObjects()+C.grounds.objects()+villages.map(id=>C.locations.objects(id)).join('')+
     `<button data-do="raceGate" class="trackGate">${U.icon('flag',18)} Racetrack ${U.icon('chevron-right',14)}<span class="cupTarget" aria-hidden="true"></span></button>`+pins;
 }
@@ -51,21 +40,74 @@ function seaTile(){
   if(seaCell)return ctx.createPattern(seaCell,'repeat');
   const tile=seaCell=document.createElement('canvas');tile.width=tile.height=512;
   const t=tile.getContext('2d'),img=t.createImageData(512,512),pixels=new Uint32Array(img.data.buffer);
-  for(let y=0;y<512;y++)for(let x=0;x<512;x++)pixels[y*512+x]=M.sea(left+(x+.5)/2,top*2+y+.5);
+  for(let y=0;y<512;y++)for(let x=0;x<512;x++)pixels[y*512+x]=D.sea(M.sea(left+(x+.5)/2,top*2+y+.5),hour);
   t.putImageData(img,0,0);
   return ctx.createPattern(tile,'repeat');
 }
-function loaded(source){
-  image=source;root.classList.add('ready');if(cam)project();
+// The season is one long day, and the farm is drawn ahead for each hour of it.
+// Keep today's picture and tomorrow's, and fade from one into the other.
+const sheets=new Map(),asked=new Set();
+let due=null,fade=null,fadeFrame=0;
+function bring(name,then){
+  if(sheets.has(name))return then?.(sheets.get(name));
+  if(asked.has(name))return;
+  asked.add(name);
+  C.studio.sheet(D.sheet('county',name),()=>!image&&!!cam,source=>{
+    asked.delete(name);
+    if(!source&&name!=='noon'){
+      // Without its own picture an hour borrows the plain one.
+      if(due===name){due='noon';bring('noon',()=>turn('noon'))}
+      return;
+    }
+    // A missing terrain cache can be recovered directly from the source models.
+    sheets.set(name,source||M.draw());
+    if(due===name)turn(name);
+  });
 }
-// A missing terrain cache can be recovered directly from the source models.
-C.studio.sheet('./assets/county.png',()=>!!cam,source=>loaded(source||M.draw()),true);
+function turn(name){
+  if(hour===name&&image)return;
+  if(fadeFrame){cancelAnimationFrame(fadeFrame);fadeFrame=0}
+  fade=null;
+  if(image&&cam&&!U.prefs.calm&&!U.playing())fade={image,from:performance.now()};
+  image=sheets.get(name);hour=name;sea=seaCell=null;
+  for(const key of sheets.keys())if(key!==name)sheets.delete(key);
+  root.classList.add('ready');root.dataset.hour=name;
+  if(charted)chart();
+  if(!cam||!U.s)return;
+  outdoors();C.yardScene.mount();project();
+  if(fade)fadeFrame=requestAnimationFrame(function step(now){
+    fadeFrame=0;
+    if(!fade||!cam||!U.s){fade=null;return}
+    if(now-fade.from>1100||document.hidden)fade=null;
+    terrain();
+    if(fade)fadeFrame=requestAnimationFrame(step);
+  });
+}
+// Called with a save as soon as there is one, and again whenever a day turns.
+let later=0;
+function follow(s){
+  due=D.of(s);
+  if(due!==hour)bring(due,()=>turn(due));
+  clearTimeout(later);
+  later=setTimeout(()=>C.studio.idle(()=>{if(U.s&&hour===due&&!U.prefs.fastGfx&&!U.playing())bring(D.after(U.s))}),6000);
+}
 // The outlying islands are decoration, so the map never waits for them.
-let isles=null,charted=false;
-function chart(){
-  if(charted)return;
-  charted=true;
-  C.studio.sheet('./assets/isles.png',()=>false,source=>{isles=source;if(cam)project()});
+let isles=null,charted='';
+function chart(fallback=false){
+  const name=fallback?'noon':(hour||'noon');
+  if(!fallback&&charted===name)return;
+  if(!fallback){charted=name;isles=null}
+  const want=charted;
+  C.studio.sheet(D.sheet('isles',name),()=>false,source=>{
+    if(charted!==want)return;
+    if(!source&&name!=='noon')return chart(true);
+    isles=source||null;
+    if(cam)project();
+  });
+}
+// Today's obstacles on the map, and its course for the race.
+function outdoors(){
+  C.racing.prepare(course,3,1,true,()=>{if(cam&&U.s)project()});
 }
 function viewport(){
   const rw=root.clientWidth,rh=root.clientHeight;
@@ -102,6 +144,7 @@ function limits(c){
 }
 // Separate the place names from their buildings on phones. Keep the same
 // ground coordinates when switching between a focused stop and free pan.
+const headroom=()=>(document.querySelector('.gameHud')?.getBoundingClientRect().bottom||56)+4;
 function phoneSites(){return w<=680||w<1020&&h<=540}
 function sideSites(){return w>=500&&h<=540}
 function target(id){
@@ -110,37 +153,21 @@ function target(id){
   const roof=t.y-model.y+model.rise*model.focus;
   let cx=w/2,cy=h/2,k;
   if(key==='yard'){
-    const ticket=document.querySelector('.yardgrid .ticket'),vp=document.querySelector('.pasture');
-    const compact=vp&&getComputedStyle(vp).position==='relative';
-    const wide=U.farmWide||!ticket;
-    const right=!wide&&!compact?w-ticket.offsetLeft:0;
-    const available=wide?h:min(h,vp?.clientHeight||h);
-    cx=compact?w/2:(w-right+min(w*.075,108))/2;
-    // Keep the whole walking diamond above the team sheet, then spend
-    // the remaining headroom on the barn and its weather vane.
-    const stacked=compact&&!wide;
-    const bottom=available-(stacked?19:min(76,available*.09));
-    const phone=!wide&&(w<=919||h<=540);
-    const head=phone?(document.querySelector('.gameHud')?.offsetHeight||56)+4:w<=640?66:w<=800?80:100;
-    k=min((w-right)/(compact?451:488),available/(wide?335:compact?337:356));
-    k=max(.56,min(k,(bottom-head)/(roof+108)));
-    if(phone){
-      // The stacked farm has its coach on the right. In landscape leave
-      // a lane for the vertical toolbar beside the barn's left eave.
-      if(stacked)cx=min(cx,.40*w+44*k);
-      else cx=max(cx,54+214*k);
-    }
-    const guide=document.querySelector('.yardCoach');
-    const clearance=guide&&!wide?min(148,guide.offsetTop+44):head;
-    cy=min(bottom-108*k,max(available*.51,clearance+roof*k));
-    if(!wide)document.body.style.setProperty('--yard-width',544*k+'px');
+    // The whole walking diamond stays above the bird cards, and the barn's
+    // weather vane stays below the top bar.
+    const cards=document.querySelector('.flockStrip')?.getBoundingClientRect(),head=headroom();
+    const bottom=(cards?.height?cards.top:h)-10;
+    k=max(.5,min(w/451,(bottom-head)/(roof+108)));
+    // On a low screen the barn stands between the calendar and the coins.
+    if(sideSites())cx+=18;
+    cy=min(bottom-108*k,max(h*.42,head+roof*k));
   }else if(key==='match'){
     // Frame the flags over the back straight as well as the near turn.
     if(U.trackOnly&&phoneSites()){
-      const top=(document.querySelector('.gameHud')?.offsetHeight||56)+6;
-      const dock=document.querySelector('.gameDock')?.getBoundingClientRect().top??(h-60);
-      const bottom=dock-(sideSites()?8:68);
-      trackKey=sideSites()?{x:w*.115,y:h/2}:{x:w*.22+2.5,y:dock-34};
+      const top=headroom()+2,prompt=document.querySelector('.mapPrompt')?.getBoundingClientRect();
+      const row=prompt?.height?prompt.top+prompt.height/2:h-34;
+      const bottom=sideSites()?h-10:row-34;
+      trackKey=sideSites()?{x:w*.115,y:h/2}:{x:w*.22+2.5,y:row};
       k=min(w/(sideSites()?940:548),(bottom-top)/315);
       cy=(top+bottom)/2+18*k;
     }else{
@@ -155,14 +182,14 @@ function target(id){
     // row independently. Leave fixed pixels for nameplates on small screens.
     const grounds=key==='grounds',league=key==='league';
     const above=roof+(grounds?22:4),below=grounds?113:league?122:94;
-    if(phoneSites()&&document.getElementById('counter')){
+    if(phoneSites()&&document.getElementById('counter')||document.querySelector('.strip')){
       // The open counter leaves a view of the main building. The overlay
       // already owns input, so there is no need to fit its hidden signs.
       k=min(content.width/198,(content.height-10)/(above+16));
       cy+=(above-16)*k/2;
     }else if(phoneSites()){
       const side=sideSites(),top=content.top+8;
-      const bottom=(document.querySelector('.gameDock')?.getBoundingClientRect().top??(h-60))-12;
+      const bottom=h-14;
       // In portrait reserve one row of signs, or two for the six venues.
       // In landscape both columns start below the place name and return key.
       const rows=grounds?3:2,signs=side?0:grounds?114:54;
@@ -179,7 +206,7 @@ function target(id){
       if(!grounds&&content.height>content.width*1.2)cy-=min(24,content.height*.04);
     }
   }
-  const floor=key==='match'&&U.trackOnly&&sideSites() ? .5 : .56;
+  const floor=key==='yard'||key==='match'&&U.trackOnly&&sideSites() ? .5 : .56;
   k=max(floor,k);
   return {x:t.x+(w/2-cx)/k,y:t.y+(h/2-cy)/k,k};
 }
@@ -210,16 +237,14 @@ function terrain(){
   // A portrait yard can show a strip of water without any islands in view.
   if(isles)C.seaside.drawIsles(ctx,isles,at,k,w,h);
   else if(openSea&&!charted)C.seaside.drawIsles(ctx,null,at,k,w,h,chart);
-  if(U.s.phase==='fair'){
-    ctx.save();
-    ctx.globalCompositeOperation='multiply';
-    ctx.fillStyle='#adb8ed';ctx.fillRect(0,0,w,h);
-    ctx.restore();
+  if(fade){
+    ctx.globalAlpha=max(0,1-(performance.now()-fade.from)/1100);
+    ctx.drawImage(fade.image,p.x,p.y,width*k,height*k);ctx.globalAlpha=1;
   }
   const l=towns.league,[sx,sy]=C.leagueArt.layout(false).sites[3];
   const a=at(l.x+sx-24,l.y+sy-41);
   const card=C.leagueArt.scoreOverlay(...C.leagueArt.record(U.s,U.me()));
-  ctx.drawImage(card,a.x,a.y,48*k,42*k);
+  ctx.drawImage(D.dip(card,hour),a.x,a.y,48*k,42*k);
   const b=at(towns.match.x-400,-232);
   if(course!=null&&b.x<w&&b.x+800*k>0&&b.y<h&&b.y+464*k>0&&C.racing.prepare(course,3,1,true)){
     ctx.drawImage(C.racing.course(course,3,1,true),b.x,b.y,800*k,464*k);
@@ -269,7 +294,7 @@ function project(){
   root.classList.toggle('roaming',mode==='free');
   const blocked=U.tab==='match'&&!U.trackOnly&&mode==='focus';
   const drawer=document.getElementById('counter');
-  const covered=blocked||!!(mode==='focus'&&drawer&&getComputedStyle(drawer).position==='absolute');
+  const covered=blocked||!!(mode==='focus'&&drawer&&(drawer.matches('.strip')||getComputedStyle(drawer).position==='absolute'));
   root.inert=covered;
   function place(el,id){
     const t=towns[id],c=at(t.x,t.y);
@@ -348,17 +373,12 @@ function project(){
         'width:'+max(30,width*k)+'px;height:'+max(30,height*k)+'px';
     }
   }
-  const rect=document.querySelector('.viewRect');
-  if(rect){
-    const a=ground(0,0);
-    rect.style.cssText='left:'+(a.x-left)/width*100+'%;top:'+(a.y-top)/height*100+'%;width:'+w/k/width*100+'%;height:'+h/k/height*100+'%';
-    const key=document.querySelector('.overviewKey');
-    if(key&&key.getAttribute('aria-pressed')!==String(overviewVisible)){
-      key.setAttribute('aria-pressed',String(overviewVisible));
-      key.setAttribute('aria-label',overviewVisible?'Return to '+(towns[U.tab]?.name||'Farm'):'Show the whole county');
-      const label=key.querySelector('span');
-      if(label)label.textContent=overviewVisible?'Back':'Map';
-    }
+  const key=document.querySelector('.overviewKey');
+  if(key&&key.getAttribute('aria-pressed')!==String(overviewVisible)){
+    key.setAttribute('aria-pressed',String(overviewVisible));
+    key.setAttribute('aria-label',overviewVisible?'Return to '+(towns[U.tab]?.name||'Farm'):'Show the whole county');
+    const label=key.querySelector('span');
+    if(label)label.textContent=overviewVisible?'Back':'Map';
   }
 }
 function stop(){
@@ -487,7 +507,7 @@ function keyboard(e){
 }
 function layout(){
   const field=document.querySelector('.fieldSpace');
-  return [root.clientWidth,root.clientHeight,devicePixelRatio||1,document.querySelector('.pasture')?.offsetHeight,field?.clientWidth,field?.clientHeight].join('/');
+  return [root.clientWidth,root.clientHeight,devicePixelRatio||1,document.querySelector('.flockStrip')?.getBoundingClientRect().top,field?.clientWidth,field?.clientHeight].join('/');
 }
 function resize(){
   resizeFrame=0;
@@ -513,8 +533,8 @@ function mount(){
   for(const el of surface.querySelectorAll('button'))visibleButtons.observe(el);
   const next=U.fixture();
   course=next?.course??0;
-  // Set out today's obstacles on the map, then the whole track for the race.
-  C.racing.prepare(course,3,1,true,()=>{if(cam&&U.s)project()});
+  follow(U.s);
+  outdoors();
   if(!U.prefs.calm&&next)C.racing.prepare(course,U.matchTier(next),U.s.day);
   if(!seaCell)C.studio.idle(()=>{sea=sea||seaTile()});
   // Portraits and race sounds for the lineup and the Nest.
@@ -526,14 +546,6 @@ function mount(){
   }
   C.yardScene.mount();C.locations.mount();
   C.ambience?.sync(()=>(cam&&image?{cam,w,h,scale,image}:null));
-  const radar=document.querySelector('.radar');
-  if(radar)radar.onclick=e=>{
-    if(e.target.closest('button')||!cam)return;
-    const r=radar.getBoundingClientRect();
-    if(!r.width||!r.height)return;
-    setMode('free');
-    move(limits({x:left+width*(e.clientX-r.left)/r.width,y:top+height*(e.clientY-r.top)/r.height,k:max(cam.k,min(w/510,h/340))}));
-  };
   if(!cam||focus)move(target(U.tab),!!cam&&!U.playing());
   else if(mode==='focus')move(target(U.tab),false);
   else{project();arrive()}
@@ -541,7 +553,7 @@ function mount(){
   layoutKey=layout();
   observer=new ResizeObserver(()=>{if(!resizeFrame)resizeFrame=requestAnimationFrame(resize)});
   observer.observe(root);
-  const panel=document.querySelector('.pasture,.fieldSpace');
+  const panel=document.querySelector('.yardDeck,.fieldSpace');
   if(panel)observer.observe(panel);
 }
 function describe(){
@@ -557,8 +569,10 @@ function pastureCrop(ctx,w,h){
   else{ctx.fillStyle='#89b742';ctx.fillRect(0,0,w,h)}
 }
 function suspend(){
-  clearTimeout(listenTimer);candidate=nearby=null;
+  clearTimeout(listenTimer);clearTimeout(later);later=0;candidate=nearby=null;
   if(resizeFrame){cancelAnimationFrame(resizeFrame);resizeFrame=0}
+  if(fadeFrame){cancelAnimationFrame(fadeFrame);fadeFrame=0}
+  fade=null;
   stop();cam=null;observer?.disconnect();visibleButtons.disconnect();
   points.clear();dragging=false;root.classList.remove('dragging');
   surface.replaceChildren();
@@ -566,5 +580,5 @@ function suspend(){
   C.ambience?.stop();
 }
 C.county={musicLocation,yardPan,suspend,pastureCrop,navigation,mount,request,station,whole,zoom,keyboard,describe,
-  get islands(){return isles}};
+  follow,get islands(){return isles},get hour(){return hour}};
 })();

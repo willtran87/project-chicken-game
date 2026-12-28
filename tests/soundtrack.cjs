@@ -1,5 +1,6 @@
 // node tests/soundtrack.cjs <base URL> [chromium|firefox|webkit]
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium']=process.argv.slice(2);
 (async()=>{
   const browser=await require('playwright')[engine].launch();
@@ -10,6 +11,7 @@ const [url,engine='chromium']=process.argv.slice(2);
     p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
     p.setDefaultTimeout(8500);
     const hit=async k=>{
+      k=await reach(p,k);
       await p.locator('[data-do="'+k+'"]:visible').first().click();
       await p.waitForFunction(()=>!CTL.ui.busy);
     };
@@ -80,7 +82,7 @@ const [url,engine='chromium']=process.argv.slice(2);
     const at=(await hear('race')).music.seconds;
     await hit('call:1');await hear('race');assert.ok((await read()).music.seconds>=at);
     await hit('skip');await hear('match');
-    await hit('settings');await hit('toTitle');await hear('title');
+    await hit('howItHappened');await hit('settings');await hit('toTitle');await hear('title');
     assert.deepEqual(errors,[]);
     console.log('PASS',engine,'nine themes and beds, controls, Daily Cup, camera transitions, saves, held heat and title');
   }finally{await browser.close()}

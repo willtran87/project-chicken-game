@@ -265,8 +265,9 @@ function islet(kind){
   return g.draw();
 }
 // One still, two-pixel-per-unit model with a clear background.
-function model(w,h,foot,yaw,build,opt={}){
-  const g=world(w,h,{scale:iso.density,elevation:iso.elevation,...opt});
+// A low sun needs `room` to the right of whatever stands on the ground.
+function model(w,h,foot,yaw,build,{room=0,...opt}={}){
+  const g=world(w+(Boolean(C.daylight?.hours?.[C.daylight.now])?room:0),h,{scale:iso.density,elevation:iso.elevation,...opt});
   build(g.at(w/2,foot,yaw));
   return g.draw();
 }

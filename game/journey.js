@@ -809,7 +809,7 @@
         short: 'Golden Egg',
         done: hasGoldenEgg,
         detail: hasGoldenEgg
-          ? `Earned${milestones.golden ? ` in S${milestones.golden.season}` : ''}${goldenBird ? ` with ${goldenBird.name}` : ''}! Your dynasty lives on.`
+          ? `Earned${milestones.golden ? ` in season ${milestones.golden.season}` : ''}${goldenBird ? ` with ${goldenBird.name}` : ''}! Your dynasty lives on.`
           : inCrownNow && activeHomebred.length > 0
             ? `Finish #1 in ${divName(curDiv)} and win Day 8 with ${activeHomebred[0].name} (homebred).`
             : 'Win the Day 8 Crown Final with a chicken bred on your farm.',
@@ -844,7 +844,7 @@
         desc: mode === 'crown' ? 'Finish top 2 or win a title in Crown.' : 'Earn your first tier promotion.',
         earned: hasPromoted,
         progress: hasPromoted
-          ? (milestones.promotion ? `S${milestones.promotion.season} D${milestones.promotion.day}` : tierName(curDiv))
+          ? (milestones.promotion ? `Season ${milestones.promotion.season}, day ${milestones.promotion.day}` : tierName(curDiv))
           : `Now #${curRank} in ${divName(curDiv)}`,
         action: { do: 'league:division', label: 'Standings' }
       },
@@ -885,7 +885,7 @@
         name: 'Streak Breaker',
         desc: 'Defeat an opponent riding a 3+ win streak.',
         earned: hasUpset,
-        progress: hasUpset ? (milestones.upset ? `S${milestones.upset.season} D${milestones.upset.day}` : 'Streak broken') : 'Beat a 3W+ runner',
+        progress: hasUpset ? (milestones.upset ? `Season ${milestones.upset.season}, day ${milestones.upset.day}` : 'Streak broken') : 'Beat a 3W+ runner',
         action: { do: 'league:rivals', label: 'Rivals' }
       },
       {
@@ -1083,7 +1083,7 @@
 
     // 1. Always lead with the immediate primary step
     pushStep({
-      tag: hasGoldenEgg ? 'Post-Win Goal' : `S${season} · D${day}`,
+      tag: hasGoldenEgg ? 'Post-Win Goal' : `Season ${season}, day ${day}`,
       title: objTitle,
       detail: objDetail,
       do: primaryAction.do,
@@ -1338,7 +1338,7 @@
       <section class="jrnNext" aria-label="Contextual next steps">
         <div class="jrnSectionHead">
           <h3>Next steps</h3>
-          <small>${esc(data.stats.division)} · #${data.stats.rank} · S${data.stats.season} D${data.stats.day}</small>
+          <small>${esc(data.stats.division)} · #${data.stats.rank} · Season ${data.stats.season}, day ${data.stats.day}</small>
         </div>
         <div class="jrnActionList">${actionsHtml}</div>
       </section>

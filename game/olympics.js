@@ -30,9 +30,11 @@ function prizes(key,birds){
     '<div class="olyRanking">'+rows+'</div><p>Play and Watch pay the same. Each bird earns XP. At 6 XP, gain +1 '+C.skills[skill]+' permanently, once per bird.</p>'+
     '<strong>'+progress+'</strong><p>Coach awards medals and prestige only.</p></details>';
 }
-U.olympicTabs=selected=>'<span class="olympicTabs" role="group" aria-label="Olympic events">'+
-  events.map(({action,symbol,title},i)=>btn(action,icon(symbol,19)+'<span>'+title+'</span><span class="olyShort">'+
-    ['Worms','Flight','Course','Relay','Tug'][i]+'</span>',action===selected?'gold':'outline',action===selected,title)).join('')+'</span>';
+// The event's own name. All events, in the bar above, leads to the other four.
+U.olympicTitle=selected=>{
+  const {symbol,title}=events.find(e=>e.action===selected);
+  return '<h3>'+icon(symbol,22)+title+'</h3>';
+};
 U.olympicDialog=body=>U.dialog('Chicken Olympics',body,'<span class="olySeason">· Season '+U.s.season+'</span>'+
   btn('olympicBoard',icon('medal',17)+'All events','gold olyBack'));
 U.olympicEntry=(key,ids,enter,practice)=>{
@@ -210,13 +212,8 @@ function board(){
 function unfinished(){
   return events.filter(e=>U.s.board?.[e.key]&&!C[e.key].result(U.s));
 }
-function shortcut(){
-  const pending=U.s.phase==='yard'?unfinished():[];
-  const message=pending.length?'Resume '+pending.map(e=>sportName(e.key)).join(', '):events.map(e=>C.medals.event(e.key).title).join(', ');
-  const count=pending.length?'<b class="pendingCount" aria-hidden="true">'+pending.length+'</b>':'';
-  return btn('olympics',C.itemIcon('olympics')+count+'<span>'+(pending.length?'Resume':'Olympics')+'</span>',
-    'sideKey olympicsKey',false,'Chicken Olympics · '+message);
-}
+// Events entered this season and still waiting for a call.
+const waiting=()=>U.s.phase==='yard'?unfinished().length:0;
 function warnBeforeLock(){
   const s=U.s;
   if(s.day!==8||s.phase!=='yard'||U.readonly||U.stale)return false;
@@ -343,7 +340,7 @@ function stop(){
 popup.addEventListener('close',()=>{if(!popup.open)stop()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)film?.sound?.stop()});
 window.addEventListener('pagehide',()=>film?.sound?.stop());
-U.olympics={open,board,report,describe,sport,scorecard,stop,shortcut,warnBeforeLock,illustrate,control:action=>film?.control(action),
+U.olympics={open,board,report,describe,sport,scorecard,stop,waiting,warnBeforeLock,illustrate,control:action=>film?.control(action),
   soundCues:()=>film?.sound?.cues||[]};
 
 // Cache the open-event posters. Entered events use the actual birds from

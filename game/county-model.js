@@ -86,6 +86,8 @@ function beach(x,z){
   const t=max(0,min(1,(n-.47)/.14)),m=max(0,min(1,(abs(x-riverX(z/2))-66)/38));
   return coast(x,z)>80?0:36*t*t*(3-2*t)*m;
 }
+// Dawn mist thins out over the open sea.
+const mist=(x,z)=>max(0,min(1,(coast(x,z)+70)/90));
 const onSand=(x,y,pad=0)=>shore(x,y*2)<beach(x,y*2)+pad;
 // Roads used by travellers, end to end, and the start of each bridge deck.
 const tours=[
@@ -118,7 +120,7 @@ function ok(x,y,padShore=8,padRoad=5){
   if(x>292&&abs(y)<179&&abs(rail(x,y*2)-104)<48+padRoad)return false;
   return true;
 }
-function build(crowdFrame,overview){
+function build(crowdFrame,overview,fair){
   // Keep woodland placement independent of the crops it surrounds.
   const crops=makeRng(10581),rng=makeRng(3988525705),grounds=[];
   function ground(x,z,bank,drop){
@@ -227,8 +229,29 @@ function build(crowdFrame,overview){
     if(j%4===0)flower(s.sub(0,0,0,0,.25+rng()*.15),j%8?P.pink:P.white);
     else for(let k=-1;k<2;k++)s.ball(j%2?P.moss:P.lime,k*1.45,1,0,.64,1.4+rng()*1.5,.61,.87,-k*.53);
   }
+  if(fair)lanterns(at);
   coastline(at,planted,(x,y)=>grounds.some(t=>abs(x-t.x)<217&&abs(y-t.y)<100&&t.road(x-t.x,(y-t.y)*2)<3));
   return g;
+}
+// Paper lanterns go up on Fair night: along the yard fence, round the outer
+// rail of the racetrack and across the market, where no street lamps stand.
+function lanterns(at){
+  const posts=[[-10,-83],[88,-35],[-225,23],[-112,-28],[-122,78],[-32,120],[38,120],[115,80],[193,39],[134,-14],
+    [-330,216],[-164,216],[-350,262],[-140,262],[-292,300],[-200,300],
+    [440,262],[560,300],[640,268],[700,306],[610,330],[500,330],[-34,-196],[110,-168]];
+  for(let i=0;i<14;i++){
+    // A post every so often on a ring just outside the rail.
+    const a=i/14*PI*2,u=cos(a)*176+Math.sign(cos(a))*116*(abs(cos(a))>.2?1:0),v=sin(a)*176;
+    posts.push([608+(u-v)*Math.SQRT1_2,8+(u+v)*Math.SQRT1_2/2]);
+  }
+  posts.forEach(([x,y],i)=>{
+    if(crowd.tiles.some(([a,b,w,h])=>x>a&&x<a+w&&y>b&&y<b+h))return;
+    const s=at(x,y);
+    s.drum(P.oak,0,13,0,26,1.1);s.beam(P.oak,[-.4,25,0],[6.5,25.6,0],1.1);
+    s.drum(P.oak,6,23.4,0,1.4,1.7);
+    s.ball([P.amber,P.tile,P.amber,P.violet][i%4],6,19.4,0,3.5,4.1,3.5,3.9);
+    s.ball(P.cream,6,19.6,2.9,1.9,2.3,1.1,6);
+  });
 }
 // Drifts of one wildflower at a time, driftwood coves, rocks in the surf and
 // two landmarks. A separate sequence leaves the established groves in place.
@@ -272,8 +295,9 @@ function draw(view){return build().draw({origin:[left+width/2,0,top*2+height],..
 let extras;
 // Persistent buildings occupy the margins outside the flock's walking diamond.
 // Painted with the same camera, materials and contact shadows as the base pasture.
+const built=(o,i)=>!!o.projects?.includes(i);
 function improvements(at,owner,flags){
-  if(C.installed(owner,0)){
+  if(built(owner,0)){
     const p=at(103,216,-Q);
     p.box(P.oak,0,1,0,63,2,25,.7);
     for(let z=-9;z<=9;z+=3)p.box(P.wheat,0,2,z,61,1.6,3,.23);
@@ -286,7 +310,7 @@ function improvements(at,owner,flags){
       for(let j=-3;j<=3;j++)p.box(j%2?P.tile:P.cream,x,11,j*2.6,2.4,3.1,2.6);
     }
   }
-  if(C.installed(owner,1)){
+  if(built(owner,1)){
     const p=at(374,251,Q);
     p.box(P.oak,0,2,0,52,4,38,1);
     for(let i=-3;i<=3;i++)p.box(P.wood,0,4,i*5,52,1.3,4.8,.25);
@@ -303,7 +327,7 @@ function improvements(at,owner,flags){
     }
     A.bunting(p.sub(-21,27,14),6,42,P.tile);
   }
-  if(C.installed(owner,2)){
+  if(built(owner,2)){
     const p=at(304,120,.49);
     p.drum(P.oak,4,4,0,8,21,20);
     for(const y of [4,8,25])p.drum(P.amber,4,y,0,2.5,21,21);
@@ -324,7 +348,7 @@ function improvements(at,owner,flags){
   }
   // Expansion pieces sit outside the walking lanes and share the farm's
   // projection, scale, material ramps and terrain shadows.
-  if(C.installed(owner,3)){
+  if(built(owner,3)){
     const p=at(38,183,Q);
     p.box(P.oak,0,4,0,49,8,35,1);
     p.box(P.lake,0,13,0,46,14,33);
@@ -335,7 +359,7 @@ function improvements(at,owner,flags){
     }
     for(const y of [7,19,31])p.box(P.cream,0,y,0,49,2,y===31?5:36);
   }
-  if(C.installed(owner,4)){
+  if(built(owner,4)){
     const p=at(361,119,-Q);
     p.drum(P.wood,0,14,0,27,13,14);
     for(const h of [5,20,26])p.drum(P.cream,0,h,0,2,14.6);
@@ -343,14 +367,14 @@ function improvements(at,owner,flags){
     p.box(P.oak,0,9,14,9,14,4);
     for(const x of [-10,9])p.ball(P.wheat,x,5,14,5,7,5,1.4);
   }
-  if(C.installed(owner,5)){
+  if(built(owner,5)){
     const p=at(423,220,-Q);
     p.box(P.cream,0,11,0,32,22,26,1);
     for(let i=0;i<6;i++)p.box(P.tile,0,22+i*2,0,36,3,31-i*5,.7);
     p.box(P.teal,-8,9,13,9,17,2);
     p.box(P.tile,6,13,13,4,12,2);p.box(P.tile,6,13,13,11,4,2);
   }
-  if(C.installed(owner,6)){
+  if(built(owner,6)){
     const p=at(103,216,-Q);
     for(const x of [-29,29]){
       for(const z of [-13,13])p.drum(P.oak,x,14,z,28,1.5);
@@ -358,14 +382,14 @@ function improvements(at,owner,flags){
       for(let j=-2;j<=2;j++)p.box(P.cream,x,27,j*6,4.2,4.5,3);
     }
   }
-  if(C.installed(owner,7)){
+  if(built(owner,7)){
     const p=at(276,96,Q);
     p.drum(P.cream,0,9,0,18,13);
     p.ball(P.lake,0,19,0,13,14,13);
     for(const h of [3,17,22])p.drum(P.amber,0,h,0,2,13.5);
     p.drum(P.teal,0,32,0,5,6);p.ball(P.amber,0,36,0,3.5);
   }
-  if(C.installed(owner,8)){
+  if(built(owner,8)){
     const p=at(285,291,Q);
     p.box(P.oak,0,6,0,31,12,23,1);p.box(P.cream,0,13,0,33,3,24,.6);
     p.drum(P.amber,0,19,0,10,7,3);p.drum(P.wheat,0,28,0,12,5,12);
@@ -399,23 +423,70 @@ function improvements(at,owner,flags){
     for(let j=0;j<6;j++)p.box(j===1?P.amber:[P.wine,P.teal,P.tile,P.night][i],6,34-j*2,0,11-Math.max(0,j-2)*3,2.2,1);
   }
 }
-function decor(owner,tier,day,flags=0){
-  const decorList=owner?.decor||[];
-  const key=[tier,day===8,...decorList,'built',...(owner?.projects||[]),'flags',flags,'shields',owner?.shields||0].join('/');
-  if(extras?.key!==key){
-    const {border}=C.farmArt;
-    const g=world(border.width,border.height,{scale:iso.density,elevation:iso.elevation,ground:()=>0,shadowPlane:true});
-    const at=(x,y,...args)=>g.at(x+border.left,y+border.top,...args);
-    C.farmArt.ornaments(at,decorList,A.tiers[tier]);
-    improvements(at,owner,flags);
-    if(day===8||tier<3){
-      const s=at(215,80,-.09);
-      for(const x of [0,140])s.drum(P.oak,x,15,0,30,1.2);
-      A.bunting(s.sub(0,29,0),13,140,A.tiers[tier],day===8);
-    }
-    extras={key,image:g.list.length?g.draw():null};
+// Champions who have retired stand on the roofs in copper, as large as life.
+// The barn, the mill and the silo are already in the picture underneath. Here
+// they only hide what is behind them and catch what falls on them.
+const roost=1.279,ghost=list=>{for(const o of list)o.ghost=true};
+function statues(at,list,hall,glow){
+  const barn=at(135,100,Q,1.04*roost),mill=at(407,114,-.38),silo=at(195+54*(roost-1),96,-.42,.94);
+  C.farmArt.barn(barn);C.farmArt.windmill(mill);C.farmArt.silo(silo);
+  ghost(list);
+  const perches=[[barn.sub(0,67,31),1.1,.36],[mill.sub(0,95,0),1.25,.44],[barn.sub(0,67,-37),1.1,.36],[silo.sub(0,78,0),1.2,.46]];
+  for(const [i,b] of hall.entries()){
+    const [s,yaw,k]=perches[i];
+    s.drum(P.slate,0,7,0,14,1);s.ball(P.slate,0,1,0,2.6,1.6,2.6);
+    for(const [x,z] of [[9,0],[0,9]])s.beam(P.slate,[-x,10,-z],[x,10,z],1.1);
+    const from=list.length;
+    s.sub(0,14,0,yaw,k).chicken(b,{action:'leap',frame:i%2?5:4,frames:8});
+    for(const o of list.slice(from)){o.color=P.amber;o.value=(o.value||0)*.3+glow}
   }
-  return extras.image;
 }
-C.countyModel={sea,beach,coast,harbour,beacon,tours,bridges,decor,towns,villages,landmarks,mapSheet,width,height,left,top,build,draw,crowd,shore,riverX,plots,road,ok};
+// One cup by the barn door for every title.
+function cups(at,n){
+  for(let i=0;i<min(5,n);i++){
+    const s=at(177+i*11,147+i*5.5,Q,1);
+    s.drum(P.oak,0,1.4,0,2.8,4.8);s.drum(P.amber,0,4.8,0,5,1.2);s.drum(P.amber,0,10.4,0,7,3,5.2);
+    for(const e of [-1,1])s.beam(P.amber,[e*5,12.4,0],[e*7,9.4,0],1.2);
+    s.ball(P.amber,0,13.4,0,4.8,1.2,4.8,1.4);
+  }
+}
+const noonSun=[-.65,-.71,.29];
+function dress(owner,tier,day,flags,line,titles,hall){
+  const {border}=C.farmArt,layer=(high=border.height)=>{
+    const g=world(border.width,high,{scale:iso.density,elevation:iso.elevation,ground:()=>0,shadowPlane:true,fineShadow:true});
+    return {g,at:(x,y,...args)=>g.at(x+border.left,y+border.top,...args)};
+  };
+  const {g,at}=layer();
+  C.farmArt.ornaments(at,owner.decor,A.tiers[tier]);
+  improvements(at,owner,flags);cups(at,titles);
+  // Strung clear of the silo and the sails, and high enough to read.
+  const s=at(231,79,-.09);
+  for(const x of [0,121])s.drum(P.oak,x,19,0,38,1.4);
+  // Too thin to shade the grass. Only the posts cast a shadow.
+  const strung=g.list.length;
+  A.seasonRope(s.sub(0,37,0),line,121,day===8);
+  for(const part of g.list.slice(strung))part.noCast=true;
+  const image=g.draw(),ctx=image.getContext('2d');
+  if(hall.length&&ctx){
+    const top=layer(384),now=C.daylight.now;
+    statues(top.at,top.g.list,hall,now==='night'?.75:now==='dusk'?.45:.2);
+    ctx.drawImage(top.g.draw(C.daylight.hours[now]?{reach:330,thin:30}:{light:C.barnArt.scenes.noon,sun:noonSun,reach:330,thin:30}),0,0);
+  }
+  return image;
+}
+// What a farm has earned, drawn away from the page. The last picture stays up
+// until `then` says that the next one has come.
+function decor(owner,tier,day,flags=0,line=[],hour=null,hall=[],then){
+  const farm={decor:owner?.decor||[],projects:owner?.projects||[],shields:owner?.shields||0},faces=hall.slice(0,4).map(C.studio.likeness);
+  const args=[farm,tier,day,flags,line,owner?.titles||0,faces],key=hour+JSON.stringify(args);
+  if(extras?.key===key)return extras.image;
+  const farmId=[C.ui?.slot,C.ui?.s?.seed].join(),keep=image=>{extras={key,image,farmId}};
+  if(!then||!C.studio.order('decor'+key,'decor',()=>args,image=>{
+    if(!image)return;
+    if(extras?.key!==key)keep(image);
+    then();
+  },'next',hour))keep(C.daylight.within(hour,()=>dress(...args)));
+  return extras?.farmId===farmId?extras.image:null;
+}
+C.countyModel={sea,beach,coast,mist,harbour,beacon,tours,bridges,decor,dress,towns,villages,landmarks,mapSheet,width,height,left,top,build,draw,crowd,shore,riverX,plots,road,ok};
 })();

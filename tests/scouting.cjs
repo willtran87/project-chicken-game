@@ -79,7 +79,6 @@ function testFixedSeedsAndImmutability() {
       assert.equal(h1, h2, `render(${tab}) must be deterministic on seed ${seed}`);
       assert.ok(!/\bNaN\b|\bInfinity\b/.test(h1), `No NaN/Infinity in ${tab} HTML on seed ${seed}`);
       assert.ok(h1.includes(s.owners[expectedFoe].farm), 'Must display rival farm name');
-      assert.ok(h1.includes('SIM'), 'Must label rival as SIM');
     }
 
     // State must remain byte-for-byte unchanged

@@ -9,7 +9,7 @@ const {sin,cos,PI,floor,max,min,abs,sqrt}=Math,W=544,H=320,Q=PI/4;
 const {density,elevation,birdScale,grass,path}=A.iso;
 // The extra perimeter sits under the HUD. Walking and hit testing keep
 // their original coordinates, independent of the window aspect ratio.
-const border={left:80,top:72,width:800,height:464};
+const border={left:80,top:112,width:800,height:504};
 const road=[[148,113,389,234,20],[388,234,740,58,18],[291,185,405,128,17],
   [241,160,-96,329,18],[404,124,216,30,14],[219,35,338,-97,14]];
 function trail(x,z){
@@ -170,7 +170,7 @@ function sweep(i){
   rotor(g.at(55,51,mill.angle),i*PI/64);
   return g.draw();
 }
-const turns=C.studio.shelf('sails',32,sweep);
+const turns=C.studio.shelf('sails',32,sweep,true);
 function sails(ctx,angle){
   const i=((Math.round(angle*64/PI)%32)+32)%32,at=i=>[String(i),()=>[i]];
   const blades=turns.get(...at(i),'mill');
@@ -366,11 +366,22 @@ function detail(id,open=0){
 // The foot pivot stays on a whole raster pixel. Reserve extra space to
 // the right of the bird for the cast shadow from the farm's upper-left sun.
 const footX=22,footY=37;
+// How a bird holds itself when it is asleep, beaten, pleased, cross or soaked.
+const moods={
+  nap:()=>({action:'idle',frame:2,expression:'asleep',accent:{rise:-7,pitch:.03,nod:.16,spread:0,tilt:.03}}),
+  mope:f=>({action:'idle',frame:f,expression:'sad',accent:{rise:-5,pitch:.06,nod:.3,spread:0,tilt:.04}}),
+  cheer:f=>({action:'emote',frame:f,expression:'happy'}),
+  huff:f=>({action:'talk',frame:f,expression:'angry',accent:{rise:f%4<2?2:0,pitch:.12,nod:.1,spread:.5,tilt:.03}}),
+  shake:f=>({action:'idle',frame:0,expression:'happy',accent:{rise:-1,pitch:0,nod:-.05,spread:.42,tilt:f%2?.24:-.24}})
+};
 function birdView(b,yaw,action,frame,night=false,lift=0,accent,gait){
+  const mood=moods[action]?.(frame);
   if(!accent&&action==='walk'&&b.breed)accent=C.effectArt.accent(b,frame/10,true);
-  const g=world(64+lift,52+lift,{scale:density,elevation,ground:()=>0,shadowPlane:true,fineShadow:true,night});
-  g.at(footX,footY+lift,yaw,birdScale,lift).chicken(b,{action,frame,accent,gait});
-  return g.draw({accent});
+  // A low sun stretches the shadow out past the usual frame.
+  const room=Boolean(C.daylight?.hours?.[C.daylight.now])?34:0;
+  const g=world(64+lift+room,52+lift,{scale:density,elevation,ground:()=>0,shadowPlane:true,fineShadow:true,night,hero:true});
+  g.at(footX,footY+lift,yaw,birdScale,lift).chicken(b,mood||{action,frame,accent,gait});
+  return g.draw({accent:mood?.accent||accent});
 }
 C.farmArt={barn,silo,windmill,rotor,build,ornaments,trail,garden,bridge,scene,sails,sweep,detail,birdView,footX,footY,birdScale,density,W,H,border};
 })();

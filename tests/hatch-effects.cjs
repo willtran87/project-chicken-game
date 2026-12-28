@@ -1,5 +1,6 @@
 // node tests/hatch-effects.cjs <project URL> [chromium|webkit|firefox]
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium']=process.argv.slice(2);
 globalThis.CTL={};require('../game/signature-audio.js');
 const {samples,rate}=CTL.signatureAudio;
@@ -20,6 +21,7 @@ assert.equal(clips.size,15);
     p.on('pageerror',e=>errors.push(e.message));
     p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
     const hit=async a=>{
+      a=await reach(p,a);
       await p.locator('[data-do="'+a+'"]:visible').first().click();
       await p.waitForFunction(()=>!CTL.ui.busy);
     };
@@ -80,6 +82,8 @@ assert.equal(clips.size,15);
       if(layer.toDataURL()===frame)throw Error('No race trails');
       C.yardFX.racing=original;paint(.67);paint(.34);
       if(layer.toDataURL()!==frame)throw Error('Replay retained stale steps');
+      // The farther lane is painted first.
+      seen.sort((a,b)=>a[0]-b[0]);
       return [eggs.size,poses.size,trails.size,seen,layer.dataset.signatures];
     });
     assert.deepEqual(counts,[60,60,60,[[1,false],[2,true]],'0/2']);
@@ -107,18 +111,23 @@ assert.equal(clips.size,15);
       A.stop=kind=>{oldStop(kind);if(hatchEvents.length)hatchEvents.push(kind)};
     });
     await hit('egg:3');await hit('fairEgg');await hit('confirm');
-    await p.waitForSelector('.cerHatch');await p.waitForTimeout(250);
+    // The egg stays quiet and unopened until it has been held to the light.
+    await p.waitForSelector('.cerHatch canvas[data-drawn]');await p.waitForTimeout(250);
+    assert.deepEqual(await p.evaluate(()=>hatchEvents),[]);
+    const lamp=await p.locator('.finHold').boundingBox();
+    await p.mouse.move(lamp.x+lamp.width/2,lamp.y+lamp.height/3);await p.mouse.down();
+    await p.waitForSelector('.cerHatch[data-stage=hatching]');await p.mouse.up();
     assert.deepEqual(await p.evaluate(()=>hatchEvents),[[3,'hatch',true]]);
     const saved=await save();
     const captured=JSON.parse(saved);
     assert.equal(captured.birds[captured.seasonReport.chick].breed,3);
     await p.locator('.cerSkip').click();
-    assert.equal(await p.locator('.cerSkip').innerText(),'Replay hatch');
+    assert.equal(await p.locator('.cerSkip').innerText(),'Hatch again');
     await p.locator('.cerSkip').click();
-    await p.waitForFunction(()=>document.querySelector('.cerSkip')?.innerText==='Replay hatch');
+    await p.waitForFunction(()=>document.querySelector('.cerSkip')?.innerText==='Hatch again');
     assert.equal(await p.evaluate(()=>hatchEvents.filter(Array.isArray).length),2);
     assert.equal(await save(),saved);
-    await hit('close');
+    await hit('close');await p.waitForSelector('#popup[open] .cerPodium');await hit('close');
     const check=await p.evaluate(()=>{
       const C=CTL,U=C.ui;
       U.prefs.calm=true;U.prefs.mute=true;
@@ -128,6 +137,6 @@ assert.equal(clips.size,15);
     assert.deepEqual(check,[true,0,0,[3,'hatch',false]]);
     await hit('close');await p.reload();await p.waitForFunction(()=>CTL.ui.s?.phase==='recap');
     assert.equal(await save(),saved);assert.deepEqual(errors,[]);
-    console.log('PASS',engine,'15 hatch sounds, 60 eggs, reveals and footprints, two lanes, seek, Fair Night, skip, replay, quiet still and reload');
+    console.log('PASS',engine,'15 hatch sounds, 60 eggs, reveals and footprints, two lanes, seek, Fair Night, hold to the light, skip, hatch again, quiet still and reload');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

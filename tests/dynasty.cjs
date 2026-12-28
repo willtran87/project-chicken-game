@@ -1,6 +1,7 @@
 // Full career through a directed hatch, entirely via the visible controls.
 'use strict';
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium',size='1440',capture]=process.argv.slice(2);
 (async()=>{
   const b=await require('playwright')[engine].launch();
@@ -10,7 +11,7 @@ const [url,engine='chromium',size='1440',capture]=process.argv.slice(2);
     p.on('pageerror',e=>errors.push(e.message));
     p.setDefaultTimeout(14000);
     const idle=()=>p.waitForFunction(()=>window.CTL?.ui?.s&&!CTL.ui.busy);
-    const hit=async key=>{await p.locator('[data-do="'+key+'"]:visible').first().click();await idle()};
+    const hit=async key=>{key=await reach(p,key);await p.locator('[data-do="'+key+'"]:visible').first().click();await idle()};
     const state=()=>p.evaluate(()=>JSON.parse(render_game_to_text()));
     const shot=async key=>{
       if(capture){await p.waitForTimeout(620);await p.screenshot({path:capture+'/'+key+'.png'})}
@@ -57,9 +58,10 @@ const [url,engine='chromium',size='1440',capture]=process.argv.slice(2);
     await shot('dragon-egg');assert.equal((await state()).farmBook.egg,'Dragon');
     assert.match(await p.locator('[data-do="fairEgg"]:visible').first().innerText(),/45/);
     await hit('fairEgg');await hit('confirm');
-    await p.waitForSelector('#popup .cerHatch');await hit('close');await p.waitForSelector('.hatchCard');await shot('dragon-hatch');
+    await p.waitForSelector('#popup .cerHatch');await hit('close');
+    await p.waitForSelector('#popup[open] .cerPodium');await hit('close');await p.waitForSelector('.hatchCard');await shot('dragon-hatch');
     const first=await state();assert.equal(first.phase,'recap');assert.equal(first.flock[2].breed,'Dragon');
-    assert.equal(first.coins,246);
+    assert.equal(first.coins,132);
     const chick=first.flock[2].id;assert.equal(first.farmBook.discoveries[1].bird,chick);
     await hit('season');await p.reload();await idle();
     assert.equal((await state()).season,2);assert.equal((await state()).flock[2].breed,'Dragon');

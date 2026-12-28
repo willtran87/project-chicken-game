@@ -16,8 +16,8 @@ function pages(root,selector,size,label,search=false){
   bar.innerHTML=(search?'<input type="search" aria-label="Search '+label+'" placeholder="Find…">':'')+
     '<button type="button" class="outline" aria-label="Previous page">'+U.icon('chevron-left',15)+'</button>'+
     '<span aria-live="polite"></span><button type="button" class="outline" aria-label="Next page">'+U.icon('chevron-right',15)+'</button>';
-  const wrap=parent.closest('.scroller')||parent.closest('.lotgrid')||parent.closest('.alumni')||parent.closest('.bookFlock');
-  if(wrap)wrap.before(bar);else items[0].before(bar);
+  const wrap=parent.closest('.scroller')||parent.closest('.alumni')||parent.closest('.bookFlock'),slot=root.querySelector('.stripTools .pager')||root.querySelector('.strip .stripTools');
+  if(slot&&parent.closest('.strip'))slot.append(bar);else if(wrap)wrap.before(bar);else items[0].before(bar);
   const [prev,next]=bar.querySelectorAll('button'),input=bar.querySelector('input');
   const key=[U.slot,U.s?.season,U.s?.day,U.s?.phase,U.tab,U.history,U.station,label,U.round,U.lotSort,U.sortSkill,U.pairBreed].join('/');
   const cache=U.pageMemory??=new Map();
@@ -69,22 +69,16 @@ function guide(el){
   }
 }
 function polish(root){
-  const reveal=root.querySelector('.moreMatch');
-  if(reveal)reveal.onclick=()=>{
-    const on=reveal.parentElement.classList.toggle('showBirds');
-    reveal.setAttribute('aria-expanded',String(on));
-  };
   const instructions=root.querySelector('.guide');
   if(instructions)guide(instructions);
   pages(root,'.cashList>.row',6,'transactions',true);
   pages(root,'.farmBook>.duel',4,'opponents',true);
   pages(root,'.hallList>*',4,'alumni',true);
-  pages(root,'.lotgrid>.lot',()=>innerHeight<745?2:innerWidth>=640&&innerHeight>=900?4:3,'lots',true);
+  pages(root,'.lotgrid>.lot',()=>innerWidth>680||innerHeight>=900?3:innerHeight>=640?2:1,'lots');
   pages(root,'.counterBody .fixture',5,'results',true);
   pages(root,'.counterBody .standings tbody>tr',8,'standings',true);
   pages(root,'.counterBody .story',3,'news',true);
   pages(root,'.counterBody .panel:has([data-do^="pin:"])>.row:has([data-do^="pin:"])',5,'farms',true);
-  pages(root,'.counterBody .receipts > details',()=>root.querySelector('.wonPair')?(innerHeight<745?1:innerHeight<820?2:3):6,'receipts',true);
   pages(root,'.deskPage1 .bookFlock:not(.alumni)>button',5,'pasture birds');
   pages(root,'.deskPage1 .alumni>button',6,'retired chickens',true);
 }

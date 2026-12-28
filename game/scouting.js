@@ -208,7 +208,7 @@
 
   function birdNameFromMatch(s, m, side) {
     const bid = side ? m.y : m.x;
-    return (Array.isArray(m.names) && m.names[side]) || s?.birds?.[bid]?.name || band({ id: bid });
+    return (Array.isArray(m.names) && m.names[side]) || s?.birds?.[bid]?.name || 'A past bird';
   }
 
   function farmName(s, id) {
@@ -427,7 +427,7 @@
       .slice(0, 3)
       .map(t => ({
         birdId: t.bird,
-        birdName: t.name || s.birds?.[t.bird]?.name || band({ id: t.bird }),
+        birdName: t.name || s.birds?.[t.bird]?.name || 'A past bird',
         action: t.winner === id ? 'Bought' : 'Sold',
         price: t.price || 0,
         otherId: t.winner === id ? t.seller : t.winner,
@@ -692,8 +692,8 @@
       seenReunion.add(bird.id);
       const detail = transfer
         ? (side === 'rival'
-          ? `Left your farm for ${transfer.price}¢ in S${transfer.season} D${transfer.day}`
-          : `Joined from ${rival.farm} for ${transfer.price}¢ in S${transfer.season} D${transfer.day}`)
+          ? `Left your farm for ${transfer.price}¢ in season ${transfer.season}, day ${transfer.day}`
+          : `Joined from ${rival.farm} for ${transfer.price}¢ in season ${transfer.season}, day ${transfer.day}`)
         : (side === 'rival'
           ? `Bred on your farm — now races for ${rival.farm}`
           : `Bred at ${rival.farm} — now on your farm`);
@@ -1087,7 +1087,7 @@
       const stroke = cnt > 0 ? '#42200f' : '#a98553';
       return `<rect x="${x}" y="${y}" width="22" height="${hPx}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
         `<text x="${x + 11}" y="${y - 4}" text-anchor="middle" fill="#3d1e11" font-size="11" font-weight="900" font-family="CoopText, system-ui, sans-serif">${cnt}</text>` +
-        `<text x="${x + 11}" y="83" text-anchor="middle" fill="#5e361a" font-size="11" font-weight="800" font-family="CoopText, system-ui, sans-serif">H${h + 1}</text>`;
+        `<text x="${x + 11}" y="83" text-anchor="middle" fill="#5e361a" font-size="11" font-weight="800" font-family="CoopText, system-ui, sans-serif">${h + 1}</text>`;
     }).join('');
 
     const aria = `Public call tendency across ${total} races: whistled ${wCount}, coasted ${cCount}. Whistle targets: Heat 1 ${heatCounts[0]}, Heat 2 ${heatCounts[1]}, Heat 3 ${heatCounts[2]}.`;
@@ -1195,14 +1195,14 @@
       ? `${skillName(c.doubled)} runs twice`
       : 'All three skills tested once';
     const heatStrip = `<div class="scCourseHeats">${c.heats.map((sk, i) =>
-      `<span class="scHeatPill">${skillIcon(sk, 14)}<b>H${i + 1}</b> ${esc(skillName(sk))}</span>`
+      `<span class="scHeatPill">${skillIcon(sk, 14)}<b>${i + 1}</b> ${esc(skillName(sk))}</span>`
     ).join('')}</div>`;
 
     // Compact 4-tile intel summary bar so key facts are visible immediately without switching tabs
     const strongestTxt = r.courseProfile.strongest ? r.courseProfile.strongest.shortName : '—';
     const weakestTxt = r.courseProfile.weakest ? r.courseProfile.weakest.shortName : '—';
     const whistleShort = r.form.totalLogged
-      ? `${r.form.whistleCount}/${r.form.totalLogged}${r.form.favoriteHeat >= 0 ? ' · H' + (r.form.favoriteHeat + 1) : ''}`
+      ? `${r.form.whistleCount}/${r.form.totalLogged}${r.form.favoriteHeat >= 0 ? ' · Heat ' + (r.form.favoriteHeat + 1) : ''}`
       : r.rival.styleName;
     const h2hShort = r.history.series.wins || r.history.series.losses
       ? `${r.history.series.wins}–${r.history.series.losses}`
@@ -1249,8 +1249,8 @@
               <span class="scFitBadge is-${mc.fitTone}">${esc(mc.fitLabel)}</span>
             </div>
             <div class="scMyRatings">
-              ${mc.heatValues.map((v, i) => `<span class="scMyHeat">${skillIcon(c.heats[i], 13)}<b>${v}</b><small>H${i + 1}</small></span>`).join('')}
-              <span class="scMyTotal"><small>3-Heat</small><b>${mc.courseTotal}</b></span>
+              ${mc.heatValues.map((v, i) => `<span class="scMyHeat">${skillIcon(c.heats[i], 13)}<b>${v}</b><span class="visuallyHidden"> in heat ${i + 1}</span></span>`).join('')}
+              <span class="scMyTotal"><small>Total</small><b>${mc.courseTotal}</b></span>
             </div>
             ${(tags || mc.run >= 2 || mc.isDrilling) ? `<div class="scTagLine">
               ${mc.isDrilling ? '<span class="scMiniTag is-gold" data-scout-drill>Drilling (picking cancels)</span>' : ''}
@@ -1282,7 +1282,7 @@
                 ${birdPic(rc.bird, true)}
                 <span class="scBirdTitle">
                   <strong>${esc(rc.name)}</strong>
-                  <small>${esc(rc.band)} · ${esc(rc.sex)} · Age ${rc.age}${rc.breed !== 'Classic' ? ' · ' + esc(rc.breed) : ''}</small>
+                  <small>${esc(rc.sex)} · Age ${rc.age}${rc.breed !== 'Classic' ? ' · ' + esc(rc.breed) : ''}</small>
                 </span>
               </button>
               ${badge}
@@ -1296,7 +1296,7 @@
               ${rc.mood ? `<span class="scMiniTag">${esc(rc.mood)}</span>` : ''}
             </div>
             ${renderSkillMiniBars(rc, c)}
-            <div class="scRivalCourseSum"><span>Course 3-heat total</span><b>${rc.courseTotal}</b></div>
+            <div class="scRivalCourseSum"><span>Three heats together</span><b>${rc.courseTotal}</b></div>
           </article>`;
         }).join('')}</div>`
       : '<p class="scMuted">No active chickens listed on this farm’s roster.</p>';
@@ -1340,11 +1340,11 @@
       ? `<div class="scFormLog">${f.recent.slice().reverse().map(m => {
           const content = `<span class="scWlBadge ${m.won ? 'is-win' : 'is-loss'}">${m.won ? 'W' : 'L'} ${m.scoreFor}–${m.scoreAgainst}</span>
             <span class="scFormInfo">
-              <b>S${m.season} D${m.day} · ${esc(m.courseShort)}</b>
-              <small>${esc(m.birdName)} vs ${esc(m.oppFarm)} · ${m.whistled ? 'Whistled H' + (m.whistleHeat + 1) : 'Coasted'}</small>
+              <b>Season ${m.season}, day ${m.day} · ${esc(m.courseShort)}</b>
+              <small>${esc(m.birdName)} vs ${esc(m.oppFarm)} · ${m.whistled ? 'Whistled heat ' + (m.whistleHeat + 1) : 'Coasted'}</small>
             </span>`;
           return m.watchable
-            ? btn('watch:' + m.matchId, content + icon('circle-play', 16), 'scFormRow', false, `Watch S${m.season} D${m.day} ${m.courseName}`)
+            ? btn('watch:' + m.matchId, content + icon('circle-play', 16), 'scFormRow', false, `Watch Season ${m.season}, day ${m.day} ${m.courseName}`)
             : `<div class="scFormRow is-static">${content}</div>`;
         }).join('')}</div>`
       : '<p class="scEmptyBox">No completed league matches recorded yet. Recent form updates after each race day.</p>';
@@ -1371,7 +1371,7 @@
 
     const marketHtml = f.recentAuctions.length
       ? `<div class="scMarketList">${f.recentAuctions.map(a =>
-          `<div class="scMarketRow"><span><b>${esc(a.action)}</b> ${esc(a.birdName)} <small>S${a.season} D${a.day} · ${esc(a.otherFarm)}</small></span>${coin(a.price)}</div>`
+          `<div class="scMarketRow"><span><b>${esc(a.action)}</b> ${esc(a.birdName)} <small>Season ${a.season}, day ${a.day} · ${esc(a.otherFarm)}</small></span>${coin(a.price)}</div>`
         ).join('')}</div>`
       : '<small class="scMuted">No public auction transactions logged yet.</small>';
 
@@ -1462,11 +1462,11 @@
           const tag = m.isFinal ? ' · Final' : m.isRematch ? ' · Rematch' : m.homecoming ? ' · Reunion' : '';
           const body = `<span class="scWlBadge ${m.won ? 'is-win' : 'is-loss'}">${m.won ? 'W' : 'L'} ${m.myScore}–${m.rivalScore}</span>
             <span class="scFormInfo">
-              <b>S${m.season} D${m.day} · ${esc(m.courseName)}${tag}</b>
+              <b>Season ${m.season}, day ${m.day} · ${esc(m.courseName)}${tag}</b>
               <small>${esc(m.myBird)} vs ${esc(m.rivalBird)}</small>
             </span>`;
           return m.watchable
-            ? btn('watch:' + m.id, body + icon('circle-play', 16), 'scFormRow', false, `Watch meeting S${m.season} D${m.day}`)
+            ? btn('watch:' + m.id, body + icon('circle-play', 16), 'scFormRow', false, `Watch meeting Season ${m.season}, day ${m.day}`)
             : `<div class="scFormRow is-static">${body}</div>`;
         }).join('')}</div>`
       : '<p class="scEmptyBox">First meeting — no head-to-head races on record yet.</p>';
@@ -1476,7 +1476,7 @@
           `<div class="scReunionRow">
             ${birdPic(re.bird, re.side === 'rival')}
             <div class="scReunionBody">
-              <b>${esc(re.name)} <small>(${esc(band(re.bird))})</small></b>
+              <b>${esc(re.name)}</b>
               <small>${esc(re.detail)}</small>
             </div>
             ${btn('bird:' + re.birdId, 'Inspect', 'outline')}
@@ -1486,14 +1486,14 @@
 
     const memHtml = h.memories.length
       ? `<div class="scMemList">${h.memories.map(m =>
-          `<div class="scMemRow"><span>S${m.season} D${m.day} · ${esc(m.message)}</span><b>+${m.points}</b></div>`
+          `<div class="scMemRow"><span>Season ${m.season}, day ${m.day} · ${esc(m.message)}</span><b>+${m.points}</b></div>`
         ).join('')}</div>`
       : '<small class="scMuted">No grudges or notable memories logged yet.</small>';
 
     return `<section class="scSection" aria-label="Course strengths and weaknesses">
         <div class="scSubheadRow">
           <h4 class="scSubhead">Course strengths &amp; weaknesses</h4>
-          <small>Grounded in current active roster (rested 3-heat total)</small>
+          <small>Grounded in current active roster (rested, three heats together)</small>
         </div>
         ${renderCourseBarChart(cp, r.rival)}
         <div class="scTerrainBar">
@@ -1567,7 +1567,7 @@
 
     // Compact recent W/L form strip right inside the team-colored header
     const formPips = report.form.recent.length
-      ? report.form.recent.map(m => `<span class="scFormPip ${m.won ? 'is-win' : 'is-loss'}" title="S${m.season} D${m.day} · ${esc(m.courseName)} (${m.won ? 'W' : 'L'} ${m.scoreFor}–${m.scoreAgainst})">${m.won ? 'W' : 'L'}</span>`).join('')
+      ? report.form.recent.map(m => `<span class="scFormPip ${m.won ? 'is-win' : 'is-loss'}" title="Season ${m.season}, day ${m.day} · ${esc(m.courseName)} (${m.won ? 'W' : 'L'} ${m.scoreFor}–${m.scoreAgainst})">${m.won ? 'W' : 'L'}</span>`).join('')
       : '<span class="scFormPip is-none">Day ' + report.day + '</span>';
 
     const reunionBanner = report.history.reunions.length
@@ -1599,7 +1599,6 @@
             <div class="scMastText">
               <div class="scMastNameRow">
                 <h3>${esc(r.farm)}</h3>
-                <span class="sim">SIM</span>
                 ${r.pinned ? `<span class="scPinBadge" title="Pinned farm">${icon('pin', 12)}</span>` : ''}
               </div>
               <small>${esc(r.name)} · ${esc(r.division)}${r.rank ? ' #' + r.rank : ''} · ${r.wins}W–${report.form.seasonLosses}L</small>

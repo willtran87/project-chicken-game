@@ -8,7 +8,7 @@ const {focus:pavilionScale,rise:pavilionRise}=C.countyModel.landmarks.grounds;
 const {PI,sin,cos,floor,round,max,min}=Math;
 const medalNames=['Gold','Silver','Bronze'];
 const popup=document.getElementById('popup');
-let field,ctx,visible=false,elapsed=0,standings;
+let field,ctx,visible=false,elapsed=0,standings,drawnHour;
 function venue(key){
   // Include the entire model in the hit area. Anchor the plaque below its feet.
   const {x,y,sign}=sites[key],h=key==='pavilion'?sign+pavilionRise*pavilionScale:key==='tug'?55:76;
@@ -35,8 +35,8 @@ function signs(){
 U.grounds=()=>{
   const r=U.olympics.report();
   const medals=r.medals.map((n,i)=>'<span class="place'+(i+1)+'" aria-label="'+medalNames[i]+' '+n+'" title="'+medalNames[i]+'">'+icon('medal',20)+n+'</span>').join('');
-  return '<div class="villageMap"><div class="villageBar"><div class="villageSign">'+C.itemIcon('grounds')+
-    '<div><h1>'+town.name+'</h1><div class="parkTally"><small>'+r.completed+' / '+r.rows.length+' complete</small>'+medals+'</div></div></div>'+
+  return '<div class="villageMap"><h1 class="visuallyHidden">'+town.name+'</h1><div class="villageBar"><div class="villageSign">'+
+    '<div><div class="parkTally"><small>'+r.completed+' / '+r.rows.length+' complete</small>'+medals+'</div></div></div>'+
     U.btn('continue',(U.s.phase==='yard'?'Back to farm':U.phaseText())+icon('arrow-right',16),'gold')+
     '</div><div class="fieldSpace"></div></div>';
 };
@@ -46,7 +46,7 @@ function objects(){
 }
 function mount(){
   field=document.querySelector('#county .groundsField');
-  visible=false;ctx=null;standings=null;
+  visible=false;ctx=null;standings=null;drawnHour=undefined;
   if(!field)elapsed=0;
 }
 function project(k,place){
@@ -56,11 +56,15 @@ function project(k,place){
   field.classList.toggle('compact',k<1.8);
   field.classList.toggle('tiny',k<1.25);
   field.classList.toggle('mini',k<.92);
-  if(show&&!visible){
+  const hour=C.county?.hour;
+  if(show&&(!visible||drawnHour!==hour)){
     if(!standings)signs();
-    ctx=field.querySelector('canvas').getContext('2d');
-    ctx.setTransform(2,0,0,2,380,280);ctx.imageSmoothingEnabled=false;
-    draw();
+    if(!ctx){
+      ctx=field.querySelector('canvas').getContext('2d');
+      if(ctx){ctx.setTransform(2,0,0,2,380,280);ctx.imageSmoothingEnabled=false}
+    }
+    drawnHour=hour;
+    if(ctx)draw();
   }
   if(visible&&!show)C.score.silenceVenue();
   visible=show;
@@ -97,7 +101,7 @@ function advance(dt){
   draw();
 }
 // Reuse a small, fixed set of poses across all five practice routines.
-const poses=C.studio.birds(400);
+const poses=C.studio.birds(400,true);
 let event='';
 function bird(colour,x,y,dir,action,frame,size=.68,lift=0){
   const img=poses.get([colour,dir,action,frame,lift].join('/'),()=>[

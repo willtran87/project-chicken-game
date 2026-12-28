@@ -6,8 +6,10 @@
   const C = globalThis.CTL || (globalThis.CTL = {});
   const U = C.ui || (C.ui = {});
 
-  const RULESET = 'DC1';
-  const CODE_VERSION = 'CTL1';
+  const RULESET = 'DC2';
+  const CODE_VERSION = 'CTL2';
+  // Codes from the first rule set still replay with the calls they were run under.
+  const RULES_OF = { CTL1: 1, CTL2: 2 };
   const MAX_CODE_LEN = 512;
   const STORAGE_KEY = 'ctl-daily-cup-v1';
   const MAX_SAVED_DAYS = 60;
@@ -191,9 +193,9 @@
     };
   }
 
-  function buildTrial(dateStr) {
+  function buildTrial(dateStr, version = CODE_VERSION) {
     if (!isValidDate(dateStr)) throw new Error('Invalid UTC date.');
-    const seed = `daily:${RULESET}:${dateStr}`;
+    const seed = `daily:DC1:${dateStr}`; // Same birds and fixtures in every version.
     const s0 = { seed, season: 1, day: 1 };
     const usedNames = new Set();
 
@@ -265,7 +267,7 @@
       });
     }
 
-    return { date: dateStr, ruleset: RULESET, codeVersion: CODE_VERSION, seed, rentals, fixtures };
+    return { date: dateStr, ruleset: version === 'CTL1' ? 'DC1' : RULESET, codeVersion: version, rules: RULES_OF[version], seed, rentals, fixtures };
   }
 
   function resolveFixture(trial, flock, roundIdx, birdIdx, tactic) {
@@ -287,10 +289,10 @@
     const course = C.courses[fx.course];
 
     const wb = typeof C.aiWhistle === 'function'
-      ? C.aiWhistle(rSeed, fx.owner, opp, bird, fx.course, null)
+      ? C.aiWhistle(rSeed, fx.owner, opp, bird, fx.course, null, trial.rules)
       : -1;
 
-    const p = C.chances(bird, opp, fx.course, tactic, wb);
+    const p = C.chances(bird, opp, fx.course, tactic, wb, 0, 0, trial.rules);
     const rolls = [0, 1, 2].map(k => 1 + C.int(rSeed, 100, 'cupHeat', roundIdx, k));
     const heats = p.map((pc, k) => (rolls[k] <= pc ? 0 : 1));
     const score = heats.filter(w => w === 0).length;
@@ -324,6 +326,7 @@
 
     return {
       round: roundIdx,
+      rules: trial.rules,
       course: fx.course,
       birdIdx,
       birdSnap: cloneBird({ ...bird, pep: pepBefore[0], run: runBefore[0] }),
@@ -360,7 +363,7 @@
     return 'B' + (move.birdIdx + 1) + '·' + (move.tactic < 0 ? 'C' : 'W' + (move.tactic + 1));
   }
 
-  function encodeCode(dateStr, moves) {
+  function encodeCode(dateStr, moves, version = CODE_VERSION) {
     if (!isValidDate(dateStr)) throw new Error('Invalid date for Daily Cup code.');
     if (!Array.isArray(moves) || moves.length !== 3) throw new Error('Daily Cup code requires 3 fixtures.');
     const tokens = moves.map(m => {
@@ -372,7 +375,7 @@
       }
       return formatMoveToken(m);
     });
-    return `${CODE_VERSION}|${dateStr}|${tokens.join('-')}`;
+    return `${version}|${dateStr}|${tokens.join('-')}`;
   }
 
   function formatCard(run) {
@@ -381,14 +384,19 @@
     const seq = run.moves.map((m, i) => `R${i + 1} ${formatMoveHuman(m)}`).join(' | ');
     return [
       'Chicken League · Daily Cup',
-      `${run.date} · ${RULESET} · ${wins}–${3 - wins} (${heats}/9 heats · ${pep}/12 Pep)`,
+      `${run.date} · ${run.ruleset || RULESET} · ${wins}–${3 - wins} (${heats}/9 heats · ${pep}/12 Pep)`,
       seq,
       `Code: ${code}`
     ].join('\n');
   }
 
-  function simulateRun(dateStr, moves) {
-    const trial = buildTrial(dateStr);
+  const niceDate = d => {
+    const [y, m, day] = String(d).split('-').map(Number);
+    return m ? new Date(Date.UTC(y, m - 1, day)).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' }) : String(d);
+  };
+
+  function simulateRun(dateStr, moves, version = CODE_VERSION) {
+    const trial = buildTrial(dateStr, version);
     if (!Array.isArray(moves) || moves.length !== 3) {
       throw new Error('A Daily Cup run requires exactly 3 fixture decisions.');
     }
@@ -405,11 +413,11 @@
       pep: flock.reduce((sum, b) => sum + b.pep, 0)
     };
     const normMoves = moves.map(m => ({ birdIdx: m.birdIdx, tactic: m.tactic }));
-    const code = encodeCode(dateStr, normMoves);
+    const code = encodeCode(dateStr, normMoves, version);
     const out = {
       date: dateStr,
-      ruleset: RULESET,
-      codeVersion: CODE_VERSION,
+      ruleset: trial.ruleset,
+      codeVersion: version,
       trial,
       moves: normMoves,
       matches,
@@ -451,7 +459,7 @@
       const piped = lines.filter(l => l.includes('|') && !/^R1\s/.test(l));
       if (piped.length === 1) token = piped[0];
       else if (lines.length === 1) token = lines[0];
-      else return { ok: false, error: 'No Daily Cup code found. Expected a line like CTL1|YYYY-MM-DD|1C-2W1-3C.' };
+      else return { ok: false, error: `No Daily Cup code found. Expected a line like ${CODE_VERSION}|YYYY-MM-DD|1C-2W1-3C.` };
     }
 
     if (/\s/.test(token)) {
@@ -460,11 +468,11 @@
 
     const parts = token.split('|');
     if (parts.length !== 3) {
-      return { ok: false, error: 'Unrecognized Daily Cup code format. Expected CTL1|YYYY-MM-DD|1C-2W1-3C.' };
+      return { ok: false, error: `Unrecognized Daily Cup code format. Expected ${CODE_VERSION}|YYYY-MM-DD|1C-2W1-3C.` };
     }
 
     const [ver, dateStr, seqStr] = parts;
-    if (ver !== CODE_VERSION) {
+    if (!Object.hasOwn(RULES_OF, ver)) {
       if (/^(?:CTL|DC)[A-Za-z0-9._-]{1,12}$/i.test(ver)) {
         return { ok: false, error: `Incompatible Daily Cup version "${ver}". This client supports ${CODE_VERSION} (${RULESET}).` };
       }
@@ -496,14 +504,14 @@
       });
     }
 
-    return { ok: true, codeVersion: ver, ruleset: RULESET, date: dateStr, moves, code: token };
+    return { ok: true, codeVersion: ver, ruleset: ver === 'CTL1' ? 'DC1' : RULESET, date: dateStr, moves, code: token };
   }
 
   function replayCode(raw) {
     const parsed = parseCode(raw);
     if (!parsed.ok) return parsed;
     try {
-      const sim = simulateRun(parsed.date, parsed.moves);
+      const sim = simulateRun(parsed.date, parsed.moves, parsed.codeVersion);
       return { ok: true, shared: true, ...sim };
     } catch (err) {
       return { ok: false, error: err && err.message ? err.message : 'Could not replay code.' };
@@ -669,7 +677,7 @@
   }
 
   function tacticName(w) {
-    return w < 0 ? 'Coast' : `Whistle H${w + 1}`;
+    return w < 0 ? 'Coast' : `Whistle heat ${w + 1}`;
   }
 
   function groundBadge(ground) {
@@ -709,7 +717,7 @@
     const theme = C.modes?.cupTheme?.((session.trial?.fixtures || []).map(fx => fx.course));
     return `<div class="cup-banner">
       <div class="cup-banner-main">
-        <div class="cup-eyebrow">${icon('calendar-days', 15)} <span>UTC ${esc(activeDate)}</span><span>Ruleset ${RULESET}</span></div>
+        <div class="cup-eyebrow">${icon('calendar-days', 15)} <span>${esc(niceDate(activeDate))}</span><span>New cup at midnight UTC</span></div>
         <h3>${theme ? esc(theme.label) : 'Three-fixture trial'}</h3>
         <small>${theme ? esc(theme.tip) + ' ' : ''}Three fixtures, kept apart from your career.</small>
       </div>
@@ -781,7 +789,7 @@
       const chosen = tactic === i;
       return btn(
         'cup:tactic:' + i,
-        `${i < 0 ? icon('feather', 19) : skillIcon(k, 19)}<b>${i < 0 ? 'Coast' : 'Heat ' + (i + 1)}</b><span>${i < 0 ? '−2 Pep' : esc(C.skills[k]) + ' +3'}</span>`,
+        `${i < 0 ? icon('feather', 19) : skillIcon(k, 19)}<b>${i < 0 ? 'Coast' : 'Heat ' + (i + 1)}</b><span>${i < 0 ? '−2 Pep' : esc(C.skills[k]) + ' +' + C.callRules[C.RULES].whistle}</span>`,
         'tactic cup-tactic ' + (chosen ? 'chosen' : ''),
         disabled,
         '',
@@ -823,7 +831,7 @@
         <div class="cup-rival-card">
           <div class="cup-rival-art">${birdPic(fx.bird, true)}</div>
           <div class="cup-rival-info">
-            <div class="row compact">${crestSvg(fx.ownerId)}<div><b>${esc(fx.bird.name)}</b> <span class="sim">SIM</span><small>${esc(fx.owner.farm)} · ${esc(C.styles[fx.owner.style] || 'Rival')}</small></div></div>
+            <div class="row compact">${crestSvg(fx.ownerId)}<div><b>${esc(fx.bird.name)}</b><small>${esc(fx.owner.farm)} · ${esc(C.styles[fx.owner.style] || 'Rival')}</small></div></div>
             <small>${fx.bird.sex === 'H' ? 'Hen' : 'Rooster'} · ${esc(QUIRK_NAMES[fx.bird.quirk])}${oppModHtml} · Pep ${fx.bird.pep}/4</small>
             <div class="cup-stats cup-stats-inline">
               ${C.skills.map((sk, k) => `<span>${skillIcon(k, 14)}<b>${C.total(fx.bird, k)}</b><small>${sk}</small></span>`).join('')}
@@ -848,7 +856,7 @@
           const myVal = C.skill(bird, k, course.ground);
           const oppVal = C.skill(fx.bird, k, course.ground);
           return `<div class="row cup-cmp-row">
-            <b>${myVal}${tactic === i ? '<strong class="positive"> +3</strong>' : ''}</b>
+            <b>${myVal}${tactic === i ? '<strong class="positive"> +' + C.callRules[C.RULES].whistle + '</strong>' : ''}</b>
             <span>${skillIcon(k, 15)} ${esc(course.beats[i])} <small>· ${esc(C.skills[k])}</small></span>
             <b>${oppVal}</b>
           </div>`;
@@ -859,7 +867,7 @@
         <h3>2 · Call your tactic</h3>
         <span class="soft cup-forecast">Win chance <b>${nicePct(low)}${low === high ? '' : ' – ' + nicePct(high)}</b></span>
       </div>
-      <p class="cup-hint">${bird.pep < 3 ? esc(bird.name) + ' needs at least 3 Pep to whistle. Coast now (−2 Pep).' : 'Whistle boosts one heat by +3 (3 Pep, or 4 if that heat is lost).'} Resting: ${esc(restNames)}.</p>
+      <p class="cup-hint">${bird.pep < 3 ? esc(bird.name) + ' needs at least 3 Pep to whistle. Coast now (−2 Pep).' : 'Whistle boosts one heat by +' + C.callRules[C.RULES].whistle + ' (3 Pep, or 4 if that heat is lost).'} Resting: ${esc(restNames)}.</p>
       <div class="tactics cup-tactics" role="group" aria-label="Match tactic">${tacticBtn(-1, -1)}${course.heats.map(tacticBtn).join('')}</div>
 
       <div class="row foot cup-foot">
@@ -941,7 +949,7 @@
         const wDiff = Number(m.wa === i) - Number(m.wb === i);
         const rDiff = Math.min(3, m.runBefore[0]) - Math.min(3, m.runBefore[1]);
         return `<div class="row item">
-          <div>${skillIcon(k, 14)} ${esc(c.beats[i])}<small>50% · Skill ${sign(sDiff * 5)} · Whistle ${sign(wDiff * 15)} · Streak ${sign(rDiff)}</small></div>
+          <div>${skillIcon(k, 14)} ${esc(c.beats[i])}<small>50% · Skill ${sign(sDiff * 5)} · Whistle ${sign(wDiff * 5 * C.rulesOf(m).whistle)} · Streak ${sign(rDiff)}</small></div>
           <b>${m.p[i]}%</b>
         </div>`;
       }).join('')}
@@ -1051,7 +1059,7 @@
     let body = `<section class="cup-replay-box">
       <p class="cup-hint">Paste a Daily Cup card or code (up to ${MAX_CODE_LEN} characters). All inputs are validated strictly and every fixture is recomputed locally from the UTC seed.</p>
       <label class="field" for="cup-code-input">Shared Daily Cup card or code
-        <textarea id="cup-code-input" class="cup-code-area" rows="4" maxlength="${MAX_CODE_LEN}" placeholder="CTL1|${esc(utcDate())}|1W2-2C-3W1">${esc(replayInput)}</textarea>
+        <textarea id="cup-code-input" class="cup-code-area" rows="4" maxlength="${MAX_CODE_LEN}" placeholder="${CODE_VERSION}|${esc(utcDate())}|1W2-2C-3W1">${esc(replayInput)}</textarea>
       </label>
       <div class="row compact cup-replay-actions">
         ${btn('cup:verify', icon('shield-check', 17) + 'Verify & replay', 'gold')}
@@ -1134,6 +1142,11 @@
       U.dialog(modalTitle(), html);
     }
 
+    if (!anim && !watching && viewMode === 'play' && session.stage === 'pick' && !prefsCalm() && !prefsInstant()) {
+      const fx = session.trial.fixtures[session.round];
+      if (fx) C.racing?.prepare?.(fx.course, 0, 8);
+    }
+
     if (popup && popup.open) {
       if (preserveScroll) popup.scrollTop = prevScroll;
       if (activeDo && !anim) {
@@ -1189,7 +1202,10 @@
       if (finished) playSfx('crowd');
     }
 
-    C.racing.paint(r0.parentElement,m,[m.birdSnap,m.oppSnap],0,8,k,leader,pct,Math.max(0,(t-.72)/.28),anim.t,'heat');
+    const raceTime = C.leagueMotion
+      ? C.leagueMotion.intro + k * C.leagueMotion.heat + t * C.leagueMotion.heat
+      : anim.t;
+    C.racing.paint(r0.parentElement,m,[m.birdSnap,m.oppSnap],0,8,k,leader,pct,Math.max(0,(t-.72)/.28),raceTime,'heat');
   }
 
   function finishAnim() {
@@ -1223,12 +1239,14 @@
     }
 
     watching = null;
-    anim = { match, source, returnTo, t: 0, beat: -1 };
+    const run = { match, source, returnTo, t: 0, beat: -1, waiting: false };
+    anim = run;
     U.syncScene?.();
     draw(false);
-    let last = performance.now();
+    let last = 0;
     function tick(now) {
-      if (!anim) return;
+      frameId = 0;
+      if (anim !== run || run.waiting) return;
       const popup = document.getElementById('popup');
       if (!popup || !popup.open) {
         stopAnim();
@@ -1236,10 +1254,33 @@
       }
       if (!document.hidden) stepAnim(Math.max(0, Math.min(100, now - last)));
       last = now;
-      if (anim) frameId = requestAnimationFrame(tick);
+      if (anim === run) frameId = requestAnimationFrame(tick);
     }
-    stepAnim(0);
-    if (anim) frameId = requestAnimationFrame(tick);
+    function start() {
+      if (anim !== run) return;
+      const popup = document.getElementById('popup');
+      const r0 = document.getElementById('cup-runner0');
+      if (!popup || !popup.open || !r0) {
+        stopAnim();
+        return;
+      }
+      run.waiting = false;
+      const world = r0.parentElement;
+      if (world) world.style.visibility = '';
+      last = performance.now();
+      stepAnim(0);
+      if (anim === run) frameId = requestAnimationFrame(tick);
+    }
+    const ready = !C.racing?.prepare || C.racing.prepare(match.course, 0, 8, false, start);
+    if (!ready) {
+      run.waiting = true;
+      const commentEl = document.getElementById('cup-comment');
+      if (commentEl) commentEl.textContent = 'Opening the barn…';
+      const world = document.getElementById('cup-runner0')?.parentElement;
+      if (world) world.style.visibility = 'hidden';
+    } else {
+      start();
+    }
   }
 
   function copyCard(text) {

@@ -60,8 +60,9 @@ function paintGate(){
   get('score').textContent=m.score+' – '+(k-m.score);
   for(let i=0;i<=k;i++)get('heatpip'+i).classList.add(i===k?'active':m.heats[i]===m.a?'win-a':'win-b');
   get('heatlabel').textContent='Heat '+(k+1)+' · '+c.beats[k];
-  C.racing.paint(document.querySelector('main .raceWorld'),m,[U.s.birds[m.x],U.s.birds[m.y]],
-    Math.floor(U.me().div/2),m.day,k,0,0,0,0,'intro');
+  const world=document.querySelector('main .raceWorld'),tier=Math.floor(U.me().div/2),birds=[U.s.birds[m.x],U.s.birds[m.y]];
+  const open=()=>C.racing.live(world,ms=>C.racing.paint(world,m,birds,tier,m.day,k,0,0,0,ms,'intro'));
+  if(C.racing.prepare(m.course,tier,m.day,false,open))open();
 }
 // Win one heat in each discipline over the course of the season. The award
 // stays with that bird and has no effect on the economy or future rolls.
@@ -75,7 +76,7 @@ function rosette(b,postRace=false){
   const last=U.s.day===8&&['results','sell','bid','receipt','fair','recap'].includes(U.s.phase);
   const description=count===3?'Won all three skills this season.':last?'Season complete · '+count+' of 3 skills won.':
     count===2?'Win a '+C.skills[days.indexOf(0)]+' heat to earn the rosette.':'Win a heat in each skill this season.';
-  const history=!postRace&&earned.length?'<small>Rosettes · '+earned.map(r=>'S'+r.season+' D'+r.day).join(' · ')+'</small>':'';
+  const history=!postRace&&earned.length?'<small>Rosettes · '+earned.map(r=>'Season '+r.season+', day '+r.day).join(' · ')+'</small>':'';
   if(!postRace&&b.status!=='active'&&!count&&!earned.length)return '';
   return `<div class="badgeTrack ${count===3?'complete':''}">
     <div><strong>${icon('award',18)}${title}</strong><small>${description}</small>${history}</div>
@@ -88,7 +89,7 @@ function cabinet(){
   const tally=birds.reduce((sum,b)=>sum+b.rosettes.filter(r=>!r.owner).length,0);
   return `<details class="cabinet"><summary>${icon('award',17)} All-Rounder rosettes · ${tally}</summary>
     <p>Win a Dash, Forage and Flair heat with one chicken in a season. The rosette stays with the bird after a transfer.</p>
-    ${birds.map(b=>`<div class="row item">${U.named(b)}<small>${b.rosettes.filter(r=>!r.owner).map(r=>'S'+r.season+' D'+r.day).join(' · ')}</small></div>`).join('')}
+    ${birds.map(b=>`<div class="row item">${U.named(b)}<small>${b.rosettes.filter(r=>!r.owner).map(r=>'Season '+r.season+', day '+r.day).join(' · ')}</small></div>`).join('')}
     ${U.me().roster.map(k=>`<div class="row item">${U.named(U.s.birds[k])}<small>This season · ${marks(k).filter(Boolean).length}/3</small></div>`).join('')}
   </details>`;
 }
@@ -113,7 +114,7 @@ function impact(m){
   const {heat,coast,boost,roll,flipped,decisive}=change;
   if(m.signal){
     const message=decisive?' won the race':m.winner&&m.coastWins>=2?' cost you the race':' · Heat '+(heat+1);
-    const label=m.signal===4?'Counter '+(m.boosts[heat]>=5?'matched +':'unmatched +')+m.boosts[heat]:C.signals[m.signal][0];
+    const label=m.signal===4?'Counter '+(m.boosts[heat]===C.rulesOf(m).counter[0]?'matched +':'unmatched +')+m.boosts[heat]:C.signals[m.signal][0];
     return label+message+' · '+coast+'% → '+boost+'%';
   }
   const result=decisive?'Your whistle won the race':flipped?'Your whistle won heat '+(heat+1):

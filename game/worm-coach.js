@@ -125,7 +125,7 @@ function show(entry,lobbyOpen=false,animate=false,round){
   const value=playing?state.history.at(-1).value:state.plan?.value;
   const headline=lobbyOpen?'Four farms':final?'Podium':(replay?'Replay ':event.practice?'Practice · ':'Round ')+n+' / '+W.rounds;
   const badges=Array.from({length:W.rounds},(_,i)=>'<i class="'+(i<n-1||final?'won':i===n-1?'now':'')+'"></i>').join('');
-  const body='<section class="ww"><div class="wwTitle">'+U.olympicTabs('wormWars')+'<div>'+headline+
+  const body='<section class="ww"><div class="wwTitle">'+U.olympicTitle('wormWars')+'<div>'+headline+
     (final||lobbyOpen?'':'<div class="wwRounds" aria-hidden="true">'+badges+'</div>')+'</div></div>'+
     '<canvas width="'+G.width*2+'" height="'+G.height*2+'" aria-label="Worm Wars garden. Your chicken wears number 1."></canvas>'+
     (lobbyOpen?lobby(event):score(v)+coaching(v)+(playing?'':log(v)))+(playing?'':rules())+'</section>';

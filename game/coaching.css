@@ -1,97 +1,92 @@
-/* Live calls sit over the same oval and scoreboard used for replays. */
+/* Live calls sit over the same barn and scoreboard used for replays. */
 .raceChoices{display:flex;gap:7px;align-items:stretch}
 #app .callBox .raceChoices button{
   min-width:0;flex:1 1 0;margin:0;padding:6px;min-height:44px;
-  font:400 clamp(14px,1.35vw,18px)/1.1 var(--display);gap:4px
+  font:400 var(--t1)/1.1 var(--display);gap:4px
 }
 #app .callBox .raceChoices .startHeat{flex-grow:1.15}
 .leaveGate{
   position:absolute;z-index:6;right:18px;top:18px;gap:5px;
-  padding:8px 13px;font:400 17px/1.1 var(--display)
+  padding:8px 13px;font:400 var(--t1)/1.1 var(--display)
 }
-body:not(.atFarm) .panel.arena-shell.coached{max-height:100%;background:#3b251b}
+body:not(.atFarm) .panel.arena-shell.coached{max-height:100%;background:var(--ink)}
 #app .atGate .gatePanel{
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;
   height:auto;width:min(840px,96%);max-width:98%;gap:18px;
-  padding:12px 17px 16px;background:var(--fibre),#ffefc9;color:#482616
+  padding:12px 17px 16px;background:var(--fibre),var(--linen);color:var(--ink)
 }
-.coached .raceWorld{top:47%;width:min(110cqw,135cqh)}
 .gateRead,.gateActions{min-width:0}
 .legTrail,.gateActions{display:grid;gap:6px;align-items:stretch}
 .legTrail{grid-template-columns:repeat(3,1fr)}
 .legTrail span{
   display:flex;justify-content:center;align-items:center;gap:5px;
-  background:#eed5a1;border:2px solid #c89146;
-  padding:6px 2px;font:400 16px/1 var(--display)
+  background:var(--sand);border:2px solid var(--line);
+  padding:6px 2px;font:400 var(--t1)/1 var(--display)
 }
-.legTrail .now{background:var(--honey);border-color:#954215;box-shadow:0 2px #893c26}
-.legTrail .mine{background:#c9ea9a;color:#27491c;border-color:#56932e}
-.legTrail .theirs{background:#ffd4b6;color:#892915;border-color:#bb5737}
-#app .gateRead h3{font-size:20px;margin:9px 0 3px}
-#app .gateRead small{font-size:14px;line-height:1.25}
+.legTrail .now{background:var(--honey);border-color:var(--ink);box-shadow:0 2px var(--drop)}
+.legTrail .mine{background:var(--mint);color:var(--green);border-color:var(--green)}
+.legTrail .theirs{background:var(--sand);color:var(--red);border-color:var(--line)}
+#app .gateRead h3{font-size:var(--t2);margin:9px 0 3px}
+#app .gateRead small{font-size:var(--t1);line-height:1.25}
 .gateActions{grid-template-columns:1fr 1.1fr;gap:8px}
-.callQuestion{grid-column:1/-1;text-align:center;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.callQuestion{grid-column:1/-1;text-align:center;font-size:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #app .gateActions button{
   display:flex;flex-direction:column;gap:5px;padding:11px 3px;min-width:0;
-  font:400 clamp(16px,1.5vw,20px)/1 var(--display);border-radius:0
+  font:400 var(--t2)/1 var(--display);border-radius:0
 }
 #app .gateActions button b{font-weight:400}
-#app .gateActions button small{font:400 14px/1 CoopText,sans-serif;color:inherit}
+#app .gateActions button small{font:400 var(--t1)/1 CoopText,sans-serif;color:inherit}
 @media(max-width:1120px){
-  .leaveGate{top:85px;right:12px;padding:6px 9px;font-size:15px}
-  #app .gateRead h3{font-size:18px}
-  #app .gateRead small{font-size:13px}
+  .leaveGate{top:85px;right:12px;padding:6px 9px;font-size:var(--t1)}
+  #app .gateRead h3{font-size:var(--t2)}
+  #app .gateRead small{font-size:var(--t0)}
 }
 @media(max-width:720px) and (min-height:501px){
   body:not(.atFarm) .panel.arena-shell.coached{max-height:min(100%,calc(92vw + 338px))}
   .coached .arena{inset:68px 0 196px}
   .coached:not(.atGate) .arena-controls{height:180px;align-content:center;gap:15px}
-  .coached .raceWorld{width:min(112cqw,170cqh);top:54%}
-  .coached .arena .heatlabel,.leaveGate{top:6px;transform:none;font-size:13px;padding:7px;max-width:68%}
+  .coached .arena .heatlabel,.leaveGate{top:6px;transform:none;font-size:var(--t0);padding:7px;max-width:68%}
   .coached .arena .heatlabel{left:6px}
   .leaveGate{right:6px}
   #app .atGate .gatePanel{grid-template-columns:1fr;gap:6px;text-align:center;padding:8px 10px 12px;width:98%}
-  #app .gateRead h3{margin:6px 0 0;font-size:16px}
-  .legTrail span{padding:4px 0;font-size:14px;gap:2px}
-  .callQuestion{font-size:13px}
-  #app .gateActions button{font-size:16px;padding:9px 1px}
-  #app .gateActions button small,#app .gateRead small{font-size:12px}
+  #app .gateRead h3{margin:6px 0 0;font-size:var(--t1)}
+  .legTrail span{padding:4px 0;font-size:var(--t1);gap:2px}
+  .callQuestion{font-size:var(--t0)}
+  #app .gateActions button{font-size:var(--t1);padding:9px 1px}
+  #app .gateActions button small,#app .gateRead small{font-size:var(--t0)}
 }
 @media(max-height:500px){
   .coached .arena{inset:0}
-  .coached .raceWorld{width:min(100cqw,125cqh);top:43%}
-  .coached .arena .heatlabel,.leaveGate{top:7px;padding:4px;font-size:12px;max-width:20%}
+  .coached .arena .heatlabel,.leaveGate{top:7px;padding:4px;font-size:var(--t0);max-width:20%}
   .leaveGate{right:7px}
   #app .atGate .gatePanel{gap:8px;width:min(98%,650px);margin:0 0 4px;padding:5px 7px 7px}
-  .legTrail span{font-size:12px;padding:2px 0;gap:2px}
-  #app .gateRead h3{font-size:14px;margin:4px 0 0}
+  .legTrail span{font-size:var(--t0);padding:2px 0;gap:2px}
+  #app .gateRead h3{font-size:var(--t1);margin:4px 0 0}
   .gateActions{gap:4px}
-  .callQuestion,#app .gateRead small,#app .gateActions button small{font-size:12px}
-  #app .gateActions button{font-size:14px;padding:5px 0}
+  .callQuestion,#app .gateRead small,#app .gateActions button small{font-size:var(--t0)}
+  #app .gateActions button{font-size:var(--t1);padding:5px 0}
 }
 @media(max-width:400px){
-  #app .callBox .raceChoices button{font-size:14px;padding-inline:2px}
+  #app .callBox .raceChoices button{font-size:var(--t1);padding-inline:2px}
 }
-#app .flockPick .stats .inPlay{background:#f3daa0;color:#4b2410}
-#app .flockPick .stats .hasMark{background:var(--honey);box-shadow:inset 0 -2px #ac591a}
 .raceReview{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
-.callReport{display:flex;gap:6px;align-items:center;grid-column:1/-1;font-weight:700;font-size:14px}
+.callReport{display:flex;gap:6px;align-items:center;grid-column:1/-1;font-weight:700;font-size:var(--t1)}
 .badgeTrack,.nextCard{
-  background:var(--fibre),#ffedbc;border:2px solid #c28645;padding:9px 12px;min-width:0;
-  display:flex;align-items:center;justify-content:space-between;gap:7px;color:#4f2d19
+  background:var(--fibre),var(--straw);border:2px solid var(--line);padding:9px 12px;min-width:0;
+  display:flex;align-items:center;justify-content:space-between;gap:7px;color:var(--ink)
 }
-.badgeTrack.complete{background:var(--honey);border-color:#a35417}
-.badgeTrack strong,.nextCard strong{font:400 17px/1.16 var(--display);overflow-wrap:anywhere}
+.badgeTrack.complete{background:var(--honey);border-color:var(--line)}
+.badgeTrack strong,.nextCard strong{font:400 var(--t1)/1.16 var(--display);overflow-wrap:anywhere}
 .badgeTrack strong .ico,.nextCard small .ico{vertical-align:middle}
 .badgeTrack strong .ico{margin-right:5px}
-.badgeTrack small,.nextCard small{display:block;margin-top:3px;font-size:13px;line-height:1.25}
+.badgeTrack small,.nextCard small{display:block;margin-top:3px;font-size:var(--t0);line-height:1.25}
 .badgeTrack .legTrail{flex:none;gap:3px}
-.badgeTrack .legTrail span{font:700 12px/1 CoopText,sans-serif;gap:2px;padding:5px 4px}
+.badgeTrack .legTrail span{font:700 var(--t0)/1 CoopText,sans-serif;gap:2px;padding:5px 4px}
 #popup .badgeTrack{margin-top:12px}
-.nextCard{background:var(--fibre),#eff5cf;border-color:#98a150;justify-content:flex-start}
+.nextCard{background:var(--fibre),var(--mint);border-color:var(--green);justify-content:flex-start}
 .nextCard .portrait{width:52px;min-width:40px;flex-shrink:0}
 .nextCard>div:not(.portrait){flex:1;overflow-wrap:anywhere}
-.nextCard button,.nextCard>b{max-width:36%;font-size:14px;padding:6px 8px;overflow-wrap:anywhere}
+.nextCard button,.nextCard>b{max-width:36%;font-size:var(--t1);padding:6px 8px;overflow-wrap:anywhere}
 .cabinet summary{display:flex;align-items:center;gap:5px}
 @media(max-width:1450px){
   .raceReview .badgeTrack{flex-direction:column;align-items:stretch}
@@ -108,19 +103,19 @@ body:not(.atFarm) .panel.arena-shell.coached{max-height:100%;background:#3b251b}
   #app .report .result-card-side{gap:2px;line-height:1.15}
   #app .report .result-score-wrap{align-self:center}
   #app .report .resultbirds .portrait{width:min(66px,100%)}
-  #app .report .result-pep-line{font-size:12px}
+  #app .report .result-pep-line{font-size:var(--t0)}
   #app .report .payout-panel{gap:4px;padding:5px;margin:7px 0}
   #app .report .payout-chips{gap:3px}
-  #app .report .payout-chip{font-size:12px;padding:3px 4px}
-  #app .report .payout-panel .link{font-size:13px}
+  #app .report .payout-chip{font-size:var(--t0);padding:3px 4px}
+  #app .report .payout-panel .link{font-size:var(--t0)}
   #app .report .foot{gap:6px;margin-top:8px}
-  #app .report .foot button{padding:8px 7px;font-size:14px}
+  #app .report .foot button{padding:8px 7px;font-size:var(--t1)}
   #app .report .foot .compact{gap:4px}
   .badgeTrack,.nextCard{padding:6px 7px}
-  .badgeTrack strong,.nextCard strong{font-size:15px}
-  .callReport,.badgeTrack small,.nextCard small{font-size:12px}
+  .badgeTrack strong,.nextCard strong{font-size:var(--t1)}
+  .callReport,.badgeTrack small,.nextCard small{font-size:var(--t0)}
   .nextCard .portrait{display:none}
-  .nextCard button{font-size:13px;padding:6px}
+  .nextCard button{font-size:var(--t0);padding:6px}
   .badgeTrack .legTrail span{min-width:0;padding-inline:1px}
   #popup .badgeTrack .legTrail{width:100%}
   .raceReview{gap:5px}

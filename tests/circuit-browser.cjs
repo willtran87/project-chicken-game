@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium',w='1366',h='900',mode='motion']=process.argv.slice(2);
 const width=Number(w),height=Number(h),calm=mode==='calm';
 (async()=>{
@@ -12,6 +13,7 @@ const width=Number(w),height=Number(h),calm=mode==='calm';
     page.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
     const state=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
     const hit=async a=>{
+      a=await reach(page,a);
       const loc=page.locator('[data-do="'+a+'"]:visible').first();
       if(width<640)await loc.tap();else await loc.click();
       await page.waitForFunction(()=>!CTL.ui.busy);

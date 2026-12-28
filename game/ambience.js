@@ -6,8 +6,8 @@
 // wildlife sprites. Purely cosmetic: never mutates career state.
 (() => {
 'use strict';
-const C=globalThis.CTL,U=C.ui,M=C.countyModel,L=C.countyLife,{towns,villages,width,height,left,top,shore,riverX,plots}=M;
-const {P,world,hash,makeRng}=C.countyArt;
+const C=globalThis.CTL,U=C.ui,M=C.countyModel,L=C.countyLife,D=C.daylight,{towns,villages,width,height,left,top,shore,riverX,plots}=M;
+const {P,world,hash,noise,makeRng}=C.countyArt;
 const {sin,cos,PI,abs,min,max,floor,round,sqrt,hypot}=Math;
 const TAU=PI*2,snap=n=>round(n*2)/2,mod=(a,b)=>((a%b)+b)%b;
 const isCalm=()=>Boolean(U.prefs?.calm||(typeof document!=='undefined'&&document.body?.classList?.contains('calm')));
@@ -18,25 +18,33 @@ if(!el||!ctx){
   return;
 }
 
-// Reusable scratch buffers for Fair-night tinting and viewport-masked water compositing.
+// A reusable scratch buffer for dipping the crowd in the hour's colour.
 const scratch=document.createElement('canvas');
 scratch.width=max(1,max(M.mapSheet.w,...M.crowd.tiles.map(r=>r[2]))*C.countyArt.iso.density);
 scratch.height=max(1,max(M.mapSheet.h,...M.crowd.tiles.map(r=>r[3]))*C.countyArt.iso.density);
 const sctx=scratch.getContext('2d');
 const seabuf=document.createElement('canvas'),octx=seabuf.getContext('2d');
-let spectators=null,landmarks=null;
-const mapTiles=Object.values(M.landmarks);
+let spectators=null,landmarks=null,roofed='',cheered=false;
+const mapTiles=Object.values(M.landmarks),hourNow=()=>C.county?.hour||'noon';
 // The overview's own roofs, and the crowd. Both are fetched once the farm has
-// settled, so that opening the map does not have to wait for them.
-const fetched=new Set();
-function sheet(name,ready){
-  if(fetched.has(name))return;
-  fetched.add(name);
-  const url={landmarks:'./assets/landmarks.png',spectators:'./assets/spectators.png'}[name];
-  C.studio.sheet(url,()=>false,source=>{ready(source);render()});
+// settled, so that opening the map does not have to wait for them. The roofs
+// are drawn for each hour, like the farm under them.
+function roofs(fallback=false){
+  const hour=fallback?'noon':hourNow();
+  if(!fallback&&roofed===hour)return;
+  if(!fallback){roofed=hour;landmarks=null}
+  const want=roofed;
+  C.studio.sheet(D.sheet('landmarks',hour),()=>false,source=>{
+    if(roofed!==want)return;
+    if(!source&&hour!=='noon')return roofs(true);
+    landmarks=source;render();
+  });
 }
-const roofs=()=>sheet('landmarks',source=>{landmarks=source});
-const crowds=()=>sheet('spectators',source=>{spectators=source});
+function crowds(){
+  if(cheered)return;
+  cheered=true;
+  C.studio.sheet('./assets/spectators.png',()=>false,source=>{spectators=source;render()});
+}
 
 let time=0,raf=0,last=0,getView=null,worldData=null,cache=null,waterAssets=null,softAssets=null;
 
@@ -53,18 +61,6 @@ function onModel(level,id,x,y,...size){
   return [m.x+(x-m.x)*s,m.y+(y-m.y)*s,...size.map(v=>v*s)];
 }
 const closeModel=(...args)=>onModel('focus',...args);
-function windows(level){
-  const at=(...args)=>onModel(level,...args);
-  return [
-    at('yard',-123.8,-55.5,6,8),at('yard',-88.5,-73.2,6,8),at('yard',-106.1,-91.8,7,7),
-    [128,-74.4,5,6],[-402.4,-247.1,9,7],
-    at('nest',-281,-305.9,6,8),at('nest',-215,-317.6,6,8),
-    at('club',314.9,254.1,7,10),at('club',370.4,240.4,7,10),
-    at('league',270.7,-314.6,6,9),at('league',283.8,-318.3,6,9),
-    at('league',327.6,-330.3,6,9),at('league',340.7,-334,6,9),[440,-282.6,7,9]
-  ];
-}
-const WINDOWS=windows('focus'),MAP_WINDOWS=windows('scale');
 // Cloth bounding rects [cx, cy, w, h] over actual flags for subtle county.png flutter.
 const FLAGS=[
   closeModel('league',257.4,-317.4,18,13),closeModel('league',360.7,-345.9,18,13),
@@ -158,7 +154,15 @@ function getSoftAssets(){
   sg.addColorStop(.5,'rgba(222,216,208,.42)');
   sg.addColorStop(1,'rgba(210,204,196,0)');
   sc.fillStyle=sg;sc.beginPath();sc.arc(12,10,10,0,TAU);sc.fill();
-  softAssets={cloud:cl,halo:hl,smoke:sm};
+  // 4. A bank of dawn mist in four dithered steps, as fine as the farm (320x96).
+  const mi=document.createElement('canvas');mi.width=320;mi.height=96;
+  const mc=mi.getContext('2d'),bank=mc.createImageData(320,96),grain=[0,.5,.125,.625,.75,.25,.875,.375,.1875,.6875,.0625,.5625,.9375,.4375,.8125,.3125];
+  for(let y=0;y<96;y++)for(let x=0;x<320;x++){
+    const edge=max(0,1-hypot((x-160)/160,(y-48)/48)),n=noise(x,y*2.6,46,9)*.6+noise(x,y*2.6,19,10)*.4;
+    bank.data.set([255,232,226,floor(min(1,edge*1.7)*max(0,n-.3)*7+grain[(y&3)*4+(x&3)])*34],(y*320+x)*4);
+  }
+  mc.putImageData(bank,0,0);
+  softAssets={cloud:cl,halo:hl,smoke:sm,mist:mi};
   return softAssets;
 }
 
@@ -395,6 +399,7 @@ function sprites(){
 }
 
 function drawSprite(img,x,y,anchorY=.72){
+  img=D.dip(img,hourNow());
   const w=img.width/2,h=img.height/2;
   ctx.drawImage(img,snap(x-w/2),snap(y-h*anchorY),w,h);
 }
@@ -464,25 +469,17 @@ function sampleStrip(src,wx,wy,ww,wh,dx,dy,ix,iy){
   ctx.drawImage(src,sx,sy,sw,sh,snap(wx+dx),snap(wy+dy),ww,wh);
 }
 
-function prepareTinted(src,x0,y0,w,h,ix,iy){
-  const sx=max(0,(x0-left)*ix),sy=max(0,(y0-top)*iy);
-  const sw=min(src.width-sx,w*ix),sh=min(src.height-sy,h*iy);
-  if(sw<=0||sh<=0||sw>scratch.width||sh>scratch.height)return false;
-  tintCrop(src,sx,sy,sw,sh);
-  return true;
-}
-function tintCrop(src,sx,sy,sw,sh,masked=false){
+// The crowd is one sheet for every hour. Multiply it, then restore the gaps
+// between the birds so the stand shows through.
+function tintCrop(src,sx,sy,sw,sh,ink){
   sctx.globalCompositeOperation='source-over';
   sctx.clearRect(0,0,sw,sh);
   sctx.drawImage(src,sx,sy,sw,sh,0,0,sw,sh);
   sctx.globalCompositeOperation='multiply';
-  sctx.fillStyle='#adb8ed';
+  sctx.fillStyle=ink;
   sctx.fillRect(0,0,sw,sh);
-  // Restore the transparent gaps in the crowd so the track shows through.
-  if(masked){
-    sctx.globalCompositeOperation='destination-in';
-    sctx.drawImage(src,sx,sy,sw,sh,0,0,sw,sh);
-  }
+  sctx.globalCompositeOperation='destination-in';
+  sctx.drawImage(src,sx,sy,sw,sh,0,0,sw,sh);
   sctx.globalCompositeOperation='source-over';
 }
 
@@ -639,18 +636,12 @@ function burst(wx,wy){
   }
 }
 
-function weather(){
-  if(!U.s)return 'Dry';
-  const f=U.fixture?.();
-  if(!f)return 'Dry';
-  return C.courses[f.course]?.ground||'Dry';
-}
-
 // Composite the surface once at map scale. All effects, including the sun
 // glints and bridge eddies, share the same depth cutout. Keep it still when
 // the image is loading, and cap the cost of the whole-county view.
 let seaView='',seaTime=-1;
-function paintWater(vx0,vx1,vy0,vy1,k,inView,fair,fast){
+function paintWater(vx0,vx1,vy0,vy1,k,inView,hour,fast){
+  const fair=hour==='night';
   if(!L.masked()||!(vx1>vx0&&vy1>vy0&&k>0))return;
   const open=L.openSea(vx0,vx1,vy0,vy1);
   if(!open){
@@ -661,7 +652,7 @@ function paintWater(vx0,vx1,vy0,vy1,k,inView,fair,fast){
   const bw=Math.ceil((vx1-vx0)/unit)+1,bh=Math.ceil((vy1-vy0)/unit)+1;
   if(!(bw>0&&bh>0))return;
   vx0=floor(vx0/unit)*unit;vy0=floor(vy0/unit)*unit;
-  const view=[vx0,vy0,bw,bh,unit,k,fair,!!C.county.islands].join();
+  const view=[vx0,vy0,bw,bh,unit,k,hour,!!C.county.islands].join();
   if(view===seaView&&time>=seaTime&&time-seaTime<(fast?.14:.064)){
     ctx.drawImage(seabuf,vx0,vy0,bw*unit,bh*unit);
     return;
@@ -672,7 +663,7 @@ function paintWater(vx0,vx1,vy0,vy1,k,inView,fair,fast){
   octx.imageSmoothingEnabled=false;
   octx.setTransform(1/unit,0,0,1/unit,-vx0/unit,-vy0/unit);
   const {surface,stream}=getWaterAssets(),t=time;
-  L.reflections(octx,t,k,vx0,vx1,vy0,vy1,fair);
+  L.reflections(octx,t,k,vx0,vx1,vy0,vy1);
 
   // A smaller, quieter pattern in the pond. Both scales stay fixed to the
   // world when zooming out to reveal the ocean.
@@ -724,6 +715,13 @@ function paintWater(vx0,vx1,vy0,vy1,k,inView,fair,fast){
     }
   }
   octx.globalAlpha=1;
+  // Foam and ripples catch the colour of the sky.
+  if(hour!=='noon'){
+    const [,,,sky,a]=D.hours[hour].water;
+    octx.globalCompositeOperation='source-atop';octx.globalAlpha=a*.9;
+    octx.fillStyle='#'+sky.toString(16).padStart(6,'0');octx.fillRect(vx0,vy0,bw*unit,bh*unit);
+    octx.globalCompositeOperation='source-over';octx.globalAlpha=1;
+  }
   L.waterOnly(octx);
   if(open&&C.county.islands){
     octx.globalCompositeOperation='destination-out';
@@ -735,7 +733,7 @@ function paintWater(vx0,vx1,vy0,vy1,k,inView,fair,fast){
 }
 // Only changed pixels are in the sheet. The terrain holds a complete still
 // crowd for reduced motion, initial loading and offline image fallback.
-function paintSpectators(inView,fair,pixelScale){
+function paintSpectators(inView,ink,pixelScale){
   const {tiles,frames,columns,w,h}=M.crowd,d=C.countyArt.iso.density;
   const f=floor(time*10)%frames,ox=f%columns*w,oy=floor(f/columns)*h;
   for(const [x,y,sw,sh,u,v] of tiles){
@@ -744,8 +742,8 @@ function paintSpectators(inView,fair,pixelScale){
     if(!spectators)return;
     const sx=(ox+u)*d,sy=(oy+v)*d,pw=sw*d,ph=sh*d;
     ctx.imageSmoothingEnabled=pixelScale<1.65;
-    if(fair){
-      tintCrop(spectators,sx,sy,pw,ph,true);
+    if(ink){
+      tintCrop(spectators,sx,sy,pw,ph,ink);
       ctx.drawImage(scratch,0,0,pw,ph,x,y,sw,sh);
     }else ctx.drawImage(spectators,sx,sy,pw,ph,x,y,sw,sh);
     ctx.imageSmoothingEnabled=false;
@@ -754,16 +752,13 @@ function paintSpectators(inView,fair,pixelScale){
 
 // Cover the close-up roof pixels and their foliage animation, keeping the
 // streets, sky and weather live. Reduced motion uses this same still layer.
-function paintLandmarks(fair,pixelScale){
+function paintLandmarks(pixelScale){
   const {columns,w,h,ox,oy}=M.mapSheet,d=C.countyArt.iso.density;
   ctx.save();
   ctx.imageSmoothingEnabled=pixelScale<1.65;
   for(const [i,{x,y}] of mapTiles.entries()){
     const sx=i%columns*w*d,sy=floor(i/columns)*h*d;
-    if(fair){
-      tintCrop(landmarks,sx,sy,w*d,h*d,true);
-      ctx.drawImage(scratch,0,0,w*d,h*d,x-ox,y-oy,w,h);
-    }else ctx.drawImage(landmarks,sx,sy,w*d,h*d,x-ox,y-oy,w,h);
+    ctx.drawImage(landmarks,sx,sy,w*d,h*d,x-ox,y-oy,w,h);
   }
   ctx.restore();
 }
@@ -778,27 +773,27 @@ function paint(cam,w,h,scale,srcImage){
   ctx.clearRect(0,0,el.width,el.height);
   if(!U.s)return;
   if(cam.landmarks)roofs();
-  const map=cam.landmarks&&!!landmarks,fair=U.s.phase==='fair',fast=isFast();
+  const hour=hourNow(),map=cam.landmarks&&!!landmarks&&roofed===hour,fair=hour==='night',wet=hour==='rain',fast=isFast();
   const k=cam.k,pad=48;
   ctx.setTransform(k*scale,0,0,k*scale,(w/2-cam.x*k)*scale,(h/2-cam.y*k)*scale);
   ctx.imageSmoothingEnabled=false;
   if(isCalm()){
-    if(map)paintLandmarks(fair,k*scale);
+    if(map)paintLandmarks(k*scale);
     return;
   }
-  const D=init(),S=sprites(),SA=getSoftAssets(),t=time,mode=weather();
+  const live=init(),S=sprites(),SA=getSoftAssets(),t=time;
   const hasSrc=Boolean(srcImage&&srcImage.width>0&&srcImage.height>0);
   const ix=hasSrc?srcImage.width/width:0,iy=hasSrc?srcImage.height/height:0;
   const vx0=cam.x-w/(2*k)-pad,vx1=cam.x+w/(2*k)+pad;
   const vy0=cam.y-h/(2*k)-pad,vy1=cam.y+h/(2*k)+pad;
   const inView=(x,y,m=0)=>x>=vx0-m&&x<=vx1+m&&y>=vy0-m&&y<=vy1+m;
 
-  paintWater(vx0,vx1,vy0,vy1,k,inView,fair,fast);
-  L.wildlife(ctx,t,inView,fair,drawRing);
+  paintWater(vx0,vx1,vy0,vy1,k,inView,hour,fast);
+  L.wildlife(ctx,t,inView,drawRing);
   L.boats(ctx,t,inView,fair,SA);
   // 2. Farm pond 3D-shaded wildlife: Koi fish, lily-pad rings, frog, duck family, dragonflies.
   if(inView(213,142,120)){
-    for(const fk of D.koi){
+    for(const fk of live.koi){
       const a=t*fk.spd+fk.ph,x=fk.cx+cos(a)*fk.rx,y=fk.cy+sin(a)*fk.ry;
       if(shore(x,y*2)>-8)continue;
       const right=-sin(a)*fk.spd>=0,fr=floor(t*4+fk.ph)%2;
@@ -838,22 +833,22 @@ function paint(cam,w,h,scale,srcImage){
     });
     ctx.globalAlpha=1;
     for(const unit of trail.sort((a,b)=>a.y-b.y))drawSprite(unit.img,unit.x,unit.y,.68);
-    for(const df of D.dragonflies){
+    for(const df of live.dragonflies){
       const a=t*df.spd+df.ph,x=df.cx+cos(a)*df.rx,y=df.cy+sin(a*1.7)*df.ry-8;
       const right=-sin(a)*df.spd>=0,fr=sin(t*28+df.ph)>0?0:1;
       drawSprite((right?S.dflyR:S.dflyL)[fr],x,y,.65);
     }
   }
 
-  paintSpectators(inView,fair,k*scale);
+  paintSpectators(inView,D.css(hour),k*scale);
 
   // 3. Smooth shade beneath each passing cumulus cloud.
-  if(!fair)L.shade(ctx,t,k,inView,SA);
+  if(!fair&&!wet)L.shade(ctx,t,k,inView,SA);
 
   // 4. Real county.png wind-displaced wheat diamonds, tree canopies & subtle 3D grass tufts.
   if(hasSrc){
     const stripStep=fast?5:2.5;
-    for(const wp of D.wheat){
+    for(const wp of live.wheat){
       if(!inView(wp.x,wp.y,max(wp.w,wp.h)))continue;
       ctx.save();
       ctx.beginPath();
@@ -861,13 +856,11 @@ function paint(cam,w,h,scale,srcImage){
       for(let j=1;j<4;j++)ctx.lineTo(wp.pts[j][0],wp.pts[j][1]);
       ctx.closePath();
       ctx.clip();
-      const useTint=fair&&prepareTinted(srcImage,wp.x0,wp.y0,wp.w,wp.h,ix,iy);
-      const src=useTint?scratch:srcImage,stripH=stripStep;
+      const stripH=stripStep;
       for(let rowY=wp.y0;rowY<wp.y0+wp.h;rowY+=stripH){
         const wave=sin(rowY*.095+wp.x*.045-t*2.6)*(.65+.35*sin(t*.5+wp.ph));
         const dx=snap(wave*1.3),dy=snap(max(0,wave)*.4);
-        if(useTint)ctx.drawImage(src,0,(rowY-wp.y0)*iy,wp.w*ix,stripH*iy,snap(wp.x0+dx),snap(rowY+dy),wp.w,stripH);
-        else sampleStrip(srcImage,wp.x0,rowY,wp.w,stripH,dx,dy,ix,iy);
+        sampleStrip(srcImage,wp.x0,rowY,wp.w,stripH,dx,dy,ix,iy);
       }
       const span=wp.w+wp.h;
       for(let i=0;i<2;i++){
@@ -879,7 +872,7 @@ function paint(cam,w,h,scale,srcImage){
       }
       ctx.restore();
     }
-    for(const [tx,ty,size,pine] of D.trees){
+    for(const [tx,ty,size,pine] of live.trees){
       if(!inView(tx,ty,34*size))continue;
       ctx.save();ctx.beginPath();
       let yTop,yBot,xLeft,wBox;
@@ -893,12 +886,10 @@ function paint(cam,w,h,scale,srcImage){
       }
       ctx.closePath();ctx.clip();
       const hBox=yBot-yTop,stripH=stripStep;
-      const useTint=fair&&prepareTinted(srcImage,xLeft,yTop,wBox,hBox,ix,iy);
       for(let rowY=yTop;rowY<yBot;rowY+=stripH){
         const hw2=.22+.78*(1-(rowY-yTop)/hBox);
         const dx=snap(gustAt(tx,rowY,t)*hw2*1.1);
-        if(useTint)ctx.drawImage(scratch,0,(rowY-yTop)*iy,wBox*ix,stripH*iy,snap(xLeft+dx),snap(rowY),wBox,stripH);
-        else sampleStrip(srcImage,xLeft,rowY,wBox,stripH,dx,0,ix,iy);
+        sampleStrip(srcImage,xLeft,rowY,wBox,stripH,dx,0,ix,iy);
       }
       ctx.restore();
       const gust=gustAt(tx,ty,t);
@@ -914,15 +905,13 @@ function paint(cam,w,h,scale,srcImage){
     for(const [fx,fy,fw,fh] of FLAGS){
       if(!inView(fx,fy,22))continue;
       const x0=fx-fw/2,y0=fy-fh/2;
-      const useTint=fair&&prepareTinted(srcImage,x0,y0,fw,fh,ix,iy);
       for(let col=0;col<fw;col+=flagCol){
         const dy=snap(sin(t*5.4-col*.55+fx*.1)*.75);
-        if(useTint)ctx.drawImage(scratch,col*ix,0,flagCol*ix,fh*iy,snap(x0+col),snap(y0+dy),flagCol,fh);
-        else sampleStrip(srcImage,x0+col,y0,flagCol,fh,0,dy,ix,iy);
+        sampleStrip(srcImage,x0+col,y0,flagCol,fh,0,dy,ix,iy);
       }
     }
   }
-  for(const [tx,ty,ph] of D.tufts){
+  for(const [tx,ty,ph] of live.tufts){
     if(!inView(tx,ty,16))continue;
     const frame=gustAt(tx,ty,t)+sin(t*1.8+ph)*.3>0?1:0;
     drawSprite(S.tuft[frame],tx,ty,.74);
@@ -991,7 +980,7 @@ function paint(cam,w,h,scale,srcImage){
       ctx.fillRect(snap(CINEMA_SCREEN[0]+i*4-4),snap(CINEMA_SCREEN[1]+10+i*1.6),1.5,1.5);
     }
   }
-  if(map)paintLandmarks(fair,k*scale);
+  if(map)paintLandmarks(k*scale);
   const {CLOCK,SPIRE,VANE,EGG_CUP}=map?mapDetails:details;
   if(inView(CLOCK[0],CLOCK[1],65)){
     const hand=4.5*M.landmarks.league[map?'scale':'focus'];
@@ -1015,10 +1004,10 @@ function paint(cam,w,h,scale,srcImage){
     if(sin(t*29+i)>0){ctx.fillStyle='#ffffff';ctx.fillRect(snap(bx),snap(by-1),2,1)}
   }
 
-  L.roads(ctx,t,k,inView,fair);
+  L.roads(ctx,t,k,inView);
 
   // 6. 3D-shaded wildlife: Barn cat, garden rabbits, songbirds, butterflies & soaring gulls.
-  const cat=D.cat;
+  const cat=live.cat;
   if(inView(cat.x,cat.y,26)){
     const img=cat.state==='nap'?S.catNap:cat.state==='sit'?(cat.facing>0?S.catSitR:S.catSitL):(cat.facing>0?S.catWalkR:S.catWalkL)[floor(cat.walkPhase)%2];
     drawSprite(img,cat.x,cat.y,.74);
@@ -1031,12 +1020,12 @@ function paint(cam,w,h,scale,srcImage){
       ctx.fillStyle='#dd5921';ctx.fillRect(snap(cat.x-cat.facing*4+tw),snap(cat.y-2),1.5,3);
     }
   }
-  for(const rb of D.rabbits){
+  for(const rb of live.rabbits){
     let x=rb.x,y=rb.y,hop=0;
     if(rb.moving){x=rb.x+(rb.tx-rb.x)*rb.t;y=rb.y+(rb.ty-rb.y)*rb.t-sin(rb.t*PI)*6;hop=1}
     if(inView(x,y,24))drawSprite((rb.facing>0?S.rabbitR:S.rabbitL)[hop],x,y,.76);
   }
-  for(const b of D.songbirds){
+  for(const b of live.songbirds){
     const arc=b.flying?sin(b.flightT*PI)*24:0,x=b.x,y=b.y-arc;
     if(!inView(x,y,28))continue;
     const set=b.species==='robin'?(b.facing>0?S.robinR:S.robinL):(b.facing>0?S.blueR:S.blueL);
@@ -1047,13 +1036,13 @@ function paint(cam,w,h,scale,srcImage){
     }else img=sin(t*3.2+b.phase)>.86?set.hop:set.perch;
     drawSprite(img,x,y,.72);
   }
-  for(const bf of D.butterflies){
+  for(const bf of live.butterflies){
     if(!inView(bf.x,bf.y,22))continue;
     const flapSpeed=bf.resting?2.8:16,frame=sin(t*flapSpeed+bf.phase)>0?0:1;
     const lift=bf.resting?0:sin(t*9+bf.phase)*2.2;
     drawSprite(S.bfly[bf.kind][frame],bf.x,bf.y-lift,.7);
   }
-  for(const fl of D.flocks){
+  for(const fl of live.flocks){
     const a0=t*fl.spd+fl.ph;
     for(let j=0;j<fl.n;j++){
       const off=j*.09,x=fl.cx+cos(a0-off)*fl.rx+(j===1?-8:0),y=fl.cy+sin(a0-off)*fl.ry+(j>0?7:0);
@@ -1108,9 +1097,9 @@ function paint(cam,w,h,scale,srcImage){
       ctx.globalAlpha=1;
     }
   }
-  const leafCount=min(D.trees.length,round((seasonIdx===2?42:mode==='Dry'?36:26)*densityScale));
+  const leafCount=min(live.trees.length,round((seasonIdx===2?42:wet?18:36)*densityScale));
   for(let i=0;i<leafCount;i++){
-    const [lx,ly]=D.trees[i],ph=i*1.91,f=(t*.2+ph/TAU)%1;
+    const [lx,ly]=live.trees[i],ph=i*1.91,f=(t*.2+ph/TAU)%1;
     const x=lx+sin(t*1.5+ph)*15+f*26,y=ly-24+f*44;
     if(!inView(x,y,10))continue;
     ctx.globalAlpha=min(1,f*4,(1-f)*3)*.86;
@@ -1121,40 +1110,44 @@ function paint(cam,w,h,scale,srcImage){
   }
   ctx.globalAlpha=1;
 
-  // 8. Subtle warm late-afternoon light kiss on Days 6–7, rain on Mud days, glow on Fair night.
-  if(!fair&&U.s.day>=6){
-    ctx.fillStyle='rgba(255,196,102,.045)';
-    ctx.fillRect(vx0,vy0,vw,vh);
+  // 8. Drifting mist at dawn, rain on Mud days, and the lights of Fair night.
+  if(hour==='dawn'){
+    const first=U.s.day===1;
+    for(let i=0;i<(first?9:4);i++){
+      const w=(230+hash(i,3,606)*150),h=w*.3,x=left+mod(hash(i,1,606)*width+t*(5+hash(i,4,606)*5),width+w)-w/2;
+      const y=top+90+hash(i,2,606)*(height-190)+sin(t*.13+i)*7;
+      if(!inView(x,y,w/2))continue;
+      ctx.globalAlpha=(first?.62:.4)*min(1,(x+w/2-left)/w,(left+width+w/2-x)/w)*(.8+.2*sin(t*.21+i*2));
+      if(ctx.globalAlpha>0)ctx.drawImage(SA.mist,snap(x-w/2),snap(y-h/2),w,h);
+    }
+    ctx.globalAlpha=1;
   }
-  if(mode==='Mud'&&!fair&&vw>0&&vh>0){
-    const count=max(12,round(min(68,max(26,round(vw/12)))*densityScale));
-    ctx.fillStyle='rgba(222,245,255,.52)';
+  if(wet&&vw>0&&vh>0){
+    // Two depths of rain, and rings where it lands.
+    const count=round(min(260,max(110,vw/3.4))*densityScale);
     for(let i=0;i<count;i++){
-      const f=(t*2.4+hash(i,1,303))%1;
-      const rx=vx0+mod(hash(i,2,303)*vw-f*44,vw);
-      const ry=vy0+f*vh;
-      ctx.fillRect(snap(rx),snap(ry),1,5);
-      ctx.fillRect(snap(rx-1),snap(ry+4),1,2.5);
-      if(f>.88){ctx.globalAlpha=(1-f)*4;drawRing(rx-1,ry+6,2+(f-.88)*16,'#e8faff');ctx.globalAlpha=1}
+      const near=i%3===0,f=(t*(near?2.6:1.9)+hash(i,1,303))%1,n=floor(t*(near?2.6:1.9)+hash(i,1,303));
+      const x=vx0+hash(i,n,303)*(vw+40),y=vy0+hash(i,n,304)*vh,fall=(1-f)*(near?120:90);
+      if(f<.86){
+        ctx.fillStyle=near?'rgba(236,247,255,.78)':'rgba(220,238,252,.5)';
+        for(let j=0;j<(near?4:3);j++)ctx.fillRect(snap(x+fall*.24+j*.6),snap(y-fall-j*2.5),.5,2.5);
+      }else{ctx.globalAlpha=(1-f)*5;drawRing(x,y,1.5+(f-.86)*22,'#e8faff');ctx.globalAlpha=1}
     }
   }
   if(fair){
     L.beam(ctx,t,inView,SA);
     L.fireworks(ctx,t,inView);
-    for(const [wx,wy,ww,wh] of map?MAP_WINDOWS:WINDOWS){
-      if(!inView(wx,wy,ww+10))continue;
-      const glow=.78+.12*sin(t*3.1+wx);
-      ctx.fillStyle=`rgba(255,208,104,${.42*glow})`;ctx.fillRect(snap(wx-ww/2-2.5),snap(wy-wh/2-2.5),ww+5,wh+5);
-      ctx.fillStyle=`rgba(255,246,190,${.8*glow})`;ctx.fillRect(snap(wx-ww/2),snap(wy-wh/2),ww,wh);
-    }
+    // The lamps are already lit in the picture. Let their glow breathe.
     ctx.imageSmoothingEnabled=true;
     for(const [lx,ly] of LAMPS){
       if(!inView(lx,ly,32))continue;
-      const pulse=.92+.08*sin(t*4.2+lx*.3);
-      ctx.drawImage(SA.halo,lx-32*pulse,ly-24*pulse,64*pulse,48*pulse);
+      ctx.globalAlpha=.22+.16*sin(t*2.3+lx*.3);
+      ctx.drawImage(SA.halo,lx-32,ly-24,64,48);
     }
-    ctx.imageSmoothingEnabled=false;
-    const fireflyCount=fast?16:32;
+    ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;
+  }
+  if(fair||hour==='dusk'){
+    const fireflyCount=fast||!fair?16:32;
     for(let i=0;i<fireflyCount;i++){
       const ph=t*1.75+i*2.19,glow=sin(ph);
       if(glow<0)continue;

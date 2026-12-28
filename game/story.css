@@ -2,117 +2,117 @@
    Matches the county wood / brass / parchment Coop & CoopText palette. */
 
 .ctlSectionHead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px;margin:0 0 10px}
-.ctlSectionHead h3,.ctlSectionHead h4{display:flex;align-items:center;gap:6px;margin:0;color:#4f2818;font:400 22px/1.1 var(--display)}
-.ctlSectionHead h4{font-size:19px}
-.ctlSectionHead small{color:#6f4222;font-size:13px}
-.ctlStoryEmpty{background:var(--fibre),#fff2cc;border:2px solid #c9944e;padding:14px;color:#5a3119;text-align:center}
-.ctlStoryMuted{color:#6d4525;font-size:13px;line-height:1.35;margin:6px 0 0}
+.ctlSectionHead h3,.ctlSectionHead h4{display:flex;align-items:center;gap:6px;margin:0;color:var(--ink);font:400 var(--t2)/1.1 var(--display)}
+.ctlSectionHead h4{font-size:var(--t2)}
+.ctlSectionHead small{color:var(--mute);font-size:var(--t0)}
+.ctlStoryEmpty{background:var(--fibre),var(--linen);border:2px solid var(--line);padding:14px;color:var(--ink);text-align:center}
+.ctlStoryMuted{color:var(--mute);font-size:var(--t0);line-height:1.35;margin:6px 0 0}
 
 /* Shared badges & honor tags */
 .ctlBadgeRow,.ctlTagRow{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 0}
-.ctlBadge,.ctlTag{display:inline-flex;align-items:center;padding:2px 6px;font:800 12px/1.2 CoopText,system-ui,sans-serif;border:1px solid #9e6b36;background:#fff8e3;color:#4f2818;white-space:nowrap}
-.ctlBreedBadge{border-left:4px solid var(--accent,#8c5b2b);background:var(--tint,#fff1c8)}
-.ctlColorBadge{background:#f5e4bc;color:#5f3518}
-.ctlTag{text-transform:uppercase;letter-spacing:.03em;font-size:11px;border-color:#492416}
-.ctlTag-golden{background:#ffca39;color:#3c1d10}
-.ctlTag-heritage{background:#5d3878;color:#fff4ff}
-.ctlTag-star{background:#c54e20;color:#fff6dc}
-.ctlTag-crown{background:#7c3a16;color:#ffe691}
-.ctlTag-raised{background:#2d6e43;color:#f3ffdc}
-.ctlTag-founder{background:#dfd2b4;color:#4e3018}
-.ctlTag-loan{background:#506478;color:#f0f6fa}
-.ctlTag-final{background:#8c221b;color:#ffe37d}
-.ctlTag-grudge{background:#b8421b;color:#fff3d4}
-.ctlTag-reunion{background:#2a607a;color:#eef9ff}
-.ctlTag-streak{background:#b97110;color:#fff6d2}
-.ctlTag-active{background:#296c3d;color:#f3ffdf}
-.ctlTag-retired{background:#75634d;color:#fff6e2}
+.ctlBadge,.ctlTag{display:inline-flex;align-items:center;padding:2px 6px;font:800 var(--t0)/1.2 CoopText,system-ui,sans-serif;border:1px solid var(--line);background:var(--linen);color:var(--ink);white-space:nowrap}
+.ctlBreedBadge{border-left:4px solid var(--accent,var(--line));background:var(--tint,var(--linen))}
+.ctlColorBadge{background:var(--linen);color:var(--ink)}
+.ctlTag{text-transform:uppercase;letter-spacing:.03em;font-size:var(--t0);border-color:var(--ink)}
+.ctlTag-golden{background:var(--gold);color:var(--ink)}
+.ctlTag-heritage{background:var(--plum);color:var(--linen)}
+.ctlTag-star{background:var(--red);color:var(--linen)}
+.ctlTag-crown{background:var(--plum);color:var(--gold)}
+.ctlTag-raised{background:var(--green);color:var(--linen)}
+.ctlTag-founder{background:var(--sand);color:var(--ink)}
+.ctlTag-loan{background:var(--team);color:var(--linen)}
+.ctlTag-final{background:var(--plum);color:var(--gold)}
+.ctlTag-grudge{background:var(--red);color:var(--linen)}
+.ctlTag-reunion{background:var(--team);color:var(--linen)}
+.ctlTag-streak{background:var(--gold);color:var(--linen)}
+.ctlTag-active{background:var(--green);color:var(--linen)}
+.ctlTag-retired{background:var(--plum);color:var(--linen)}
 
 /* --- 1. Pedigree Tree --- */
-.ctlPedigree{background:var(--fibre),#ffefd0;border:3px solid #7c4724;box-shadow:inset 0 0 0 2px #f2cf8a,0 3px #4e2818;padding:12px;color:#4d2817;min-width:0}
+.ctlPedigree{background:var(--fibre),var(--linen);border:3px solid var(--ink);box-shadow:0 3px var(--drop);padding:12px;color:var(--ink);min-width:0}
 .ctlPedTree{display:grid;gap:14px;position:relative}
-.ctlPedGen{background:#f6e1b2;border:2px solid #c9944e;padding:8px;min-width:0;position:relative}
-.ctlPedGen+.ctlPedGen::before{content:"";position:absolute;left:50%;top:-14px;width:4px;height:14px;margin-left:-2px;background:#7c4724;box-shadow:inset 1px 0 #f2cf8a}
-.ctlPedGenTitle{margin:0 0 7px;font:400 15px/1.1 var(--display);color:#6e3616;text-transform:uppercase;letter-spacing:.03em}
+.ctlPedGen{background:var(--straw);border:2px solid var(--line);padding:8px;min-width:0;position:relative}
+.ctlPedGen+.ctlPedGen::before{content:"";position:absolute;left:50%;top:-14px;width:4px;height:14px;margin-left:-2px;background:var(--plum);box-shadow:none}
+.ctlPedGenTitle{margin:0 0 7px;font:400 var(--t1)/1.1 var(--display);color:var(--ink);text-transform:uppercase;letter-spacing:.03em}
 .ctlPedRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px;min-width:0}
-.ctlPedNode{background:var(--fibre),#fff8e5;border:2px solid #b88243;border-left:5px solid var(--accent,#8c5b2b);padding:7px;display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
-.ctlPedSubject{background:var(--fibre),#ffefc1;border-color:#7f421a;box-shadow:inset 0 0 0 1px #fff8d1}
-.ctlPedMissing{border-style:dashed;border-left-style:solid;border-left-color:#9e8867;background:#efe2c4;color:#6c573c;justify-content:center;padding:10px}
+.ctlPedNode{background:var(--fibre),var(--linen);border:2px solid var(--line);border-left:5px solid var(--accent,var(--line));padding:7px;display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
+.ctlPedSubject{background:var(--fibre),var(--linen);border-color:var(--ink);box-shadow:none}
+.ctlPedMissing{border-style:dashed;border-left-style:solid;border-left-color:var(--line);background:var(--linen);color:var(--mute);justify-content:center;padding:10px}
 .ctlPedBtn{display:flex;align-items:center;justify-content:flex-start;gap:7px;width:100%;min-height:44px;padding:2px;text-align:left;background:none;border:0;color:inherit}
-.ctlPedBtn:hover .ctlPedName{color:#1b6e44;text-decoration:underline;text-underline-offset:3px}
+.ctlPedBtn:hover .ctlPedName{color:var(--green);text-decoration:underline;text-underline-offset:3px}
 .ctlPedBtn .portrait{width:48px;height:48px;flex:none}
 .ctlPedMeta{display:flex;flex-direction:column;min-width:0;flex:1;gap:1px}
 .ctlPedTop{display:flex;align-items:center;justify-content:space-between;gap:4px}
-.ctlPedRole{font:800 11px/1.1 CoopText,system-ui,sans-serif;text-transform:uppercase;color:#82471f}
-.ctlPedBand{font:800 11px/1.1 CoopText,system-ui,sans-serif;background:#e8d3a8;color:#4f2818;padding:1px 5px}
-.ctlPedName{font:400 18px/1.1 var(--display);color:#3c1d11;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ctlPedStats{display:flex;justify-content:space-between;gap:6px;font:800 12px/1.2 CoopText,system-ui,sans-serif;color:#52301a;border-top:1px dashed #d3b27e;padding-top:4px;font-variant-numeric:tabular-nums}
-.ctlPedTrail{font-size:12px;line-height:1.25;color:#6b4122;overflow-wrap:anywhere}
-.ctlPedOrigin{font-size:12px;color:#5a4b35;font-style:italic}
-.ctlPedOffspring{margin-top:10px;padding-top:8px;border-top:2px solid #c9944e}
-.ctlPedOffspring h4{margin:0 0 7px;font:400 16px/1.1 var(--display);color:#5c2d17}
-.ctlPortraitFallback{width:48px;height:48px;display:grid;place-items:center;background:#ebd5a7;border:2px solid var(--accent,#8c5b2b);color:#4f2818;font:400 22px/1 var(--display)}
-.ctlCrestFallback{display:inline-grid;place-items:center;width:36px;height:36px;border:2px solid #4e2818;font:400 17px/1 var(--display);flex:none}
+.ctlPedRole{font:800 var(--t0)/1.1 CoopText,system-ui,sans-serif;text-transform:uppercase;color:var(--mute)}
+.ctlPedBand{font:800 var(--t0)/1.1 CoopText,system-ui,sans-serif;background:var(--sand);color:var(--ink);padding:1px 5px}
+.ctlPedName{font:400 var(--t2)/1.1 var(--display);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctlPedStats{display:flex;justify-content:space-between;gap:6px;font:800 var(--t0)/1.2 CoopText,system-ui,sans-serif;color:var(--ink);border-top:1px dashed var(--line);padding-top:4px;font-variant-numeric:tabular-nums}
+.ctlPedTrail{font-size:var(--t0);line-height:1.25;color:var(--mute);overflow-wrap:anywhere}
+.ctlPedOrigin{font-size:var(--t0);color:var(--mute);font-style:italic}
+.ctlPedOffspring{margin-top:10px;padding-top:8px;border-top:2px solid var(--line)}
+.ctlPedOffspring h4{margin:0 0 7px;font:400 var(--t1)/1.1 var(--display);color:var(--ink)}
+.ctlPortraitFallback{width:48px;height:48px;display:grid;place-items:center;background:var(--sand);border:2px solid var(--accent,var(--line));color:var(--ink);font:400 var(--t2)/1 var(--display)}
+.ctlCrestFallback{display:inline-grid;place-items:center;width:36px;height:36px;border:2px solid var(--ink);font:400 var(--t1)/1 var(--display);flex:none}
 
 /* --- 2. Pre-match Drama Marquee --- */
-.ctlMarquee{background:var(--fibre),linear-gradient(#fff2b8 0 8%,#ffe18b 8% 88%,#e4b457 88%);border:3px solid #79361a;border-left:8px solid #b83d1b;box-shadow:inset 0 0 0 2px #fff2be,0 3px #4b2114;padding:10px 12px;margin:10px 0;color:#4a2313}
-.ctlMarqueeFinal{border-left-color:#e0a01c;background:var(--fibre),linear-gradient(#fff7be 0 8%,#ffdc69 8% 88%,#dca038 88%)}
+.ctlMarquee{background:var(--fibre),var(--straw);border:3px solid var(--ink);border-left:8px solid var(--red);box-shadow:0 3px var(--drop);padding:10px 12px;margin:10px 0;color:var(--ink)}
+.ctlMarqueeFinal{border-left-color:var(--gold);background:var(--fibre),var(--straw)}
 .ctlMarqueeHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
-.ctlMarqueeKicker{display:inline-flex;align-items:center;gap:5px;font:400 19px/1.1 var(--display);color:#6e2612}
-.ctlMarqueeQuote{display:flex;align-items:center;gap:9px;margin-top:8px;padding-top:7px;border-top:1px dashed #b9823c}
+.ctlMarqueeKicker{display:inline-flex;align-items:center;gap:5px;font:400 var(--t2)/1.1 var(--display);color:var(--ink)}
+.ctlMarqueeQuote{display:flex;align-items:center;gap:9px;margin-top:8px;padding-top:7px;border-top:1px dashed var(--line)}
 .ctlMarqueeQuote .crest{width:38px;height:38px;flex:none}
-.ctlMarqueeQuote p{margin:0;color:#3d1d11;font:700 14px/1.3 CoopText,system-ui,sans-serif;overflow-wrap:anywhere}
-.ctlMarqueeQuote small{color:#6f401d;font-size:12px}
+.ctlMarqueeQuote p{margin:0;color:var(--ink);font:700 var(--t1)/1.3 CoopText,system-ui,sans-serif;overflow-wrap:anywhere}
+.ctlMarqueeQuote small{color:var(--mute);font-size:var(--t0)}
 
 /* --- 3. Daily Cluck Front Page + Alumni Watch --- */
 .ctlFrontPage{display:grid;gap:12px;min-width:0}
-.ctlLeadStory{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center;background:var(--fibre),#fff2cc;border:3px solid #7c4521;box-shadow:inset 0 0 0 2px #ffe49c,0 3px #4a2415;padding:12px;color:#4c2716}
+.ctlLeadStory{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center;background:var(--fibre),var(--linen);border:3px solid var(--ink);box-shadow:0 3px var(--drop);padding:12px;color:var(--ink)}
 .ctlLeadMedia{position:relative;display:grid;place-items:center;min-height:92px}
 .ctlLeadPortrait .portrait{width:96px;height:96px}
 .ctlLeadCrest .crest{width:46px;height:46px}
-.ctlLeadPortrait+.ctlLeadCrest{position:absolute;right:0;bottom:0;background:#fff5d6;border:2px solid #5a2e1a;padding:1px}
+.ctlLeadPortrait+.ctlLeadCrest{position:absolute;right:0;bottom:0;background:var(--linen);border:2px solid var(--ink);padding:1px}
 .ctlLeadPortrait+.ctlLeadCrest .crest{width:30px;height:30px}
 .ctlLeadBody{min-width:0}
-.ctlLeadKicker{display:flex;justify-content:space-between;gap:8px;font:800 12px/1.2 CoopText,system-ui,sans-serif;text-transform:uppercase;color:#9b3e1b;letter-spacing:.04em}
-.ctlLeadBody h3{margin:3px 0 4px;font:400 24px/1.1 var(--display);color:#3a1c10}
-.ctlLeadBody p{margin:0 0 8px;color:#5a331a;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.ctlLeadKicker{display:flex;justify-content:space-between;gap:8px;font:800 var(--t0)/1.2 CoopText,system-ui,sans-serif;text-transform:uppercase;color:var(--red);letter-spacing:.04em}
+.ctlLeadBody h3{margin:3px 0 4px;font:400 var(--t3)/1.1 var(--display);color:var(--ink)}
+.ctlLeadBody p{margin:0 0 8px;color:var(--ink);font-size:var(--t1);line-height:1.35;overflow-wrap:anywhere}
 .ctlLeadActions{display:flex;flex-wrap:wrap;gap:7px}
 .ctlLeadActions button{min-height:44px;padding:8px 14px}
 .ctlMoreStories{display:grid;gap:4px}
-.ctlAlumni{background:var(--fibre),#f8e6be;border:2px solid #b88142;padding:10px 12px}
+.ctlAlumni{background:var(--fibre),var(--linen);border:2px solid var(--line);padding:10px 12px}
 .ctlAlumniGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
-.ctlAlumniRow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff8e4;border:2px solid #cfa062;padding:6px 8px;min-width:0}
-.ctlAlumniRetired{background:#f0e3c7;border-color:#b29a76}
+.ctlAlumniRow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--linen);border:2px solid var(--line);padding:6px 8px;min-width:0}
+.ctlAlumniRetired{background:var(--linen);border-color:var(--line)}
 .ctlAlumniBird{display:flex;align-items:center;gap:7px;min-width:0;flex:1;min-height:44px;text-align:left;background:none;border:0;padding:0}
 .ctlAlumniBird .portrait{width:42px;height:42px;flex:none}
 .ctlAlumniInfo{display:flex;flex-direction:column;min-width:0}
-.ctlAlumniInfo strong{font:400 17px/1.1 var(--display);color:#3d1f11;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ctlAlumniInfo small{font-size:12px;color:#6c4322}
+.ctlAlumniInfo strong{font:400 var(--t1)/1.1 var(--display);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctlAlumniInfo small{font-size:var(--t0);color:var(--mute)}
 .ctlAlumniFarm{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:0}
-.ctlAlumniOwner{display:inline-flex;align-items:center;gap:4px;font-size:12px}
+.ctlAlumniOwner{display:inline-flex;align-items:center;gap:4px;font-size:var(--t0)}
 .ctlAlumniOwner .crest{width:22px;height:22px}
 
 /* --- 4. Season Almanac Awards --- */
-.ctlAlmanac{background:var(--fibre),#ffefd0;border:3px solid #7d4621;box-shadow:inset 0 0 0 2px #ffe090,0 3px #4b2415;padding:12px;color:#4b2615}
+.ctlAlmanac{background:var(--fibre),var(--linen);border:3px solid var(--ink);box-shadow:0 3px var(--drop);padding:12px;color:var(--ink)}
 .ctlAwardGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.ctlAwardCard{background:#fff8e3;border:2px solid #c9934c;padding:9px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.ctlAwardEmpty{background:#f3e2be;color:#6d4a2b;justify-content:space-between}
-.ctlAwardHead{display:flex;align-items:center;gap:6px;font:800 12px/1.1 CoopText,system-ui,sans-serif;text-transform:uppercase;color:#8e3f19;letter-spacing:.03em}
+.ctlAwardCard{background:var(--linen);border:2px solid var(--line);padding:9px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.ctlAwardEmpty{background:var(--linen);color:var(--mute);justify-content:space-between}
+.ctlAwardHead{display:flex;align-items:center;gap:6px;font:800 var(--t0)/1.1 CoopText,system-ui,sans-serif;text-transform:uppercase;color:var(--mute);letter-spacing:.03em}
 .ctlAwardBody{display:flex;align-items:center;gap:8px;min-width:0}
 .ctlAwardBody .portrait,.ctlAwardBody .crest{width:44px;height:44px;flex:none}
 .ctlAwardBody>div{min-width:0;overflow-wrap:anywhere}
-.ctlAwardName{font:400 19px/1.1 var(--display);text-align:left;padding:0;min-height:auto;color:#3d1d11}
-.ctlAwardBody small{color:#6a4021;font-size:13px;line-height:1.25}
+.ctlAwardName{font:400 var(--t2)/1.1 var(--display);text-align:left;padding:0;min-height:auto;color:var(--ink)}
+.ctlAwardBody small{color:var(--mute);font-size:var(--t0);line-height:1.25}
 
 /* --- 5. Champion Trading Card Preview Dialog --- */
 .ctlCardDialog{display:grid;gap:10px;justify-items:center}
 .ctlCardPreviewWrap{width:100%;display:grid;place-items:center}
-.ctlCardCanvas{display:block;width:min(100%,380px);height:auto;image-rendering:pixelated;border:3px solid #4d2415;box-shadow:0 0 0 2px #f2cf8a,0 5px #2e140e}
+.ctlCardCanvas{display:block;width:min(100%,380px);height:auto;image-rendering:pixelated;border:3px solid var(--ink);box-shadow:0 0 0 2px var(--gold),0 5px var(--drop)}
 .ctlCardActions{width:100%;justify-content:center;gap:10px;flex-wrap:wrap;margin:2px 0 0}
 .ctlCardActions button{min-height:44px;padding:9px 18px}
 
 @media(hover:hover){
-  .ctlPedNode:has(.ctlPedBtn:hover),.ctlAlumniRow:hover,.ctlAwardCard:has(button:hover){border-color:#7c4521;background:#fff4ce}
+  .ctlPedNode:has(.ctlPedBtn:hover),.ctlAlumniRow:hover,.ctlAwardCard:has(button:hover){border-color:var(--ink);background:var(--linen)}
 }
 
 /* Reduced motion & calm preference */
@@ -136,6 +136,6 @@ body.calm :is(.ctlPedBtn,.ctlLeadActions button,.ctlCardActions button){transiti
 }
 @media(max-width:380px){
   .ctlPedigree,.ctlAlmanac,.ctlLeadStory,.ctlAlumni,.ctlMarquee{padding:8px}
-  .ctlLeadBody h3{font-size:20px}
-  .ctlMarqueeKicker{font-size:17px}
+  .ctlLeadBody h3{font-size:var(--t2)}
+  .ctlMarqueeKicker{font-size:var(--t1)}
 }

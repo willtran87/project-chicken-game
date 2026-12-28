@@ -1,6 +1,7 @@
 'use strict';
 // Temporary Playwright profile, populated with a real in-game auction and fixture history.
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium',size='390',height='844']=process.argv.slice(2),width=+size;
 (async()=>{
   const browser=await require('playwright')[engine].launch();
@@ -9,6 +10,7 @@ const [url,engine='chromium',size='390',height='844']=process.argv.slice(2),widt
   p.on('pageerror',e=>errors.push(e.message));
   p.setDefaultTimeout(11000);
   const hit=async key=>{
+      key=await reach(p,key);
     const btn=p.locator('[data-do="'+key+'"]:visible').last();
     if(width<650)await btn.tap();else await btn.click();
     await p.waitForFunction(()=>!CTL.ui.busy);assert.deepEqual(errors,[]);
@@ -47,7 +49,7 @@ const [url,engine='chromium',size='390',height='844']=process.argv.slice(2),widt
       const card=p.locator('#popup .alCard');
       const text=await card.innerText();
       assert.match(text,/Mabel/);assert.match(text,/Velvet Spur/);assert.match(text,/Cider Cup/);
-      assert.match(text,/145/);
+      assert.match(text,/160/);
       await shot(played?'alumniReunion':'alumniSale');
       if(played){
         assert.match(text,/Reunion replay/);

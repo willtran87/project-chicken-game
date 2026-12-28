@@ -1,5 +1,6 @@
 // Check the world passes independently of the career and motion clock.
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path').resolve('index.html')).href;
 (async()=>{
   const browser=await chromium.launch();
@@ -53,6 +54,7 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
       near:[255,0,0,255],far:[0,0,255,255]});
     assert.equal(await page.evaluate(()=>JSON.stringify(CTL.ui.s)),before);
     const hit=async key=>{
+      key=await reach(page,key);
       await page.locator('[data-do="'+key+'"]:visible').first().click();
       await page.waitForFunction(()=>!CTL.ui.busy);
     };
@@ -65,7 +67,9 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     await hit('daily');await hit('cup:pick:0');await hit('cup:run');
     await verifyStills('#popup');
     await hit('close');await hit('lock');await hit('compete');
-    await verifyStills('main');
+    // Without the moving race, three pictures tell it on the win itself.
+    assert.equal(await page.locator('.winStills .trackStill').count(),3);
+    await hit('howItHappened');await verifyStills('main');
     assert.deepEqual(errors,[]);
     console.log('PASS solid depth, orbit, deterministic cache, three decorations, eight venues, mud, 21 unique props, career and Cup stills');
   }finally{await browser.close()}

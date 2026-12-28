@@ -129,27 +129,31 @@ Across the six unique regular courses, each skill appears exactly six times. Fai
 
 ### Preparation and Pep
 
-Every bird has 0–4 Pep. An entrant **coasts** for two Pep or **whistles** for three. Whistling adds three to one heat’s skill. If that heat is lost, the bird spends one extra Pep from chasing the whistle into the crowd. Clamp at zero. A bird needs three Pep at reveal to whistle. At zero or one, a bird may still coast with a one-point skill penalty in every heat. This prevents a forced forfeit.
+Every bird has 0–4 Pep. An entrant **coasts** for two Pep or **whistles** for three. Whistling adds six to one heat’s skill. If that heat is lost, the bird spends one extra Pep from chasing the whistle into the crowd. Clamp at zero. A bird needs three Pep at reveal to whistle. At zero or one, a bird may still coast with a one-point skill penalty in every heat. This prevents a forced forfeit.
 
 A resting bird recovers two Pep, up to four. A bird doing a drill gets no Pep back. These are exclusive jobs. No matter how much money an owner has, it cannot field and drill the same bird on the same day.
 
 ### Probabilities and resolution
 
-1. Calculate each heat’s effective skill as base + drill points + applicable quirk − tired penalty + whistle bonus. Only one whistle is allowed per side per fixture. On a repeat-skill course, concentrate the whistle on a leg where a boost has room below the 85% ceiling, or try to secure a strong heat to avoid the extra Pep loss.
+1. Calculate each heat’s effective skill as base + drill points + applicable quirk − tired penalty + whistle bonus. Only one whistle is allowed per side per fixture. On a repeat-skill course, concentrate the whistle on a leg where a boost has room below the 90% ceiling, or try to secure a strong heat to avoid the extra Pep loss.
 2. Give an active streak a small momentum bonus, one percentage point per win capped at three. Use the streak **after** the morning banking decision.
 3. Compute A’s chance in whole percentage points. B’s chance is its complement.
 
 ```text
-pA = clamp(15, 50 + 5 × (effectiveA − effectiveB)
-               + min(streakA, 3) − min(streakB, 3), 85)
+pA = clamp(10, 50 + 5 × (effectiveA − effectiveB)
+               + min(streakA, 3) − min(streakB, 3), 90)
 A wins if its independent, seeded integer from 1 through 100 is at most pA.
 For heat probabilities a, b and c expressed as fractions,
 P(A wins the fixture) = ab + ac + bc − 2abc.
 ```
 
-Resolve in stable fixture order with one shared roll per heat, oriented toward the fixture’s first seat. Scores cannot tie. The 15–85% bounds preserve upsets. Winning the first heat never retroactively changes the other chances.
+Resolve in stable fixture order with one shared roll per heat, oriented toward the fixture’s first seat. Scores cannot tie. The 10–90% bounds preserve upsets. Winning the first heat never retroactively changes the other chances.
 
 **Show uncertainty honestly.** Before reveal, display each possible opposing chicken as a comparison. After reveal, use the minimum and maximum match chance across the opponent’s legal tactics for the selected move. A tired opponent with only Coast creates a single value. Once both moves lock, give the exact three percentages and match chance. The animation consumes recorded results and cannot reroll them. The scorecard shows rolls, bonuses, and energy spent.
+
+**Two rule sets.** Races recorded before 28 December 2026 used a whistle worth three and limits of 15–85%. Each record carries its rule set, so an old race always replays with its own odds. The worked final below and the breeding example use the first set and the first starters, 6/5/4 and 4/5/6.
+
+**Founders.** Mabel now races at 8/5/3 and Barnaby at 3/5/8. Their inherited skills are 7/5/3 and 3/5/7, which keeps every bird at 15 points. The extra point is a talent of their own that chicks don’t inherit.
 
 ### Worked final
 

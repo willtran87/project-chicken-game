@@ -1,6 +1,7 @@
 // Exercise the actual saved career from a clean browser profile, including a reload mid-race.
 'use strict';
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium',width='1280']=process.argv.slice(2);
 (async()=>{
   const browser=await require('playwright')[engine].launch();
@@ -12,6 +13,7 @@ const [url,engine='chromium',width='1280']=process.argv.slice(2);
     const state=()=>p.evaluate(()=>JSON.parse(render_game_to_text()));
     const idle=()=>p.waitForFunction(()=>window.CTL?.ui?.s&&!CTL.ui.busy);
     const hit=async key=>{
+      key=await reach(p,key);
       const target=p.locator('[data-do="'+key+'"]:visible').first();
       await target.click();await idle();
     };

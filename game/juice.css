@@ -11,11 +11,11 @@
   pointer-events: none;
   overflow: hidden;
   border-radius: 0;
-  --juice-accent: #ffca39;
-  --juice-bg: linear-gradient(#9f4b23 0 8%, #773218 8% 88%, #4d1e14 88%);
-  --juice-edge: #ffe582;
-  --juice-flash-color: #ffe88c48;
-  --juice-ink: #fff8df;
+  --juice-accent: var(--gold);
+  --juice-bg:var(--plum);
+  --juice-edge: var(--straw);
+  --juice-flash-color: rgb(255 207 74/0.28);
+  --juice-ink: var(--linen)
 }
 
 .juice-clash,
@@ -23,37 +23,37 @@
 .juice-cheer,
 .juice-cheer * {
   pointer-events: none !important;
-  user-select: none;
+  user-select: none
 }
 
 /* Clash kind palettes */
 .juice-clash--counter {
-  --juice-accent: #ffd35a;
-  --juice-bg: linear-gradient(#d85129 0 10%, #a92e1b 10% 86%, #6e1a14 86%);
-  --juice-edge: #ffdf73;
-  --juice-flash-color: #ff6e3a52;
+  --juice-accent: var(--gold);
+  --juice-bg:var(--red);
+  --juice-edge: var(--straw);
+  --juice-flash-color: rgb(255 207 74/0.32)
 }
 
 .juice-clash--dual-sig {
-  --juice-accent: #ffe066;
-  --juice-bg: linear-gradient(#53439c 0 10%, #372870 10% 86%, #20164a 86%);
-  --juice-edge: #ffe066;
-  --juice-flash-color: #b79eff52;
+  --juice-accent: var(--straw);
+  --juice-bg:var(--ink);
+  --juice-edge: var(--straw);
+  --juice-flash-color: rgb(255 207 74/0.32)
 }
 
 .juice-clash--decisive {
-  --juice-accent: #4c2312;
-  --juice-bg: linear-gradient(#fff094 0 10%, #ffd04d 10% 60%, #f09e24 60% 90%, #bf6d17 90%);
-  --juice-edge: #fff9c9;
-  --juice-flash-color: #ffdf5e66;
-  --juice-ink: #381b0f;
+  --juice-accent: var(--ink);
+  --juice-bg:var(--gold);
+  --juice-edge: var(--straw);
+  --juice-flash-color: rgb(255 207 74/0.40);
+  --juice-ink: var(--ink)
 }
 
 .juice-clash--whistle {
-  --juice-accent: #ffec88;
-  --juice-bg: linear-gradient(#3b9e56 0 10%, #1e774a 10% 86%, #134d34 86%);
-  --juice-edge: #fff2a8;
-  --juice-flash-color: #8ee89b44;
+  --juice-accent: var(--straw);
+  --juice-bg:var(--green);
+  --juice-edge: var(--straw);
+  --juice-flash-color: rgb(255 207 74/0.27)
 }
 
 .juice-flash {
@@ -62,7 +62,7 @@
   background: radial-gradient(circle at 50% 48%, var(--juice-flash-color), transparent 72%);
   border: 4px solid var(--juice-edge);
   opacity: 0;
-  animation: juice-flash-pop 0.42s steps(6, end) forwards;
+  animation: juice-flash-pop 0.42s steps(6, end) forwards
 }
 
 .juice-clash-banner {
@@ -72,33 +72,28 @@
   padding: 10px 18px 12px;
   background: var(--juice-bg);
   color: var(--juice-ink);
-  border: 3px solid #3c1b12;
+  border: 3px solid var(--ink);
   box-shadow:
-    inset 0 0 0 2px var(--juice-edge),
-    0 4px 0 #2d140e,
-    0 8px 18px #1a0c0975;
+    0 4px 0 var(--drop),
+    0 8px 18px rgb(35 28 46/0.46);
   text-align: center;
   border-radius: 0;
   image-rendering: pixelated;
-  animation: juice-banner-punch 1.38s cubic-bezier(.18, .9, .24, 1) forwards;
+  animation: juice-banner-punch 1.38s cubic-bezier(.18, .9, .24, 1) forwards
 }
 
 .juice-clash-title {
-  font: 400 clamp(22px, 4.2vw, 34px)/1.05 var(--display, Coop, CoopText, system-ui, sans-serif);
+  font: 400 var(--t3)/1.05 var(--display, Coop, CoopText, system-ui, sans-serif);
   letter-spacing: 0.02em;
-  text-transform: uppercase;
-  text-shadow: 0 2px 0 #2d140eaa, 1px 0 0 #2d140e66;
+  text-transform: uppercase
 }
 
-.juice-clash--decisive .juice-clash-title {
-  text-shadow: 0 2px 0 #fff7b8;
-}
 
 .juice-clash-detail {
   margin-top: 4px;
-  font: 800 clamp(12px, 2vw, 15px)/1.25 CoopText, system-ui, sans-serif;
+  font: 800 var(--t1)/1.25 CoopText, system-ui, sans-serif;
   color: inherit;
-  opacity: 0.96;
+  opacity: 0.96
 }
 
 .juice-clash-sparks {
@@ -106,7 +101,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  z-index: 1;
+  z-index: 1
 }
 
 .juice-spark {
@@ -114,18 +109,18 @@
   width: 8px;
   height: 8px;
   background: var(--juice-edge);
-  border: 1px solid #3c1b12;
-  box-shadow: 0 2px 0 #2d140e66;
+  border: 1px solid var(--ink);
+  box-shadow: 0 2px 0 rgb(35 28 46/0.40);
   opacity: 0;
-  animation: juice-spark-burst 0.56s steps(8, end) forwards;
+  animation: juice-spark-burst 0.56s steps(8, end) forwards
 }
 
-.juice-spark--0 { --sx: -96px; --sy: -42px; }
-.juice-spark--1 { --sx: 98px; --sy: -46px; }
-.juice-spark--2 { --sx: -116px; --sy: 12px; }
-.juice-spark--3 { --sx: 118px; --sy: 14px; }
-.juice-spark--4 { --sx: -54px; --sy: 48px; }
-.juice-spark--5 { --sx: 58px; --sy: -58px; }
+.juice-spark--0 { --sx: -96px; --sy: -42px}
+.juice-spark--1 { --sx: 98px; --sy: -46px}
+.juice-spark--2 { --sx: -116px; --sy: 12px}
+.juice-spark--3 { --sx: 118px; --sy: 14px}
+.juice-spark--4 { --sx: -54px; --sy: 48px}
+.juice-spark--5 { --sx: 58px; --sy: -58px}
 
 /* Yard pet cheer pop */
 .juice-cheer {
@@ -138,116 +133,101 @@
   align-items: center;
   gap: 5px;
   padding: 4px 8px;
-  background: var(--paper, #fff5d8);
-  color: #462114;
-  border: 2px solid #52271e;
-  box-shadow: inset 0 0 0 1px #fffbc4, 0 3px 0 #3c1b12;
+  background: var(--paper, var(--linen));
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--drop);
   border-radius: 0;
   white-space: nowrap;
-  font: 900 13px/1 CoopText, system-ui, sans-serif;
-  animation: juice-cheer-float 1.08s ease-out forwards;
+  font: 900 var(--t0)/1 CoopText, system-ui, sans-serif;
+  animation: juice-cheer-float 1.08s ease-out forwards
 }
 
 .juice-cheer--fixed {
   position: fixed;
-  transform: translate(-50%, -100%);
+  transform: translate(-50%, -100%)
 }
 
 .juice-heart {
-  color: #d63d34;
-  font-size: 16px;
-  line-height: 1;
-  text-shadow: 1px 1px 0 #fff8d6;
+  color: var(--red);
+  font-size: var(--t1);
+  line-height: 1
 }
 
 .juice-cheer-name {
-  color: #3a1f13;
+  color: var(--ink)
 }
 
 .juice-cheer-spark {
   position: absolute;
-  color: #f3a41e;
-  font-size: 12px;
+  color: var(--gold);
+  font-size: var(--t0);
   line-height: 1;
-  text-shadow: 1px 1px 0 #4f2511;
   opacity: 0;
-  animation: juice-cheer-sparkle 0.85s steps(6, end) forwards;
+  animation: juice-cheer-sparkle 0.85s steps(6, end) forwards
 }
 
-.juice-cheer-spark--0 { --cx: -26px; --cy: -24px; left: 10%; top: 20%; }
-.juice-cheer-spark--1 { --cx: 26px; --cy: -22px; right: 10%; top: 20%; }
-.juice-cheer-spark--2 { --cx: -18px; --cy: 16px; left: 18%; bottom: 10%; }
-.juice-cheer-spark--3 { --cx: 20px; --cy: 18px; right: 18%; bottom: 10%; }
+.juice-cheer-spark--0 { --cx: -26px; --cy: -24px; left: 10%; top: 20%}
+.juice-cheer-spark--1 { --cx: 26px; --cy: -22px; right: 10%; top: 20%}
+.juice-cheer-spark--2 { --cx: -18px; --cy: 16px; left: 18%; bottom: 10%}
+.juice-cheer-spark--3 { --cx: 20px; --cy: 18px; right: 18%; bottom: 10%}
 
 /* Keyframes */
 @keyframes juice-flash-pop {
-  0% { opacity: 0.9; }
-  35% { opacity: 0.5; }
-  100% { opacity: 0; }
+  0% { opacity: 0.9}
+  35% { opacity: 0.5}
+  100% { opacity: 0}
 }
 
 @keyframes juice-banner-punch {
   0% {
     opacity: 0;
-    transform: scale(0.76) translateY(8px);
-  }
+    transform: scale(0.76) translateY(8px)}
   12% {
     opacity: 1;
-    transform: scale(1.06) translateY(-2px);
-  }
+    transform: scale(1.06) translateY(-2px)}
   24% {
     opacity: 1;
-    transform: scale(1) translateY(0);
-  }
+    transform: scale(1) translateY(0)}
   78% {
     opacity: 1;
-    transform: scale(1) translateY(0);
-  }
+    transform: scale(1) translateY(0)}
   100% {
     opacity: 0;
-    transform: scale(0.96) translateY(-8px);
-  }
+    transform: scale(0.96) translateY(-8px)}
 }
 
 @keyframes juice-spark-burst {
   0% {
     opacity: 1;
-    transform: translate(0, 0) scale(1);
-  }
+    transform: translate(0, 0) scale(1)}
   100% {
     opacity: 0;
-    transform: translate(var(--sx, 0px), var(--sy, 0px)) scale(0.5);
-  }
+    transform: translate(var(--sx, 0px), var(--sy, 0px)) scale(0.5)}
 }
 
 @keyframes juice-cheer-float {
   0% {
     opacity: 0;
-    transform: translate(-50%, 6px) scale(0.86);
-  }
+    transform: translate(-50%, 6px) scale(0.86)}
   18% {
     opacity: 1;
-    transform: translate(-50%, -8px) scale(1.05);
-  }
+    transform: translate(-50%, -8px) scale(1.05)}
   72% {
     opacity: 1;
-    transform: translate(-50%, -26px) scale(1);
-  }
+    transform: translate(-50%, -26px) scale(1)}
   100% {
     opacity: 0;
-    transform: translate(-50%, -38px) scale(0.94);
-  }
+    transform: translate(-50%, -38px) scale(0.94)}
 }
 
 @keyframes juice-cheer-sparkle {
   0% {
     opacity: 1;
-    transform: translate(0, 0);
-  }
+    transform: translate(0, 0)}
   100% {
     opacity: 0;
-    transform: translate(var(--cx, 0px), var(--cy, -12px));
-  }
+    transform: translate(var(--cx, 0px), var(--cy, -12px))}
 }
 
 /* Reduced motion: explicit calm toggle & OS prefers-reduced-motion */
@@ -262,36 +242,36 @@ body.calm .juice-cheer-spark,
 .juice-cheer.is-calm,
 .juice-cheer.is-calm .juice-cheer-spark {
   animation: none !important;
-  transition: none !important;
+  transition: none !important
 }
 
 body.calm .juice-flash,
 .juice-clash.is-calm .juice-flash {
-  opacity: 0.28;
+  opacity: 0.28
 }
 
 body.calm .juice-clash-sparks,
 .juice-clash.is-calm .juice-clash-sparks,
 body.calm .juice-cheer-spark,
 .juice-cheer.is-calm .juice-cheer-spark {
-  display: none !important;
+  display: none !important
 }
 
 body.calm .juice-clash-banner,
 .juice-clash.is-calm .juice-clash-banner {
   opacity: 1;
-  transform: none;
+  transform: none
 }
 
 body.calm .juice-cheer,
 .juice-cheer.is-calm {
   opacity: 1;
-  transform: translate(-50%, -10px);
+  transform: translate(-50%, -10px)
 }
 
 body.calm .juice-cheer--fixed,
 .juice-cheer.is-calm.juice-cheer--fixed {
-  transform: translate(-50%, -100%);
+  transform: translate(-50%, -100%)
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -301,40 +281,32 @@ body.calm .juice-cheer--fixed,
   .juice-cheer,
   .juice-cheer-spark {
     animation: none !important;
-    transition: none !important;
-  }
+    transition: none !important}
 
   .juice-flash {
-    opacity: 0.28;
-  }
+    opacity: 0.28}
 
   .juice-clash-sparks,
   .juice-cheer-spark {
-    display: none !important;
-  }
+    display: none !important}
 
   .juice-clash-banner {
     opacity: 1;
-    transform: none;
-  }
+    transform: none}
 
   .juice-cheer {
     opacity: 1;
-    transform: translate(-50%, -10px);
-  }
+    transform: translate(-50%, -10px)}
 
   .juice-cheer--fixed {
-    transform: translate(-50%, -100%);
-  }
+    transform: translate(-50%, -100%)}
 }
 
 /* Narrow viewports (320px+) */
 @media (max-width: 420px) {
   .juice-clash {
-    padding: 8px;
-  }
+    padding: 8px}
 
   .juice-clash-banner {
-    padding: 8px 12px 10px;
-  }
+    padding: 8px 12px 10px}
 }

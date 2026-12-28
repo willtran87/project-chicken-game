@@ -16,8 +16,16 @@ const [url,rounds='3']=process.argv.slice(2);
       const session=await page.context().newCDPSession(page);
       await session.send('Network.enable');
       await session.send('Network.emulateNetworkConditions',{offline:false,latency:30,downloadThroughput:1250000,uploadThroughput:500000});
-      await page.goto(url+'#/play',{waitUntil:'commit'});
-      await page.waitForFunction(()=>window.CTL?.ui?.s&&!CTL.ui.busy&&CTL.county?.describe()?.ready&&document.querySelector('.walker')&&document.querySelector('[data-do=lock]:enabled'));
+      // The page reports back by itself. Asking it anything from here counts
+      // as a player's first press, which is what the music waits for.
+      await page.addInitScript(()=>{
+        const timer=setInterval(()=>{
+          if(!(window.CTL?.ui?.s&&!CTL.ui.busy&&CTL.county?.describe()?.ready&&document.querySelector('.walker')&&document.querySelector('[data-do=lock]:enabled')))return;
+          clearInterval(timer);console.log('yard ready');
+        },16);
+      });
+      const ready=page.waitForEvent('console',m=>m.text()==='yard ready');
+      await page.goto(url+'#/play',{waitUntil:'commit'});await ready;
       const run=await page.evaluate(()=>{
         const items=performance.getEntriesByType('navigation').concat(performance.getEntriesByType('resource'));
         return {ms:Math.round(performance.now()),bytes:items.reduce((sum,r)=>sum+r.transferSize,0),
@@ -36,7 +44,7 @@ const [url,rounds='3']=process.argv.slice(2);
         }
       }
       await page.locator('[data-do=lock]:visible').first().tap();
-      await page.waitForSelector('.tactic');
+      await page.waitForSelector('.heatCard');
       assert.deepEqual(errors,[]);
       await page.close();
     }

@@ -1,6 +1,7 @@
 // node tests/matchday-polish.cjs <URL> [chromium|webkit|firefox] [optional screenshot folder]
 'use strict';
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium',shots]=process.argv.slice(2);
 (async()=>{
   const b=await require('playwright')[engine].launch();
@@ -14,6 +15,7 @@ const [url,engine='chromium',shots]=process.argv.slice(2);
     const career=()=>p.evaluate(()=>JSON.stringify(CTL.ui.s));
     const idle=()=>p.waitForFunction(()=>window.CTL?.ui?.s&&!CTL.ui.busy);
     const hit=async key=>{
+      key=await reach(p,key);
       const where=await p.locator('dialog[open]').count()?'dialog[open]':'#app';
       await p.locator(where+' [data-do="'+key+'"]:visible').first().click();await idle();
     };
@@ -22,9 +24,9 @@ const [url,engine='chromium',shots]=process.argv.slice(2);
       await p.setViewportSize({width,height});await p.waitForTimeout(240);
     };
     const visible=async sel=>p.locator(sel).evaluate(node=>{
-      const r=node.getBoundingClientRect(),dock=document.querySelector('.gameDock').getBoundingClientRect();
+      const r=node.getBoundingClientRect();
       const main=node.closest('main').getBoundingClientRect();
-      return r.top>=main.top&&r.bottom<=Math.min(main.bottom,dock.top)+1&&r.left>=0&&r.right<=innerWidth;
+      return r.top>=main.top&&r.bottom<=Math.min(main.bottom,innerHeight)+1&&r.left>=0&&r.right<=innerWidth;
     });
     const seed=day=>p.evaluate(day=>{
       const u=CTL.ui,s=CTL.create('The coaching tent');
@@ -67,15 +69,14 @@ const [url,engine='chromium',shots]=process.argv.slice(2);
     assert.deepEqual(plan.chance,expected);
     assert.equal(await career(),locked);
     await shot('call-small');
-    assert.ok(await visible('.raceChoices'),'Both decisions at 320 × 568');
-    await p.locator('.moreMatch').click();await hit('planHeat:1');
-    assert.equal((await state()).racePlan.tactic,-1);
-    assert.equal(await p.locator('.moreMatch').getAttribute('aria-expanded'),'true');
-    await p.locator('.moreMatch').click();
-    await hit('tactic:1');assert.deepEqual((await state()).racePlan,plan);
+    assert.ok(await visible('[data-do="compete"]'),'Start race at 320 × 568');
+    // Whistling the same heat again takes the whistle back.
+    await hit('planHeat:1');assert.equal((await state()).racePlan.tactic,-1);
+    await hit('planDetails');assert.match(await p.locator('#popup').innerText(),/%/);await hit('close');
+    await hit('planHeat:1');assert.deepEqual((await state()).racePlan,plan);
     for(const [w,h] of [[390,844],[1024,620],[1366,768]]){
       await resize(w,h);await shot('call-'+w);
-      assert.ok(await visible('.raceChoices'),'Decision buttons at '+w);
+      assert.ok(await visible('[data-do="compete"]'),'Start race at '+w);
     }
     assert.equal(await career(),locked);
     await hit('compete');
@@ -90,10 +91,10 @@ const [url,engine='chromium',shots]=process.argv.slice(2);
     await hit('flight');await hit('flight:1');await shot('risk');
     assert.match(await p.locator('.olyRisk').innerText(),/Coast/);
     await hit('flightEnter:1');await hit('close');
-    assert.equal(await p.locator('.pendingCount').innerText(),'2');
+    await hit('menu');assert.equal(await p.locator('#popup .pendingCount').innerText(),'2');await hit('close');
     assert.match(await p.locator('.playNow').innerText(),/Coast only/);
     await hit('lock');assert.equal((await state()).phase,'lineup');
-    assert.equal(await p.locator('.tactic:disabled').count(),3);
+    assert.equal(await p.locator('.heatCard').count(),3);
     assert.equal(await p.locator('[data-do^="planHeat:"]').count(),0);
 
     await seed(8);await hit('olympics');await hit('wormWars');await hit('olympics:2');await hit('wormEnter:2');await hit('wormCall:dig');

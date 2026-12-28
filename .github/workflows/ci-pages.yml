@@ -67,8 +67,10 @@ jobs:
           node tests/commentary-chronicle.cjs
           node tests/social-replay-a11y.cjs
           node tests/rival-tactics.cjs
+          node tests/pull.cjs
           node tests/balance-crown.cjs 10 15
           node tests/compaction.cjs
+          node tests/review-regressions.cjs
 
       - name: Run simulations
         run: |
@@ -86,3 +88,14 @@ jobs:
           node node_modules/playwright/cli.js install --with-deps chromium
           python -m zipfile -e Chicken-League-Pages.zip "$RUNNER_TEMP/chicken"
           node tests/offline-browser.cjs "$RUNNER_TEMP/chicken" --smoke
+          python -m http.server 8123 --bind 127.0.0.1 --directory "$RUNNER_TEMP/chicken" >/dev/null 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 30); do
+            if python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8123/').close()" 2>/dev/null; then
+              break
+            fi
+            sleep 0.2
+          done
+          node tests/barn-race.cjs http://127.0.0.1:8123/ chromium
+          node tests/pull-browser.cjs http://127.0.0.1:8123/ chromium

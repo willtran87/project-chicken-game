@@ -283,6 +283,7 @@
     const p = `birds[${id}]`;
     if (!isPlainObject(b)) fail(`${p} must be an object`);
     if (b.id !== id) fail(`${p}.id must match key ${id}`);
+    if(b.knack!==undefined&&![0,1,2].includes(b.knack))fail('Invalid founder talent');
     if(b.podium!==undefined){
       const triple=a=>Array.isArray(a)&&a.length===3&&a.every(v=>isIntInRange(v,0,s.season*20));
       if(!isPlainObject(b.podium)||!triple(b.podium.xp)||!triple(b.podium.medals))fail('Invalid Olympic progress');
@@ -472,6 +473,7 @@
     if (isFutureState(s)) throw makeVersionError();
     if (s.schema !== 1) fail('unsupported schema version');
     if (s.rulesVersion !== undefined && s.rulesVersion !== 1) fail('unsupported rules version');
+    if (s.welcome !== undefined && (s.welcome !== true || s.season !== 1)) fail('invalid first season');
     if (s.contentVersion !== undefined && s.contentVersion !== 1 && s.contentVersion !== 2) {
       fail('unsupported content version');
     }
@@ -604,7 +606,7 @@
       if(!validDate(m)||(m.season===s.season&&m.day>s.day)||m.a!==0||!isIntInRange(m.b,1,63)||!isIntInRange(m.score,0,3)||!isIntInRange(m.course,0,6)||
         ![-1,0,1,2].includes(m.wa)||![-1,0,1,2].includes(m.wb)||
         !Array.isArray(m.names)||m.names.length!==2||!m.names.every(n=>isStringLen(n,1,80))||
-        !Array.isArray(m.p)||m.p.length!==3||!m.p.every(x=>isIntInRange(x,15,85))||
+        (m.rules!==undefined&&!C.callRules[m.rules])||!Array.isArray(m.p)||m.p.length!==3||!m.p.every(x=>isIntInRange(x,C.rulesOf(m).low,C.rulesOf(m).high))||
         !Array.isArray(m.rolls)||m.rolls.length!==3||!m.rolls.every(x=>isIntInRange(x,1,100))||
         !Array.isArray(m.heats)||m.heats.length!==3||!m.heats.every((v,i)=>v===(m.rolls[i]<=m.p[i]?0:m.b))||
         m.score!==m.heats.filter(v=>v===0).length||m.winner!==(m.score>=2?0:m.b))fail('Invalid rematch');
@@ -1925,22 +1927,24 @@ C.checkImport=s=>{
   check(s.goldenMatch==null||isObj(s.goldenMatch));
   const extras=[s.goldenMatch,...s.honors.map(h=>h.match),...(s.savedNews||[]).map(x=>x.replay)].filter(Boolean);
   for(const m of [...s.matches,...s.replays,...extras]){
+    check(isObj(m)&&(m.rules===undefined||m.rules===1||m.rules===C.RULES));
+    const r=C.rulesOf(m);
     check(isObj(m)&&date(m)&&m.id===[m.season,m.day,m.a].join('-')&&owner(m.a)&&owner(m.b)&&m.a!==m.b&&n(m.course)&&m.course<7);
     check(n(m.x)&&n(m.y)&&hasOwn(s.birds,String(m.x))&&hasOwn(s.birds,String(m.y))&&nums(m.p,3)&&nums(m.rolls,3)&&nums(m.heats,3)&&nums(m.after,2)&&m.after.every(x=>x<=4));
     check((m.runs===undefined?!m.ratings:nums(m.runs,2))&&(m.energy===undefined||(nums(m.energy,2)&&m.energy.every(x=>x<=4)))&&n(m.streak)&&n(m.stopped));
     check(m.triggers===undefined||(nums(m.triggers,2)&&m.triggers.every(x=>x<=7)));
     if(m.signal!==undefined||m.boosts!==undefined){
       check(n(m.signal)&&m.signal>0&&m.signal<C.signals.length&&n(m.coastWins)&&m.coastWins<=3);
-      check(Array.isArray(m.boosts)&&m.boosts.length===3&&m.boosts.every(i=>Number.isInteger(i)&&i>=-1&&i<=(m.signal===4?6:5)));
+      check(Array.isArray(m.boosts)&&m.boosts.length===3&&m.boosts.every(i=>Number.isInteger(i)&&i>=r.tired&&i<=Math.max(r.sprint,r.signature+1,r.counter[0])));
     }
     check(!m.rewards||Array.isArray(m.rewards)&&m.rewards.length<=5&&m.rewards.every(v=>typeof v==='string'&&v.length<=120));
-    check(m.coast===undefined||(n(m.coast)&&m.coast>=15&&m.coast<=85));
+    check(m.coast===undefined||(n(m.coast)&&m.coast>=r.low&&m.coast<=r.high));
     check(m.plumes===undefined||(nums(m.plumes,2)&&m.plumes.every(x=>x<=3)));
     check([-1,0,1,2].includes(m.wa)&&[-1,0,1,2].includes(m.wb));
     check(!m.ratings||Array.isArray(m.ratings)&&m.ratings.length===2&&m.ratings.every(row=>nums(row,3)));
     check(!m.rank||n(m.rank)&&m.rank<=8);
     for(const pair of [m.names,m.farms])check(!pair||Array.isArray(pair)&&pair.length===2&&pair.every(t=>typeof t==='string'&&t.length<=100));
-    check(m.p.every((p,i)=>p>=15&&p<=85&&m.rolls[i]>=1&&m.rolls[i]<=100&&m.heats[i]===(m.rolls[i]<=p?m.a:m.b)));
+    check(m.p.every((p,i)=>p>=r.low&&p<=r.high&&m.rolls[i]>=1&&m.rolls[i]<=100&&m.heats[i]===(m.rolls[i]<=p?m.a:m.b)));
     check(m.score===m.heats.filter(k=>k===m.a).length&&m.winner===(m.score>=2?m.a:m.b));
   }
   for(const l of s.sales){

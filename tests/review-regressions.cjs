@@ -369,7 +369,7 @@ function readGameFile(rel) {
       cupSb.CTL.ui.cupAction('run');
       cupSb.CTL.ui.cupAction('next');
     }
-    assert.ok(popEl.innerHTML.includes('CTL1|2026-07-10|'), 'Summary should contain 2026-07-10 share card');
+    assert.ok(popEl.innerHTML.includes('CTL2|2026-07-10|'), 'Summary should contain 2026-07-10 share card');
     // Verify corrupt JSON healed and wrote valid JSON back to localStorage
     const saved = JSON.parse(mem.get('ctl-daily-cup-v1'));
     assert.ok(saved.days['2026-07-10'], 'Self-healed storage should persist 2026-07-10 run');
@@ -377,7 +377,7 @@ function readGameFile(rel) {
     // Cross UTC midnight to 2026-07-11: clicking mode:play must NOT wipe the summary
     fakeNow = Date.UTC(2026, 6, 11, 0, 5, 0);
     cupSb.CTL.ui.cupAction('mode', 'play');
-    assert.ok(popEl.innerHTML.includes('CTL1|2026-07-10|'), 'Crossing midnight must preserve active summary');
+    assert.ok(popEl.innerHTML.includes('CTL2|2026-07-10|'), 'Crossing midnight must preserve active summary');
     // Reopening Daily Cup rotates cleanly to 2026-07-11
     cupSb.CTL.ui.openCup();
     assert.ok(popEl.innerHTML.includes('2026-07-11'), 'Reopening Daily Cup after midnight should rotate to new UTC day');
@@ -532,7 +532,7 @@ function readGameFile(rel) {
   await runCase('ui-routing', '0-bird, 1-bird, pruned legacyChick, ceremony hatchRibbons opts, story regex metacharacters', () => {
     const sb = loadSandbox([
       'engine.js', 'dynasty.js', 'homestead.js', 'birds.js', 'market.js', 'planner.js', 'storage.js',
-      'icons.js', 'art.js', 'ui.js', 'views.js',
+      'pull.js', 'icons.js', 'art.js', 'ui.js', 'views.js',
       'scorecard.js', 'scorecard-ui.js', 'coaching.js', 'farm-book.js',
       'homestead-ui.js', 'story.js', 'ceremony.js', 'commentary.js',
     ]);
@@ -587,7 +587,7 @@ function readGameFile(rel) {
     const b0 = sPruned.birds[sPruned.owners[0].roster[0]];
     b0.legacyChick = 999999; // pruned ID not in s.birds
     const prof = U.profile(b0);
-    assert.ok(prof.includes('Bird B999999'), 'Pruned legacyChick should render band fallback');
+    assert.ok(prof.includes('Heritage chick · a past bird'), 'Pruned legacyChick should render plain fallback words');
 
     // 4. ceremony.hatch honors explicit opts flags (discovery/legendary/marketStar/heritage)
     const h1 = sb.CTL.ceremony.hatch(b0, { state: sPruned, discovery: true, legendary: true, marketStar: true, heritage: true, instant: true });
@@ -833,10 +833,10 @@ function readGameFile(rel) {
   // =========================================================================
   // 6. CSS-INFRA REGRESSIONS
   // =========================================================================
-  await runCase('css-infra', 'all 38 game/*.css balanced syntax, existing relative url(...) assets, and critical a11y/layout rules', () => {
+  await runCase('css-infra', 'all 40 game/*.css balanced syntax, existing relative url(...) assets, and critical a11y/layout rules', () => {
     const cssDir = path.join(root, 'game');
     const cssFiles = fs.readdirSync(cssDir).filter(f => f.endsWith('.css')).sort();
-    assert.equal(cssFiles.length, 38, `Expected 38 CSS files, found ${cssFiles.length}`);
+    assert.equal(cssFiles.length, 40, `Expected 40 CSS files, found ${cssFiles.length}`);
 
     for (const file of cssFiles) {
       const text = fs.readFileSync(path.join(cssDir, file), 'utf8');
@@ -883,11 +883,477 @@ function readGameFile(rel) {
     assert.ok(socialCss.includes('forced-colors:none') || socialCss.includes('forced-colors: none'),
       'social.css must guard custom select caret in forced-colors media query');
 
-    for (const f of ['game.css', 'hud.css', 'yard.css', 'finish.css', 'carnival.css']) {
+    // game.css stops all movement for the yard and top bar as well.
+    for (const f of ['game.css', 'finish.css', 'carnival.css']) {
       const s = readGameFile('game/' + f);
       assert.ok(s.includes('prefers-reduced-motion'), `game/${f} must include prefers-reduced-motion rule`);
       assert.ok(s.includes('.calm'), `game/${f} must include body.calm rule`);
     }
+  });
+
+  // =========================================================================
+  // 7. POST-MILESTONES 2/3/4 REVIEW REGRESSIONS (WAVE 1 — 14 FIXES)
+  // =========================================================================
+  await runCase('render-world', 'arena.js planHeats uses +6 callRules whistle, resetWin/winKey across slots, freeze clears anim.idle', () => {
+    const sb = loadSandbox([
+      'engine.js', 'dynasty.js', 'homestead.js', 'pull.js', 'icons.js', 'art.js',
+      'birds.js', 'market.js', 'planner.js', 'storage.js', 'ui.js', 'views.js',
+      'league-motion.js', 'league-audio.js', 'arena.js',
+    ], {
+      document: { hidden: false, addEventListener() {}, querySelector: () => null, getElementById: () => null },
+      addEventListener() {},
+    });
+    const C2 = sb.CTL, U2 = C2.ui;
+    const s = C2.create('Arena-Whistle6');
+    C2.transact(s, { type: 'lock', plan: { bird: s.owners[0].roster[0], bank: [] } });
+    U2.s = s;
+    U2.slot = 1;
+    U2.prefs = { calm: true, instant: true };
+    U2.icon = () => '<svg></svg>';
+    U2.traits = () => [];
+    C2.chicken = () => '<img class="chicken">';
+    C2.crest = () => '<svg></svg>';
+    C2.racing = { warm() {}, paint() {}, still: () => '' };
+
+    // Compare planDetails(coast=-1) vs planDetails(whistle=0): heat 1 skill must increase by C.callRules[C.RULES].whistle (+6), not +3
+    const expectedWhistle = C2.callRules[C2.RULES].whistle;
+    assert.equal(expectedWhistle, 6, 'Current ruleset whistle bonus should be 6');
+    U2.tactic = -1;
+    const coastHtml = U2.planDetails();
+    U2.tactic = 0;
+    const whistleHtml = U2.planDetails();
+    // Extract the first heat's "mine vs theirs" numbers from planDetails
+    const m0 = C2.matchOf(s.fixtures);
+    const c = C2.courses[m0.course];
+    const r = C2.opponent(m0);
+    const a = s.birds[s.lineups[0].bird], b = s.birds[s.lineups[r].bird];
+    const baseSkill = C2.skill(a, c.heats[0], c.ground, 0, -1, -1, b);
+    const whistledSkill = C2.skill(a, c.heats[0], c.ground, 0, 0, -1, b) + expectedWhistle;
+    const rivalSkill = C2.skill(b, c.heats[0], c.ground, 0, -1, 0, a);
+    assert.ok(whistleHtml.includes(' · ' + whistledSkill + ' against ' + rivalSkill),
+      `planDetails(0) must display whistled skill ${whistledSkill} against ${rivalSkill} (base ${baseSkill} + ${expectedWhistle})`);
+    assert.ok(coastHtml.includes(' · ' + baseSkill + ' against '),
+      `planDetails(-1) must display unboosted base skill ${baseSkill}`);
+    assert.notEqual(coastHtml, whistleHtml);
+
+    // resetWin exported on U; opened keyed by slot/seed/season/id; freeze clears anim.idle
+    assert.equal(typeof U2.resetWin, 'function', 'arena.js must export U.resetWin');
+    assert.doesNotThrow(() => U2.resetWin());
+    const arSrc = readGameFile('game/arena.js');
+    assert.ok(arSrc.includes('C.callRules[C.RULES].whistle'), 'arena.js planHeats must use C.callRules[C.RULES].whistle');
+    assert.ok(arSrc.includes('[U.slot,U.s.seed,U.s.season,id].join') || arSrc.includes('[U.slot, U.s.seed, U.s.season, id].join'),
+      'arena.js freshWin/opened must be keyed by slot, seed, season, and match id');
+    assert.ok(arSrc.includes('if(anim?.idle)clearTimeout(anim.idle)') || arSrc.includes('if (anim?.idle) clearTimeout(anim.idle)'),
+      'arena.js freeze() must clear anim.idle timeout');
+  });
+
+  await runCase('core-sim', 'pull.js eggCheck(s, retire), full vs coins priority, and rivalBird 2-season window', () => {
+    const sb = loadSandbox([
+      'engine.js', 'dynasty.js', 'homestead.js', 'pull.js',
+      'birds.js', 'market.js', 'planner.js', 'storage.js',
+    ]);
+    const C2 = sb.CTL;
+
+    // 1. eggCheck(s, retire): full coop with age-3 retiree clears full-coop blocker
+    const s = C2.create('Pull-Retire');
+    s.day = 8;
+    s.phase = 'fair';
+    const o = s.owners[0];
+    o.coins = 500;
+    // Fill all 3 perches with a 3rd bird aged 3
+    const extra = C2.spawn(s, 0, 'hen', 'extra-retire');
+    extra.age = 3;
+    assert.equal(o.roster.length, o.slots, 'Coop must be full (3/3)');
+    const blocked = C2.pull.eggCheck(s);
+    assert.equal(blocked?.kind, 'full', 'Full coop without retire should report kind=full');
+    assert.equal(C2.pull.eggCheck(s, [extra.id]), null, 'Passing eligible retiree must clear eggCheck blocker');
+
+    // 2. eggCheck full vs coins priority: freeing a perch when coins are STILL below eggPrice must report kind=coins (fix: null)
+    const sPoor = C2.create('Pull-Poor');
+    sPoor.day = 8;
+    sPoor.phase = 'fair';
+    const oP = sPoor.owners[0];
+    const extraP = C2.spawn(sPoor, 0, 'hen', 'extra-poor');
+    const [hId, rId] = oP.roster;
+    const price = C2.eggPrice(sPoor, oP, hId, rId);
+    const feed2 = 2 * C2.bill(2, oP); // feed reserve after moving 1 bird to pasture (leaving 2 birds)
+    // Case A: coins too low even after freeing 1 perch -> kind: 'coins', fix: null
+    oP.coins = feed2 + price - 10;
+    const poorRes = C2.pull.eggCheck(sPoor);
+    assert.equal(poorRes?.kind, 'coins', 'Insufficient coins even after freeing a perch must report kind=coins');
+    assert.equal(poorRes?.fix, null, 'Coins blocker must not offer misleading pasture fix');
+    // Case B: coins sufficient after freeing 1 perch -> kind: 'full', fix non-null
+    oP.coins = feed2 + price + 5;
+    const roomRes = C2.pull.eggCheck(sPoor);
+    assert.equal(roomRes?.kind, 'full', 'Sufficient coins after freeing perch should keep kind=full');
+    assert.ok(roomRes?.fix && roomRes.fix.type === 'move', 'Should offer one-press pasture fix when coins suffice');
+
+    // 3. rivalBird strictly filters to m.season >= s.season - 1
+    const sRiv = C2.create('Pull-Rival-Window');
+    const myBird = sRiv.owners[0].roster[0];
+    const opp1 = sRiv.owners[1], opp2 = sRiv.owners[2];
+    const oldBird = opp1.roster[0], recentBird = opp2.roster[0];
+    sRiv.season = 4;
+    sRiv.matches = [
+      // Season 1 (too old for season 4!) — 3 losses
+      { id: '1-1-0', season: 1, day: 1, course: 0, a: 0, b: 1, x: myBird, y: oldBird, heats: [1, 1, 0], score: 1, winner: 1 },
+      { id: '1-2-0', season: 1, day: 2, course: 0, a: 0, b: 1, x: myBird, y: oldBird, heats: [1, 1, 0], score: 1, winner: 1 },
+      { id: '1-3-0', season: 1, day: 3, course: 0, a: 0, b: 1, x: myBird, y: oldBird, heats: [1, 1, 0], score: 1, winner: 1 },
+      // Season 3 (within last two seasons: >= 4 - 1 = 3) — 1 loss
+      { id: '3-2-0', season: 3, day: 2, course: 0, a: 0, b: 2, x: myBird, y: recentBird, heats: [2, 2, 0], score: 1, winner: 2 },
+    ];
+    const riv = C2.pull.rivalBird(sRiv);
+    assert.equal(riv?.id, recentBird, 'rivalBird must ignore Season 1 losses in Season 4 and pick Season 3 rival');
+  });
+
+  await runCase('ui-routing', 'Fair Night retirement keeps Hatch button, shut() labels, hotkeys b/d guards, single-escaped HUD title, calm grain hide', () => {
+    const sb = loadSandbox([
+      'engine.js', 'dynasty.js', 'homestead.js', 'pull.js', 'circuit.js',
+      'icons.js', 'art.js', 'birds.js', 'market.js', 'planner.js', 'storage.js',
+      'ui.js', 'views.js', 'journey.js', 'hotkeys.js',
+    ]);
+    const C2 = sb.CTL, U2 = C2.ui;
+    const s = C2.create('UI-Wave1');
+    s.welcome = true;
+    s.owners[0].farm = "O'Malley & Sons";
+    U2.s = s;
+    U2.tab = 'yard';
+    U2.plan = { bird: s.owners[0].roster[0], bank: [] };
+    U2.egg = 0;
+    U2.retire = [];
+    U2.prefs = { calm: false, openAll: false };
+    U2.icon = () => '<svg></svg>';
+    U2.eggPicker = () => '';
+    U2.place = (_sub, _t, action) => String(action);
+    C2.chicken = () => '<img class="chicken">';
+    C2.itemIcon = () => '<svg></svg>';
+    C2.crest = () => '<svg></svg>';
+    C2.countyModel = { towns: {} };
+    C2.county = { navigation: () => '' };
+
+    // 1. HUD head() must NOT double-escape farm name in title / aria-label
+    const headHtml = U2.head();
+    assert.ok(!headHtml.includes('&amp;#39;') && !headHtml.includes('&amp;amp;'),
+      'HUD head() must not double-escape farm name in title/aria-label');
+    assert.ok(headHtml.includes('O&#39;Malley &amp; Sons'), 'Farm name should be single-escaped');
+
+    // 2. shut() gates circuit & daily under grounds and distinguishes book / desk / club / circuit / daily
+    assert.equal(U2.shut('book', '0'), 'The Farm Book opens on day 3.');
+    assert.equal(U2.shut('desk', '0'), 'The Farm Desk opens on day 3.');
+    assert.equal(U2.shut('tab', 'club'), 'The Clubhouse opens on day 3.');
+    assert.equal(U2.shut('circuit'), 'Legends Circuit opens on day 4.');
+    assert.equal(U2.shut('daily'), 'Daily Cup opens on day 4.');
+    assert.ok(!U2.dates().includes('data-do="circuit"'), 'dates() must hide Legends Circuit before grounds opens');
+
+    // 3. menu() hides Scatter grain under calm: true (and shows it when calm: false)
+    assert.ok(U2.menu().includes('data-do="grain"'), 'menu() should include Scatter grain when calm is false');
+    U2.prefs.calm = true;
+    assert.ok(!U2.menu().includes('data-do="grain"'), 'menu() must hide Scatter grain when calm is true');
+    const appSrc = readGameFile('game/app.js');
+    assert.ok(/case\s+'grain'\s*:\s*if\s*\(\s*U\.prefs\.calm\s*\)\s*return;/.test(appSrc),
+      'app.js must guard case grain in calm mode');
+    assert.ok(appSrc.includes('U.resetWin?.()'), 'app.js restore() must call U.resetWin?.()');
+
+    // 4. hotkeys.js blocks b & d when gated (Day 1) or in quickGuest mode
+    let bookOpened = 0, deskOpened = 0;
+    U2.book = () => { bookOpened++; };
+    U2.desk = () => { deskOpened++; };
+    sb.document = {
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      getElementById: () => null,
+    };
+    const mkEvt = k => ({ key: k, altKey: false, ctrlKey: false, metaKey: false, target: null, preventDefault() {} });
+    assert.equal(C2.hotkeys.handle(mkEvt('b')), false, 'Day 1 hotkey b must be blocked by shut()');
+    assert.equal(C2.hotkeys.handle(mkEvt('d')), false, 'Day 1 hotkey d must be blocked by shut()');
+    assert.equal(bookOpened, 0);
+    assert.equal(deskOpened, 0);
+    // Open all, but enable quickGuest -> still blocked
+    U2.prefs.openAll = true;
+    U2.quickGuest = true;
+    assert.equal(C2.hotkeys.handle(mkEvt('b')), false, 'quickGuest hotkey b must be blocked');
+    assert.equal(C2.hotkeys.handle(mkEvt('d')), false, 'quickGuest hotkey d must be blocked');
+    // Disable quickGuest -> now allowed
+    U2.quickGuest = false;
+    assert.equal(C2.hotkeys.handle(mkEvt('b')), true, 'Unlocked non-guest hotkey b should open book');
+    assert.equal(C2.hotkeys.handle(mkEvt('d')), true, 'Unlocked non-guest hotkey d should open desk');
+    assert.equal(bookOpened, 1);
+    assert.equal(deskOpened, 1);
+
+    // 5. Fair Night retirement clears pairError and shows active fairEgg (Hatch) button instead of eggFix
+    const sFair = C2.create('Fair-Retire-UI');
+    sFair.day = 8;
+    sFair.phase = 'fair';
+    sFair.owners[0].coins = 500;
+    const extra = C2.spawn(sFair, 0, 'hen', 'fair-extra');
+    extra.age = 3;
+    U2.s = sFair;
+    U2.retire = [];
+    const beforeRetireHtml = U2.nest();
+    assert.ok(beforeRetireHtml.includes('data-do="eggFix"'), 'Full coop without retirement should show eggFix');
+    U2.retire = [extra.id];
+    const afterRetireHtml = U2.nest();
+    assert.ok(afterRetireHtml.includes('data-do="fairEgg"') && !afterRetireHtml.includes('data-do="eggFix"'),
+      'Retiring an age-3/4 bird must replace eggFix with active fairEgg Hatch button');
+  });
+
+  await runCase('render-world', 'cup.js CTL2 examples + CTL1 compat + async prepare/raceTime, barn-race view() cache invalidation, studio revokeObjectURL, social Watch race copy', () => {
+    // 1. cup.js CTL2 error/placeholder while CTL1 parseCode/replayCode stays intact
+    const badRes = C.cup.parseCode('not-a-code');
+    assert.ok(!badRes.ok && badRes.error.includes('CTL2|'), `Expected CTL2 example in parseCode error, got: ${badRes.error}`);
+    const sim = C.cup.simulateRun('2026-07-10', [{ birdIdx: 0, tactic: -1 }, { birdIdx: 1, tactic: -1 }, { birdIdx: 2, tactic: -1 }]);
+    const ctl1Code = sim.code.replace(/^CTL2\|/, 'CTL1|');
+    const rep1 = C.cup.replayCode(ctl1Code);
+    assert.ok(rep1.ok && rep1.codeVersion === 'CTL1', 'CTL1 Daily Cup codes must remain 100% replayable');
+
+    const cupSrc = readGameFile('game/cup.js');
+    assert.ok(cupSrc.includes('C.racing?.prepare?.(fx.course, 0, 8)') || cupSrc.includes('C.racing?.prepare?.(fx.course,0,8)'),
+      'cup.js must warm barn assets on lineup render');
+    assert.ok(cupSrc.includes('Opening the barn…'), 'cup.js startPlayback must wait asynchronously with Opening the barn…');
+    assert.ok(cupSrc.includes('C.leagueMotion.intro + k * C.leagueMotion.heat + t * C.leagueMotion.heat'),
+      'cup.js stepAnim must map raceTime to Barn Race timeline for smooth whistle hold veil');
+
+    // 2. barn-race.js view(el) invalidates WeakMap cache when gate or foot changes
+    const brSrc = readGameFile('game/barn-race.js');
+    const viewBody = brSrc.slice(brSrc.indexOf('function view(el)'), brSrc.indexOf('// Scenery and shadows'));
+    assert.ok(viewBody.indexOf('const foot=') < viewBody.indexOf('if(known&&'),
+      'barn-race.js view() must compute foot and gate before checking WeakMap cache');
+    assert.ok(viewBody.includes('known.foot===foot&&known.gate===gate'),
+      'barn-race.js view() cache condition must compare foot and gate');
+
+    // 3. studio.js revokes Blob URL in finally
+    const stSrc = readGameFile('game/studio.js');
+    assert.ok(stSrc.includes('finally{URL.revokeObjectURL(url)}') || stSrc.includes('finally { URL.revokeObjectURL(url); }'),
+      'studio.js hire() must revoke Blob url in finally');
+
+    // 4. social.js updated copy to Watch race / watch the race
+    const socSrc = readGameFile('game/social.js');
+    assert.ok(!socSrc.includes('Watch on the oval') && !socSrc.includes('watch it on the oval'),
+      'social.js must not contain stale oval copy');
+    assert.ok(socSrc.includes('Watch race') && socSrc.includes('watch the race'),
+      'social.js must use Watch race / watch the race copy');
+  });
+
+  await runCase('css-infra', 'pennants.css mobile coach positioning, single .flag rule, and CI barn-race + pull-browser coverage', () => {
+    const penCss = readGameFile('game/pennants.css');
+    assert.ok(/\.ctl-guide-card\s*\{[^}]*position\s*:\s*static[^}]*overflow\s*:\s*visible/.test(penCss),
+      'pennants.css .ctl-guide-card must use position:static;overflow:visible so popover anchors to .yardCoach');
+    assert.ok(/\.ctl-guide-body\s*\{[^}]*box-sizing\s*:\s*border-box/.test(penCss),
+      'pennants.css .ctl-guide-body must set box-sizing:border-box');
+    const flagMatches = [...penCss.matchAll(/(?:^|\n)\.flag\s*\{/g)];
+    assert.equal(flagMatches.length, 1, `pennants.css must have exactly 1 standalone .flag rule, found ${flagMatches.length}`);
+
+    const ciYml = readGameFile('.github/workflows/ci-pages.yml');
+    assert.ok(ciYml.includes('tests/barn-race.cjs'), 'CI workflow must run tests/barn-race.cjs');
+    assert.ok(ciYml.includes('tests/pull-browser.cjs'), 'CI workflow must run tests/pull-browser.cjs');
+  });
+
+  // =========================================================================
+  // 8. DEEP CODE REVIEW #2 REGRESSIONS (MILESTONE 5 — #108..#111)
+  // =========================================================================
+  await runCase('render-world', 'daylight.js & world.js: 5 clean hours, object light specs, sea() guard, zero-red skyMask, opt.accent, bounds ao/rim, dip() cache & null-ctx', () => {
+    const makeCanvas = (nullCtx = false) => {
+      const c = {
+        width: 0,
+        height: 0,
+        getContext() {
+          if (nullCtx) return null;
+          return {
+            globalCompositeOperation: 'source-over',
+            fillStyle: '',
+            drawImage() {},
+            fillRect() {},
+            createImageData(w, h) { return { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }; },
+            putImageData() {},
+          };
+        },
+      };
+      return c;
+    };
+    const sb = loadSandbox(['engine.js', 'art.js', 'birds.js', 'sdf.js', 'world.js', 'daylight.js', 'studio.js', 'models.js', 'landscape.js', 'obstacles.js', 'pixels.js', 'pasture.js', 'barn-art.js', 'venues.js'], {
+      document: { createElement: () => makeCanvas(false), querySelectorAll: () => [], addEventListener() {}, readyState: 'loading' },
+      addEventListener() {},
+    });
+    const C2 = sb.CTL, D = C2.daylight;
+
+    // 1. daylight.hours strictly holds the 5 county hours (no 'track-' pollution from barn-art.js)
+    const keys = Object.keys(D.hours).sort();
+    assert.deepEqual(Array.from(keys), ['dawn', 'dusk', 'gold', 'night', 'rain'],
+      'C.daylight.hours must contain only the 5 county hours');
+
+    // 2. sea() safely handles non-county object specs, unknown strings, and zero color
+    assert.equal(D.sea(0xff445566, { base: 4 }), 0xff445566, 'sea() with waterless light object must return original color');
+    assert.equal(D.sea(0xff445566, 'nonexistent'), 0xff445566, 'sea() with unknown hour must return original color');
+    assert.equal(D.sea(0, 'night'), 0, 'sea() with zero color must return 0');
+
+    // 3. daylight.within() accepts light-config object directly
+    const prevNow = D.now;
+    const objLight = C2.barnArt.scenes.gold;
+    let insideNow = null;
+    D.within(objLight, () => { insideNow = D.now; });
+    assert.equal(insideNow, objLight, 'daylight.within() must accept object light spec');
+    assert.equal(D.now, prevNow, 'daylight.within() must restore previous hour');
+
+    // 4. dip() multi-hour Map cache reuse & null-ctx guard
+    const srcImg = { width: 16, height: 16 };
+    const dDawn1 = D.dip(srcImg, 'dawn');
+    const dNight = D.dip(srcImg, 'night');
+    const dDawn2 = D.dip(srcImg, 'dawn');
+    assert.notEqual(dDawn1, dNight, 'Different hours should produce distinct dipped canvases');
+    assert.equal(dDawn1, dDawn2, 'Alternating hours should reuse cached dipped canvas from Map');
+
+    const sbNull = loadSandbox(['art.js', 'sdf.js', 'world.js', 'daylight.js'], {
+      document: { createElement: () => makeCanvas(true) },
+    });
+    assert.equal(sbNull.CTL.daylight.dip(srcImg, 'dawn'), srcImg, 'dip() must return original image when 2D context is null');
+
+    // 5. shade() zero-red sky pixel (0xff402000) keeps alpha=255 via skyMask, while k=0 stays transparent 0
+    const W = 4, H = 4;
+    const dst = {
+      W, H,
+      z: new Float32Array(W * H).fill(-1000),
+      part: new Uint16Array(W * H),
+      nx: new Float32Array(W * H),
+      ny: new Float32Array(W * H),
+      nz: new Float32Array(W * H),
+      tone: new Float32Array(W * H),
+      colors: null,
+      scale: 1,
+      px: 2,
+      py: 2,
+    };
+    const pixels = new Uint32Array(W * H);
+    D.shade(dst, [], pixels, {
+      sky: (x, y) => (x === 0 && y === 0 ? 0xff402000 : 0),
+    }, 'night');
+    assert.equal(pixels[0] >>> 0, 0xff402000, 'Opaque zero-red sky pixel must preserve alpha=255');
+    assert.equal(pixels[1] >>> 0, 0, 'Empty sky pixel (k===0) must stay transparent');
+
+    // 6. Verify opt.accent & bounds-checked ao/rim in daylight.js + object light check in world.js
+    const dlSrc = readGameFile('game/daylight.js');
+    assert.ok(dlSrc.includes('opt.accent') && dlSrc.includes('accent.intensity>0'), 'daylight.shade() must support opt.accent rim glow');
+    assert.ok(dlSrc.includes('if(x>0)') && dlSrc.includes('if(x<W-1)') && dlSrc.includes('if(y>0)') && dlSrc.includes('if(y<H-1)'),
+      'daylight.shade() must bounds-check 4-neighbor ao/rim');
+    const wSrc = readGameFile('game/world.js');
+    assert.ok(wSrc.includes("typeof light==='object'"), 'world.js must accept object light specs directly');
+  });
+
+  await runCase('render-world', 'pasture/seaside noon width guard, ambience/county fallbacks & fadeFrame cleanup, locations/grounds calm hour sync & deduped FX', () => {
+    const pasSrc = readGameFile('game/pasture.js');
+    assert.ok(pasSrc.includes('C.daylight?.hours?.[C.daylight.now]'), 'pasture.js must check daylight.hours[now] so noon does not widen birdView');
+    const seaSrc = readGameFile('game/seaside.js');
+    assert.ok(seaSrc.includes('C.daylight?.hours?.[C.daylight.now]'), 'seaside.js must check daylight.hours[now] so noon does not widen model');
+
+    const ambSrc = readGameFile('game/ambience.js');
+    assert.ok(ambSrc.includes("!source&&hour!=='noon'") || ambSrc.includes("!source && hour !== 'noon'"),
+      'ambience.js roofs() must fall back to noon on load failure');
+    const ctySrc = readGameFile('game/county.js');
+    assert.ok(ctySrc.includes("name!=='noon'") && ctySrc.includes('fadeFrame') && ctySrc.includes('clearTimeout(later)'),
+      'county.js must have noon fallback in chart(), track/cancel fadeFrame, and clearTimeout(later) in suspend()');
+    const clSrc = readGameFile('game/county-life.js');
+    assert.ok(clSrc.includes('if(!g)return canvas'), 'county-life.js mirrored() must guard null 2D context');
+    const locSrc = readGameFile('game/locations.js');
+    assert.ok(locSrc.includes('v.hour') && !locSrc.includes('fillRect(round(x),round(y),1,7)'),
+      'locations.js must track hour for calm redraw and omit duplicate vertical rain/firefly loops');
+    const grSrc = readGameFile('game/grounds.js');
+    assert.ok(grSrc.includes('drawnHour'), 'grounds.js must track drawnHour for async calm-mode redraw');
+    const yardSrc = readGameFile('game/yard.js');
+    assert.ok(!yardSrc.includes('firefly') && !yardSrc.includes('rgba(255,232,126'),
+      'yard.js must not render duplicate Fair-night fireflies');
+  });
+
+  await runCase('core-sim', 'barn-art/venues/barn-race/studio: moodOf, tier clamping, tiny-u guards, studio.strict() & exact venue(), live() WeakMap, parts order', () => {
+    const makeCanvas = () => ({
+      width: 0,
+      height: 0,
+      getContext: () => ({
+        fillStyle: '',
+        drawImage() {},
+        fillRect() {},
+        createImageData(w, h) {
+          assert.ok(w >= 1 && h >= 1, `createImageData dimensions must be >= 1, got ${w}x${h}`);
+          return { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) };
+        },
+        putImageData() {},
+      }),
+    });
+    const sb = loadSandbox(['engine.js', 'art.js', 'birds.js', 'sdf.js', 'world.js', 'daylight.js', 'studio.js', 'models.js', 'landscape.js', 'obstacles.js', 'pixels.js', 'pasture.js', 'barn-art.js', 'venues.js'], {
+      document: { createElement: () => makeCanvas(), querySelectorAll: () => [], addEventListener() {}, readyState: 'loading' },
+      addEventListener() {},
+    });
+    const C2 = sb.CTL;
+
+    // 1. moodOf fallback & zero track- keys
+    assert.equal(C2.barnArt.moodOf('gold'), 'gold');
+    assert.equal(C2.barnArt.moodOf('night-wet'), 'night-wet');
+    assert.equal(C2.barnArt.moodOf(true), 'night');
+    assert.equal(C2.barnArt.moodOf('unknown-legacy'), 'gold');
+    assert.ok(!Object.keys(C2.daylight.hours).some(k => k.startsWith('track-')));
+
+    // 2. venues tiny-u scale guards (no infinite loop in far(), no 0-height IndexSizeError in haze())
+    const farC = C2.barnArt.paints.far(30, 0.01, 'unknown');
+    assert.ok(farC.width >= 1);
+    const hazeC = C2.barnArt.paints.haze(0.001);
+    assert.ok(hazeC.width >= 1 && hazeC.height >= 1);
+
+    // 3. studio.strict() tracks exact() nesting cleanly even on throw
+    assert.equal(C2.studio.strict(), false);
+    let insideStrict = false;
+    C2.studio.exact(() => { insideStrict = C2.studio.strict(); });
+    assert.equal(insideStrict, true);
+    assert.equal(C2.studio.strict(), false);
+    assert.throws(() => C2.studio.exact(() => { throw new Error('boom'); }));
+    assert.equal(C2.studio.strict(), false, 'studio.strict() must reset to false after throw');
+
+    // 4. studio.js parts order ('pasture' before 'barn-art'/'venues'/'finale-art') & barn-race.js guards
+    const stSrc = readGameFile('game/studio.js');
+    const partsLine = stSrc.slice(stSrc.indexOf('const parts=['), stSrc.indexOf('];', stSrc.indexOf('const parts=[')));
+    assert.ok(partsLine.indexOf("'pasture'") >= 0 && partsLine.indexOf("'pasture'") < partsLine.indexOf("'barn-art'"),
+      'studio.js parts must place pasture before barn-art');
+    const brSrc = readGameFile('game/barn-race.js');
+    assert.ok(brSrc.includes('clampTier'), 'barn-race.js must clamp tier');
+    assert.ok(brSrc.includes('max(1,round(45*u))'), 'barn-race.js verge() must clamp step >= 1');
+    assert.ok(brSrc.includes('C.studio.strict?.()'), 'barn-race.js venue() must render synchronously under exact()/strict()');
+    assert.ok(brSrc.includes('liveLoops') && brSrc.includes('C.ui?.prefs?.calm'),
+      'barn-race.js live() must track WeakMap loops and exit cleanly on calm');
+  });
+
+  await runCase('ui-routing', 'finale.js calm static lists/rAF stop/gen bitmap leak guard/prune/retry cap, finale-art.js col clamp, ceremony skip audio & layout CSS', () => {
+    const finSrc = readGameFile('game/finale.js');
+    assert.ok(finSrc.includes('hatchStillList') && finSrc.includes('closeStillList'),
+      'finale.js must define minimal still asset lists for reduced-motion');
+    assert.ok(finSrc.includes('ResizeObserver') && finSrc.includes('if(!still||(g&&!shown))raf=requestAnimationFrame(tick)'),
+      'finale.js stage() must stop idle rAF once still && shown and observe resize');
+    assert.ok(finSrc.includes('if(g!==gen){image?.close?.();return}'),
+      'finale.js pump() must close late ImageBitmap after forget() via gen guard');
+    assert.ok(finSrc.includes('function prune()') && finSrc.includes('job.tries<=3'),
+      'finale.js must prune superseded resize bitmaps and cap urgent-eviction retries');
+
+    const faSrc = readGameFile('game/finale-art.js');
+    assert.ok(faSrc.includes('if(col<0||col>=n)continue'), 'finale-art.js must clamp crown scan column');
+
+    const cerSrc = readGameFile('game/ceremony.js');
+    const skipSection = cerSrc.slice(cerSrc.indexOf('if (skipBtn) skipBtn.onclick'), cerSrc.indexOf('// --- 2.'));
+    assert.ok(skipSection.includes("C.signatureAudio.preview(bird.breed, 'hatch', .8)"),
+      'ceremony.js egg-stage skipBtn must preview special breed hatch audio');
+
+    const cerCss = readGameFile('game/ceremony.css');
+    assert.ok(cerCss.includes('.finMeet{') && cerCss.includes('max(60px,clamp(20px,3vh,44px) + 26px)'),
+      'ceremony.css must lift .finMeet clear above .finWay');
+    assert.ok(cerCss.includes('@media(max-height:480px) and (min-aspect-ratio:1/1)'),
+      'ceremony.css must include short-landscape responsive adjustment');
+  });
+
+  await runCase('css-infra', 'build-pages.py 15 hour-lit WebPs + SCENE_ASSETS + daylight.js patch & county/grounds WebP matchers', () => {
+    const bpSrc = readGameFile('design/build-pages.py');
+    assert.ok(bpSrc.includes('SCENE_ASSETS') && bpSrc.includes('SCENE_STORE'),
+      'build-pages.py must include dedicated on-demand SCENE_ASSETS/SCENE_STORE tier');
+    assert.ok(bpSrc.includes("game/daylight.js") && bpSrc.includes("const stamp='?v="),
+      'build-pages.py must patch game/daylight.js stamp with version hash');
+    const ctyTest = readGameFile('tests/county.cjs');
+    assert.ok(ctyTest.includes('dawn|gold|dusk|rain|night'), 'tests/county.cjs must match hour-lit WebP sheets');
+    const grTest = readGameFile('tests/grounds.cjs');
+    assert.ok(grTest.includes('dawn|gold|dusk|rain|night'), 'tests/grounds.cjs must match hour-lit isles WebP sheets');
   });
 
   console.log(`PASS review-regressions: ${results.length}/${results.length} cases passed across 6 domains`);

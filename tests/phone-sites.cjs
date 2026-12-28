@@ -1,6 +1,7 @@
 // node tests/phone-sites.cjs <static URL> [chromium|webkit]
 // Check both ways into a site: its sign and the projection of the building itself.
 const assert=require('node:assert/strict'),{pathToFileURL}=require('node:url');
+const reach=require('./lib/open-menu.cjs');
 const [url=pathToFileURL(require('node:path').resolve('index.html')).href,engine='chromium']=process.argv.slice(2);
 (async()=>{
   const browser=await require('playwright')[engine].launch(),errors=[];
@@ -21,7 +22,7 @@ const [url=pathToFileURL(require('node:path').resolve('index.html')).href,engine
         return canvas.width===w&&canvas.height===h;
       },[width,height]);
       for(const id of ['nest','market','club','league','grounds','match']){
-        await p.locator('.radar [data-do="tab:'+id+'"]').evaluate(el=>el.click());
+        const way=await reach(p,'tab:'+id);await p.locator('[data-do="'+way+'"]').first().evaluate(el=>el.click());await p.waitForSelector('main.'+id,{state:'attached'});
         await ready();
         const check=async()=>{
           const issues=await p.evaluate(id=>{
@@ -29,7 +30,7 @@ const [url=pathToFileURL(require('node:path').resolve('index.html')).href,engine
             const {x,y}=town.screen,k=c.zoom,problems=[];
             const hit=(x,y)=>document.elementFromPoint(x,y)?.closest('button');
             const rect=s=>document.querySelector(s).getBoundingClientRect();
-            const drawer=document.querySelector('#counter'),hud=rect('.gameHud'),dock=rect('.gameDock');
+            const drawer=document.querySelector('#counter'),hud=rect('.gameHud'),dock={top:innerHeight};
             const half=(id==='match'?250:id==='grounds'?62:82)*k;
             const top=y-(id==='match'?165:town.y-m.y+m.rise*m.focus)*k;
             const bottom=y+(id==='match'?130:id==='grounds'?30:10)*k;
@@ -38,6 +39,8 @@ const [url=pathToFileURL(require('node:path').resolve('index.html')).href,engine
               '.landmark>span,.venueSign,.guest span,.villageBar>*';
             for(const el of document.querySelectorAll(selectors)){
               const r=el.getBoundingClientRect(),b=el.closest('button'),name=b?.dataset.do||el.className;
+              // On a low screen the auction takes the whole height.
+              if(el.matches('.strip')&&innerHeight<=540)continue;
               if(r.left<x+half&&r.right>x-half&&r.top<bottom&&r.bottom>top)problems.push(name+' over landmark');
               if(r.left<-.5||r.right>innerWidth+.5||r.top<hud.bottom-.5||r.bottom>dock.top+.5)problems.push(name+' clipped');
               if(b&&hit(r.left+r.width/2,r.top+r.height/2)!==b)problems.push(name+' blocked');

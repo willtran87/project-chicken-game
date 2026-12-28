@@ -1,6 +1,7 @@
 // node tests/olympic-audio.cjs <game URL> [chromium|webkit|firefox]
 'use strict';
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium']=process.argv.slice(2);
 (async()=>{
   const b=await require('playwright')[engine].launch();
@@ -48,7 +49,8 @@ const [url,engine='chromium']=process.argv.slice(2);
     });
     const idle=()=>p.waitForFunction(()=>window.CTL?.ui?.s&&!CTL.ui.busy);
     const hit=async key=>{
-      await p.locator((key==='olympics'?'#app':'dialog[open]')+' [data-do="'+key+'"]:visible').first().click();
+      key=await reach(p,key);
+      await p.locator('dialog[open] [data-do="'+key+'"]:visible').first().click();
       await idle();
     };
     const prefs=changes=>p.evaluate(changes=>Object.assign(CTL.ui.prefs,changes),changes);

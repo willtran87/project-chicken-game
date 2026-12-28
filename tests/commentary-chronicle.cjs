@@ -137,14 +137,14 @@ function testSignaturesCollisionsAndSignals() {
   assert.match(clash, /Overdrive collides with Refraction/);
   assert.match(clash, /Prism claims the heat/);
 
-  // Counter +6 (player & rival)
+  // Matched Counter (player & rival)
   const playerCounter = C.commentary.beat({
     heat: 2, skill: 2, ground: 'Dry', beatLabel: 'Finale',
     a: { name: 'Ace', breed: 0, pep: 4 },
     b: { name: 'Rival', breed: 0, pep: 4 },
     winnerLane: 0, callA: 2, callB: 2, signalA: 4, rivalSignal: 1, roll: 30, seed: 'C1'
   });
-  assert.match(playerCounter, /Counter \+6/);
+  assert.match(playerCounter, /Counter \+9/);
   assert.match(playerCounter, /Sprint/);
 
   const rivalCounter = C.commentary.beat({
@@ -153,7 +153,7 @@ function testSignaturesCollisionsAndSignals() {
     b: { name: 'Rival', breed: 0, pep: 4 },
     winnerLane: 1, callA: 1, callB: 1, signalA: 3, rivalSignal: 4, roll: 60, seed: 'C2'
   });
-  assert.match(rivalCounter, /Counter \+6/);
+  assert.match(rivalCounter, /Counter \+9/);
   assert.match(rivalCounter, /Focus/);
 
   // Determinism check

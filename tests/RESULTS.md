@@ -1,5 +1,67 @@
 # Release checks
 
+## Season finale: Hold It to the Light
+
+[Before and after](../design/season-finale-before-after.png) · [Concepts](../design/season-finale-concepts/README.md)
+
+**The ZIP in the project doesn't contain this yet.** It was last built partway through this work, so its Fair Night shows a black box. It will be rebuilt when milestone 5 is finished. These checks ran on the project folder, on a snapshot of it and on private packages built from the snapshot.
+
+- All 41 rule checks passed, and 46 of 47 browser tests in Chromium. [county.cjs](./county.cjs) failed because the map's new pictures were half in place. [opening-audio.cjs](./opening-audio.cjs) and [olympic-playback.cjs](./olympic-playback.cjs) ran out of time on a busy computer, then passed alone.
+- [season-podium.cjs](./season-podium.cjs) now plays six season endings in Chromium, Firefox and WebKit. It holds the egg with a mouse and with the keyboard, lets go early, skips, presses Escape and starts the next season. It also checks that the chick's name stays hidden until the shell breaks.
+- WebKit found a real bug: pressing the egg moved the focus off it, which counted as letting go, so the egg could not be held in Safari. That's fixed.
+- [ceremony.cjs](./ceremony.cjs) checks which seasons earn the crown. [hatch-effects.cjs](./hatch-effects.cjs), [dynasty.cjs](./dynasty.cjs), [season-desk.cjs](./season-desk.cjs) and [locations.cjs](./locations.cjs) follow the new ending.
+- All 15 special types hatch with their own shadow and effects. The layout was checked by eye from 320 × 568 to 2560 × 1440, upright, on its side and square.
+- That check found the ending drawn too large and running off the window at 1920 × 1080 and above. That's fixed, and [season-podium.cjs](./season-podium.cjs) now checks the fit at five sizes.
+- If a picture is lost, the hatch waits a few seconds and carries on without it.
+- At 1920 × 1080 and 2560 × 1440 the ending ran at 60 frames a second with a graphics card. On a phone profile slowed to a quarter speed, it ran at about 15 while hatching and 20 on the result.
+- All drawing stops when the ending closes, and memory stayed level over eight hatches in a row.
+- In WebKit, [hatch-effects.cjs](./hatch-effects.cjs) stops at the race footprints ("Replay retained stale steps") before it reaches Fair Night. The last commit does the same.
+- Not tested: a real phone, a physical controller or Safari itself.
+
+## The pull: first season, calls and birds
+
+[Before and after](../design/the-pull-before-after.png) · [Goal and measurements](../GOAL.md#4--the-pull)
+
+Build `e64a77aa4a1e` contains 115 files, 15,980,671 bytes unpacked and 14,013,145 bytes in the ZIP.
+
+- 95 of 98 tests passed in the last full run in Chromium, and the other three passed when run again. [carnival-browser.cjs](./carnival-browser.cjs) and [dynasty.cjs](./dynasty.cjs) still expected the old skills and coins. [grounds-sound.cjs](./grounds-sound.cjs) looked at the music just before the trip began. It now waits for the change.
+- [pull.cjs](./pull.cjs) is new. It plays 36 seasons with rematches, cups and overfilled coops, and reloads the save every day. It checks that no blocked egg goes unwarned, that old replay and Daily Cup codes keep their old odds, and that first seasons stay winnable.
+- [pull-browser.cjs](./pull-browser.cjs) is new. It plays the first five days with a keyboard, fixes a full coop in one press, meets the rival and closes a season without an egg. It found that typing a place's address opened it before its day. That's fixed.
+- Two save checks still held races to the old 15–85% limits, for the Harvest Cup and for rematches. A race at 90% would have made the save refuse to load. Both are fixed and now tested.
+- A career saved by the version before this work loads unchanged, and played on for two more days without an error.
+- The audit of 44 screens at 1280 × 800 found no text under 16 px and none under 4.5 to 1 contrast. The yard has 34 words, race planning 59 and the win screen 17.
+- In a [late-game run](./balance-crown.cjs) of 20 leagues over 20 seasons, rivals chose Pace 8,799 times and 85% of farm lots sold.
+- [all-open.cjs](./lib/all-open.cjs) is new. Tests of the market, Desk, Olympics and Nest use it to start with every place open. Tests built on one exact race now use a farm that tells the same story under the new odds.
+- Not tested: a physical controller, a Steam Deck, Firefox or Safari, or whether 7 of 10 new players start season 2 unprompted.
+
+## Readable screens: Fairground Pennants
+
+[Before and after](../design/readable-screens-before-after.png) · [Goal and measurements](../GOAL.md#3--readable-screens)
+
+Build `0271bcd6b6e5` contains 115 files, 15,955,044 bytes unpacked and 14,003,521 bytes in the ZIP.
+
+- 95 of 96 tests passed in the last full run in Chromium. [front-door.cjs](./front-door.cjs) missed: it measures drifting dust on the title screen, and got 39 where it needs more than 40, with other tests running beside it. It then passed five times out of five by itself on the same build.
+- A career saved by the version before this work loads unchanged at the same address, and played on for two more days without an error.
+- [startup.cjs](./startup.cjs) used to fail because one sound file loaded before the first press. The game was right: a player who touches nothing downloads no sound. The test's own questions to the page counted as a press. It now waits for the page to report back. Three cold starts on the packaged game took 2,045–2,123 ms and 2,093,796 bytes, inside the 3 second and 2 MiB budget.
+- [hud.cjs](./hud.cjs) is rewritten for the new screens. At 11 window sizes it checks that the top bar never overlaps, that no text is under 16 px on a computer or 13 px on a phone, and that the race button and the chosen bird are always in view.
+- [open-menu.cjs](./lib/open-menu.cjs) is new. Tests use it to open the Menu, the calendar, the map or a Desk tab first, as a player would, when a button has moved there.
+- Tests that read old labels such as `SIM`, `B999999` and `S2 D4` now look for the plain words that replaced them.
+- The new checks found a button that shook under the mouse pointer. Buttons now light up instead of lifting.
+- Not tested: a physical controller, a Steam Deck, Firefox or Safari, or whether 8 of 10 new players can say what each screen asks.
+
+## Race day: Big Shadows
+
+[Before and after](../design/race-day-before-after.png) · [Film](../design/race-day.mp4) · [Player guide](../README.md#watching-a-league-race)
+
+Build `7592237cb779` contains 115 files, 15,975,429 bytes unpacked and 14,018,729 bytes in the ZIP.
+
+- 95 of 96 tests passed in Chromium. [startup.cjs](./startup.cjs) failed because of the test itself, fixed above.
+- [barn-race.cjs](./barn-race.cjs) is new. It plays from **Whistle** to the scorecard with only a keyboard at three sizes, holds the first results view to 40 words, checks that the runners never share a scarf color, reloads on the win, and checks the still pictures shown with reduced motion.
+- [track.cjs](./track.cjs) now checks that the recorded winner is ahead at the line on all seven courses, that runners are at least 120 px tall, and that nothing covers them at eight window sizes.
+- [league-motion.cjs](./league-motion.cjs) checks that the sound follows the race when it slows for a call or a close finish.
+- Tests that read the scorecard now press **How it happened** first, because the win comes before the numbers.
+- Not tested: a physical controller, a Steam Deck, or whether real viewers can follow a silent race.
+
 ## Comprehensive code review and remediation
 
 Build `bdee331dadac` contains **115 files**, **15,924,873 bytes** unpacked and **13,998,074 bytes** in [Chicken-League-Pages.zip](../Chicken-League-Pages.zip) (SHA-256 `18FC508603034ED21E4F767CA018A136EB08AC062D2E4B8EAB9E161144F54303`). Disk `index.html` remained untouched (104 scripts, 38 stylesheets, zero `serviceWorker`/`manifest` injections), `game/storage.js` persistence keys remained unchanged, and `C.create()` RNG remained deterministic byte-for-byte.
@@ -12,6 +74,10 @@ Build `bdee331dadac` contains **115 files**, **15,924,873 bytes** unpacked and *
 ## Olympic board, live controls and podium
 
 [Entry cost](../design/olympic-entry.png) · [Watching Cloud Cruise](../design/olympic-live.png) · [Two-player controls](../design/olympic-team.png) · [Silver medal](../design/olympic-podium.png) · [Tiebreak](../design/olympic-tiebreak.png) · [Season results](../design/olympic-season.png)
+
+| Olympic entry & Pep preview | Olympic podium & XP progress |
+| --- | --- |
+| ![Olympic minigame entry screen](../design/olympic-entry.png) | ![Olympic silver medal podium and XP progress](../design/olympic-podium.png) |
 
 Build `b5f0fef9c699` contains 115 files, 15,863,426 bytes unpacked and 13,994,815 bytes in the ZIP. SHA-256 is `50392F1959C11BD487158864BB10E4956A156CB6021A5D3DAD30DBABAF482C83`.
 
@@ -88,6 +154,10 @@ The guest comparison ran 35 seeds for each of 15 guest birds in every event at a
 
 [Player guide](../README.md#coop-carnival) · [Festival Trail](../design/coop-carnival.png) · [Rope Riot](../design/rope-riot.png) · [Mobile Free play](../design/carnival-arcade.png) · [Pages ZIP](../Chicken-League-Pages.zip)
 
+| Festival Trail board race | Four-player Rope Riot |
+| --- | --- |
+| ![Coop Carnival Festival Trail](../design/coop-carnival.png) | ![Four-player Rope Riot tug of war](../design/rope-riot.png) |
+
 Build `fbbfad476068` contains 115 files and occupies 15,864,100 bytes unpacked or 14,004,386 bytes zipped. Rebuilding produced the same SHA-256 digest, `279C65F62DCF010DCCE284789E50786E22F80AD16B8B75BC217DED2003812E89`. Each archive entry matched the directory served for the browser tests.
 
 | Check | Result |
@@ -139,6 +209,8 @@ The earlier backup implementation measured 357.1 ms at the 95th percentile durin
 
 [Play from source](../index.html) · [Pages archive](../Chicken-League-Pages.zip) · [Circuit](../design/legends-circuit.png) · [Moonwing](../design/moonwing.png)
 
+![Legends Circuit challenge screen](../design/legends-circuit.png)
+
 Build `33bf109d58ed` contains 115 files, 15,739,785 bytes before compression and 13,962,970 bytes in the ZIP. SHA-256 is `6FA1F6D0922CE2C41459D7C20C895A554E9539FC4783611CB985EF946CABE1CD`. The archive has 15 core cache entries including the directory route, 99 audio files and 10 matching HTML references. The 126 source scripts and styles ship in three files, including the separate Olympic sound bank.
 
 ### First visit
@@ -151,8 +223,8 @@ The lossless WebP terrain and source PNG produced the same SHA-256 over decoded 
 
 | Check | Result |
 | --- | --- |
-| [Golden Egg](./championship.cjs) | Standard Backyard seed `Ascend-116` reached the homebred Crown title in season 5 using normal commands. The retired champion, parents and final replay remained in season 13. |
-| [Live coaching](./championship.cjs) | All 750 gates across 250 Crown seeds agreed with the scorecard, including the advanced rival call in `CrownAudit-102`. |
+| [Golden Egg](./championship.cjs) | Standard Backyard seed `Ascend-777` reached the homebred Crown title in season 5 using normal commands. The retired champion, parents and final replay remained in season 13. |
+| [Live coaching](./championship.cjs) | All 750 gates across 250 Crown seeds agreed with the scorecard. |
 | [Legends Circuit](./circuit.cjs) | Tested 1,064 race plans. Previously recruited guests can complete all 14 stages and collect all 42 feathers. The same league commands produced identical match records after the Circuit. |
 | [Career journal](./journey.cjs) and [scouting](./scouting.cjs) | Four starts, twelve badges, six additional goals, legacy careers, rival form, rematches, lineup privacy and selection before lock. |
 | [Save safety](./save-recovery.cjs) | Twelve suites covered quotas, rollback, concurrent writers, unavailable storage, malformed imports, future versions, damaged records and missing current saves. |

@@ -130,8 +130,7 @@
 
   function farmLink(s, id) {
     if (id == null || id < 0) return '<span class="ctlFarmPlain">Hatchery</span>';
-    const simTag = id > 0 ? ' <span class="sim">SIM</span>' : '';
-    return btn('owner:' + id, oname(s, id) + simTag, 'link ctlFarmLink');
+    return btn('owner:' + id, oname(s, id), 'link ctlFarmLink');
   }
 
   function crest(s, id) {
@@ -294,12 +293,12 @@
     const trail = ownershipTrail(b, s);
     const hasLineage = Array.isArray(b.parents) && b.parents.length > 0;
     const btnBody = `${birdPic(b)}<span class="ctlPedMeta">
-      <span class="ctlPedTop"><span class="ctlPedRole">${esc(node.role)}</span><span class="ctlPedBand">${esc(band(b))}</span></span>
+      <span class="ctlPedTop"><span class="ctlPedRole">${esc(node.role)}</span></span>
       <strong class="ctlPedName">${esc(b.name)}</strong>
       <small>${esc(sexLabel(b))} · Age ${b.age ?? '?'}${esc(statusText)}</small>
     </span>`;
     return `<article class="ctlPedNode ${compact ? 'ctlPedCompact' : 'ctlPedSubject'} breed${b.breed || 0}" style="--accent:${BREED_ACCENTS[b.breed || 0] || BREED_ACCENTS[0]}">
-      ${btn('bird:' + b.id, btnBody, 'ctlPedBtn', false, 'Inspect ' + b.name + ' (' + band(b) + ')')}
+      ${btn('bird:' + b.id, btnBody, 'ctlPedBtn', false, 'Inspect ' + b.name)}
       ${renderColorBadges(b)}
       ${renderTags(tags)}
       <div class="ctlPedStats">
@@ -361,7 +360,7 @@
 
     return `<section class="ctlPedigree" aria-label="Pedigree tree for ${esc(root.name)}">
       <div class="ctlSectionHead">
-        <h3>${icon('feather', 18)} Pedigree · ${esc(root.name)} <span class="ctlPedBand">${esc(band(root))}</span></h3>
+        <h3>${icon('feather', 18)} Pedigree · ${esc(root.name)}</h3>
         <small>Up to 3 ancestor generations &amp; direct offspring</small>
       </div>
       ${renderPedigreeLevels(tree, s)}
@@ -399,7 +398,7 @@
       const fromName = farmNameRaw(s, reunion.otherFarm);
       if (t) {
         return {
-          text: `${b.name} left ${fromName} for ${t.price} coins in S${t.season} D${t.day}.`,
+          text: `${b.name} left ${fromName} for ${t.price} coins in season ${t.season}, day ${t.day}.`,
           source: 'Transfer log',
           speaker: rivalOwner
         };
@@ -415,7 +414,7 @@
       const mem = rivalOwner.memories.find(x => x && x.other === meId && x.message);
       if (mem) {
         return {
-          text: `“${mem.message}” (S${mem.season} D${mem.day})`,
+          text: `“${mem.message}” (Season ${mem.season}, day ${mem.day})`,
           source: 'Rival memory',
           speaker: rivalOwner
         };
@@ -425,7 +424,7 @@
       const mem = meOwner.memories.find(x => x && x.other === rivalId && x.message);
       if (mem) {
         return {
-          text: `“${mem.message}” (S${mem.season} D${mem.day})`,
+          text: `“${mem.message}” (Season ${mem.season}, day ${mem.day})`,
           source: 'Rival memory',
           speaker: rivalOwner
         };
@@ -436,7 +435,7 @@
     if (ser && ser.last) {
       const l = ser.last;
       return {
-        text: `Series ${ser.wins}–${ser.losses}. Last met S${l.season} D${l.day} vs ${l.star} (${l.score}–${3 - l.score}).`,
+        text: `Series ${ser.wins}–${ser.losses}. Last met in season ${l.season}, day ${l.day} vs ${l.star} (${l.score}–${3 - l.score}).`,
         source: 'Head-to-head series',
         speaker: rivalOwner
       };
@@ -545,7 +544,7 @@
     const ownerOk = Number.isInteger(n.owner) && n.owner >= 0 && s?.owners?.[n.owner];
     const action = match ? 'watch:' + match.id : (n.bird && s?.birds?.[n.bird] ? 'bird:' + n.bird : ownerOk ? 'owner:' + n.owner : 'league:paper');
     const starred = s?.savedNews?.some(t => t.id === n.id);
-    const body = `<span class="newscrest">${crest(s, n.owner ?? -1)}</span><span><b>${esc(n.title)}</b>${n.owner ? ' <span class="sim">SIM</span>' : ''}<small>S${n.season} · D${n.day} · ${esc(n.text)}</small></span>${icon('chevron-right', 16)}`;
+    const body = `<span class="newscrest">${crest(s, n.owner ?? -1)}</span><span><b>${esc(n.title)}</b><small>Season ${n.season}, day ${n.day} · ${esc(n.text)}</small></span>${icon('chevron-right', 16)}`;
     return `<div class="storyRow">${btn(action, body, 'story')}${n.id ? btn('story:' + n.id, icon('star', 16), 'ib ' + (starred ? 'starred' : ''), false, starred ? 'Unstar story' : 'Save story') : ''}</div>`;
   }
 
@@ -572,7 +571,7 @@
           <div class="ctlLeadCrest">${crest(s, lead.owner ?? -1)}</div>
         </div>
         <div class="ctlLeadBody">
-          <div class="ctlLeadKicker"><span>Lead Story</span><span>S${lead.season} · D${lead.day}</span></div>
+          <div class="ctlLeadKicker"><span>Lead Story</span><span>Season ${lead.season}, day ${lead.day}</span></div>
           <h3>${esc(lead.title)}</h3>
           <p>${esc(lead.text)}</p>
           <div class="ctlLeadActions">
@@ -594,7 +593,7 @@
         ? `<div class="ctlAlumniGrid">${alumni.slice(0, 6).map(({ bird: b, active, farmId }) => {
           const losses = Math.max(0, (b.starts || 0) - (b.wins || 0));
           return `<div class="ctlAlumniRow ${active ? '' : 'ctlAlumniRetired'}">
-            ${btn('bird:' + b.id, `${birdPic(b)}<span class="ctlAlumniInfo"><strong>${esc(b.name)}</strong><small>${esc(band(b))} · ${esc(breedName(b))} · ${b.wins || 0}W–${losses}L${b.titles ? ' · ' + b.titles + 'T' : ''}</small></span>`, 'ctlAlumniBird')}
+            ${btn('bird:' + b.id, `${birdPic(b)}<span class="ctlAlumniInfo"><strong>${esc(b.name)}</strong><small>${esc(breedName(b))} · ${b.wins || 0}W–${losses}L${b.titles ? ' · ' + b.titles + 'T' : ''}</small></span>`, 'ctlAlumniBird')}
             <div class="ctlAlumniFarm">
               <span class="ctlTag ${active ? 'ctlTag-active' : 'ctlTag-retired'}">${active ? 'Racing' : 'Retired'}</span>
               <span class="ctlAlumniOwner">${crest(s, farmId)}${farmLink(s, farmId)}</span>
@@ -743,7 +742,7 @@
             ${upsetBird ? birdPic(upsetBird) : ''}
             <div>
               ${upsetBird ? btn('bird:' + upsetBird.id, esc(upsetBird.name), 'link ctlAwardName') : `<strong>${esc(data.biggestUpset.birdName)}</strong>`}
-              <small>${esc(String(data.biggestUpset.odds))}% odds vs ${oname(s, data.biggestUpset.other)} · S${data.biggestUpset.season} D${data.biggestUpset.day}</small>
+              <small>${esc(String(data.biggestUpset.odds))}% odds vs ${oname(s, data.biggestUpset.other)} · Season ${data.biggestUpset.season}, day ${data.biggestUpset.day}</small>
             </div>
           </div>
         </div>`
@@ -759,7 +758,7 @@
             ${saleBird ? birdPic(saleBird) : crest(s, data.recordSale.winner)}
             <div>
               ${saleBird ? btn('bird:' + saleBird.id, esc(saleBird.name), 'link ctlAwardName') : `<strong>${esc(data.recordSale.name)}</strong>`}
-              <small>${coin(data.recordSale.price)} · ${oname(s, data.recordSale.seller)} → ${oname(s, data.recordSale.winner)} · S${data.recordSale.season} D${data.recordSale.day}</small>
+              <small>${coin(data.recordSale.price)} · ${oname(s, data.recordSale.seller)} → ${oname(s, data.recordSale.winner)} · Season ${data.recordSale.season}, day ${data.recordSale.day}</small>
             </div>
           </div>
         </div>`
@@ -928,7 +927,7 @@
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#ffdf7c';
     ctx.font = 'bold 16px CoopText, system-ui, sans-serif';
-    ctx.fillText(info.band + ' · ' + info.sex.toUpperCase() + ' · AGE ' + info.age, 102, 40);
+    ctx.fillText(info.sex.toUpperCase() + ' · AGE ' + info.age, 102, 40);
 
     ctx.fillStyle = '#fff8dc';
     ctx.font = 'bold 30px Coop, CoopText, system-ui, sans-serif';
@@ -1137,7 +1136,7 @@
     if (wrap) {
       canvas.className = 'ctlCardCanvas';
       canvas.setAttribute('role', 'img');
-      canvas.setAttribute('aria-label', `Trading card for ${info.name}, ${info.band}`);
+      canvas.setAttribute('aria-label', `Trading card for ${info.name}`);
       wrap.appendChild(canvas);
     }
     if (dl) {

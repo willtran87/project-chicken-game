@@ -110,7 +110,7 @@ function weekAhead(s) {
       : '';
     return `<article class="ctl-wa-card${item.isToday ? ' is-today' : ''}">
       <div class="ctl-wa-top">
-        <strong class="ctl-wa-day">${item.isToday ? `Today · D${item.day}` : `Day ${item.day}`}</strong>
+        <strong class="ctl-wa-day">${item.isToday ? `Today` : `Day ${item.day}`}</strong>
         <span class="ctl-wa-ground ${groundCls}">${esc(item.ground)}</span>
       </div>
       <div class="ctl-wa-course">${esc(item.courseName)}</div>
@@ -118,10 +118,7 @@ function weekAhead(s) {
       ${fit}
     </article>`;
   }).join('');
-  return `<details class="ctl-week-ahead" aria-label="Three-day lookahead">
-    <summary class="ctl-wa-head" aria-label="Lookahead" title="Lookahead">${C.ui?.icon?.('calendar-days',19)||''}<span>Lookahead</span><small>Courses &amp; flock fit</small></summary>
-    <div class="ctl-wa-grid">${cards}</div>
-  </details>`;
+  return `<section class="ctl-week-ahead" aria-label="Three-day lookahead"><div class="ctl-wa-grid">${cards}</div></section>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -247,7 +244,7 @@ function breedSim(s, henId, rooId, simDrills) {
   return `<section class="ctl-breed-sim" aria-label="What-If Breeding Simulator">
     <div class="ctl-sim-head">
       <div>
-        <h3>What-If Breeding Simulator</h3>
+        <h3>Try out a pair</h3>
         <small>Toggle hypothetical drills — no coins spent, flock unchanged</small>
       </div>
       ${anyAdded ? '<button type="button" class="ctl-sim-reset" data-do="simDrillReset">Reset</button>' : ''}
@@ -447,8 +444,8 @@ function records(s) {
     <div class="ctl-rec-grid">
       ${tile('Fastest Golden Egg', r.fastestGoldenEgg ? `Season ${r.fastestGoldenEgg.season}` : 'Unclaimed', r.fastestGoldenEgg ? `${r.fastestGoldenEgg.birdName} · Day ${r.fastestGoldenEgg.day}` : 'Win Crown final with a homebred bird')}
       ${tile('Longest Win Streak', r.longestStreak ? `${r.longestStreak.wins} wins` : 'None yet', r.longestStreak ? `${r.longestStreak.birdName}${r.longestStreak.active ? ' (active flock)' : ''}` : 'Chain consecutive match wins')}
-      ${tile('Highest Auction Sale', r.highestSale ? `${r.highestSale.price.toLocaleString('en-US')}¢` : 'No sales', r.highestSale ? `${r.highestSale.birdName} · S${r.highestSale.season} D${r.highestSale.day}` : 'Auctions open after Day 2')}
-      ${tile('Biggest Upset', r.biggestUpset ? `${pct(r.biggestUpset.odds)} odds` : 'None yet', r.biggestUpset ? `${r.biggestUpset.birdName} · S${r.biggestUpset.season} D${r.biggestUpset.day}` : 'Beat a heavy favorite')}
+      ${tile('Highest Auction Sale', r.highestSale ? `${r.highestSale.price.toLocaleString('en-US')}¢` : 'No sales', r.highestSale ? `${r.highestSale.birdName} · Season ${r.highestSale.season}, day ${r.highestSale.day}` : 'Auctions open after Day 2')}
+      ${tile('Biggest Upset', r.biggestUpset ? `${pct(r.biggestUpset.odds)} odds` : 'None yet', r.biggestUpset ? `${r.biggestUpset.birdName} · Season ${r.biggestUpset.season}, day ${r.biggestUpset.day}` : 'Beat a heavy favorite')}
     </div>
     <div class="ctl-rec-splits">
       <div><h4>Heat Win Rate by Skill</h4>${skillRows}</div>
@@ -492,7 +489,7 @@ function pips(s) {
       if (!expiring) continue;
       out.nest = true;
       if (!entry.won) {
-        out.hints.push({ target: 'nest', key: 'market-star-' + id, label: `${bird.name}: win to earn Market Star before S${entry.season + 1} fair` });
+        out.hints.push({ target: 'nest', key: 'market-star-' + id, label: `${bird.name}: win to earn Market Star before the season ${entry.season + 1} fair` });
       } else {
         out.hints.push({ target: 'nest', key: 'market-star-' + id, label: `${bird.name}: Market Star expires this fair` });
       }

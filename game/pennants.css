@@ -1,0 +1,490 @@
+/* Fairground Pennants. One palette, one text scale and one set of buttons.
+   Linen cards hang from dark cloth caps over the open farm. Every other
+   stylesheet takes its colours and sizes from the names below. */
+:root{
+  /* Cloth */
+  --ink:#231c2e;--plum:#3f3454;--linen:#fff9ec;--card:#fffdf7;--sand:#f1e6d0;--line:#c9b48f;--drop:#231c2e66;
+  /* Words on linen, then words on a dark cap */
+  --mute:#5b4f66;--pale:#e9dfcf;--leaf:#a5e8b0;
+  /* Meaning. Each one also has an icon, a word or a border beside it. */
+  --gold:#ffcf4a;--gold-edge:#8c5a12;--straw:#fff0bd;
+  --green:#1b6b3e;--green-edge:#0d3a21;--mint:#e2f3e2;
+  --red:#ad2b20;--red-edge:#5f130c;--blush:#fbe1d8;
+  --team:#1c6f8c;--sky:#dceff4;
+  /* Text: 16, 20, 26, 34 and 48 px. Larger text multiplies all five. */
+  --type:1;
+  --t0:calc(16px*var(--type));--t1:calc(16px*var(--type));--t2:calc(20px*var(--type));
+  --t3:calc(26px*var(--type));--t4:calc(34px*var(--type));--t5:calc(48px*var(--type));
+  /* Space: 4, 8, 12, 16 and 24 px */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;
+  /* Names the older sheets use */
+  --display:Coop,CoopText,system-ui,sans-serif;
+  --muted:var(--mute);--light:var(--linen);--paper:var(--linen);--cream:var(--linen);--bark:var(--ink);
+  --coffee:var(--plum);--brass:var(--gold);--rust:var(--red);
+  --shadow:0 4px var(--drop);--base-shadow:0 4px var(--drop);
+  --oak:var(--grain),var(--ink);--chestnut:var(--plum);--honey:var(--gold);--grass:var(--green)
+}
+/* Settings > Larger text */
+:root.bigText{--type:1.2}
+/* Phones hold the text nearer, so the scale is tighter there. */
+@media(max-width:919px),(max-height:540px){
+  :root{
+    --t0:calc(13px*var(--type));--t1:calc(14px*var(--type));--t2:calc(18px*var(--type));
+    --t3:calc(22px*var(--type));--t4:calc(28px*var(--type));--t5:calc(38px*var(--type))
+  }
+}
+
+/* ---- Buttons: gold answers the question, green agrees, linen is everything else ---- */
+:is(#app,#popup) :is(button.gold,button.green,button.outline){
+  border:2px solid var(--ink);box-shadow:0 4px var(--edge,var(--drop));font:400 var(--t2)/1.1 var(--display);image-rendering:auto
+}
+:is(#app,#popup) button.gold{--edge:var(--gold-edge);background:var(--gold);color:var(--ink)}
+:is(#app,#popup) button.green{--edge:var(--green-edge);background:var(--green);color:var(--linen)}
+:is(#app,#popup) button.outline{background:var(--card);color:var(--ink)}
+:is(#app,#popup) :is(button.gold,button.green,button.outline):not(:disabled):active{transform:translateY(3px);box-shadow:0 1px var(--edge,var(--drop))}
+:is(#app,#popup) button:is(.gold,.green,.outline):disabled:not(.current){
+  background:var(--sand);color:var(--mute);border-color:var(--line);box-shadow:none;opacity:1
+}
+:is(#app,#popup,#opening) :focus-visible{outline:3px solid var(--team);outline-offset:2px}
+.gameHud :focus-visible,#popup .dialogHead :focus-visible{outline-color:var(--gold)}
+
+/* ---- Cloth: dark caps with gold piping, and the linen that hangs from them ---- */
+.cap{
+  background:var(--grain),var(--ink);color:var(--linen);border:2px solid var(--gold);
+  box-shadow:0 0 0 2px var(--ink),0 5px 0 2px var(--drop)
+}
+.linen{
+  background:var(--fibre),var(--linen);color:var(--ink);border:2px solid var(--ink);
+  box-shadow:0 5px var(--drop)
+}
+button.cap:hover{background:var(--grain),var(--plum)}
+.notice-dot{
+  position:absolute;top:-7px;right:-7px;width:14px;height:14px;background:var(--red);
+  border:2px solid var(--linen);border-radius:50%;box-shadow:0 0 0 2px var(--ink)
+}
+.pips{display:inline-flex;gap:3px}
+.pips i{width:14px;height:8px;border:2px solid var(--ink);background:var(--sand)}
+.pips i.lit{background:#2f9a56}
+#app .cap .pips i{background:none;border-color:var(--pale)}
+#app .cap .pips i.lit{background:var(--leaf);border-color:var(--leaf)}
+
+/* ---- Top bar ---- */
+:root{--dock:14px;--rim:20px}
+#app .gameHud{
+  position:fixed;z-index:20;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s3);
+  padding:calc(16px + env(safe-area-inset-top)) var(--rim) 0;pointer-events:none
+}
+body:not(.atFarm) #app .gameHud{position:relative;flex:none}
+#app:has(.arena-shell,.gatePanel) .gameHud{display:none}
+.gameHud button{pointer-events:auto}
+.placeCap{display:flex;align-items:baseline;gap:var(--s3);min-height:48px;padding:10px 16px;min-width:0;text-align:left}
+.placeCap strong{font:400 var(--t3)/1.1 var(--display);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.placeCap span{font:400 var(--t2)/1.1 var(--display);color:var(--gold);white-space:nowrap}
+.hudKeys{display:flex;gap:var(--s3);flex:none}
+.coinCap{min-height:48px;padding:6px 14px;font:400 var(--t3)/1 var(--display)}
+.coinCap .coin{width:22px;height:22px}
+.hudKey{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:var(--s2);min-height:48px;min-width:48px;padding:6px 14px;
+  background:var(--fibre),var(--linen);color:var(--ink);border:2px solid var(--ink);box-shadow:0 5px var(--drop);
+  font:400 var(--t2)/1 var(--display)
+}
+.hudKey:hover,.hudKey[aria-pressed=true]{background:var(--gold)}
+.hudKey:active{transform:translateY(3px);box-shadow:0 2px var(--drop)}
+/* Zoom keys only appear while the map is being explored. */
+.gameDock{display:none}
+body.exploring .gameDock{position:fixed;left:var(--rim);bottom:calc(20px + env(safe-area-inset-bottom));display:flex;gap:var(--s2)}
+.gameDock .hudKey{font-size:var(--t3)}
+
+/* ---- Yard: whose turn, on what course, go ---- */
+#app .yardgrid{position:relative;display:block;height:100dvh;overflow:hidden;isolation:isolate}
+#app .yardgrid .pasture{position:absolute;inset:0;height:100%}
+.pasture.hero:after{background:linear-gradient(rgb(35 28 46/.3),transparent 17%,transparent 74%,rgb(35 28 46/.38))}
+.yardDeck{
+  position:absolute;z-index:3;inset:auto var(--rim) calc(20px + env(safe-area-inset-bottom));
+  display:flex;align-items:flex-end;justify-content:space-between;gap:24px;pointer-events:none
+}
+.yardDeck :is(button,summary,details,.ticket,.yardCoach){pointer-events:auto}
+.roster{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s3)}
+.yardCoach{position:relative;display:flex;align-items:center;gap:var(--s3);max-width:100%}
+.ask{margin:0;padding:9px 14px;font:400 var(--t2)/1.1 var(--display);white-space:nowrap}
+/* Today's tip folds away beside the question and opens upwards. */
+.ctl-guide-card{position:static;overflow:visible;margin:0;padding:0;background:none;border:0;box-shadow:none}
+.ctl-guide-head{
+  display:flex;align-items:center;gap:var(--s2);min-height:40px;padding:6px 12px;cursor:pointer;list-style:none;
+  background:var(--fibre),var(--linen);color:var(--ink);border:2px solid var(--ink);box-shadow:0 5px var(--drop)
+}
+.ctl-guide-title{font:400 var(--t1)/1.15 var(--display);color:var(--ink)}
+.ctl-guide-tag{display:none}
+.ctl-guide-chevron,.ctl-guide-head:before{display:none}
+.ctl-guide-head:after{content:"?";order:3;flex:none;width:22px;height:22px;display:grid;place-items:center;background:var(--ink);color:var(--gold);font:400 var(--t1)/1 var(--display)}
+.ctl-guide-body{
+  position:absolute;z-index:5;left:0;bottom:calc(100% + 10px);box-sizing:border-box;width:min(360px,calc(100vw - 2*var(--rim)));padding:14px 16px;
+  background:var(--fibre),var(--linen);color:var(--ink);border:2px solid var(--ink);box-shadow:0 5px var(--drop)
+}
+.ctl-milestone{margin:0;max-width:min(520px,calc(100vw - 2*var(--rim)));background:var(--fibre),var(--linen);color:var(--ink);border:2px solid var(--ink);box-shadow:0 5px var(--drop)}
+.yardCoach:has(.ctl-milestone){flex-wrap:wrap}
+#app .bankKey,#popup .bankKey{width:100%;min-height:42px;font-size:var(--t1)}
+.flockStrip{display:flex;align-items:flex-end;gap:var(--s3);max-width:100%;padding:14px 4px 7px;margin:-14px -4px -7px;overflow-x:auto;scrollbar-width:none}
+.flockRow{position:relative;flex:0 1 auto;width:calc(142px*var(--type));min-width:calc(108px*var(--type))}
+.flockPick{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;padding:8px 8px 12px;
+  background:var(--fibre),var(--linen);color:var(--ink);border:2px solid var(--ink);box-shadow:0 5px var(--drop)
+}
+.flockPick .portrait{width:84px;height:78px;margin:0;background:none;border:0;box-shadow:none}
+.flockPick .portrait img,.flockPick .portrait .chicken{width:84px;height:84px}
+.flockPick strong{display:flex;align-items:center;justify-content:center;gap:4px;max-width:100%;font:400 var(--t2)/1.1 var(--display)}
+.flockPick strong span{min-width:0;overflow-wrap:anywhere}
+.flockPick strong.long{font-size:var(--t1)}
+.flockPick:hover{background:var(--card)}
+.flockRow.active .flockPick{background:var(--fibre),var(--straw);border-color:var(--ink);box-shadow:0 0 0 3px var(--gold),0 8px 0 2px var(--drop);transform:translateY(-6px)}
+.flag{display:inline-flex;align-items:center;gap:4px;min-height:1.2em;font:400 var(--t1)/1.1 var(--display);color:var(--mute);white-space:nowrap}
+.flag.good{color:var(--green)}.flag.bad{color:var(--red)}
+.flockRow .inspect{position:absolute;top:6px;right:6px;width:32px;height:32px;min-height:32px;padding:0;background:none;color:var(--ink);border:0}
+.flockRow.active .inspect{top:0}
+.flockRow .inspect:hover{background:var(--gold)}
+.run{position:absolute;z-index:1;top:5px;left:5px;display:flex;align-items:center;gap:2px;padding:2px 4px 2px 2px;background:var(--linen);font:400 var(--t1)/1 var(--display)}
+.flockRow.active .run{color:var(--ink)}
+.ticket{flex:none;width:340px;color:var(--ink)}
+.raceCap{
+  position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:calc(100% + 16px);margin:0 -8px;padding:12px 16px 11px;text-align:left
+}
+.raceCap strong{font:400 var(--t3)/1.05 var(--display)}
+.raceCap .ground{display:flex;align-items:center;gap:6px;font:400 var(--t2)/1 var(--display);color:var(--gold)}
+.raceCap small{grid-column:1/-1;font-size:var(--t1);line-height:1.2;color:var(--pale)}
+.raceCard{padding:26px 14px 16px;display:grid;gap:12px;border-top:0;position:relative}
+.raceCard:before{content:"";position:absolute;top:2px;left:4px;right:4px;height:14px;background:var(--bunting) 0 0/48px 14px repeat-x;image-rendering:pixelated}
+.yardHeats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
+.heatChip{display:grid;justify-items:center;gap:2px;padding:8px 4px 7px;background:var(--sand);border:2px solid var(--line)}
+.heatChip small{display:flex;align-items:center;gap:3px;font:400 var(--t1)/1.1 var(--display);color:var(--mute)}
+.heatChip b{font:400 var(--t3)/1 var(--display)}
+.heatChip.best{background:var(--mint);border-color:var(--green)}
+.heatChip.best :is(b,small){color:var(--green)}
+.newRunner .heatChip{animation:chipIn .22s steps(4) backwards}
+.newRunner .heatChip:nth-child(2){animation-delay:.05s}.newRunner .heatChip:nth-child(3){animation-delay:.1s}
+@keyframes chipIn{from{transform:translateY(8px)}}
+.planNote{margin:0;font-size:var(--t1);line-height:1.25;text-align:center;color:var(--mute)}
+.ticket .heats{margin:0;justify-content:center;font-size:var(--t1)}
+#app .ticket :is(.playNow,.raceCard>.gold){width:100%;min-height:58px;font-size:var(--t3);gap:10px;flex-wrap:wrap;padding:8px 12px}
+.playNow small{flex-basis:100%;color:inherit!important;font:400 var(--t1)/1.1 var(--display)}
+
+/* ---- Race planning: bird against bird, three heats, one bar ---- */
+#app main.match:has(.racePlan){
+  width:min(1240px,100%);max-width:none;max-height:none;height:100%;margin:0 auto;padding:0;background:none;border:0;box-shadow:none;overflow:visible;color:var(--ink)
+}
+.racePlan{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:var(--s4);padding:4px var(--rim) 8px}
+.planTitle{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 18px;padding:11px 22px;font:400 var(--t2)/1.1 var(--display)}
+.planTitle h1{font:400 var(--t3)/1.1 var(--display);color:var(--gold)}
+.planTitle span{display:inline-flex;align-items:center;gap:6px}
+.planCards{display:grid;grid-template-columns:minmax(150px,210px) minmax(0,640px) minmax(150px,210px);justify-content:center;gap:var(--s4);width:100%;margin-block:auto}
+.heatCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3)}
+.racer{display:flex;flex-direction:column;align-items:center;gap:10px;padding-bottom:18px;min-width:0}
+.racer h2{width:100%}
+.racerName{width:100%;min-height:50px;padding:8px 6px;font:400 var(--t3)/1.05 var(--display);color:var(--linen);background:var(--team);border-bottom:2px solid var(--ink);overflow-wrap:anywhere}
+.rival .racerName{background:var(--red)}
+.racerName:hover{text-decoration:underline}
+.racer .portrait{width:170px;height:166px;margin:auto;background:none;border:0;box-shadow:none}
+.racer .portrait .chicken{width:176px;height:176px}
+.racer .pips i{width:20px;height:11px}
+.racer small{display:flex;align-items:center;gap:5px;font:400 var(--t1)/1.15 var(--display);color:var(--mute)}
+.heatCard{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:0 0 14px;text-align:center;font:400 var(--t2)/1.1 var(--display);min-width:0}
+.heatCap{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:50px;padding:8px 12px;background:var(--grain),var(--ink);color:var(--linen);border-bottom:2px solid var(--ink)}
+.heatSkill{margin-top:8px}
+.heatScore{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:0 14px}
+.heatScore b{font:400 var(--t4)/1 var(--display);color:var(--team)}
+.heatScore b:last-child{color:var(--red)}
+.heatScore i{font-style:normal;font-size:var(--t1);color:var(--mute)}
+.heatBar{display:block;height:16px;margin:0 14px;background:var(--red);border:2px solid var(--ink)}
+.heatBar i{display:block;height:100%;background:var(--team);border-right:2px solid var(--ink)}
+.heatWord{color:var(--ink)}
+.heatWord.good{color:var(--green)}.heatWord.good:before{content:"▲ "}
+.heatWord.bad{color:var(--red)}.heatWord.bad:before{content:"▼ "}
+.heatKey{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;margin:auto 12px 0;padding:6px;background:var(--card);border:2px solid var(--ink);box-shadow:0 4px var(--drop)}
+button.heatCard:hover .heatKey{background:var(--straw)}
+.whistled{transform:translateY(-8px);box-shadow:0 0 0 3px var(--gold),0 13px 0 var(--drop)}
+.whistled .heatCap{background:var(--gold);color:var(--ink)}
+#app button.whistled .heatKey{background:var(--gold);box-shadow:0 4px var(--gold-edge)}
+.planBar{display:flex;align-items:center;gap:var(--s4);width:100%;max-width:1100px;padding:12px 14px 14px}
+#app .planBar button{min-height:50px;padding:8px 18px;flex:none}
+#app .planBar .coastKey.chosen{background:var(--mint)}
+.planForecast{display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap;color:var(--leaf);font:400 var(--t2)/1.1 var(--display)}
+.planForecast b{font-weight:400}
+.planPep{display:inline-flex;align-items:center;gap:8px;color:var(--linen);font-size:var(--t1)}
+.raceChoices{display:flex;gap:var(--s3);margin-left:auto}
+#app .raceChoices .gold{font-size:var(--t3);padding-inline:24px}
+.planNotes h3{margin:18px 0 4px}
+.planNotes .item{align-items:center;gap:12px;margin:0;padding-block:7px}
+.planNotes .item small{display:block;color:var(--mute);font-size:var(--t1)}
+.planNotes .item>b{text-align:right}
+
+/* ---- Market: a strip across the bottom, stalls in view above it ---- */
+body.atLocation #app main.frame:has(.strip){flex-direction:column}
+#app .villageMap:has(+#counter.strip){flex:1 1 0;min-height:90px}
+body.atLocation #app:has(.strip){padding-bottom:0}
+/* The tabs already name the stalls. */
+body:has(.strip) .siteSign span{display:none}
+/* Beside an open page the town has half the room, so its signs shrink. */
+@media(min-width:681px) and (max-width:1100px){body:has(#counter) #county .siteSign span{padding:7px;font-size:var(--t1)}body:has(#counter) #county .siteSign .ico{display:none}}
+#app main #counter.strip{
+  position:relative;inset:auto;align-self:center;flex:none;display:flex;flex-direction:column;
+  width:min(1200px,calc(100% - 2*var(--rim)));max-width:none;max-height:min(66%,460px);height:auto;margin:0 0 16px;padding:0;
+  overflow:visible;background:var(--fibre),var(--linen);border:2px solid var(--ink);border-image:none;box-shadow:0 5px var(--drop);image-rendering:auto
+}
+.strip .ask{position:absolute;left:0;bottom:calc(100% + 12px)}
+#app .strip .counterTop{display:flex;align-items:center;gap:var(--s3);margin:-2px;padding:8px 10px;flex:none}
+#app .strip .counterTabs{display:flex;gap:var(--s2);margin:0}
+#app .strip .counterTabs button{
+  display:flex;align-items:center;gap:var(--s2);min-height:44px;padding:6px 16px;font:400 var(--t2)/1.1 var(--display);
+  background:var(--plum);color:var(--linen);border:2px solid var(--plum);box-shadow:none
+}
+#app .strip .counterTabs button:hover{border-color:var(--gold)}
+#app .strip .counterTabs button[aria-current]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.stripTools{display:flex;align-items:center;justify-content:flex-end;gap:var(--s3);margin-left:auto;min-width:0}
+#app .stripTools select{min-height:44px;max-width:230px;padding:6px 34px 6px 12px;font:400 var(--t1)/1.1 var(--display);background-color:var(--linen);color:var(--ink);border:2px solid var(--ink)}
+#app .strip .pageStrip{display:flex;align-items:center;gap:var(--s2);margin:0;padding:0;background:none;border:0;color:var(--linen);font:400 var(--t1)/1 var(--display);white-space:nowrap}
+#app .strip .pageStrip[hidden]{display:none}
+#app .strip .pageStrip button{min-width:44px;min-height:44px;padding:4px}
+#app .strip .pageStrip button:disabled{background:var(--plum);border-color:var(--plum);color:var(--pale)}
+#app .strip .counterTop>.ib{flex:none;width:44px;height:44px;margin:0;background:none;border:2px solid var(--plum);color:var(--linen)}
+#app .strip .counterTop>.ib:hover{border-color:var(--gold)}
+#app .strip .counterBody{flex:1 1 auto;min-height:0;padding:14px;background:none;font-size:var(--t1)}
+#app .strip .counterBody p{margin:0;font-size:var(--t1);line-height:1.3}
+#app .strip .counterFoot{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding:10px 14px 14px;background:var(--sand);border-top:2px solid var(--line)}
+.footNote{display:flex;flex-wrap:wrap;align-items:center;gap:6px var(--s3);min-width:0;flex:1;font:400 var(--t1)/1.25 var(--display);color:var(--ink)}
+.footNote .coinval,.lotFoot .coinval{vertical-align:middle}
+#app .strip .footNote button{flex:none;width:auto;min-width:44px;min-height:44px;margin:0}
+#app .strip .counterFoot>button{flex:none;width:auto;min-height:52px;padding:8px 22px;font-size:var(--t3)}
+.amount{display:flex;align-items:center;gap:var(--s2);font:400 var(--t2)/1.1 var(--display)}
+#app .amount input{width:112px;min-height:48px;padding:6px 10px;font:400 var(--t3)/1 var(--display);background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+.lotgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lot{
+  display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:1fr auto;gap:8px 12px;padding:12px;
+  background:var(--card);border:2px solid var(--line);min-width:0
+}
+.lot.chosen{background:var(--mint);border-color:var(--green)}
+.lotBird{padding:0;background:none;border:0;align-self:center}
+.lotBird .portrait{width:104px;height:108px;margin:0;background:none;border:0;box-shadow:none}
+.lotBird .portrait :is(img,.chicken){width:108px;height:108px}
+.lotFacts{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
+.lotFacts h3{margin:0;font:400 var(--t2)/1.1 var(--display);overflow-wrap:anywhere}
+.lotTag{display:flex;align-items:center;gap:5px;font:400 var(--t1)/1.15 var(--display);color:var(--mute)}
+.lotTag.good{align-self:flex-start;padding:3px 8px;background:var(--green);color:var(--linen)}
+.skillBars{display:grid;gap:4px}
+.skillBars>span{display:grid;grid-template-columns:18px minmax(0,1fr) 34px;align-items:center;gap:8px;font:400 var(--t1)/1.1 var(--display)}
+.skillBars>span>i{display:block;height:12px;background:var(--sand);border:2px solid var(--ink)}
+.skillBars i i{display:block;height:100%;background:var(--plum)}
+.skillBars .up i i{background:var(--green)}
+.skillBars b{display:flex;align-items:center;gap:5px;font-weight:400}
+.skillBars em{width:12px;height:10px;background:var(--green);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.lotFoot{grid-column:1/-1;display:flex;align-items:center;gap:var(--s2);padding-top:10px;border-top:2px solid var(--sand)}
+.lot.chosen .lotFoot{border-color:var(--line)}
+.lotFoot .price{display:flex;align-items:center;gap:6px;margin-right:auto;font:400 var(--t2)/1.1 var(--display)}
+.lotFoot small{font-size:var(--t1);color:var(--mute)}
+#app .lotFoot button{min-height:44px;padding:6px 14px;font-size:var(--t1)}
+.owned{display:inline-flex;align-items:center;gap:5px;min-height:44px;font:400 var(--t1)/1.1 var(--display);color:var(--mute)}
+.bids{display:grid;gap:5px;margin:0;padding:0;list-style:none;font:400 var(--t1)/1.2 var(--display)}
+.bids li{display:flex;justify-content:space-between;gap:8px}
+.bids li span:first-child{overflow-wrap:anywhere;min-width:0}
+.shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:10px}
+.shopCard{display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--card);border:2px solid var(--line)}
+.shopCard .itemIcon{width:52px;height:48px;flex:none}.shopCard>.ico{width:40px;height:40px;margin:0 6px;flex:none}
+.shopCard>div{flex:1;min-width:0}
+.shopCard h3{margin:0 0 3px;font:400 var(--t2)/1.1 var(--display)}
+.shopCard p{color:var(--mute)}
+#app .shopCard button{min-height:44px;flex:none;padding:6px 14px;font-size:var(--t1)}
+.watchGrid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.watchGrid h3{margin:0 0 6px}
+.watchGrid .item{margin:0;padding-block:7px}
+.auctionDays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:12px;text-align:center}
+.auctionDays>div{display:grid;justify-items:center;gap:4px;padding:12px;background:var(--card);border:2px solid var(--line);color:var(--mute);font:400 var(--t1)/1.2 var(--display)}
+.auctionDays b{font:400 var(--t3)/1.1 var(--display);color:var(--ink)}
+.auctionDays small{font-size:var(--t1)}
+.auctionDays .upcoming{background:var(--straw);border-color:var(--gold-edge);color:var(--ink)}
+.auctionDays .itemIcon{width:60px;height:56px}
+.wonPair{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}
+.wonPair b{font-weight:400}
+#app .wonPair :is(button,select){min-height:44px;font-size:var(--t1)}
+
+#app #counter:not(.strip) .counterTabs .ico{display:none}
+#app #counter:not(.strip){margin-top:12px}
+.otherPage{gap:4px}
+#app .otherPage{min-height:40px;padding:4px 10px;font-size:var(--t1)}
+
+/* ---- Dialogs: a cap, a string of flags and one linen sheet ---- */
+#popup .dialogHead{
+  background:var(--grain),var(--ink);color:var(--linen);min-height:58px;padding:6px 8px 6px 18px;margin-bottom:26px;border:0;box-shadow:0 2px var(--gold)
+}
+#popup#popup .dialogHead{margin-bottom:26px}
+#popup:has(.flightSchool,.obstacleCourse,.tugWar,.relayRace,.ww) .dialogHead:after{display:none}
+#popup#popup:has(.flightSchool,.obstacleCourse,.tugWar,.relayRace,.ww) .dialogHead{margin-bottom:8px}
+#popup .dialogHead:after{content:"";position:absolute;top:calc(100% + 2px);left:0;right:0;height:14px;background:var(--bunting) 2px 0/48px 14px repeat-x;image-rendering:pixelated;pointer-events:none}
+#popup .dialogHead h2{font-size:var(--t3)}
+#popup .dialogHead .ib{width:44px;height:44px;background:var(--linen);color:var(--ink);border:2px solid var(--ink);box-shadow:none}
+#popup .dialogHead .ib:hover{background:var(--gold)}
+
+/* ---- Menu and calendar ---- */
+.farmLine{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:var(--s3);font:400 var(--t1)/1.2 var(--display)}
+.farmLine strong{font:400 var(--t2)/1.1 var(--display)}
+.farmLine .crest{width:32px;height:36px}
+.farmLine .ib{width:36px;height:36px;margin-left:-8px}
+.farmLine .link{display:inline-flex;align-items:center;gap:5px;font:inherit}
+.menuTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2)}
+.menuTile{
+  position:relative;display:grid;justify-items:center;align-content:center;gap:6px;min-height:104px;padding:10px 6px;
+  background:var(--card);color:var(--ink);border:2px solid var(--ink);box-shadow:0 4px var(--drop)
+}
+.menuTile:hover{background:var(--straw)}
+.menuTile .itemIcon{width:52px;height:48px}
+.menuTile b{font:400 var(--t1)/1.1 var(--display)}
+.pendingCount{position:absolute;top:-6px;right:-6px;min-width:26px;padding:3px 6px;background:var(--red);color:var(--linen);border:2px solid var(--ink);font:400 var(--t1)/1 var(--display)}
+.menuLines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin-top:var(--s4)}
+#popup .menuLines button{font-size:var(--t1);gap:6px;min-height:46px;padding:6px}
+.calendarList h3{margin:0 0 var(--s2)}
+.ctl-week-ahead{padding:0;background:none;border:0;box-shadow:none}
+#popup :is(.ctl-wa-ground,.ctl-wa-tag){text-transform:none;font-family:var(--display);border:0;padding:3px 6px}
+.dayRow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:0 0 var(--s3);padding:0;list-style:none}
+.dayRow li{display:grid;justify-items:center;gap:3px;padding:7px 0;background:var(--sand);border:2px solid var(--line);font:400 var(--t1)/1.1 var(--display);color:var(--mute)}
+.dayRow b{font:400 var(--t2)/1 var(--display);color:var(--ink)}
+.dayRow .today{background:var(--gold);border-color:var(--ink);color:var(--ink)}
+.dayRow .past{background:none}
+@media(max-width:560px){.dayRow li span{display:none}.menuTiles{grid-template-columns:repeat(3,minmax(0,1fr))}.menuLines{grid-template-columns:1fr}}
+
+/* Bigger windows scale the whole set, so nothing drifts to the far corners tiny. */
+@media(min-width:1750px) and (min-height:950px){:is(.gameHud,.yardDeck,#counter,.siteSign span,.guest span,.walker .birdTag){zoom:1.25}}
+@media(min-width:2300px) and (min-height:1300px){:is(.gameHud,.yardDeck,#counter,.siteSign span,.guest span,.walker .birdTag){zoom:1.6}}
+
+/* Narrow or short windows: the same cards, closer together. */
+@media(max-width:1180px){
+  .flockRow{width:calc(118px*var(--type));min-width:calc(92px*var(--type))}
+  .ticket{width:300px}
+}
+@media(max-width:919px),(max-height:540px){
+  :root{--rim:8px}
+  #app .gameHud{padding-top:calc(8px + env(safe-area-inset-top));gap:8px}
+  .placeCap{flex-direction:column;gap:2px;min-height:44px;padding:5px 10px}
+  .placeCap strong{max-width:100%;font-size:var(--t2)}.placeCap span{font-size:var(--t0)}
+  .hudKeys{gap:6px}
+  .coinCap{min-height:44px;padding:4px 8px;font-size:var(--t2)}.coinCap .coin{width:16px;height:16px}
+  .hudKey{min-width:44px;min-height:44px;padding:4px 8px;font-size:var(--t1)}
+  .ask{padding:7px 10px;font-size:var(--t1)}
+  .ctl-guide-head{min-height:34px;padding:4px 8px;flex-wrap:nowrap}
+  .yardDeck{bottom:calc(10px + env(safe-area-inset-bottom));gap:12px}
+  .flockPick{padding:4px 4px 8px;gap:3px}
+  .flockPick .portrait{width:54px;height:48px}.flockPick .portrait :is(img,.chicken){width:54px;height:54px}
+  .flockPick strong{font-size:var(--t1)}
+  .flockRow{width:calc(98px*var(--type));min-width:calc(88px*var(--type))}.flockRow.active{flex-shrink:0;width:auto;min-width:calc(98px*var(--type))}.flockRow.active strong span{overflow-wrap:normal}
+  .flockRow .inspect{top:2px;right:2px;width:28px;height:28px;min-height:28px}
+  .ticket{width:min(44vw,290px)}
+  .raceCap{padding:7px 10px;gap:2px 8px}.raceCap strong{font-size:var(--t2)}.raceCap .ground{font-size:var(--t1)}
+  .raceCard{padding:20px 8px 9px;gap:7px}
+  .heatChip{padding:4px 2px}.heatChip>.ico{width:18px;height:18px}.heatChip b{font-size:var(--t2)}
+  #app .ticket :is(.playNow,.raceCard>.gold){min-height:46px;font-size:var(--t2);padding:5px 8px}
+}
+@media(max-width:919px),(max-height:700px){
+  .planCards{grid-template-columns:minmax(76px,150px) minmax(0,560px) minmax(76px,150px);gap:8px}
+  .heatCards{gap:8px}.heatCard{gap:7px;padding-bottom:9px}
+  .racer .portrait{width:96px;height:90px}.racer .portrait .chicken{width:100px;height:100px}
+  .racerName,.heatCap{min-height:38px;font-size:var(--t2);padding:4px 6px}
+  .racer .pips i{width:14px;height:8px}
+  .heatSkill{margin-top:2px;font-size:var(--t1)}.heatScore b{font-size:var(--t3)}.heatScore{padding:0 6px}.heatBar{margin:0 6px;height:12px}
+  .heatWord{font-size:var(--t1)}.heatKey{min-height:40px;margin-inline:6px;font-size:var(--t1)}
+  .planTitle{padding:7px 14px;font-size:var(--t1)}.planTitle h1{font-size:var(--t2)}
+  .planBar{padding:8px;gap:10px}#app .planBar button{min-height:44px;padding:5px 12px;font-size:var(--t1)}#app .raceChoices .gold{font-size:var(--t2);padding-inline:14px}
+  .planForecast{font-size:var(--t1)}
+}
+@media(max-width:1100px),(max-height:640px){
+  #app .strip .counterTabs button{padding:5px 10px;font-size:var(--t1);gap:5px}
+  .lot{grid-template-columns:70px minmax(0,1fr);gap:6px 8px;padding:8px}
+  .lotBird .portrait{width:70px;height:68px}.lotBird .portrait :is(img,.chicken){width:72px;height:72px}
+  .lotgrid{gap:8px}#app .strip .counterBody{padding:8px}
+  .lotFoot{padding-top:6px}#app .lotFoot button{padding:5px 9px}
+  #app .strip .counterFoot{padding:7px 8px 10px;gap:8px}#app .strip .counterFoot>button{min-height:46px;font-size:var(--t2);padding:6px 14px}
+  #app main #counter.strip{margin-bottom:10px}
+}
+@media(max-width:680px){
+  #app main #counter.strip{max-height:none;flex:0 1 auto;min-height:0}
+  #app .villageMap:has(+#counter.strip){height:auto;min-height:104px}
+  #app .strip .counterTop{flex-wrap:wrap;gap:6px;padding:6px}
+  #app .strip .counterTabs{order:0;flex:1}#app .strip .counterTabs button{flex:1;padding:4px 6px}
+  .stripTools{order:3;flex:1 1 100%;justify-content:space-between}.stripTools:empty{display:none}
+  #app .stripTools select{max-width:none;flex:1;min-width:0}
+  .lotgrid{grid-template-columns:minmax(0,1fr)}
+  .lot{grid-template-columns:64px minmax(0,1fr) auto;grid-template-rows:auto}
+  .lotBird .portrait{width:64px;height:62px}.lotBird .portrait :is(img,.chicken){width:66px;height:66px}
+  .lotFoot{grid-column:auto;flex-direction:column;justify-content:center;padding:0 0 0 8px;border-top:0;border-left:2px solid var(--sand)}
+  .lotFoot .price{margin:0}
+  .watchGrid{grid-template-columns:1fr;gap:14px}
+  .auctionDays{gap:6px}.auctionDays>div{padding:8px 4px}
+}
+@media(max-width:400px){
+  .lotFoot small{display:none}
+  #app .stripTools select{padding:4px 26px 4px 8px}
+  #app .amount input{width:92px;padding-inline:6px}
+  #app .strip .counterFoot>button{padding-inline:10px}
+  .hudKeys{gap:4px}.coinCap{padding-inline:6px}.placeCap{padding-inline:7px}
+  .placeCap strong{font-size:var(--t0);white-space:normal}
+}
+@media(max-height:540px){body.atLocation #app{padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+  .strip .ask{display:none}#app main #counter.strip{height:calc(100% - 4px);max-height:none;margin-bottom:4px}
+  #app .strip .counterTop{padding:3px 6px}#app .strip :is(.counterTabs button,.stripTools select,.pageStrip button){min-height:38px}#app .strip .counterTop>.ib{height:38px}
+  .lotFacts,.skillBars{gap:3px}.lot{gap:4px 8px;padding:6px 8px}.lotBird .portrait{height:62px}#app .lotFoot button,.owned{min-height:38px}
+  #app .strip .counterBody{padding:6px}#app .strip .counterFoot{padding:5px 8px 8px}#app .strip .counterFoot>button{min-height:40px}
+  #app .villageMap:has(+#counter.strip){min-height:0}}
+@media(max-width:680px){
+  .racePlan{gap:10px}
+  .planCards{grid-template-columns:1fr 1fr}
+  .heatCards{grid-column:1/-1;grid-row:2;gap:6px}
+  .racer{gap:4px;padding-bottom:8px}.racer .portrait{width:74px;height:66px;margin:0}.racer .portrait .chicken{width:76px;height:76px}
+  .heatCap{white-space:nowrap}.heatKey{margin-inline:4px;padding:2px;white-space:nowrap}
+  .planBar{flex-wrap:wrap;justify-content:space-between;gap:8px}
+  .planForecast{flex:1;justify-content:center;gap:2px 10px}
+  .raceChoices{flex:1 1 100%;margin:0;gap:8px}.raceChoices button{flex:1 1 0!important}
+}
+@media(max-width:680px) and (max-height:700px){
+  .racePlan{gap:6px;padding-block:2px 4px}.planTitle{padding:4px 10px}.planTitle .prize{display:none}
+  .planCards{gap:6px}.heatSkill,.racer small{display:none}
+  .racer .portrait{width:56px;height:48px}.racer .portrait .chicken{width:58px;height:58px}
+  .heatCap{font-size:var(--t1)}.heatCap .ico{width:18px;height:18px}
+}
+@media(max-height:540px){
+  .racePlan{gap:6px;padding-top:0}
+  .heatSkill,.racer small{display:none}
+  .racer .portrait{width:70px;height:60px}.racer .portrait .chicken{width:72px;height:72px}
+  .planTitle{padding:4px 12px}
+  .heatCard{gap:5px}
+}
+@media(max-width:560px){
+  .hudKey span{display:none}
+  .yardDeck{flex-direction:column;align-items:stretch;gap:10px}
+  .ticket{width:auto;margin:0 8px}
+  .roster{gap:8px}
+  .flockStrip{align-self:stretch}
+}
+@media(max-width:560px) and (max-height:700px){
+  .ctl-guide-body{position:fixed;top:calc(62px + env(safe-area-inset-top));bottom:auto;left:var(--rim);max-height:calc(100dvh - 76px - env(safe-area-inset-top));overflow-y:auto}
+}
+
+/* --- The pull: one note above the flock, near goals and the rival --- */
+.eggNote{display:flex;align-items:center;gap:var(--s2);padding:6px 6px 6px 12px;min-height:40px;font:400 var(--t1)/1.15 var(--display);color:var(--gold)}
+.eggNote span{color:#fff6da}
+.eggNote :is(.itemIcon,img){width:26px;height:26px}
+.eggNote .gold{min-height:34px;padding:5px 12px;font-size:var(--t1)}
+.eggNote>span:last-child{padding-right:8px}
+.newPlace{display:flex;align-items:center;gap:var(--s2);min-height:40px;padding:5px 12px;font:400 var(--t1)/1.15 var(--display)}
+.newPlace :is(.itemIcon,img){width:26px;height:26px}
+.rivalBird .birdTag{background:#7d2238;color:#fff6da;border-color:#ffd9a0}
+.menuTiles:not(:has(>:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}
+#popup .birdTale{color:var(--ink);margin:var(--s2) 0;font:400 var(--t1)/1.35 var(--text,inherit);text-wrap:pretty}
+.mapPin.shut img{filter:grayscale(1)}
+.mapPin.shut b{color:var(--pale)}
+#app .mapPin small,#county .mapPin small{display:block;font:inherit;color:var(--gold)}
+.nearFlags{display:flex;gap:.24em;margin-bottom:.42em}
+.nearFlags i{width:.86em;height:.92em;background:#ffffff38;clip-path:polygon(0 0,100% 0,50% 100%)}
+.nearFlags i.won{background:#ffd75e}
+.winNear{text-wrap:balance}
+@media(max-width:680px){
+  .yardCoach:has(.eggNote){flex-wrap:wrap}
+  .eggNote{flex:1 1 100%;flex-wrap:wrap}
+  .eggNote span{flex:1 1 60%}
+  .eggNote .gold{flex:1 1 100%;margin:0 6px 2px 0}
+  .eggNote .gold span,.eggNote .gold svg{flex:none}
+}

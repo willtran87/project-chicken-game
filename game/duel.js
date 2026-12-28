@@ -57,7 +57,7 @@ function resolve(d,p0,p1){
   const score=heats.filter(w=>w===0).length;
   const winner=score>=2?0:1;
   return {
-    id:'duel-'+d.seed+'-'+round+'-'+x.id+'-'+y.id,exhibition:true,duel:true,
+    id:'duel-'+d.seed+'-'+round+'-'+x.id+'-'+y.id,exhibition:true,duel:true,rules:C.RULES,
     round,course,tier:Math.max(0,2-round),season:1,day:round===2?8:round+1,
     a:0,b:1,x:x.id,y:y.id,wa,wb,signal,rivalSignal,p,rolls,heats,score,winner,
     names:birds.map(b=>b.name),farms:[teams[0],teams[1]],guestBirds:birds,runs:[0,0],

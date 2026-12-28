@@ -1,6 +1,7 @@
 // node tests/tug-coach.cjs <URL> [chromium|webkit|firefox] [width] [calm|instant]
 'use strict';
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
 (async()=>{
   const browser=await require('playwright')[engine].launch();
@@ -17,6 +18,7 @@ const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
     const event=async()=>(await state()).olympics;
     const save=()=>p.evaluate(()=>JSON.stringify(CTL.ui.s));
     const hit=async key=>{
+      key=await reach(p,key);
       const scope=await p.locator('dialog[open]').count()?'dialog[open]':'#app';
       await p.locator(scope+' [data-do="'+key+'"]:visible').first().click();
       await idle();
@@ -68,7 +70,8 @@ const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
     await p.goto(url+'#/play');await idle();
     const before=await save(),original=await state();
     await hit('olympics');await hit('tug');await fits();
-    assert.equal(await p.locator('.olympicTabs button').count(),5);
+    assert.equal(await p.locator('.wwTitle h3').innerText(),'Tug of War');
+    assert.equal(await p.locator('#popup [data-do="olympicBoard"]').count(),1);
     assert.equal((await event()).event,'Tug of War');
     assert.equal((await event()).mode,'selection');
     assert.deepEqual(await order(),[1,2]);

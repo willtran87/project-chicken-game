@@ -1,6 +1,7 @@
 // Run real career entries in isolated browser profiles, including save and resume.
 'use strict';
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium',w='1366',h='900',speed='motion']=process.argv.slice(2);
 const width=+w,height=+h,touch=width<900;
 (async()=>{
@@ -25,6 +26,7 @@ const width=+w,height=+h,touch=width<900;
     assert.deepEqual(issues,[],tag+' '+JSON.stringify(issues));assert.deepEqual(errors,[]);
   };
   const act=async(k,cv=false)=>{
+      if(!cv)k=await reach(p,k);
     const b=p.locator('['+(cv?'data-cv':'data-do')+'="'+k+'"]:visible').first();
     if(touch)await b.tap();else await b.click();
     await idle();assert.deepEqual(errors,[]);

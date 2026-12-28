@@ -175,7 +175,9 @@
       loan: spec.loan,
       bought: 0,
       status: spec.status,
-      transfers: []
+      transfers: [],
+      // A founder's own talent: +1 in one skill. Chicks don't inherit it.
+      ...(spec.knack === undefined ? {} : { knack: spec.knack })
     };
   }
 
@@ -207,7 +209,8 @@
         parents: [],
         age: 2,
         sex: 'H',
-        base: [6, 5, 4],
+        base: [7, 5, 3],
+        knack: 0,
         quirk: 0,
         color: 0,
         mist: 1,
@@ -226,7 +229,8 @@
         parents: [],
         age: 1,
         sex: 'R',
-        base: [4, 5, 6],
+        base: [3, 5, 7],
+        knack: 2,
         quirk: 5,
         color: 2,
         mist: 1,

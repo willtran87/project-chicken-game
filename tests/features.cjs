@@ -1,4 +1,5 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const url=process.argv[2];
 (async()=>{
  const browser=await chromium.launch();
@@ -6,7 +7,7 @@ const url=process.argv[2];
  const pg=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
  const errors=[];pg.on('pageerror',e=>errors.push(e.message));pg.setDefaultTimeout(5000);
  await pg.goto(url.includes('#')?url:url+'#/play');await pg.waitForSelector('.hero');
- const hit=async k=>{await pg.locator('[data-do="'+k+'"]:visible').first().click();await pg.waitForFunction(()=>!CTL.ui.busy)};
+ const hit=async k=>{k=await reach(pg,k);await pg.locator('[data-do="'+k+'"]:visible').first().click();await pg.waitForFunction(()=>!CTL.ui.busy)};
  const save=()=>pg.evaluate(()=>JSON.stringify(CTL.ui.s));
  const before=await save();
  await hit('daily');

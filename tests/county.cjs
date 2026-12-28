@@ -1,5 +1,6 @@
 // Usage: node tests/county.cjs <local URL or index.html file URL>
 const assert=require('node:assert/strict'),{chromium}=require('playwright');
+const reach=require('./lib/open-menu.cjs');
 const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path').resolve('index.html')).href;
 (async()=>{
   const browser=await chromium.launch();
@@ -10,18 +11,18 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     let cover,landmarks;
     p.on('response',r=>{
       if(r.status()>=400)errors.push(r.url());
-      if(/\/assets\/county\.(?:png|webp)(?:\?|$)/.test(r.url()))images.add(r.url());
+      if(/\/assets\/county(?:-(?:dawn|gold|dusk|rain|night))?\.(?:png|webp)(?:\?|$)/.test(r.url()))images.add(r.url());
       if(r.url().includes('/assets/cover.png'))cover=r;
-      if(r.url().includes('/assets/landmarks.png'))landmarks=r;
+      if(/\/assets\/landmarks(?:-(?:dawn|gold|dusk|rain|night))?\.(?:png|webp)(?:\?|$)/.test(r.url()))landmarks=r;
     });
     p.setDefaultTimeout(9000);
     const view=()=>p.evaluate(()=>JSON.parse(render_game_to_text()).county);
     const save=()=>p.evaluate(()=>JSON.stringify(CTL.ui.s));
     const ready=()=>p.waitForFunction(()=>!CTL.ui.busy&&CTL.county.describe()?.ready&&!CTL.county.describe().travelling);
     const click=async selector=>{await p.locator(selector).first().click();await ready()};
-    const act=k=>click('[data-do="'+k+'"]:visible');
+    const act=async k=>{k=await reach(p,k);return click('[data-do="'+k+'"]:visible')};
     const pin=k=>click('.mapPin[data-do="fly:'+k+'"]');
-    const beacon=k=>click('.radar [data-do="tab:'+k+'"]');
+    const beacon=async k=>{if(!await p.locator('.mapPin:visible').count())await act('more');await pin(k)};
     const press=async key=>{await p.keyboard.press(key);await ready()};
     const near=(a,b)=>assert.ok(Math.abs(a-b)<.05,a+' != '+b);
     // Compare the actual seats in the composite. Require enough strongly
@@ -102,7 +103,7 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     await drag(345,710,Math.round(720-t.x),Math.round(450-t.y));
     assert.equal(await p.evaluate(()=>CTL.ui.tab),'yard');
     await click('[data-town="market"] .siteSign:nth-of-type(2)');
-    assert.equal(await p.evaluate(()=>CTL.locations.describe().station),'Yard supplies');
+    assert.equal(await p.evaluate(()=>CTL.locations.describe().station),'Coop');
     await press('m');assert.equal((await view()).mode,'all');
     await press('m');assert.equal(await p.locator('#counter').isVisible(),true);
     await act('station:-1');
@@ -124,7 +125,10 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     assert.equal(await p.evaluate(()=>CTL.ui.plan.bird),2);
     assert.equal(await save(),initial);
     assert.equal(await p.evaluate(()=>originalTerrain===document.getElementById('terrain')),true);
-    assert.equal(images.size,1);
+    const [todaySheet,nextSheet]=await p.evaluate(()=>[CTL.daylight.of(CTL.ui.s),CTL.daylight.after(CTL.ui.s)]
+      .map(h=>new URL(CTL.daylight.sheet('county',h),location.href).href));
+    assert.ok(images.has(todaySheet),'Active county sheet did not load: '+todaySheet);
+    assert.ok([...images].every(u=>u===todaySheet||u===nextSheet),'Unexpected county sheets: '+[...images].join(', '));
     assert.ok(landmarks?.ok(),'Overview landmark art did not load');
     await p.setViewportSize({width:390,height:844});await p.waitForTimeout(180);
     const session=await p.context().newCDPSession(p);
@@ -164,7 +168,7 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     await act('more');
     await pin('yard');
     for(let day=1;day<=2;day++){
-      await act('lock');await act('tactic:1');await act('more');await pin('nest');
+      await act('lock');await act('planHeat:1');await act('more');await pin('nest');
       await act('continue');assert.equal(await p.evaluate(()=>CTL.ui.tactic),1);
       await act('compete');await act('next');
     }

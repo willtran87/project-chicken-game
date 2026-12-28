@@ -64,21 +64,28 @@
     o.memories.unshift({id:key,season:s.season,day:s.day,other,message,points,bird});
     o.memories.length=Math.min(12,o.memories.length);
   }
-  const total=(b,i)=>b.base[i]+b.drill[i]+Number((b.podium?.xp[i]||0)>=6);
+  const total=(b,i)=>b.base[i]+b.drill[i]+Number(b.knack===i)+Number((b.podium?.xp[i]||0)>=6);
   function skill(b,i,ground,h,call,counter,foe){
     const mod=ground==='Neutral'||Math.floor(b.quirk/2)!==i?0:
       ((b.quirk%2===0)===(ground==='Mud')?1:-1);
     return total(b,i)+mod-(b.pep<2?1:0)+C.bonus(b,i,ground,h,call,counter,foe);
   }
-  function heatChance(x,y,runX,runY){
-    return Math.min(85,Math.max(15,50+5*(x-y)+Math.min(3,runX)-Math.min(3,runY)));
+  // Calls grew stronger in the second rule set. A race remembers which set it
+  // ran under, so older replays, scorecards and codes still add up.
+  const callRules=[null,
+    {whistle:3,sprint:4,tired:-1,pace:1,focus:2,carry:1,counter:[6,2],signature:3,low:15,high:85},
+    {whistle:6,sprint:8,tired:-2,pace:3,focus:4,carry:2,counter:[9,3],signature:7,low:10,high:90}];
+  const RULES=2,rulesOf=m=>callRules[m?.rules||1];
+  function heatChance(x,y,runX,runY,rules=RULES){
+    const {low,high}=callRules[rules];
+    return Math.min(high,Math.max(low,50+5*(x-y)+Math.min(3,runX)-Math.min(3,runY)));
   }
-  function chances(a,b,course,wa=-1,wb=-1,sa=0,sb=0){
-    const {ground,heats}=courses[course];
+  function chances(a,b,course,wa=-1,wb=-1,sa=0,sb=0,rules=RULES){
+    const {ground,heats}=courses[course],{whistle}=callRules[rules];
     if(sa||sb)return heats.map((i,h)=>heatChance(
-      skill(a,i,ground,h,wa,wb,b)+C.boost(sa,h,wa,wb,a,i,ground,b),
-      skill(b,i,ground,h,wb,wa,a)+C.boost(sb,h,wb,wa,b,i,ground,a),a.run,b.run));
-    return heats.map((i,h)=>heatChance(skill(a,i,ground,h,wa,wb,b)+3*(wa===h),skill(b,i,ground,h,wb,wa,a)+3*(wb===h),a.run,b.run));
+      skill(a,i,ground,h,wa,wb,b)+C.boost(sa,h,wa,wb,a,i,ground,b,rules),
+      skill(b,i,ground,h,wb,wa,a)+C.boost(sb,h,wb,wa,b,i,ground,a,rules),a.run,b.run,rules));
+    return heats.map((i,h)=>heatChance(skill(a,i,ground,h,wa,wb,b)+whistle*(wa===h),skill(b,i,ground,h,wb,wa,a)+whistle*(wb===h),a.run,b.run,rules));
   }
   const majority=([a,b,c])=>((a*b+a*c+b*c)*100-2*a*b*c)/10000;
   const tactics=b=>b.pep>=3?[-1,0,1,2]:[-1];
@@ -87,7 +94,7 @@
   function possibleCalls(b,div=7){
     const choices=[[-1,0]];
     if(b.pep>=3)for(let k=0;k<3;k++){
-      const options=div<2?[0,1,3,4,5]:div<4?[0,1,3]:[0];
+      const options=div<2?[0,1,2,3,4,5]:div<4?[0,1,2,3]:[0];
       for(const sig of options)if(C.canSignal(b,k,sig))choices.push([k,sig]);
     }
     return choices;
@@ -126,6 +133,11 @@
     s.divisions=s.divisions.map((ids,d)=>{
       let seats=shuffle(s,ids,'seats',d), circle=seats.slice();
       const cards=shuffle(s,[0,1,2,3,4,5],'cards',d).concat(int(s,6,'repeat',d));
+      // A new farm opens on two Dash or two Flair heats, so one starter clearly suits the day.
+      if(s.season===1&&ids.includes(0)){
+        const first=cards.findIndex(c=>courses[c].heats.filter(k=>k!==1).length>1);
+        [cards[0],cards[first]]=[cards[first],cards[0]];
+      }
       for(let j=0;j<7;j++){
         for(let k=0;k<4;k++)s.schedule[j].push({a:circle[k],b:circle[7-k],course:cards[j]});
         circle.splice(1,0,circle.pop());
@@ -217,7 +229,7 @@
     const sig=shown<0?0:rivalSignal(s,s.owners[other],shown);
     const look=C.raceLook(x,y,m.course,wa,wb,sig===5);
     if(sig===5)look.triggers[Number(m.a===0)]|=1<<shown;
-    return {...m,season:s.season,day:s.day,x:x.id,y:y.id,...look,...(sig?{rivalSignal:sig}:{}),
+    return {...m,rules:RULES,season:s.season,day:s.day,x:x.id,y:y.id,...look,...(sig?{rivalSignal:sig}:{}),
       wa,wb,temper:[m.a,m.b].map(id=>C.mood(s.birds[s.lineups[id].bird])),
       ...raceLegs(s,m,wa,wb,count,m.a?sig:0,m.b?sig:0)};
   }
@@ -226,7 +238,7 @@
     const side=Number(m.a!==0),k=side?m.wb:m.wa;
     if(k<0||!m.ratings||!m.runs||m.a&&m.b)return null;
     const other=side?m.wa:m.wb;
-    const coast=m.coast??heatChance(m.ratings[side][k],m.ratings[1-side][k]+3*(other===k),m.runs[side],m.runs[1-side]);
+    const coast=m.coast??heatChance(m.ratings[side][k],m.ratings[1-side][k]+rulesOf(m).whistle*(other===k),m.runs[side],m.runs[1-side],m.rules||1);
     const roll=side?101-m.rolls[k]:m.rolls[k],boost=side?100-m.p[k]:m.p[k];
     const flipped=roll>coast&&roll<=boost;
     return {heat:k,coast,boost,roll,flipped,decisive:m.coastWins!=null?!m.winner&&m.coastWins<2:flipped&&m.heats.filter(w=>!w).length===2};
@@ -270,7 +282,7 @@
     const sb=b?(isHuman?rivalSignal(s,B,wb):0):signal;
     const {p,rolls,heats,score}=raceLegs(s,m,wa,wb,3,sa,sb);
     const win=score>=2?A:B,lose=win===A?B:A,star=win===A?x:y,fallen=win===A?y:x;
-    const record={...m,id:[s.season,s.day,a].join('-'),season:s.season,day:s.day,x:x.id,y:y.id,wa,wb,p,rolls,heats,score,
+    const record={...m,rules:RULES,id:[s.season,s.day,a].join('-'),season:s.season,day:s.day,x:x.id,y:y.id,wa,wb,p,rolls,heats,score,
       names:[x.name,y.name],farms:[A.farm,B.farm],div:A.div,tier:Math.floor(A.div/2),banked:s.lineups[0].banked||0,
       winner:win.id,runs:[x.run,y.run],...C.raceLook(x,y,m.course,wa,wb),stopped:fallen.run,
       ratings:[x,y].map((bird,lane)=>courses[course].heats.map((k,h)=>
@@ -481,7 +493,7 @@
   function openSeason(s){
     s.divisions=s.next;s.next=null;
     s.divisions.forEach((ids,d)=>ids.forEach(id=>Object.assign(s.owners[id],{div:d,wins:0,heats:0})));
-    s.season++;delete s.board;
+    s.season++;delete s.board;delete s.welcome;
     s.matches=s.matches.filter(m=>m.season>=s.season-1);
     // Keep complete ancestry of live birds, every farm's founding champion and the player's alumni.
     const keep=new Set([...s.owners.flatMap(o=>o.roster),...s.matches.concat(s.replays).flatMap(m=>[m.x,m.y]),
@@ -625,7 +637,7 @@
     s.revision++;
     return s;
   }
-  Object.assign(C,{courses,courseNames:courses.map(c=>c.name),tiers,styles,skills,tier,division,pots,awards,int,shuffle,bill,spendable,money,bank,grudge,total,skill,heatChance,chances,majority,tactics,forecast,standings,matchOf,opponent,recordFor,liveRace,callImpact,seasonMarks,awardRosettes,create,transact});
+  Object.assign(C,{courses,courseNames:courses.map(c=>c.name),tiers,styles,skills,tier,division,pots,awards,int,shuffle,bill,spendable,money,bank,grudge,total,skill,heatChance,chances,majority,tactics,forecast,callRules,rulesOf,RULES,standings,matchOf,opponent,recordFor,liveRace,callImpact,seasonMarks,awardRosettes,create,transact});
 })();
 // Browser scripts are deferred in index order. Headless seasons load the same rules.
 if(typeof module!=='undefined'&&module.exports){

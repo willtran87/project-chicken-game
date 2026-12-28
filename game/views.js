@@ -1,8 +1,8 @@
 (() => {
 'use strict';
 const C=CTL,U=C.ui;
-const {btn,ib,esc,icon,skillIcon,stats,me,oname,coin,fixture,sim,title,versus,pip,heats,named,birdPic,nicePct,backToDay,listRow,band,sex,qname,farmLink,crest,story}=U;
-const dayTag=(x)=>'S'+x.season+' · D'+x.day;
+const {btn,ib,esc,icon,skillIcon,stats,me,oname,coin,fixture,title,versus,pip,heats,named,birdPic,nicePct,backToDay,listRow,sex,qname,farmLink,crest,story}=U;
+const dayTag=(x)=>'Season '+x.season+', day '+x.day;
 const options=(rows,value)=>rows.map(([id,t])=>`<option value="${esc(id)}" ${id==value?'selected':''}>${esc(t)}</option>`).join('');
 const select=(id,label,rows,val)=>`<label class="field">${label}<select id="${id}">${options(rows,val)}</select></label>`;
 function tabs(key,items,selected){
@@ -17,9 +17,9 @@ function gameRow(m){
 }
 function schedule(id=0){
   const s=U.s;
-  return '<section class="panel pad"><h3>Season '+s.season+' schedule</h3>'+s.schedule.concat([s.day===8?s.fixtures:[]]).map((arr,i)=>{
+  return '<section class="panel pad"><div class="row"><h3>Season '+s.season+' races</h3>'+(U.tab==='league'&&!id?other('results','Results'):'')+'</div>'+s.schedule.concat([s.day===8?s.fixtures:[]]).map((arr,i)=>{
     const f=C.matchOf(arr,id),m=s.matches.find(t=>t.season===s.season&&t.day===i+1&&(t.a===id||t.b===id));
-    return `<div class="row item schedule ${i+1===s.day?'today':''}"><b>D${i+1}</b><span>${C.courseNames[f?.course??6]}</span>${f?farmLink(C.opponent(f,id)):'<small>Fair draw</small>'}
+    return `<div class="row item schedule ${i+1===s.day?'today':''}"><b>Day ${i+1}</b><span>${C.courseNames[f?.course??6]}</span>${f?farmLink(C.opponent(f,id)):'<small>Fair draw</small>'}
     ${m?btn('watch:'+m.id,(m.winner===id?'W':'L')+' '+(m.a===id?m.score:3-m.score)+'–'+(m.b===id?m.score:3-m.score),'tag '+(m.winner===id?'positive':'rust')):'<small>'+(i+1===s.day?'Today':'—')+'</small>'}</div>`
   }).join('')+'</section>';
 }
@@ -35,7 +35,7 @@ function standingsNote(s,d,order,i){
 }
 function marketFollow(){
   const list=U.s.watchlist||[];
-  return '<section class="panel pad"><h3>Watchlist</h3><p>Use a bird’s profile to follow its career through transfers and retirement.</p>'+btn('alumni',icon('feather')+'Flock alumni','green wide')+list.map(id=>U.s.birds[id]).filter(Boolean).map(b=>listRow(b,b.status==='active'?farmLink(b.owner):esc(b.status))).join('')+'</section>';
+  return '<section><h3>Following</h3>'+((U.s.watchlist||[]).length?'':'<p>Follow any bird from its profile.</p>')+btn('alumni',icon('feather',18)+'Past birds','outline')+list.map(id=>U.s.birds[id]).filter(Boolean).map(b=>listRow(b,b.status==='active'?farmLink(b.owner):esc(b.status))).join('')+'</section>';
 }
 function starHint(b){
   const t=C.marketEntry(U.s,b);
@@ -64,15 +64,15 @@ function holdText(){
   if(U.max>cap||U.max<lot.reserve||U.max%5)return 'Choose a multiple of 5 from '+lot.reserve+' to '+cap+'.';
   const count=o.roster.length+Number(!o.roster.some(k=>s.birds[k].loan));
   const spare=C.spendable(o,count)-U.max,pick=C.marketPair(s,s.birds[lot.bird],U.pairBreed);
-  if(!pick)return U.max+' reserved · '+spare+' spare after feed. Unused coins stay in the wallet.';
+  if(!pick)return 'You pay 5 over the next bid, '+U.max+' at most. '+spare+' coins left after feed.';
   const survivors=o.roster.filter(id=>s.birds[id].age<5&&!s.birds[id].loan).length+1;
   const left=C.spendable(o,Math.max(2,survivors+1))-U.max-C.eggCost(o);
   return 'With '+s.birds[pick.mate].name+' · '+C.breeds[pick.breed][0]+' egg. '+
     (survivors>=o.slots?'Free a perch at the fair.':left<0?'Short '+(-left)+' at your max for egg and feed.':left+' left at your max after egg and feed.');
 }
 function branch(b){
-  return '<div><b>'+named(b)+'</b><small>'+band(b)+' · '+qname(b)+'</small>'+
-    (b.parents.length?b.parents.map(k=>U.s.birds[k]?named(U.s.birds[k]):'Bird B'+k).join(' × '):'Founder')+'</div>';
+  return '<div><b>'+named(b)+'</b><small>'+qname(b)+'</small>'+
+    (b.parents.length?b.parents.map(k=>U.s.birds[k]?named(U.s.birds[k]):'A past bird').join(' × '):'Founder')+'</div>';
 }
 function forecastEgg(ok){
   const s=U.s,o=me(),left=o.roster.map(id=>s.birds[id]).filter(b=>b.age<5&&!U.retire.includes(b.id));
@@ -84,7 +84,7 @@ function titlesAt(id){
   const s=U.s;
   return (s.honors||[]).filter(h=>h.farm===id||s.birds[h.bird]?.breeder===id).map(h=>{
     const b=s.birds[h.bird];if(!b)return '';
-    return '<div class="item">Raised Here · S'+h.season+' · '+named(b)+'<small>Raised at '+oname(b.breeder)+' · Won for '+oname(h.farm)+'</small>'+(h.match?gameRow(h.match):'')+'</div>';
+    return '<div class="item">Raised Here · Season '+h.season+' · '+named(b)+'<small>Raised at '+oname(b.breeder)+' · Won for '+oname(h.farm)+'</small>'+(h.match?gameRow(h.match):'')+'</div>';
   }).join('');
 }
 function milestones(){
@@ -99,45 +99,47 @@ function credits(){
     const b=s.birds[id];if(!b||visited.has(id))return '';
     visited.add(id);
     const farms=[...new Set([b.breeder,...b.transfers.flatMap(t=>[t.from,t.to]),b.owner])].filter(k=>k>=0);
-    return listRow(b,'',band(b)+' · '+(farms.map(oname).join(' → ')||'Founding stock'))+b.parents.map(family).join('');
+    return listRow(b,'',(farms.map(oname).join(' → ')||'Founding stock'))+b.parents.map(family).join('');
   }
   return '<div class="center">'+icon('crown',45)+'<h3>'+esc(o.farm)+'</h3><p>A homebred Crown champion earned the Golden Egg. Continue your dynasty or start a new farm in another slot.</p></div>'+
     (s.goldenMatch?gameRow(s.goldenMatch):'')+(champ?'<h3>Champion and ancestors</h3>'+family(champ.id):'')+
-    '<div class="row foot">'+(C.ceremony?.podium?btn('podium','View podium','outline'):'')+btn('close','Continue','gold')+btn('settings','Other careers','outline')+'</div>';
+    '<div class="row foot">'+(C.ceremony?.podium?btn('podium','Season result','outline'):'')+btn('close','Continue','gold')+btn('settings','Other careers','outline')+'</div>';
 }
 // The third column identifies the building to return to on Escape.
+// The first page of each building is its tab. The others are one press inside it.
 const leaguePages=[
-  ['division','Standings',0],['rivals','Rivals',1],['paper','Daily Cluck',2],['schedule','Schedule',3],
-  ['wealth','Wealth',0],['prestige','Prestige',0],['saved','Saved',2],['results','Results',3]
+  ['division','Standings',0],['rivals','Rivals',1],['paper','Daily Cluck',2],['schedule','Races',3],
+  ['wealth','Standings',0],['prestige','Standings',0],['saved','Daily Cluck',2],['results','Races',3]
 ];
+const other=(page,label)=>btn('league:'+page,label+icon('chevron-right',16),'outline otherPage');
 function league(){
   const s=U.s,o=me(),page=leaguePages.find(([id])=>id===U.history);
   const rank=C.standings(s,o.div).indexOf(0)+1;
-  const status='S'+s.season+' · '+C.division(o.div)+' · #'+rank;
-  const menu=leaguePages.map(([id,label])=>`<button type="button" data-do="league:${id}" ${id===U.history?'aria-current="true"':''}>${label}</button>`).join('');
+  const status=C.division(o.div)+' · '+U.ordinal(rank)+' place';
+  const menu=leaguePages.slice(0,4).map(([id,label,at])=>`<button type="button" data-do="league:${id}" ${at===page?.[2]?'aria-current="true"':''}>${label}</button>`).join('');
   return U.place(status,'League Square',backToDay(),page?leagueContent(page[0]):'',menu);
 }
 function leagueContent(tab){
   const s=U.s,o=me(),d=U.div??o.div;
   if(tab==='schedule')return schedule();
-  if(tab==='saved')return '<section class="panel pad"><h2>Saved stories</h2>'+((s.savedNews||[]).map(story).join('')||'<p>Star up to 32 stories in the Daily Cluck.</p>')+'</section>';
+  if(tab==='saved')return '<section class="panel pad"><div class="row"><h2>Saved stories</h2>'+other('paper','Today’s paper')+'</div>'+((s.savedNews||[]).map(story).join('')||'<p>Star up to 32 stories in the Daily Cluck.</p>')+'</section>';
   if(tab==='paper'){
     const extras=C.ceremony?.dynastyHeadlines?C.ceremony.dynastyHeadlines(s).filter(n=>!s.news.some(x=>x.id===n.id)):[];
-    return '<section class="panel pad paper"><h2 class="cluckMast"><small>Season '+s.season+'</small>The Daily Cluck<small>Day '+s.day+'</small></h2>'+(C.story?.frontPage?C.story.frontPage(s.news):s.news.map(story).join(''))+(extras.length?'<h3>Around the County</h3>'+extras.map(story).join(''):'')+'</section>'+(s.day===8&&C.story?.almanac?C.story.almanac(s):'');
+    return '<section class="panel pad paper"><h2 class="cluckMast"><small>Season '+s.season+'</small>The Daily Cluck<small>Day '+s.day+'</small></h2>'+(s.savedNews?.length?other('saved','Saved stories'):'')+(C.story?.frontPage?C.story.frontPage(s.news):s.news.map(story).join(''))+(extras.length?'<h3>Around the County</h3>'+extras.map(story).join(''):'')+'</section>'+(s.day===8&&C.story?.almanac?C.story.almanac(s):'');
   }
   if(tab==='results'){
     const days=[...new Set(s.matches.map(dayTag))].reverse();
     const day=days.includes(U.round)?U.round:days[0];
-    return '<section class="panel pad">'+(day?select('round','Results for',days.map(t=>[t,t]),day)+s.matches.filter(t=>dayTag(t)===day).sort((a,b)=>Number(!b.a||!b.b)-Number(!a.a||!a.b)).map(gameRow).join(''):'<div class="emptyState">'+C.itemIcon('match')+'<b>No results yet</b><p>Play the first fixture to open the results board.</p></div>')+'</section>'
+    return '<section class="panel pad"><div class="row"><h3>Results</h3>'+other('schedule','Coming up')+'</div>'+(day?select('round','Results for',days.map(t=>[t,t]),day)+s.matches.filter(t=>dayTag(t)===day).sort((a,b)=>Number(!b.a||!b.b)-Number(!a.a||!a.b)).map(gameRow).join(''):'<div class="emptyState">'+C.itemIcon('match')+'<b>No results yet</b><p>Play the first fixture to open the results board.</p></div>')+'</section>'
   }
   if(tab==='rivals'){
     const ordered=s.owners.slice(1).sort((a,b)=>Number(s.pins.includes(b.id))-Number(s.pins.includes(a.id))||(b.rivalry[0]||0)-(a.rivalry[0]||0));
-    return '<section class="panel pad"><h3>County directory</h3>'+btn('desk:4','Harvest Cup · '+(o.cups||0)+' trophies','gold wide item')+''+btn('book:2','Rival records & rematches','green wide')+'<small>63 simulated farms · Pin favorites · Rivalry starts at 30</small>'+ordered.map(r=>`<div class="row item"><div class="row compact">${crest(r.id)}<div>${farmLink(r.id)}<small>${C.styles[r.style]} · ${C.division(r.div)} · ${r.rivalry[0]||0} rivalry</small></div></div>${ib('pin:'+r.id,s.pins.includes(r.id)?'pin-off':'pin',s.pins.includes(r.id)?'Unpin farm':'Follow farm')}</div>`).join('')+'</section>'
+    return '<section class="panel pad"><h3>County directory</h3>'+(U.isOpen('club')?btn('desk:4','Harvest Cup · '+(o.cups||0)+' trophies','gold wide item')+btn('book:2','Rival records & rematches','green wide'):'')+'<small>63 farms run by the computer. Pin the ones you like.</small>'+ordered.map(r=>`<div class="row item"><div class="row compact">${crest(r.id)}<div>${farmLink(r.id)}<small>${C.styles[r.style]} · ${C.division(r.div)} · ${r.rivalry[0]||0} rivalry</small></div></div>${ib('pin:'+r.id,s.pins.includes(r.id)?'pin-off':'pin',s.pins.includes(r.id)?'Unpin farm':'Follow farm')}</div>`).join('')+'</section>'
   }
   const regular=tab==='division',metric=r=>tab==='wealth'?worth(r):r.prestige;
   const order=regular?C.standings(s,d).map(id=>s.owners[id]):s.owners.slice().sort((a,b)=>metric(b)-metric(a));
-  return `<section class="panel pad"><div class="row"><h3>${regular?C.division(d):tab==='wealth'?'Farm values':'All-time prestige'}</h3>
-    ${regular?select('div','Division',s.divisions.map((_,i)=>[i,C.division(i)]),d):''}</div>
+  return `<section class="panel pad"><div class="row"><h3>${regular?C.division(d):tab==='wealth'?'Richest farms':'Most prestige'}</h3>
+    ${select('div','Show',[...s.divisions.map((_,i)=>[i,C.division(i)]),['wealth','Richest farms'],['prestige','Most prestige']],regular?d:tab)}</div>
     <p>${regular?'Rank by wins, heat wins, tied-group wins, then preseason draw.':tab==='wealth'?'Cash, flock value and half of purchased perch costs.':'Prestige from wins, streaks and trophies. Higher tiers award more points.'}</p>
     <div class="scroller"><table class="standings"><thead><tr><th>#</th><th>Farm</th>${regular?'<th>W</th><th>L</th><th>Heats</th><th>Ranked by</th><th>Prize</th>':'<th>Tier</th><th>'+ (tab==='wealth'?'Coins':'Points')+'</th>'}</tr></thead><tbody>
     ${order.map((r,i)=>{
@@ -150,7 +152,7 @@ function owner(id){
   if(!r)return '<p class="notice">Unknown farm.</p>';
   const badge=id&&C.ceremony?.archetypeBadge?C.ceremony.archetypeBadge(r.style):'';
   const banter=id&&C.ceremony?.banter?C.ceremony.banter(r,{favorite:r.favorite}):'';
-  return `<div class="row item"><div class="row compact">${crest(id)}<div><b>${id?esc(r.name)+' · Simulated owner':'Your farm'}</b><small>${badge}${C.division(r.div)} · ${id?C.styles[r.style]:'Human'}</small></div></div>${id?ib('pin:'+id,s.pins.includes(id)?'pin-off':'pin','Toggle follow','outline'):''}</div>
+  return `<div class="row item"><div class="row compact">${crest(id)}<div><b>${id?esc(r.name)+' · Computer farm':'Your farm'}</b><small>${badge}${C.division(r.div)} · ${id?C.styles[r.style]:'You'}</small></div></div>${id?ib('pin:'+id,s.pins.includes(id)?'pin-off':'pin','Toggle follow','outline'):''}</div>
     ${banter?'<blockquote class="ownerQuote">'+banter+'</blockquote>':''}
     <div class="row item">${coin(r.coins)}<b>${r.prestige} prestige</b><b>${r.titles} titles</b></div>
     ${id?'<p>'+['Saves course specialists for tomorrow.','Pushes streaks even when the odds look close.','Shops for a breeding pair and keeps an open perch.','Moves trained birds and hunts for bargains.','Pays extra for unusual plumage.','Banks early and keeps feed costs low.'][r.style]+' Favors '+C.skills[r.favorite]+'.</p><div class="row item"><span>Rivalry with you</span><b>'+(r.rivalry[0]||0)+' / 100</b></div>':''}
@@ -169,21 +171,24 @@ function podium(b){
 }
 function profile(b){
   const s=U.s,owned=me().roster.includes(b.id);
-  return `<div class="profile">${C.viewer(b)}<div><b>${band(b)} · ${sex(b)} · Age ${b.age}</b>
+  const rematch=C.pull.rivalBird(s)?.id===b.id&&s.phase==='yard'&&C.pull.canRematch(s,b.owner)?btn('challenge:'+b.owner,icon('flag')+'Ask for a rematch','gold wide item'):'';
+  return `<div class="profile">${C.viewer(b)}<div><b>${sex(b)} · Age ${b.age}</b>
   <p>${b.status==='active'?farmLink(b.owner):esc(b.status)}${b.loan?' · Cooperative loan':''}</p>
-  <div class="row compact">${pip(b.pep)} <b>${b.pep} Pep</b></div><p>${b.breed?'Inherited · ':''}${b.mist===2?'Lavender':['Buff','Gold','Black','White'][b.color]} · ${b.stripe?'Barred':'Solid'}<br>${b.mist} mist · ${b.stripe} stripe tokens</p></div></div>
+  <div class="row compact">${pip(b.pep)} <b>${b.pep} Pep</b></div><p>${b.breed?'Inherited · ':''}${b.mist===2?'Lavender':['Buff','Gold','Black','White'][b.color]} · ${b.stripe?'Barred':'Solid'}${b.mist===1?'<br>Can pass on lavender':''}</p></div></div>
+  <p class="birdTale">${C.pull.tale(s,b).map(esc).join(' ')}</p>${rematch}
   ${U.colorsButton(b)}${starHint(b)}${podium(b)}
   ${stats(b)}<p><b>${qname(b)}</b> · +1 ${C.skills[Math.floor(b.quirk/2)]} on ${b.quirk%2?'dry ground, −1 in mud':'mud, −1 on dry ground'}. Neutral on fair day.</p>
-    ${owned?'<div class="twinActions">'+btn('book:0:'+b.id,'Racing builds','green')+(s.phase==='yard'?btn('train:'+b.id,icon('dumbbell')+'Train','outline'):'')+'</div>':''}
+    ${owned?(U.isOpen('club')?'<div class="twinActions">'+btn('book:0:'+b.id,'Racing builds','green')+(s.phase==='yard'?btn('train:'+b.id,icon('dumbbell')+'Train','outline'):btn('cheerBird:'+b.id,icon('party-popper')+'Cheer','outline'))+'</div>':(s.phase==='yard'?btn('train:'+b.id,icon('dumbbell')+'Train','outline wide item'):btn('cheerBird:'+b.id,icon('party-popper')+'Cheer','outline wide item'))):''}
     <details><summary>${esc(C.breeds[b.breed||0][0])} · traits &amp; rosette</summary>${U.traitsCard(b)}${b.rosettes?.length?'':U.rosette(b)}</details>${b.rosettes?.length?U.rosette(b):''}
-    <div class="row item"><span>${b.wins} wins in ${b.starts} starts</span><b>${b.titles} titles</b></div>
-  <div class="row item"><span>Run ${b.run} · Best ${b.best}</span><span>${b.golds||0} streak medal${b.golds===1?'':'s'}</span><b>${b.loan?'Loan':coin(C.value(b))}</b></div>
+  ${owned?U.bankButton(b):''}
   ${b.finish?'<p>Best fair finish · #'+b.finish.place+' in the county, season '+b.finish.season+'</p>':''}
   ${b.upset?'<p>Longest odds beaten · '+b.upset.odds+'% against '+farmLink(b.upset.other)+' · '+dayTag(b.upset)+'</p>':''}
-  ${C.hallParent(s,b)?btn('desk:5','Plan a heritage egg','green wide item'):''}${b.legacyChick?'<p>Heritage chick · '+(s.birds[b.legacyChick]?named(s.birds[b.legacyChick]):'Bird B'+String(b.legacyChick).padStart(3,'0'))+'</p>':''}${b.status==='retired'?'<div class="notice">'+icon('award')+' Final bow · '+esc(b.name)+' retired after '+b.starts+' starts.</div>':''}
+  ${C.hallParent(s,b)?btn('desk:5','Plan a heritage egg','green wide item'):''}${b.legacyChick?'<p>Heritage chick · '+(s.birds[b.legacyChick]?named(s.birds[b.legacyChick]):'a past bird')+'</p>':''}${b.status==='retired'?'<div class="notice">'+icon('award')+' Final bow · '+esc(b.name)+' retired after '+b.starts+' starts.</div>':''}
   <div class="actionGrid">${owned?btn('rename:'+b.id,icon('pencil-line')+'Rename','outline'):''}${btn('pedigree:'+b.id,icon('scroll-text')+'Family tree','outline')}${btn('exportCard:'+b.id,icon('download')+'Save card','outline')}${C.social?.exportBird?btn('copyBirdCode:'+b.id,icon('scroll-text')+'Copy code','outline'):''}${!b.loan&&b.status!=='lot'?btn('watchlist:'+b.id,icon('eye')+(s.watchlist?.includes(b.id)?'Unfollow':'Add to watchlist'),'outline'):''}
   ${b.status==='retired'&&(b.breeder===0||b.playerOwned)?btn('sign:'+b.id,me().sign===b.id?'Remove yard sign':'Pin to yard','outline'):''}</div>
-  <details><summary>Family &amp; transfers</summary>
+  <details><summary>Record, family &amp; transfers</summary>
+    <div class="row item"><span>${b.wins} wins in ${b.starts} starts</span><b>${b.titles} titles</b></div>
+    <div class="row item"><span>Run ${b.run} · Best ${b.best}</span><span>${b.golds||0} streak medal${b.golds===1?'':'s'}</span><b>${b.loan?'Loan':coin(C.value(b))}</b></div>
   <p>${b.parents.length?'Bred by '+farmLink(b.breeder)+' · '+b.parents.map(i=>s.birds[i]?named(s.birds[i]):'Bird B'+i).join(' × '):b.loan?'County co-op':'Founding or hatchery stock'}</p>
   ${b.transfers.map(t=>'<p>'+dayTag(t)+' · '+oname(t.from)+' → '+oname(t.to)+' · '+coin(t.price)+'</p>').join('')}
   ${Object.values(s.birds).filter(x=>x?.parents?.includes(b.id)).map(x=>listRow(x,'Offspring')).join('')}</details>`;
@@ -206,98 +211,100 @@ function train(b){
 function safeName(id){return U.s.birds[id]?.name||''}
 
 function tape(){
-  return '<section class="panel pad"><h3>Recent sales</h3>'+(U.s.marketLog.slice(0,16).map(x=>'<div class="row item"><span><b>'+esc(x.name)+'</b> · '+dayTag(x)+'<small>'+oname(x.seller)+' → '+oname(x.winner)+'</small></span>'+coin(x.price)+'</div>').join('')||'<p>The first auction opens after day two.</p>')+'</section>';
+  return '<section><h3>Recent sales</h3>'+(U.s.marketLog.slice(0,16).map(x=>'<div class="row item"><span><b>'+esc(x.name)+'</b> · '+dayTag(x)+'<small>'+oname(x.seller)+' → '+oname(x.winner)+'</small></span>'+coin(x.price)+'</div>').join('')||'<p>The first auction opens after day two.</p>')+'</section>';
 }
 const decoNames=['Painted sign','Windsock','Trophy stand'];
+// Three skills as bars. With a best list, an arrow marks what your flock would gain.
+const skillBars=(b,best)=>'<span class="skillBars">'+C.skills.map((name,i)=>{
+  const n=C.total(b,i),up=best&&n>best[i];
+  return '<span class="'+(up?'up':'')+'">'+skillIcon(i,18)+'<i aria-hidden="true"><i style="width:'+Math.min(100,n*10)+'%"></i></i><b>'+n+(up?'<em aria-hidden="true"></em>':'')+'</b><span class="visuallyHidden">'+name+(up?', better than your flock':'')+'</span></span>';
+}).join('')+'</span>';
+const lotCard=(b,{tag='',good=false,best=null,body='',foot='',chosen=false}={})=>`<article class="lot ${chosen?'chosen':''}">
+    <button class="lotBird" data-do="bird:${b.id}" aria-label="Inspect ${esc(b.name)}">${birdPic(b)}</button>
+    <div class="lotFacts"><h3>${esc(b.name)}</h3><span class="lotTag ${good?'good':''}">${tag||sex(b)+' · Age '+b.age}</span>${body||skillBars(b,best)}</div>
+    <div class="lotFoot">${foot}</div>
+  </article>`;
+const lotGrid=cards=>'<div class="lotgrid">'+cards.join('')+'</div>';
+U.bidRules=()=>`<div class="planNotes"><p>Everyone bids once, in secret. The highest bid wins.</p><p>The winner pays 5 more than the next bid, never more than their own. With no other bids, they pay the asking price.</p>
+  <p>Your safe budget keeps two days of feed in your wallet. Bought birds keep their age and Pep.</p><p>From season 3, a bought bird can become a Market Star. Win a league race with it, then breed it by next season’s fair for 20 coins off and 5 prestige.</p>
+  <div class="row foot">${btn('close','Back to the auction','gold')}</div></div>`;
 function market(){
-  const s=U.s,o=me(),stage=s.phase;
-  const wallet=`<div class="row item"><span>Wallet ${coin(o.coins)}</span><span>Spendable ${coin(C.spendable(o))}</span><b>${o.roster.length}/${o.slots} perches</b></div>`;
-  const shopOpen=stage==='sell',exp=[105,155][o.slots-3];
-  const supplies=`<section class="panel pad"><h3>Yard supplies</h3>${btn('desk:2','Fixed-price hatchery','green wide item')}${btn('desk:1','Manage pasture','outline wide item')}${btn('book:3','Farm improvements','outline wide')}${shopOpen?'':'<p class="notice">Purchases open before bidding on days 2, 5 and 8.</p>'}<p>Keep two days of feed in reserve. Each extra racer adds four coins to your daily bill.</p>
-    <div class="row item"><b>Perch ${exp?o.slots+1:'limit reached'}</b>${exp?btn('expand','Build '+coin(exp),'outline',!shopOpen||U.expanded||C.spendable(o)<exp):''}</div>
-    ${decoNames.map((name,i)=>`<div class="row item"><span>${name} <small>Decoration</small></span>${btn('decor:'+i,o.decor.includes(i)?'Owned':coin([35,90,200][i]),'outline',!shopOpen||o.decor.includes(i)||C.spendable(o)<[35,90,200][i])}</div>`).join('')}
-    ${shopOpen&&o.roster.length>2?'<details><summary>Rehome a chicken for free</summary>'+o.roster.map(id=>listRow(s.birds[id],btn('rehome:'+id,'Rehome','outline'))).join('')+'</details>':''}</section>`;
-  const marketSquare=(status,name,action,desk)=>U.place(status,name,action,[desk,supplies,marketFollow()+tape()]);
+  const s=U.s,o=me(),stage=s.phase,shopOpen=stage==='sell',spare=C.spendable(o);
+  const own=o.roster.map(id=>s.birds[id]).filter(Boolean),exp=[105,155][o.slots-3];
+  const shop=(art,name,text,action)=>`<article class="shopCard">${art}<div><h3>${name}</h3><p>${text}</p></div>${action}</article>`;
+  const coop=`<div class="shopGrid">
+      ${shop(C.itemIcon('yard'),'New perch',exp?'Room for bird '+(o.slots+1)+'. Feed costs 4 more a day.':'You have every perch.',exp?btn('expand','Build '+coin(exp),'outline',!shopOpen||U.expanded||spare<exp):'')}
+      ${U.isOpen('club')?shop(C.itemIcon('egg'),'Hatchery','Buy a chick at a fixed price.',btn('desk:2','Visit','outline'))+
+        shop(C.itemIcon('grain'),'Pasture','Choose who races and who rests.',btn('desk:1','Open','outline'))+
+        shop(C.itemIcon('grounds'),'Upgrades','Improve the farm.',btn('book:3','Open','outline')):''}
+      ${decoNames.map((name,i)=>shop(icon(['flag','wind','trophy'][i],40),name,'Decoration',o.decor.includes(i)?'<b class="owned">'+icon('check',18)+'Owned</b>':btn('decor:'+i,coin([35,90,200][i]),'outline',!shopOpen||spare<[35,90,200][i]))).join('')}
+    </div>${shopOpen&&own.length>2?'<details><summary>Let a bird go for free</summary>'+own.map(b=>listRow(b,btn('rehome:'+b.id,'Rehome','outline'))).join('')+'</details>':''}`;
+  const marketSquare=(ask,action,desk,extra)=>U.place('Day '+s.day,ask,action,[desk,coop,'<div class="watchGrid">'+marketFollow()+tape()+'</div>'],null,{
+    ask:[ask,'Improve your coop?','Birds you follow'],tools:extra.tools||'',label:extra.label,
+    note:[extra.note||'',shopOpen?'Spare coins '+coin(spare):'You can build and decorate before an auction, on days 2, 5 and 8.','']
+  });
   if(shopOpen){
-    const canList=id=>o.roster.length>2&&!s.birds[id].loan&&s.birds[id].age<5&&s.birds[id].bought!==s.season;
     const bird=s.birds[U.listId],r=bird?C.reserves(bird):[0,0];
-    return marketSquare('Day '+s.day+' · Step 1 of 2','Open market',btn('list',(bird?'List & browse lots':'Browse without selling')+icon('arrow-right'),'gold primary'),
-    `<section class="panel pad sellDesk"><h3>Offer a chicken</h3>${wallet}
-    <small>Keep two racers. Listing costs 5 and banks the run. Sale fee 10%. No same-season resales.</small>
-    ${!C.maxBid(s,o)&&o.roster.length>=o.slots&&!o.roster.some(id=>s.birds[id].loan)?btn('desk:1','Free a perch before bidding','green wide item'):
-      s.season>=3&&!C.farmHasPair(s)?'<p class="notice">No active pair · Check Pairs for compatible lots. Keep a perch for the egg.</p>':
-      s.day===8?'<p class="notice">Fair next · Save a perch and '+C.eggPrice(s,o,U.dam,U.sire)+' spendable coins.</p>':''}
-    ${o.roster.map(id=>listRow(s.birds[id],btn('listId:'+id,id===U.listId?'Remove':'List',id===U.listId?'green':'outline',!canList(id)||C.spendable(o)<5))).join('')}
-    ${o.roster.some(id=>C.tradePrice(s,id))?'<details><summary>Sell directly to the co-op</summary><p>One guaranteed sale before bidding. Receive 40% of appraised value rounded down to five. No fees.</p>'+o.roster.filter(id=>C.tradePrice(s,id)).map(id=>listRow(s.birds[id],btn('trade:'+id,'Sell '+coin(C.tradePrice(s,id)),'outline'))).join('')+'</details>':''}
-    ${bird?`<label class="field">Reserve for ${esc(bird.name)} · ${r[0]}–${r[1]}<input type="number" id="reserve" min="${r[0]}" max="${r[1]}" value="${U.reserve}" step="5"></label>`:''}
-    </section>`);
+    const why=b=>b.loan?'On loan':b.age>=5?'Too old to sell':b.bought===s.season?'New this season':own.length<=2?'Keep two birds':spare<5?'Listing costs 5':'';
+    const full=!C.maxBid(s,o)&&own.length>=o.slots&&!own.some(b=>b.loan);
+    const can=own.some(b=>!why(b)||C.tradePrice(s,b.id));
+    return marketSquare(can?'Sell a bird first?':'Ready to shop?',btn('list',(bird?'Sell '+esc(bird.name):'See birds for sale')+icon('arrow-right',20),'gold primary'),
+      lotGrid(own.map(b=>{
+        const no=why(b),fixed=C.tradePrice(s,b.id);
+        return lotCard(b,{chosen:b.id===U.listId,tag:b.run?icon('flame',16)+b.run+(b.run===1?' win':' wins'):'',
+          foot:'<span class="price"><small>Worth</small>'+coin(C.value(b))+'</span>'+(no?'<b class="owned">'+no+'</b>':btn('listId:'+b.id,b.id===U.listId?icon('check',18)+'Auction':'Auction','outline',false,(b.id===U.listId?'Don’t auction ':'Auction ')+b.name))+
+            (fixed?btn('trade:'+b.id,'Now '+coin(fixed),'outline',false,'Sell '+b.name+' to the co-op now for '+fixed+' coins'):'')});
+      })),{label:['My flock','gavel'],note:bird?`<label class="amount">Lowest price<input type="number" id="reserve" min="${r[0]}" max="${r[1]}" value="${U.reserve}" step="5"></label><span>${r[0]} to ${r[1]}. Listing costs 5, then 10% of the sale.${bird.run?' Banks the streak.':''}</span>`:
+        full?(U.isOpen('club')?btn('desk:1','Make room first','green'):'')+'<span>Your coop is full.</span>':
+        s.season>=3&&!C.farmHasPair(s)?'You have no breeding pair. Look for an egg mate.':
+        C.pull.eggWarning(s)?.fix?btn('eggFix',esc(C.pull.eggWarning(s).fix.label),'green')+'<span>So an egg can hatch at the fair.</span>':
+        s.day===8?'Fair next. Keep a perch and '+C.eggPrice(s,o,U.dam,U.sire)+' coins for an egg.':can?'Auction a bird, sell it now, or keep them all.':'You need two birds to race, so none are for sale.'});
   }
   if(stage==='bid'){
     const cap=C.maxBid(s,o),lot=s.lots.find(x=>x.bird===U.bidId);
-    const own=o.roster.map(k=>s.birds[k]).filter(Boolean);
     const best=C.skills.map((_,i)=>own.length?Math.max(...own.map(b=>C.total(b,i))):0);
     const allPairs=C.pairLots(s),recipes=[...new Set(allPairs.flatMap(p=>p.recipes))].sort((a,b)=>a-b);
-    const trackedBreed=C.guide?.tracked?.();
+    const tracked=C.guide?.tracked?.();
     const pairList=U.pairBreed==null?allPairs:C.pairLots(s,U.pairBreed),pairs=new Map(pairList.map(p=>[p.bird,p]));
     const missing=!C.farmHasPair(s);
     const fit=l=>{
-      const b=s.birds[l.bird],gain=best.map((v,i)=>C.total(b,i)-v);
-      const needPair=missing&&pairs.has(l.bird);
-      const bonus=Math.max(0,...gain);
-      return {score:C.value(b)-l.reserve+bonus*25+Number(needPair)*40,
-        text:needPair?'Breeding need':bonus?'Improves '+C.skills[gain.indexOf(bonus)]:'Value for coins'};
+      const b=s.birds[l.bird],gain=best.map((v,i)=>C.total(b,i)-v),needPair=missing&&pairs.has(l.bird),bonus=Math.max(0,...gain);
+      return {score:C.value(b)-l.reserve+bonus*25+Number(needPair)*40,text:needPair?'Egg mate':bonus?'Better '+C.skills[gain.indexOf(bonus)]:''};
     };
     const picks=s.lots.filter(l=>l.seller!==0&&l.reserve<=cap).sort((a,b)=>fit(b).score-fit(a).score);
     const sorted=U.lotSort==='pairs'?pairList:U.lotSort==='fit'?picks.concat(s.lots.filter(l=>!picks.includes(l))):
       s.lots.slice().sort((a,b)=>U.lotSort==='skill'?C.total(s.birds[b.bird],+U.sortSkill)-C.total(s.birds[a.bird],+U.sortSkill):a.reserve-b.reserve);
-    return marketSquare('Day '+s.day+' · Step 2 of 2','Sealed bids',btn('pass','Pass this auction','outline'),
-    `<div class="panel pad marketHead">${U.lotSort==='pairs'&&recipes.length?recipeSelect(recipes):''}<details><summary>Bid limit · ${coin(cap)} <small>· Rules</small></summary>${wallet}
-    <p>${cap?'One bid. Pay the runner-up’s maximum plus 5, up to your own cap. A lone bidder pays reserve. Your limit protects two days of feed.':'No room or spendable coins. A full coop needs a new perch or a replaceable loan. Pass to see the county results.'} Purchased birds retain Pep and age.</p><p>Pairs shows active partners, marking recipes you haven’t hatched as New. Confirm space and feed at the fair. From season 3, win a league race with a purchase and breed it with an active partner by next season’s fair for −20 coins and +5 prestige.</p></details>
-    ${tabs('sort',[['fit','Fit'],['pairs','Pairs'],['price','Price'],['0','Dash'],['1','Forage'],['2','Flair']],U.lotSort==='skill'?String(U.sortSkill):U.lotSort)}</div>
-    ${lot?`<section class="bidbar panel pad"><div><b>${esc(s.birds[lot.bird].name)}</b> · Reserve ${lot.reserve}</div><input aria-label="Bid maximum" type="number" id="bid" min="${lot.reserve}" max="${cap}" value="${U.max}" step="5">${btn('bid','Confirm bid','gold')}${ib('cancelbid','x','Clear bid')}<small id="hold">${esc(holdText())}</small></section>`:''}
-    <div class="lotgrid">${sorted.map(l=>{
-      const b=s.birds[l.bird],ownLot=l.seller===0,pick=pairs.get(l.bird);
-      const show=pick&&(U.lotSort==='pairs'||U.lotSort==='fit'&&missing);
-      const best=U.lotSort==='pairs'?l.reserve<=cap&&sorted.indexOf(l)<3:picks.slice(0,3).includes(l);
-      const label=ownLot?'Your lot':l.reserve>cap?'Over cap':U.bidId===b.id?'Selected':'Bid';
-      return `<div class="panel pad lot ${best?'topLot':''} ${U.bidId===b.id?'chosenLot':''}">
-        <button class="birdlink lotBird" data-do="bird:${b.id}">${birdPic(b)}
-          <span><b>${best?icon('star',13):''}${esc(b.name)}</b>
-          <small>${b.breed?C.breeds[b.breed][0]+' · ':''}${sex(b)} · Age ${b.age}</small>
-          <span class="lotStats">${b.base.map((_,i)=>skillIcon(i,14)+C.total(b,i)).join(' ')}</span></span>
-        </button>
-        <div class="lotBid">${coin(l.reserve)}${btn('bidId:'+b.id,label,ownLot||l.reserve>cap?'outline':'gold',ownLot||l.reserve>cap,label+' · '+b.name+' · '+l.reserve+' coins')}</div>
-        <div class="lotMeta">${show?'<span class="lotPair">'+icon('egg',13)+' '+esc(s.birds[pick.mate].name)+' → '+esc(C.breeds[pick.breed][0])+(pick.fresh.includes(pick.breed)?' <b>New</b>':'')+(trackedBreed&&pick.recipes?.includes(trackedBreed)?' <span class="ctl-mode-badge">Tracked</span>':'')+'</span><small>Value '+C.value(b)+'</small>':
-          farmLink(l.seller)+'<small>Value '+C.value(b)+(best?' · '+fit(l).text:'')+'</small>'}</div>
-      </div>`}).join('')}</div>${U.lotSort==='pairs'&&!sorted.length?'<p class="notice">No compatible lots. Partners must be permanent, aged 1–4 and free of close family ties. Your listing is excluded.</p>':''}`);
-
+    const cards=sorted.map(l=>{
+      const b=s.birds[l.bird],mine=l.seller===0,pick=pairs.get(l.bird),chosen=U.bidId===b.id,dear=l.reserve>cap;
+      const egg=pick&&(U.lotSort==='pairs'||U.lotSort==='fit'&&missing);
+      const tag=egg?icon('egg',16)+(tracked&&pick.recipes?.includes(tracked)?'Tracked: ':'')+esc(C.breeds[pick.breed][0])+' with '+esc(s.birds[pick.mate].name)+(pick.fresh.includes(pick.breed)?' · New':''):mine?'':fit(l).text;
+      return lotCard(b,{best,tag,good:!!tag,chosen,foot:'<span class="price"><small>From</small>'+coin(l.reserve)+'</span>'+
+        (mine?'<b class="owned">Your bird</b>':dear?'<b class="owned">Over budget</b>':chosen?btn('cancelbid',icon('check',18)+'Picked','green',false,'Picked '+b.name+'. Press to choose another bird'):btn('bidId:'+b.id,'Bid','outline',false,'Bid on '+b.name+', from '+l.reserve+' coins'))});
+    });
+    const sorts=[['fit','Best for you'],['pairs','Egg mates'],['price','Lowest price'],['0','Best Dash'],['1','Best Forage'],['2','Best Flair']];
+    const open=Math.max(0,o.slots-own.length),loan=!open&&own.some(b=>b.loan);
+    return marketSquare(lot?'How much for '+esc(s.birds[lot.bird].name)+'?':'Bid on a bird?',lot?btn('bid','Place bid'+icon('arrow-right',20),'gold primary'):btn('pass','Done shopping'+icon('arrow-right',20),'gold primary'),
+      cards.length?lotGrid(cards):'<p class="notice">No egg mates today. Mates must be yours to keep, aged 1 to 4, and not close family.</p>',{label:['Auction','gavel'],
+      tools:(U.lotSort==='pairs'&&recipes.length?recipeSelect(recipes):'')+'<select id="lotSort" aria-label="Sort birds">'+options(sorts,U.lotSort==='skill'?String(U.sortSkill):U.lotSort)+'</select><span class="pager"></span>',
+      note:lot?`<label class="amount">Your most<input type="number" id="bid" min="${lot.reserve}" max="${cap}" value="${U.max}" step="5"></label><span id="hold">${esc(holdText())}</span>`:
+        cap?'<span>Safe budget '+coin(cap)+' · '+(loan?'Swaps out a loan bird':open+' open perch'+(open===1?'':'es'))+'</span>'+ib('bidRules','circle-help','How bidding works'):'<span>'+(open||loan?'No spare coins to bid today.':'Your coop is full, so you can’t bid today.')+'</span>'});
   }
   if(stage==='receipt'){
-    const won=s.sales.find(t=>t.winner===0);
-    const mate=won&&C.marketPair(s,s.birds[won.bird],U.pairBreed);
-    const involved=t=>!t.seller||t.bids.some(b=>!b.owner);
-    const rows=s.sales.slice().sort((a,b)=>Number(involved(b))-Number(involved(a)));
-    return marketSquare('Day '+s.day+' · Market closed','Auction receipts',btn('leave',(s.day===8?'Fair night':'Next matchday')+icon('arrow-right'),'gold primary'),
-      `<section class="panel pad receipts">${wallet}${mate?pairingHint({...mate,bird:won.bird}):''}${won?starHint(s.birds[won.bird]):''}<p>${rows.filter(t=>t.winner>=0).length} of ${rows.length} lots sold. Open a receipt to see the bid order.</p>${rows.map(l=>{
-        const b=s.birds[l.bird];
-        const myBid=l.bids.find(v=>v.owner===0);
-        const outbid=myBid&&l.winner>=0&&l.winner!==0&&C.commentary?.outbidBanter?`<p class="notice">${C.commentary.outbidBanter(l,s.owners[l.winner],myBid.max)}</p>`:'';
-        return `<details ${involved(l)&&l.winner!==0?'open':''}><summary>${esc(b.name)} · ${l.winner<0?'Unsold':(l.winner?oname(l.winner):'You won')+' · '+l.price+' coins'}</summary>
-        ${outbid}<p>${named(b)} · ${farmLink(l.seller)} · Reserve ${l.reserve} · ${l.seller>=0?'Seller proceeds '+(l.price-l.fee)+' · Fee '+l.fee:'Hatchery lot'}</p>
-        ${l.bids.slice(0,3).map(v=>'<div class="row item">'+farmLink(v.owner)+'<small>'+esc(v.reason)+'</small>'+coin(v.max)+'</div>').join('')}</details>`
-      }).join('')}</section>`);
+    const won=s.sales.find(t=>t.winner===0),mate=won&&C.marketPair(s,s.birds[won.bird],U.pairBreed);
+    const mine=t=>t.bids.find(v=>v.owner===0),involved=t=>!t.seller||!!mine(t);
+    const rows=s.sales.slice().sort((a,b)=>Number(b.winner===0)-Number(a.winner===0)||Number(involved(b))-Number(involved(a)));
+    const lost=s.sales.find(t=>mine(t)&&t.winner>0),line=lost&&C.commentary?.outbidBanter?C.commentary.outbidBanter(lost,s.owners[lost.winner],mine(lost).max):'';
+    return marketSquare(won?'You won '+esc(s.birds[won.bird].name)+'!':lost?'Outbid on '+esc(s.birds[lost.bird].name):'What sold today',btn('leave',(s.day===8?'Fair night':'Next day')+icon('arrow-right',20),'gold primary'),
+      lotGrid(rows.map(l=>lotCard(s.birds[l.bird],{chosen:l.winner===0,good:l.winner===0,
+        tag:l.winner===0?icon('check',16)+'You won':l.winner<0?'Not sold':(l.seller===0?'You sold to ':'Sold to ')+esc(s.owners[l.winner].farm),
+        body:'<ol class="bids">'+(l.bids.slice(0,3).map(v=>'<li><span>'+(v.owner?esc(s.owners[v.owner].farm):'You')+'</span>'+coin(v.max)+'</li>').join('')||'<li>No bids</li>')+'</ol>',
+        foot:'<span class="price"><small>'+(l.winner<0?'Asked':l.winner===0?'You paid':l.seller===0?'You got':'Paid')+'</small>'+coin(l.winner<0?l.reserve:l.seller===0?l.price-l.fee:l.price)+'</span>'}))),
+      {label:['Results','gavel'],tools:'<span class="pager"></span>',note:mate?pairingHint({...mate,bird:won.bird}):won?starHint(s.birds[won.bird]):line?'<span>'+line+'</span>':rows.filter(t=>t.winner>=0).length+' of '+rows.length+' birds sold.'});
   }
   const dates=[2,5,8],next=dates.find(day=>day>s.day||day===s.day&&['yard','lineup','results'].includes(s.phase));
-  return marketSquare('Next auction · '+(next?'day '+next:'next season'),'Market',backToDay(),
-    `<section class="panel pad">
-      <h3>Auction days</h3>
-      <div class="auctionDays">${dates.map(day=>`<div class="${day===next?'upcoming':''}">
-        ${C.itemIcon('market')}<b>Day ${day}</b>
-        <small>${day===next?'Next sale':!next||day<next?'Closed':'Upcoming'}</small>
-      </div>`).join('')}</div>
-      ${wallet}
-      <p>After the match on auction days, buy, list or rehome birds and expand your coop. Listings close before sealed bids open.</p>
-    </section>`);
+  return marketSquare('Next auction: '+(next?'day '+next:'next season'),backToDay(),
+    `<div class="auctionDays">${dates.map(day=>`<div class="${day===next?'upcoming':''}">${C.itemIcon('market')}<b>Day ${day}</b><small>${day===next?'Next':!next||day<next?'Closed':'Later'}</small></div>`).join('')}</div>
+    <p>After racing on these days you can sell, buy and build.</p>`,{label:['Auction','gavel']});
 }
 function nest(){
   const s=U.s,o=me(),live=s.phase==='fair',roster=o.roster.map(id=>s.birds[id]).filter(Boolean);
@@ -310,10 +317,11 @@ function nest(){
   const lavender=a&&b?a.mist*b.mist/4:0,barred=a&&b?1-(1-a.stripe/2)*(1-b.stripe/2):0;
   const egg=a&&b?U.eggPicker(a,b):'';
   const star=C.starParent(s,o,U.dam,U.sire);
-  const hint=star?'Market Star · −'+C.prices.star+' coins, +5 prestige':elder&&[a,b].includes(elder)?'Heritage · Next available S'+(s.season+3):'Eligible pair';
-  const finish=btn('fairEgg','Hatch '+C.breeds[U.egg][0]+' · '+C.eggPrice(s,o,U.dam,U.sire),'gold',!!err)+btn('fairPass','Skip egg','outline');
+  const hint=star?'Market Star · −'+C.prices.star+' coins, +5 prestige':elder&&[a,b].includes(elder)?'Heritage · Next available season '+(s.season+3):'Eligible pair';
+  const block=live?C.pull.eggCheck(s,U.retire):null,free=Boolean(err&&block?.fix&&(/perch/.test(err)||block.kind==='pair'));
+  const finish=free?btn('eggFix',esc(block.fix.label)+icon('arrow-right',20),'gold primary')+btn('fairPass','Skip egg','outline'):err&&block?.kind==='pair'?btn('fairPass','Close the season'+icon('arrow-right',20),'gold primary'):btn('fairEgg','Hatch '+C.breeds[U.egg][0]+' · '+C.eggPrice(s,o,U.dam,U.sire),'gold',!!err)+btn('fairPass','Skip egg','outline');
   return U.place('Day 8 · One egg per season',live?'Fair night':'The Nest',live?finish:backToDay(),[
-    `<section class="panel pad nestPlan"><h3>${star&&!err?icon('star',16)+' '+hint:'Breeding pair'}</h3><div class="nestTools">${btn('desk:3','Lineage · '+(o.stamps||0)+(o.stamps===1?' stamp · ':' stamps · ')+(C.board(s).sex==='H'?'Hen':C.board(s).sex==='R'?'Rooster':'Random sex')+(C.board(s).focus>=0?' · '+C.skills[C.board(s).focus]:''),'green')}${btn('desk:1','Pasture','outline')}${s.season>=3?btn('desk:5',elder?'Hall · '+esc(elder.name):s.season<C.heritageOpens(s)?'Heritage · S'+C.heritageOpens(s):'Heritage','outline'):''}</div>
+    `<section class="panel pad nestPlan"><h3>${star&&!err?icon('star',16)+' '+hint:'Breeding pair'}</h3><div class="nestTools">${btn('desk:3','Breeding plan'+({H:' · Hen',R:' · Rooster'}[C.board(s).sex]||'')+(C.board(s).focus>=0?' · '+C.skills[C.board(s).focus]:''),'outline')}${btn('desk:1','Pasture','outline')}${s.season>=3?btn('desk:5',elder?'Hall · '+esc(elder.name):s.season<C.heritageOpens(s)?'Heritage · Season '+C.heritageOpens(s):'Heritage','outline'):''}</div>
     <div class="parentPick">${select('dam','Hen',hen.length?hen:[['','No eligible hen']],U.dam)}${select('sire','Rooster',roo.length?roo:[['','No eligible rooster']],U.sire)}</div>
     ${a&&b?`<div class="pair nestPair">${birdPic(a)}${C.itemIcon("egg")}${birdPic(b,true)}</div>
     ${egg}<details><summary>Ancestry, genetics &amp; skill odds</summary><div class="row item">${branch(a)}${branch(b)}</div><div class="row item"><b>Lavender ${nicePct(lavender*100)}</b><b>Barred ${nicePct(barred*100)}</b></div>
@@ -321,7 +329,7 @@ function nest(){
     <h3>Possible skill combinations</h3>${C.breedOptions(s,a,b).map(x=>'<div class="row item">'+x.base.map((v,k)=>'<span>'+skillIcon(k)+' '+v+'</span>').join('')+'<b>'+nicePct(x.chance*100)+'</b></div>').join('')}</details>`:''}
     <p class="notice">${esc(err||(star?'Award from '+s.birds[star].name:hint)+' · '+C.eggPrice(s,o,U.dam,U.sire)+' coins for one egg.')}</p>
     <details><summary>Next season’s budget</summary>${forecastEgg(!err)}</details>
-    ${a&&b&&C.plannerUI?.breedSim?'<details'+(U.simBreed?' open':'')+'><summary>What-If Breeding Simulator'+(U.simBreed?' · '+esc(C.breeds[U.simBreed]?.[0]||''):'')+'</summary>'+C.plannerUI.breedSim(s,U.dam,U.sire,U.simDrills)+'</details>':''}
+    ${a&&b&&C.plannerUI?.breedSim?'<details'+(U.simBreed?' open':'')+'><summary>Try out a pair'+(U.simBreed?' · '+esc(C.breeds[U.simBreed]?.[0]||''):'')+'</summary>'+C.plannerUI.breedSim(s,U.dam,U.sire,U.simDrills)+'</details>':''}
     ${live?'':'<small>Hatch after the day-eight auction.</small>'}</section>`,
     `<section class="panel pad"><h3>Retirement porch</h3><p>At five, a chicken retires to the Hall. Age three and four birds can retire early, even after one last egg.</p>
     ${roster.map(b=>listRow(b,b.age>=5?'<b>Retiring</b>':b.age>=3&&live?btn('retire:'+b.id,U.retire.includes(b.id)?'Undo':'Retire','outline'):'')).join('')}
@@ -347,7 +355,7 @@ function club(){
   const medalCount=U.olympicEvents.flatMap(e=>C[e.key].records(s).medals).reduce((a,b)=>a+b,0);
   const hall=Object.values(s.birds).filter(b=>b.status==='retired'&&(b.playerOwned||b.breeder===0));
   return U.place('Season '+s.season+' · '+C.division(o.div),recap?'Season recap':'Clubhouse',recap?btn('season','Start season '+(s.season+1)+icon('arrow-right'),'gold primary'):backToDay(),[
-  (r?`<div class="panel pad"><h2>${r.title?'Tier champions!':r.div>r.to?'Promoted to '+C.division(r.to):'Season '+r.season+' · #'+r.rank+' in '+C.division(r.div)}</h2><p>${r.wins}–${7-r.wins} · Next stop ${C.division(r.to)} · County dues ${r.dues} · ${r.retired.length} retired · ${r.loans.length} loans</p>${r.harvest?'<div class="notice">Harvest Cup · '+r.harvest.rounds+' wins · '+r.harvest.work+' shifts · '+coin(r.harvest.earnings)+' earned'+(r.harvest.paid?' · Contract filled':'')+(r.harvest.stamp?' · Stamp earned':'')+(r.harvest.relay==='won'?' · Relay Shield won':'')+(r.harvest.heritage?' · Heritage returns S'+(r.season+3):'')+(r.star?' · Market Star −20 coins, +5 prestige':'')+(r.harvest.invested?' · '+coin(r.harvest.invested)+' invested':'')+'</div>':''}
+  (r?`<div class="panel pad"><h2>${r.title?'Tier champions!':r.div>r.to?'Promoted to '+C.division(r.to):'Season '+r.season+' · #'+r.rank+' in '+C.division(r.div)}</h2><p>${r.wins}–${7-r.wins} · Next stop ${C.division(r.to)} · County dues ${r.dues} · ${r.retired.length} retired · ${r.loans.length} loans</p>${r.harvest?'<div class="notice">Harvest Cup · '+r.harvest.rounds+' wins · '+r.harvest.work+' shifts · '+coin(r.harvest.earnings)+' earned'+(r.harvest.paid?' · Contract filled':'')+(r.harvest.stamp?' · Stamp earned':'')+(r.harvest.relay==='won'?' · Relay Shield won':'')+(r.harvest.heritage?' · Heritage returns season '+(r.season+3):'')+(r.star?' · Market Star −20 coins, +5 prestige':'')+(r.harvest.invested?' · '+coin(r.harvest.invested)+' invested':'')+'</div>':''}
     ${liveSummary(r)}
     ${r.worms&&!r.worms.live?'<p class="notice">'+icon('medal')+' Worm Wars · '+esc(r.worms.name)+' finished #'+esc(r.worms.place)+' with '+esc(r.worms.score)+' points</p>':''}
     ${r.flight&&!r.flight.live?'<p class="notice">'+icon('medal')+' Flight School · '+esc(r.flight.name)+' finished #'+esc(r.flight.place)+' with '+(r.flight.score/10).toFixed(1)+' m</p>':''}
@@ -368,7 +376,7 @@ function club(){
     ${btn('desk:0','Season goals & contracts','green wide item')}${btn('desk:4','Harvest Cup · '+(o.cups||0)+' trophies','gold wide item')}
     ${btn('olympics',icon('medal')+' Chicken Olympics · '+medalCount+(medalCount===1?' medal':' medals'),'gold wide item')}
     ${btn('book:1','Chicken types · '+Object.keys(s.discoveries||{}).length+'/'+(C.breeds.length-1),'green wide item')}${U.cabinet()}${titlesAt(0)}${milestones()}
-    ${o.golden?btn('credits','View honors','gold'):''}${recap&&C.ceremony?.podium?btn('podium','View podium','outline wide item'):''}<div class="row compact foot">${btn('wallet','Ledger','outline')}${btn('rename:0','Edit farm','outline')}${btn('settings','Saves','outline')}</div>${C.plannerUI?.records?C.plannerUI.records(s):''}</section>`,
+    ${o.golden?btn('credits','View honors','gold'):''}${recap&&C.ceremony?.podium?btn('podium','Season result','outline wide item'):''}<div class="row compact foot">${btn('wallet','Ledger','outline')}${btn('rename:0','Edit farm','outline')}${btn('settings','Saves','outline')}</div>${C.plannerUI?.records?C.plannerUI.records(s):''}</section>`,
     `<section class="panel pad"><h3>Hall of Fame</h3>${btn('desk:5','Heritage pairing','outline wide')}<div class="hallList">${hall.map(b=>listRow(b,b.wins+' wins')).join('')||'<p>This porch awaits your first retiree.</p>'}</div>
     <h3>Follow your alumni</h3>${Object.values(s.birds).filter(b=>b.owner>0&&b.status==='active'&&(b.breeder===0||b.transfers.some(t=>t.from===0))).map(b=>listRow(b,farmLink(b.owner))).join('')||'<p>Sell a chicken to follow its next chapter here.</p>'}
     </section>`,

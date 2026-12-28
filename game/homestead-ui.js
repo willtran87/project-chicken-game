@@ -2,7 +2,8 @@
 (() => {
 'use strict';
 const C=CTL,U=C.ui,{btn,esc,icon,coin,skillIcon,birdPic,me,sex,nicePct}=U;
-const tabs=['Work','Pasture','Hatchery','Lineage','Cup','Season'];
+// Four tabs. Contracts, family lines and the Cup sit one press inside them.
+const tabs=[['Today',0,6],['Flock',1,3],['Hatchery',2],['Season',4,5]];
 const type=b=>C.breeds[b.breed||0][0], panel=(title,info)=>'<h3>'+title+'</h3><p>'+info+'</p>';
 const title=b=>esc(b.name)+' · '+type(b);
 const serial=b=>'<small>'+sex(b)+' · Age '+b.age+' · '+b.pep+' Pep</small>';
@@ -45,7 +46,7 @@ function investments(){
   const clinic=C.installed(o,5),lab=C.installed(o,7),elders=Object.values(s.birds).filter(b=>C.hallParent(s,b)).reverse();
   const select=(id,options)=>'<select id="'+id+'">'+options+'</select>';
   return '<div class="row"><h3>Season investments</h3><b>'+coin(cash)+' free</b></div>'+
-    (s.season<3?'<p class="notice">Opens in season 3. Keep two days of feed.</p>':'')+
+    (s.season<3?'<p class="notice">Opens in season 3. Keep two days of feed.</p>':'')+btn('desk:4','Harvest Cup'+icon('chevron-right',16),'outline wide')+
     '<div class="service '+(done?'inUse':'')+'"><div class="row"><h3>'+icon('award',19)+' Relay Shield · '+(o.shields||0)+'</h3>'+
     (entry?'<b>'+(done?'Won':s.phase==='recap'?'Closed':'Entered')+'</b>':btn('relay',s.day>2?'Closed':'Enter '+coin(relay),'gold',locked||s.day>2||cash<relay))+'</div><small>'+relayTip+'</small></div>'+
     '<div class="service"><h3>'+icon('heart-handshake',19)+' Sports clinic</h3><small>'+(!clinic?'Build the veterinary clinic first.':r.vet?esc(s.birds[r.vet]?.name||'A racer')+' recovered 2 Pep this season.':'Restore 2 Pep to one racer at 0–2 Pep. Once per season.')+'</small>'+
@@ -70,6 +71,7 @@ function pasture(pick){
       '<div class="moveChoices">'+(x?.status==='pasture'?btn('move:'+x.id+':'+b.id,'Swap','outline',!open):'')+
       btn('move:'+b.id,'Pasture','green',!open||o.roster.length<=2||p.length>=15)+'</div>')).join('')+
     (x?.status==='pasture'?'<small>Swap exchanges the selected pasture bird with a racer.</small>':'')+
+    btn('desk:3',icon('egg',18)+'Breeding and family lines','outline wide')+
     (hall.length?'<h3>Retired · '+hall.length+'</h3><div class="bookFlock alumni">'+hall.map(b=>btn('desk:1:'+b.id,esc(b.name),x.id===b.id?'gold':'outline')).join('')+'</div>':'');
 }
 function shop(){
@@ -98,14 +100,14 @@ function lineage(pick){
       return row('<b>'+C.breeds[n][0]+'</b><small>'+[a,c].map(k=>(have(k)?'✓ ':'○ ')+C.breeds[k][0]).join(' · ')+'</small><small>'+C.breeds[n][2]+'</small>',btn('book:1','Recipes','outline'),!!s.discoveries?.[n]);
     }).join('')+
     (b?'<details '+(pick?'open':'')+'><summary>Family tree · '+esc(b.name)+'</summary>'+family('Your flock & pasture',ids.map(id=>s.birds[id]).filter(Boolean))+
-    '<h3>'+title(b)+' · '+U.band(b)+'</h3>'+serial(b)+
+    '<h3>'+title(b)+'</h3>'+serial(b)+
     (parents(b).length?family('Parents',parents(b))+family('Grandparents',parents(b).flatMap(parents)):'<p>Founder · no recorded parents.</p>')+
     family('Offspring',Object.values(s.birds).filter(v=>v?.parents?.includes(b.id)))+'</details>':'<p class="notice">No chickens on your farm yet.</p>');
 }
 function cup(pick){
   const s=U.s,o=me(),r=C.board(s),last=r.rounds.at(-1),bird=o.roster.includes(pick)?pick:o.roster.includes(U.plan.bird)?U.plan.bird:o.roster[0];
   const card=bird!=null?C.cupCard(s,bird):null,locked=s.phase!=='yard'||last?.day===s.day;
-  let html=panel('Harvest Cup · '+(o.cups||0)+' trophies','Win three rounds. One race per day before lock · 1 Pep.')+
+  let html=panel('Harvest Cup · '+(o.cups||0)+' trophies','Win three rounds. One race a day, before you pick today’s racer. Costs 1 Pep.')+btn('desk:5','Season investments'+icon('chevron-right',16),'outline wide')+
     (last?'<details '+(!card?'open':'')+'><summary>Round history · '+r.rounds.length+'</summary>'+r.rounds.map(m=>row(C.stages[m.stage]+' · '+U.oname(m.b)+'<small>'+m.score+'–'+(3-m.score)+' · Day '+m.day+'</small>',btn('cupResult:'+m.stage,'Review','outline'),!m.winner)).join('')+'</details>':'');
   if(!card)return html+'<h3>'+(last?(last.winner?'Eliminated · Try again next season':'Harvest Cup champions!'):'No active chickens available.')+'</h3>';
   const {x,y,course,n,field}=card;
@@ -115,7 +117,7 @@ function cup(pick){
     '<b>'+(locked?s.day===8?'The Cup closes at fair night.':'Next round available tomorrow.':x.pep?'Choose a tactic to race · Win chance':'Choose a rested chicken')+'</b>'+
     '<div class="cupPicks">'+C.tactics(x).map(t=>{
       const [lo,hi]=C.forecast(x,y,course,t);
-      return btn('cupRound:'+bird+':'+t,(t<0?'Coast':'Whistle H'+(t+1))+' · '+nicePct(lo)+(hi===lo?'':' – '+nicePct(hi)),'wide item '+(t<0?'green':'outline'),locked||!x.pep);
+      return btn('cupRound:'+bird+':'+t,(t<0?'Coast':'Whistle heat '+(t+1))+' · '+nicePct(lo)+(hi===lo?'':' – '+nicePct(hi)),'wide item '+(t<0?'green':'outline'),locked||!x.pep);
     }).join('')+'</div><details><summary>View draw</summary>'+field.map((id,i)=>i%2?'':row(U.oname(id)+' vs '+U.oname(field[i+1]))).join('')+'</details>';
 }
 function cupResult(track=false,index){
@@ -132,7 +134,7 @@ function cupResult(track=false,index){
 function desk(i=0,id){
   const pages=[work,pasture,shop,lineage,cup,investments,orders];
   const idx=Number.isInteger(i)&&pages[i]?i:0;
-  U.dialog('Farm desk · Season '+U.s.season,'<div class="farmBook deskPage deskPage'+idx+'"><div class="bookNav deskNav">'+tabs.map((label,k)=>btn('desk:'+k,label,k===(idx===6?0:idx)?'current':'')).join('')+'</div>'+
+  U.dialog('Farm desk · Season '+U.s.season,'<div class="farmBook deskPage deskPage'+idx+'"><div class="bookNav deskNav">'+tabs.map(([label,...pages])=>btn('desk:'+pages[0],label,pages.includes(idx)?'current':'')).join('')+'</div>'+
     pages[idx](id)+'</div>');
   const canvas=document.querySelector('#popup [data-preview]');
   if(!canvas)return;
@@ -158,7 +160,7 @@ function signals(){
       const range=([lo,hi])=>lo===hi?lo+'%':lo+'–'+hi+'%';
       const label=range(U.gateRange(m,h,i));
       const detail=i!==4?tip:!ready?'No opposing whistle left.':
-        '+6 vs whistle · '+range(U.gateRange(m,h,i,true))+' win<br>+2 vs coast · '+C.chances(x,y,m.course,h,-1,i)[h]+'% win';
+        '+9 vs whistle · '+range(U.gateRange(m,h,i,true))+' win<br>+3 vs coast · '+C.chances(x,y,m.course,h,-1,i)[h]+'% win';
       return row('<b>'+name+'</b><small>'+detail+'</small>',btn('signal:'+i,legal?label:i===4?'Spent':i===3?'Too late':i===5&&!x.breed?'Special only':'4 Pep','gold',!legal));
     }).join('')+'</div>');
 }

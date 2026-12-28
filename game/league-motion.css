@@ -1,79 +1,70 @@
-/* Keep the full oval in view. The replay controls share the old commentary
-   rail, with heat marks along the bottom edge. */
+/* The replay's own rail, with a mark for each heat along the bottom edge. */
 #app .arena-shell .raceFilm{
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
   gap:3px 14px;padding:10px 16px 5px;margin-bottom:10px;width:min(940px,96%);
   height:auto
 }
 #app .raceFilm .comment-box{min-width:0;text-align:left}
-#app .raceFilm h3{font-size:clamp(16px,1.6vw,22px);line-height:1.1}
+#app .raceFilm h3{font-size:var(--t2);line-height:1.1}
 #app .raceFilm .beat-meta{display:flex;margin-top:3px;justify-content:flex-start}
 #app .raceFilm small{line-height:1.15}
 .raceButtons{display:flex;gap:6px;align-items:center;justify-content:center}
 #app .raceButtons .outline{
   flex:none;min-height:37px;padding:5px 11px;min-width:49px;
-  font:400 17px/1 var(--display);white-space:nowrap
+  font:400 var(--t1)/1 var(--display);white-space:nowrap
 }
 #app .raceButtons [data-do="racePause"]{min-width:77px}
 #app .raceButtons [aria-pressed="true"]{
-  color:#50260d;background:linear-gradient(#ffe888,#ffb435);text-shadow:0 1px #ffeca8;
-  box-shadow:inset 0 2px #fff6c6,0 3px #6c3318
+  color:var(--ink);background:var(--gold);
+  box-shadow:0 3px var(--drop)
 }
 .raceRail{grid-column:1/-1;display:grid;align-items:center;position:relative;height:24px}
 .raceRail i{
-  position:absolute;height:8px;width:2px;top:8px;background:#fff1bc;pointer-events:none
+  position:absolute;height:8px;width:2px;top:8px;background:var(--straw);pointer-events:none
 }
 #app .raceRail input{
   appearance:none;box-sizing:border-box;cursor:pointer;height:24px;padding:0;border:0;margin:0;
   width:100%;box-shadow:none;border-radius:0;
-  background:linear-gradient(to right,#e98420 var(--played),#70412d var(--played)) center/100% 8px no-repeat;
-  accent-color:#ba5318
+  background:linear-gradient(to right,var(--gold) var(--played),var(--plum) var(--played)) center/100% 8px no-repeat;
+  accent-color:var(--plum)
 }
 .raceRail input::-webkit-slider-thumb{
-  appearance:none;width:15px;height:17px;background:#ffcf42;border:2px solid #4f2514;
-  box-shadow:inset 0 2px #fff799,0 2px #843911
+  appearance:none;width:15px;height:17px;background:var(--gold);border:2px solid var(--ink);
+  box-shadow:0 2px var(--drop)
 }
-.raceRail input::-moz-range-thumb{width:12px;height:14px;background:#ffcf42;border:2px solid #4f2514;border-radius:0}
+.raceRail input::-moz-range-thumb{width:12px;height:14px;background:var(--gold);border:2px solid var(--ink);border-radius:0}
 .arena-shell:not(.atGate) .livebar-side .runner-cue{
-  top:calc(100% + 3px);margin:0;padding:4px 9px;font-size:clamp(12px,1.25vw,16px);
-  text-transform:none;letter-spacing:0;box-shadow:inset 0 2px #ffed9a,0 2px #4b2917
+  top:calc(100% + 3px);margin:0;padding:4px 9px;font-size:var(--t1);
+  text-transform:none;letter-spacing:0;box-shadow:0 2px var(--drop)
 }
-.arena-shell:not(.atGate) .arena-stamp{transition:none;bottom:auto;top:48%}
-.arena-shell .raceWorld.following .laneMarker i{transform:translateY(-25%) scale(.65)}
-.arena-shell .following~.arena-stamp{top:21%}
 @media(max-width:970px){
   #app .arena-shell .raceFilm{gap:4px 8px;padding:8px 10px 4px}
-  #app .raceButtons .outline{min-width:40px;font-size:15px;padding:4px 7px}
+  #app .raceButtons .outline{min-width:40px;font-size:var(--t1);padding:4px 7px}
   #app .raceButtons [data-do="racePause"]{min-width:60px}
 }
 @media(max-width:720px) and (min-height:501px){
   body:not(.atFarm) .panel.arena-shell:not(.atGate){max-height:min(100%,calc(90vw + 260px))}
   .arena-shell:not(.atGate) .arena{inset:78px 0 141px;height:auto}
   .arena-shell:not(.atGate) .arena .heatlabel{top:23px;left:50%;transform:translateX(-50%);max-width:80%}
-  .arena-shell:not(.atGate) .arena #prize{top:23px}
   .arena-shell:not(.atGate) .livebar-side .runner-cue{top:100%;padding:3px 5px}
   #app .arena-shell .raceFilm{
     grid-template-columns:1fr;margin:0 auto 4px;width:99%;height:134px;
-    padding:7px 8px 9px;gap:1px
-  }
+    padding:7px 8px 9px;gap:1px}
   #app .raceFilm .comment-box{text-align:center}
   #app .raceFilm .beat-meta{justify-content:center}
-  #app .raceFilm h3{font-size:15px}
-  #app .raceFilm small{font-size:12px}
+  #app .raceFilm h3{font-size:var(--t1)}
+  #app .raceFilm small{font-size:var(--t0)}
   .raceRail{grid-row:2}
   .raceButtons{gap:4px}
-  #app .raceButtons .outline{min-height:35px;min-width:38px;font-size:14px;padding:4px 6px}
+  #app .raceButtons .outline{min-height:35px;min-width:38px;font-size:var(--t1);padding:4px 6px}
   #app .raceButtons [data-do="racePause"]{min-width:56px}
-  .arena-shell:not(.atGate) .arena-stamp{top:auto;bottom:7px;font-size:13px}
 }
 @media(max-height:590px) and (min-aspect-ratio:13/10){
   #app .arena-shell .raceFilm{margin-bottom:3px;width:min(98%,760px);gap:0 4px;padding:4px 8px 1px}
-  #app .raceFilm h3{font-size:14px}
+  #app .raceFilm h3{font-size:var(--t1)}
   #app .raceFilm .beat-meta{display:none}
-  #app .raceButtons .outline{min-height:29px;min-width:34px;font-size:13px;padding:3px 5px}
+  #app .raceButtons .outline{min-height:29px;min-width:34px;font-size:var(--t0);padding:3px 5px}
   #app .raceButtons [data-do="racePause"]{min-width:51px}
   .raceRail{height:19px}
   .raceRail i{top:6px}
-  .arena-shell:not(.atGate) .arena-stamp{left:50%;right:auto;top:45%;max-width:85%}
-  .arena-shell .following~.arena-stamp{top:19%}
 }

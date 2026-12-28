@@ -11,6 +11,7 @@ function traitsCard(b){
   const habits=(b.habits||'').split('').map(k=>C.habitNames[k]).join(' → ');
   return `<section class="bioTraits">
     <div><b>${breed(b)[0]} chicken</b> ${breed(b)[1]}</div>
+    ${b.knack===undefined?'':'<div><b>Born talent</b> +1 '+C.skills[b.knack]+'. Chicks don’t inherit it.</div>'}
     <div><b>${role(b)[0]}</b> ${role(b)[1]}</div>
     <div><b>${manner(b)[0]}</b> ${manner(b)[1]}</div>
     ${C.mood(b)?'<small>'+esc(b.name)+' '+({W:'paws the chalk whenever you lift the whistle.',C:'watches the inside lane and lets the pack rush ahead.',D:'pecks at every practice marker, even on rest days.'})[C.mood(b)]+'</small>':''}
@@ -52,7 +53,7 @@ function effects(i,id){
   const back=live?btn('bird:'+id,'Back to '+esc(b.name),'outline'):btn('book:1','All types','outline');
   U.dialog(live?b.name+' · '+breed(b)[0]:'Chicken effects',`<section class="plumePanel">
     <div class="row plumeHead">${switcher}<div><h3>${title}</h3><small>${breed(b)[1]}</small></div>${next}</div>
-    <small class="recipeHint"><b>Hatch</b> ${breed(b)[2]} ${!live&&U.s.discoveries?.[i]?(U.s.birds[U.s.discoveries[i].bird]?btn('bird:'+U.s.discoveries[i].bird,'First hatch · S'+U.s.discoveries[i].season,'link'):'First hatch · S'+U.s.discoveries[i].season):''}</small>
+    <small class="recipeHint"><b>Hatch</b> ${breed(b)[2]} ${!live&&U.s.discoveries?.[i]?(U.s.birds[U.s.discoveries[i].bird]?btn('bird:'+U.s.discoveries[i].bird,'First hatch · Season '+U.s.discoveries[i].season,'link'):'First hatch · Season '+U.s.discoveries[i].season):''}</small>
     <div class="previewMode" role="group" aria-label="Choose a preview">
       <button type="button" class="outline">Race ability</button>
       <button type="button" class="outline">Farm walk</button>
@@ -150,7 +151,7 @@ function seriesRow(id,showButton=true){
   if(!l)return '';
   const can=U.s.phase==='yard'&&U.s.runback?.season!==U.s.season;
   return `<div class="bookRow duel"><div><b>${U.farmLink(id)} · ${r.wins}–${r.losses}</b>
-    <small>S${l.season} D${l.day} · ${l.challenge?'Rematch':'League'} ${l.score}–${3-l.score} vs ${esc(l.star)}</small>
+    <small>Season ${l.season}, day ${l.day} · ${l.challenge?'Rematch':'League'} ${l.score}–${3-l.score} vs ${esc(l.star)}</small>
     <small>${r.flags} pennants${!l.won?' · Beat them next time for a pennant':''}</small></div>
     ${can&&showButton?btn('challenge:'+id,'Rematch','green'):crest(id)}</div>`;
 }
@@ -184,7 +185,7 @@ function showChallenge(id,pick){
     <b>Choose a tactic to race · Win chance</b>
     ${C.tactics(x).map(t=>{
       const [lo,hi]=C.forecast(x,y,course,t);
-      return btn('runback:'+id+':'+bird+':'+t,(t<0?'Coast':'Whistle H'+(t+1))+' · '+U.nicePct(lo)+(hi===lo?'':' – '+U.nicePct(hi)),'wide item '+(t<0?'green':'outline'),!cost);
+      return btn('runback:'+id+':'+bird+':'+t,(t<0?'Coast':'Whistle heat '+(t+1))+' · '+U.nicePct(lo)+(hi===lo?'':' – '+U.nicePct(hi)),'wide item '+(t<0?'green':'outline'),!cost);
     }).join('')}${cost?'':'<small>Choose a chicken with at least 1 Pep.</small>'}
     ${btn('book:2','Back to rivals','link')}</div>`);
 }
@@ -193,7 +194,7 @@ function duelResult(onTrack=false){
   const title='Rematch · '+m.score+'–'+(3-m.score);
   const body=`<div class="farmBook">
     <h3>${m.pennant?'Pennant won · +3 prestige':'Victory for '+U.oname(m.b)}</h3>
-    <p>${esc(m.names[0])} vs ${esc(m.names[1])} · ${C.courses[m.course].name} · S${m.season} D${m.day}</p>
+    <p>${esc(m.names[0])} vs ${esc(m.names[1])} · ${C.courses[m.course].name} · Season ${m.season}, day ${m.day}</p>
     ${m.heats.map((v,i)=>`<div class="bookRow ${v?'':'inUse'}"><b>${skillIcon(C.courses[m.course].heats[i])} Heat ${i+1}</b>
       <div>${esc(m.names[Number(!!v)])} wins<small>Your odds ${m.p[i]}% · Roll ${m.rolls[i]}${i===m.wa?' · You whistled':''}${i===m.wb?' · Rival whistled':''}</small></div></div>`).join('')}
     <div class="row foot">${btn('book:2','All rivals','outline')}${btn(onTrack?'tab:yard':'close',onTrack?'Back to farm':'Done','green')}</div></div>`;

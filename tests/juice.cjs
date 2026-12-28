@@ -15,7 +15,9 @@ const EXPECTED_STINGERS = [
   'promotion-chime',
   'golden-egg',
   'pet-chirp',
-  'milestone-chime'
+  'milestone-chime',
+  'bid-tick',
+  'lamp-out'
 ];
 
 // --- Minimal mock Web Audio API ---
@@ -183,7 +185,7 @@ const S = globalThis.CTL.soundscape;
 const J = globalThis.CTL.juice;
 assert.ok(S && J, 'CTL.soundscape and CTL.juice should be exposed');
 assert.deepEqual([...S.scenes], EXPECTED_SCENES, 'scenes list must match all 11 scenes');
-assert.deepEqual([...S.stingers], EXPECTED_STINGERS, 'stingers list must match all 10 stingers');
+assert.deepEqual([...S.stingers], EXPECTED_STINGERS, 'stingers list must match all 12 stingers');
 
 // Verify no-AudioContext safety for all scenes and stingers
 for (const scene of EXPECTED_SCENES) {
@@ -198,7 +200,7 @@ assert.equal(J.clash(null, 'counter', 'Clash', 'Detail'), null);
 assert.equal(J.cheer(null, 'Clover'), null);
 console.log('PASS headless require() & no-AudioContext safety');
 
-// 2. Mock AudioContext: all 10 stingers, lazy resume on suspended state, and prefs gating
+// 2. Mock AudioContext: all 12 stingers, lazy resume on suspended state, and prefs gating
 const stats = { instances: 0, created: 0, stopped: 0, disconnected: 0, resumeCalls: 0, initialState: 'suspended', nodes: [] };
 globalThis.AudioContext = createMockAudioContextClass(stats);
 const { doc, body, MockElement } = createMockDom();
@@ -246,7 +248,7 @@ prefs.birds = 0;
 assert.equal(S.stinger('pet-chirp'), false, 'birds=0 gates pet-chirp');
 assert.equal(S.stinger('gavel-sold'), true, 'birds=0 does not gate gavel-sold');
 prefs.birds = 85;
-console.log('PASS all 10 stingers, lazy resume, mute/volume/birds gating, node cleanup');
+console.log('PASS all 12 stingers, lazy resume, mute/volume/birds gating, node cleanup');
 
 // 3. All scene transitions, crossfade cleanup, mute/ambience gating, document.hidden pause/resume
 stats.stopped = 0;

@@ -10,7 +10,6 @@ const centers=home.map(([x,y])=>[x<cx?150:290,y]);
 const baskets=home.map(([x,y])=>[x<cx?47:393,y]);
 const teams=[P.lake,P.tile,P.violet,P.teal];
 const snap=x=>round(2*x)/2;
-let garden;
 function ground(x,z){
   const grain=hash(floor(x),floor(z),33),a=noise(x,z,27),b=noise(x,z,6);
   const y=z/2;
@@ -32,7 +31,7 @@ function basket(s,m){
   s.ball(P.white,6,7,13.1,2,2,.9,2);
 }
 function build(){
-  const g=world(width,height,{ground,scale:2}),{at}=g,r=makeRng(385);
+  const g=world(width,height,{ground,scale:2,hero:true}),{at}=g,r=makeRng(385);
   for(let i=0;i<19;i++){
     const x=i*25;
     A.hedge(at(x,15,0,1.55),i+1,i%3?P.leaf:P.moss);
@@ -75,6 +74,7 @@ function build(){
   }
   return g.draw();
 }
+const garden=C.venues.field.daylit(build);
 function worm(ctx,x,y,t,gold=false,size=1){
   const palette=gold?['#8c4114','#fabc19','#fff48b']:['#791e3c','#ff6e86','#ffc3ac'];
   ctx.save();ctx.translate(snap(x),snap(y));ctx.scale(size,size);
@@ -161,8 +161,7 @@ function tag(ctx,x,y,color,text){
 function paint(canvas,field,value,turn,phase,time,places,table){
   const ctx=canvas.getContext('2d');
   ctx.setTransform(1,0,0,1,0,0);
-  garden??=build();
-  ctx.drawImage(garden,0,0);
+  ctx.drawImage(garden(),0,0);
   ctx.scale(2,2);ctx.imageSmoothingEnabled=false;
   const actors=field.map((b,i)=>({i,time:time+i*.34,...position(i,turn,phase)}));
   for(const [i,[x,y]] of baskets.entries()){
@@ -273,5 +272,5 @@ function paint(canvas,field,value,turn,phase,time,places,table){
   }
   return actors.map(({i,x,y,action})=>({seat:i+1,x,y,action,call:turn?.plays[i].action}));
 }
-C.wormGarden={paint,shirts,width,height,worm,backdrop:()=>garden??=build()};
+C.wormGarden={paint,shirts,width,height,worm,backdrop:garden};
 })();

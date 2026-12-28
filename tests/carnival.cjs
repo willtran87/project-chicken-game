@@ -126,7 +126,7 @@ for(const e of D.events){
 }
 const trained={...league.birds[1],drill:[0,2,1],pep:0};
 const trainedRace=D.create(4,3,1,25,'worms',[{bird:trained}]);
-assert.deepEqual(trainedRace.players[0].skills,trained.base.map((x,i)=>x+[0,2,1][i]));
+assert.deepEqual(trainedRace.players[0].skills,trained.base.map((x,i)=>x+[0,2,1][i]+Number(trained.knack===i)));
 trained.drill[1]=0;
 assert.equal(trainedRace.players[0].skills[1],trained.base[1]+2);
 // Interactive, identical inputs in each venue. A clean play still beats

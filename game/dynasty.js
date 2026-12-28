@@ -202,7 +202,7 @@ function runback(s,id,bird,tactic){
   const p=C.chances(x,y,course,tactic,wb);
   const rolls=p.map((_,k)=>1+C.int(s,100,'runback-roll',id,k));
   const heats=p.map((pc,k)=>rolls[k]<=pc?0:id),score=heats.filter(v=>!v).length;
-  const m={a:0,b:id,x:bird,y:y.id,...raceLook(x,y,course,tactic,wb),season:s.season,day:s.day,names:[x.name,y.name],course,p,rolls,heats,score,wa:tactic,wb,winner:score>=2?0:id};
+  const m={rules:C.RULES,a:0,b:id,x:bird,y:y.id,...raceLook(x,y,course,tactic,wb),season:s.season,day:s.day,names:[x.name,y.name],course,p,rolls,heats,score,wa:tactic,wb,winner:score>=2?0:id};
   x.pep--;
   recordDuel(s,m,true);
   s.runback=m;

@@ -19,6 +19,10 @@ The [design document](./CHICKEN_LEAGUE.md) sets the rules for this audit. The la
 
 ## Art review
 
+| Procedural 3D farm yard | Procedural 3D oval racetrack |
+| --- | --- |
+| ![Desktop farm yard rendered locally with procedural 3D pixel art](./design/yard-preview.png) | ![Isometric oval race rendered locally with procedural 3D pixel art](./design/race-preview.png) |
+
 The [character pack](./assets/npcs/league-chicken/) contains 240 distinct transparent 192 × 192 gameplay frames across four directions and seven actions, plus sheets, portraits, splash and metadata. The [turntable](./design/chicken-turntable.gif) shows the same jointed models that appear in the game. [The sculpt](./game/pixels.js) poses curved feather groups, the scarf, comb, beak and limbs in 3D. [The renderer](./game/sdf.js) marches rays through the signed distance fields and selects the nearest visible surface for each pixel. The [farm](./design/farm-walk.gif) uses a shared isometric pasture with separate movement and animation clocks from the league. Reduced motion keeps the scene still. The [direction board](./art_sources/league-chicken/source_sheets/league-chicken_direction-key-board-v1.png) shows the forms and palette. The game generates the art directly from the same functions used for export. The exported sheets stay out of the Pages download.
 
 An initial export reused the idle stance at the start of each peck. Each bird now sights the grain before dipping its head, giving every frame a distinct pose. The final package passed the following check with zero warnings and zero errors.

@@ -3,7 +3,7 @@
 'use strict';
 const C=CTL,{abs,sin,cos,PI,round,min,max}=Math;
 const clamp=x=>max(0,min(1,x));
-const launch=.06,run=.64,finish=.72;
+const intro=900,heat=2600,final=1800,launch=.06,run=.64,finish=.72;
 function call(m,lane,k,birds){
   const home=(lane?m.b:m.a)===0,at=lane?m.wb:m.wa,other=lane?m.wa:m.wb;
   if(!(at>=0)||k<at||k>at+1)return null;
@@ -12,7 +12,7 @@ function call(m,lane,k,birds){
   let value=home?m.boosts?.[k]:undefined;
   if(value==null){
     const bird=mode===5&&birds?.[lane]?{...birds[lane],run:m.runs?.[lane]??birds[lane].run}:null;
-    value=C.boost(mode,k,at,other,bird,c.heats[k],c.ground,birds?.[1-lane]);
+    value=C.boost(mode,k,at,other,bird,c.heats[k],c.ground,birds?.[1-lane],m.rules||1);
   }
   if(!value)return null;
   const name=(C.signals[mode]||C.signals[0])[0],matched=mode===4&&at===other;
@@ -27,7 +27,7 @@ function carryImpact(m,orders,impact){
   const k=impact.heat+1,j=Number(m.a!==0);
   if(!orders[k]?.[j]?.carry)return null;
   const other=m.ratings[1-j][k]+(orders[k][1-j]?.value||0);
-  const coast=C.heatChance(m.ratings[j][k],other,m.runs[j],m.runs[1-j]);
+  const coast=C.heatChance(m.ratings[j][k],other,m.runs[j],m.runs[1-j],m.rules||1);
   const roll=j?101-m.rolls[k]:m.rolls[k],boost=j?100-m.p[k]:m.p[k];
   return {heat:k,coast,boost,roll,flipped:roll>coast&&roll<=boost,lost:roll<=coast&&roll>boost};
 }
@@ -152,5 +152,20 @@ function draw(ctx,p,k,t,style){
   }
   ctx.restore();
 }
-C.leagueMotion={intro:900,heat:2600,final:1800,launch,run,finish,call,carryImpact,travel,gaits,gait,draw};
+// Time on screen runs slower than the race in two places: while everyone holds
+// their breath for a whistle, and as a close heat comes to the line. `shown` is
+// how much time has passed for the player, so the sound can follow.
+function clock(m,orders,start,end){
+  const slow=[];
+  orders.forEach((calls,k)=>{
+    const base=intro+k*heat;
+    if(calls.some(o=>o&&!o.carry))slow.push([base,base+launch*heat,.26]);
+    if(abs(m.p[k]-m.rolls[k])<=2)slow.push([base+(launch+.84*run)*heat,base+(launch+run)*heat+50,.4]);
+  });
+  const rate=t=>slow.find(([a,b])=>t>=a&&t<b)?.[2]||1;
+  const shown=t=>slow.reduce((sum,[a,b,r])=>sum+max(0,min(t,b)-max(start,a))*(1/r-1),t-start);
+  const length=shown(end);
+  return {rate,shown,length,cues:list=>list.map(cue=>({...cue,at:shown(start+cue.at*(end-start))/length}))};
+}
+C.leagueMotion={intro,heat,final,launch,run,finish,call,carryImpact,travel,gaits,gait,draw,clock};
 })();

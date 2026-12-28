@@ -16,7 +16,9 @@
     'promotion-chime',
     'golden-egg',
     'pet-chirp',
-    'milestone-chime'
+    'milestone-chime',
+    'bid-tick',
+    'lamp-out'
   ]);
   const CLASH_KINDS = Object.freeze(['counter', 'dual-sig', 'decisive', 'whistle']);
 
@@ -672,6 +674,16 @@
           tone(523.25, 523.25, 0.24, 0.19, 'triangle', 0.062);
           tone(698.46, 694, 0.44, 0.29, 'sine', 0.06);
           tone(1046.5, 1042, 0.28, 0.29, 'sine', 0.022);
+          break;
+        // The auction: a coin on the rail, and a wick pinched out.
+        case 'bid-tick':
+          noise(0.02, 0, 'bandpass', 2600, 1700, 1.8, 0.03);
+          tone(1174.66, 1160, 0.07, 0, 'triangle', 0.028);
+          break;
+        case 'lamp-out':
+          noise(0.2, 0, 'bandpass', 1250, 240, 0.9, 0.075);
+          noise(0.34, 0.07, 'highpass', 3400, 2300, 0.7, 0.014);
+          tone(176, 92, 0.13, 0, 'sine', 0.05);
           break;
       }
       return true;

@@ -21,7 +21,7 @@ function open(){
   const s=C.create('Road-333','Willowbank');
   const pip=C.spawn(s,0,'lotHen','pip');
   pip.status='active';pip.name='Pip';
-  C.money(s,s.owners[0],-220,'Winter repairs');
+  C.money(s,s.owners[0],-240,'Winter repairs');
   fixture(s,1);fixture(s,1);
   const [low,high]=C.reserves(s.birds[1]);
   return {s,reserves:[0,low,100,high],rival:C.opponent(C.matchOf(s.schedule[4]))};

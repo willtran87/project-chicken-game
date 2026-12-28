@@ -9,7 +9,7 @@ const colours=['#165b9d','#ac3222','#77419b','#136545'];
 const clamp=t=>max(0,min(1,t));
 const hurdles=[148,242,336],barrels=[135,205,275,345],stones=[158,214,270,326];
 const poses=new Map(),props=new Map();
-let base;
+const F=C.venues.field;
 function box(g,c,x,y,w,h){
   g.fillStyle=c;g.fillRect(round(x),round(y),round(w),round(h));
 }
@@ -26,10 +26,10 @@ function badge(g,text,x,y,bg){
   box(g,bg,x-half,y-12,2*half,16);
   g.fillStyle='#fff7d7';g.fillText(text,x,y);
 }
-function track(){
+function track(hour){
   const cv=document.createElement('canvas');cv.width=width*2;cv.height=height*2;
   const g=cv.getContext('2d'),rand=A.makeRng(118);
-  g.scale(2,2);box(g,'#80b633',0,0,width,height);
+  g.scale(2,2);F.turf(g,width,0,height,(x,y)=>F.lawn(x,y,1.6));
   for(let i=0;i<4;i++){
     const y=lane(i);
     box(g,i?'#d69651':'#f1b755',0,y-30,width,41);
@@ -42,13 +42,14 @@ function track(){
     for(let j=0;j<8;j++)for(let a=0;a<2;a++){
       box(g,(j+a)%2?'#432337':'#fffae6',finish-5+5*a,y-29+j*5,5,5);
     }
-    badge(g,String(i+1),15,y-6,colours[i]);
     for(let k=0;k<3;k++){
       box(g,'#fff8d5',454+k*3,y-15+k*3,5,3);
       box(g,'#fff8d5',454+k*3,y-3-k*3,5,3);
     }
   }
-  const scene=A.world(width,height,{scale:2}),{at}=scene;
+  F.tone(g,hour,0,0,width,height);
+  for(let i=0;i<4;i++)badge(g,String(i+1),15,lane(i)-6,colours[i]);
+  const scene=A.world(width,height,F.plane),{at}=scene;
   for(let i=0;i<24;i++){
     A.hedge(at(i*21,16,0,1.52),i+5,i%2?P.leaf:P.moss);
     A.hedge(at(i*21,233,0,1.2),i+36);
@@ -66,6 +67,7 @@ function track(){
   g.drawImage(scene.draw(),0,0,width,height);
   return cv;
 }
+const scenery=F.daylit(track);
 function prop(g,id,x,y){
   if(!props.has(id)){
     const scene=A.world(48,48,{scale:2});
@@ -248,7 +250,7 @@ function paint(canvas,{field,stage,turn,phase,time,places}){
   }
   const g=canvas.getContext('2d');
   g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
-  base??=track();g.drawImage(base,0,0,width,height);
+  const base=scenery();g.drawImage(base,0,0,width,height);
   const elapsed=turn?clamp(phase/runEnd)*max(...turn.splits.map(s=>s.duration)):0;
   const actors=[];
   for(let i=3;i>=0;i--){
@@ -280,5 +282,5 @@ function paint(canvas,{field,stage,turn,phase,time,places}){
   }
   return actors;
 }
-C.obstacleField={width,height,colours,paint,sprite,prop,lens,follow,splitMotion,runEnd,start,finish,hurdles,barrels,stones,backdrop:()=>base??=track()};
+C.obstacleField={width,height,colours,paint,sprite,prop,lens,follow,splitMotion,runEnd,start,finish,hurdles,barrels,stones,backdrop:scenery};
 })();

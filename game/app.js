@@ -3,6 +3,12 @@
 const C=CTL,U=C.ui,{ib,btn,coin,icon,esc,me}=U;
 const $=id=>document.getElementById(id),popup=$('popup'),carnival=$('carnival'),app=$('app'),prefsKey='ctl-settings-1';
 const freshSeed=()=>'County-'+Math.random().toString(36).slice(2,11);
+// A first farm opens its places one at a time. Anyone who has already seen a
+// second season, or asked for everything, starts with the whole county.
+const fresh=s=>{
+  if((s.mode||'standard')==='standard'&&!U.prefs.openAll&&!profiles?.some(p=>p?.season>1))s.welcome=true;
+  return s;
+};
 let timer, pending, backups=[], profiles=[], editingSlot;
 const readPref=()=>{try{return JSON.parse(localStorage.getItem(prefsKey))||{}}catch{return {}}};
 U.prefs={speed:1,mute:false,music:true,musicVolume:36,ambience:true,ambienceVolume:39,fastGfx:false,instant:false,calm:matchMedia('(prefers-reduced-motion: reduce)').matches,volume:80,birds:85,crowd:60,introVolume:80,...readPref()};
@@ -12,6 +18,9 @@ function savePrefs(){
   try{localStorage.setItem(prefsKey,JSON.stringify(U.prefs))}catch{}
 }
 U.savePrefs=savePrefs;
+// Larger text scales every size in pennants.css at once.
+const sizeText=()=>document.documentElement.classList.toggle('bigText',!!U.prefs.big);
+sizeText();
 function toast(text){
   const el=$('toast');(popup.open?popup:document.body).append(el);
   el.textContent=text;el.classList.add('visible');clearTimeout(timer);
@@ -59,6 +68,8 @@ function resetPlan(){
   if(U.s.phase==='receipt'&&U.s.eggPlan&&U.s.sales.some(t=>!t.winner&&[U.dam,U.sire].includes(t.bird)))U.pairBreed=U.egg;
 }
 const route=()=>Object.keys(C.countyModel.towns).find(t=>location.hash==='#/'+t);
+// An address can't open a place before its day either.
+const openRoute=()=>{const key=route();return key&&!U.shut('tab',key)?key:''};
 let lastScreen;
 function render(){
   if(U.quickGuest){
@@ -71,9 +82,6 @@ function render(){
   const scroll=screen===lastScreen?app.querySelector('main')?.scrollTop:0;
   if(screen!==lastScreen)C.locations.enter();
   if(C.county.station()!=null)U.station=C.county.station();
-  const samePlan=screen===lastScreen?app.querySelector('.lineup-panel'):null;
-  const showBirds=samePlan?.querySelector('.showBirds');
-  const showNotes=samePlan?.querySelector('.matchNotes[open]');
   const oldCounter=app.querySelector('#counter');
   const inside=screen===lastScreen&&oldCounter?.dataset.station===String(U.station)?(oldCounter.querySelector('.counterBody')?.scrollTop||0):0;
   lastScreen=screen;
@@ -87,14 +95,10 @@ function render(){
   document.body.classList.toggle('trackOnly',track);
   app.innerHTML=U.head()+'<main class="frame '+U.tab+'">'+(track?'':U[U.tab]())+'</main>';
   U.polish(app);
-  if(showBirds){
-    app.querySelector('.matchPreview')?.classList.add('showBirds');
-    app.querySelector('.moreMatch')?.setAttribute('aria-expanded','true');
-  }
-  if(showNotes)app.querySelector('.matchNotes')?.setAttribute('open','');
   if(scroll){const mainEl=app.querySelector('main');if(mainEl)mainEl.scrollTop=scroll;}
   C.county.mount();
   if(app.querySelector('.gatePanel'))U.paintGate();
+  if(app.querySelector('.winFirst'))U.paintWin();
   if(inside){const cb=app.querySelector('.counterBody');if(cb)cb.scrollTop=inside;}
   if(focus&&!popup.open)Array.from(app.querySelectorAll('[data-do]')).find(b=>b.dataset.do===focus)?.focus({preventScroll:true});
   syncScene();
@@ -112,7 +116,7 @@ function go(key,push=true,m=null,leagueTab=null,station=null,trackOnly=false){
   C.county.request(key,station);U.trackOnly=trackOnly;
   if(key==='league')U.history=leagueTab;
   close();U.freeze();U.coaching=false;U.watch=null;U.tab=key;
-  lastScreen=null;U.farmWide=false;
+  lastScreen=null;
   const hash='#/'+key;
   if(location.hash!==hash){
     try{history[push?'pushState':'replaceState'](null,'',hash)}catch{location.hash=hash}
@@ -128,7 +132,7 @@ window.onhashchange=()=>{
     if(route()||location.hash==='#/play')guard(()=>enterCareer(true));
     return;
   }
-  if(U.s)go(route()||U.where(),false);
+  if(U.s)go(openRoute()||U.where(),false);
 };
 let leaseToken=0,releaseLease,heldSlot,repairSlots=new Set(),importDraft,recoveryDraft;
 // A missing current record can still have surviving snapshots. Never seed
@@ -219,8 +223,9 @@ function repair(slot,state){
 }
 function restore(s,slot,initial=false){
   C.opening.close();
+  U.resetWin?.();
   const keepReadonly=Boolean(U.readonly&&U.slot===slot&&heldSlot!==slot&&navigator.locks?.request);
-  U.s=migrated(s);U.slot=slot;U.readonly=keepReadonly;claim(slot);U.stale=keepReadonly;savePrefs();resetPlan();go(initial&&route()||U.where(),false);
+  U.s=migrated(s);U.slot=slot;U.readonly=keepReadonly;claim(slot);U.stale=keepReadonly;savePrefs();resetPlan();go(initial&&openRoute()||U.where(),false);
 }
 async function write(slot,s,rev){
   if(U.quickGuest)throw Error('Return to your career to save a farm.');
@@ -241,9 +246,7 @@ async function commit(type,fields={}){
   await write(U.slot,next,U.s.revision);
   const prev=U.s;
   const phase=U.s.phase;U.s=next;
-  if(type==='settle'&&next.sales.some(l=>l.winner===0)){
-    C.soundscape?.stinger?.('gavel-sold');
-  }else if(type==='project'){
+  if(type==='project'){
     C.soundscape?.stinger?.('milestone-chime');
   }else if(type==='season'){
     if(next.owners[0].div<prev.owners[0].div)C.soundscape?.stinger?.('promotion-chime');
@@ -264,13 +267,16 @@ async function commit(type,fields={}){
     if(type==='next'&&next.phase==='yard'&&me().roster.includes(fields.pick))U.plan.bird=fields.pick;
     if(live)return U.play(C.recordFor(next,next.last),false,from);
     go(U.where(),false,type==='compete'?next.matches.find(m=>m.id===next.last):null);
-    if(type==='settle'&&next.phase==='receipt'&&!U.prefs.calm&&!U.prefs.instant){
-      C.ceremony?.hammer?.(next.sales,0);
+    if(type==='settle'){
+      // The auction tent has its own sound, so a win is not given away early.
+      if(!C.ceremony?.hammer?.(next.sales,0)&&next.sales.some(l=>l.winner===0))C.soundscape?.stinger?.('gavel-sold');
     }else if(type==='hatch'){
       const rep=next.seasonReport;
-      // Promotion and the Golden Egg get their podium once the chick is met.
+      // The season's result waits until the chick is met, however that closes.
+      let told=false;
       const podium=()=>{
-        if(U.s===next&&rep&&(rep.to<rep.div||rep.title&&next.owners[0].golden))C.ceremony?.podium?.(next,rep);
+        if(told||U.s!==next)return;
+        told=true;C.ceremony?.podium?.(next,rep);
       };
       if(rep?.chick&&next.birds[rep.chick]){
         const chick=next.birds[rep.chick];
@@ -278,10 +284,11 @@ async function commit(type,fields={}){
           discovery:!!(chick.breed&&next.discoveries?.[chick.breed]?.bird===chick.id),
           legendary:chick.breed>=14,
           heritage:!!rep.harvest?.heritage,
-          marketStar:!!rep.star
+          marketStar:!!rep.star,
+          next:podium
         });
         afterDialog(podium);
-      }else podium();
+      }else podium(); // No egg, so the season's best bird closes it.
     }
   }else{
     if(type==='circuit')return; // The race film mounts immediately after the save.
@@ -308,13 +315,13 @@ async function medalStart(act,key,ids){
   U.carnival.official(key,act==='medalDuo'?[false,false]:[act==='medalWatch']);
 }
 function help(){
-  dialog('How to play',`<p>Manage a flock against 63 simulated farms. Take a homebred chicken from Backyard to the Crown final and win the Golden Egg. The league only moves when you do.</p>
+  dialog('How to play',`<p>Manage a flock against 63 farms run by the computer. Take a homebred chicken from Backyard to the Crown final and win the Golden Egg. The league only moves when you do.</p>
   ${btn('journey',icon('trophy')+'Road to the Golden Egg','green wide item')}
   ${btn('circuit',icon('flag')+'Legends Circuit · Practice your calls','gold wide item')}
   <div class="guide"><h3>Explore the county</h3><p>Drag the landscape or use the arrow keys to pan. Pinch, scroll or use + and − to zoom. Use Map or M to see the island and choose a destination. Home returns to the last place. You can also travel using the miniature map. Open a building to use it or tap the racetrack to plan a race.</p>
   <h3>Pick for the course</h3><p>Tap a chicken in the pasture to select it. Tap it again to inspect it. Scatter grain on the grass to call the flock over for free. The barn opens the Nest and the windmill opens the Market. In the village, tap a building or its sign to visit a counter. In League Square, open the clock tower for standings or the scoreboard for fixtures. The scoreboard counts wins and losses from the seven regular matches. Tap a visiting bird to inspect it. Close the counter with × or Escape to explore. Choose a bird whose skills match today’s three heats. Win two heats to win the fixture. Click a name to see how its quirk handles mud or dry ground. Use the dumbbell to train one reserve for ${C.drillCost(me())} coins.</p>
-  <h3>Time your whistle</h3><p>Normally, coasting costs 2 Pep and whistling costs 3 to boost one heat by 3 skill points. A miss costs 4 Pep. Bold and Patient birds can save 1 Pep. Below 2 Pep, skills lose a point unless the chicken is a Phoenix or Eclipse Phoenix. Rest normally restores 2 Pep, and Tide restores an extra +1 Pep on rest.</p>
-  <h3>Coach live</h3><p>Counter gives +6 when both whistle together and +2 otherwise. If the rival has already whistled, use another call.</p><p>After locking your lineup, choose Coach live if your entrant has at least 3 Pep. Hold to run one heat and decide again, or whistle for +3 skill now and let the race finish. A rival’s call stays hidden until the heat runs. Choose More calls for Sprint, Pace, Focus, Counter or a special ability. The race waits for you at each gate. A held heat is saved and cannot be changed.</p>
+  <h3>Time your whistle</h3><p>Normally, coasting costs 2 Pep and whistling costs 3 to boost one heat by 6 skill points. A miss costs 4 Pep. Bold and Patient birds can save 1 Pep. Below 2 Pep, skills lose a point unless the chicken is a Phoenix or Eclipse Phoenix. Rest normally restores 2 Pep, and Tide restores an extra +1 Pep on rest.</p>
+  <h3>Coach live</h3><p>Counter gives +9 when both whistle together and +3 otherwise. If the rival has already whistled, use another call.</p><p>After locking your lineup, choose Coach live if your entrant has at least 3 Pep. Hold to run one heat and decide again, or whistle for +6 skill now and let the race finish. A rival’s call stays hidden until the heat runs. Choose More calls for Sprint, Pace, Focus, Counter or a special ability. The race waits for you at each gate. A held heat is saved and cannot be changed.</p>
   <h3>Read the scorecard</h3><p>Each heat shows your odds when coasting and how your call changed them. The diamond marks your roll. You win when it lands at or below your odds. Choose Compare calls to try another plan against the same rival call and rolls. Check the change in overall race odds and Pep spent before Care. The saved result stays the same.</p>
   <h3>Earn an All-Rounder rosette</h3><p>Win a Dash, Forage and Flair heat with the same bird in one season. Even a lost fixture can earn a new mark. Gold marks on the yard card follow that chicken through the season. Yard ratings include ground and fatigue. The scorecard suggests a starter by comparing all three of tomorrow’s heats and momentum. You can change the pick before locking in.</p>
   <h3>Risk a streak</h3><p>Consecutive wins by the same bird build a purse. Bank it before a match or carry it for a small odds boost. A loss wipes it out. Five wins or the end of day eight banks it automatically.</p>
@@ -348,7 +355,8 @@ function rename(id){
     <button class="gold primary wide">Save name</button></form>`);
   $('name').select();
 }
-const description=s=>'Season '+s.season+' · Day '+s.day+' · '+s.phase+' · v'+s.revision;
+const moments={yard:'before the race',lineup:'planning the race',results:'after the race',sell:'market',bid:'auction',receipt:'after the auction',fair:'fair night',recap:'season over'};
+const description=s=>'Season '+s.season+', day '+s.day+(moments[s.phase]?' · '+moments[s.phase]:'');
 function toTitle(){
   const state=U.quickGuest?U.quickGuest.career:U.s;
   U.quickGuest=null;
@@ -372,7 +380,7 @@ function mixControls(){
 function frontSettings(){
   const toggle=(k,name)=>btn('frontPref:'+k,name+' · '+(U.prefs[k]?'On':'Off'),'outline wide item');
   dialog('Settings','<div class="row compact mixSwitches">'+toggle('mute','Mute')+toggle('music','Music')+toggle('ambience','Ambience')+'</div>'+
-    mixControls()+'<div class="frontOptions">'+toggle('calm','Reduced motion')+toggle('fastGfx','Fast graphics')+toggle('instant','Instant results')+
+    mixControls()+'<div class="frontOptions">'+toggle('big','Larger text')+toggle('calm','Reduced motion')+toggle('fastGfx','Fast graphics')+toggle('instant','Instant results')+
     btn('fullscreen',icon('maximize')+'Fullscreen','outline wide item')+'</div>'+
     '<p>Reduced motion skips the opening film and keeps the title still. You can play the film from the title screen.</p>');
 }
@@ -390,11 +398,12 @@ async function settings(){
   const pref=(key,t)=>btn('pref:'+key,'<span>'+t+'</span><i class="switch">'+(U.prefs[key]?'On':'Off')+'</i>','prefTile'+(U.prefs[key]?' lit':''));
   const slot=(s,i)=>'<div class="row item saveSlot'+(i+1===U.slot?' playing':s?'':' vacant')+'"><span class="crest">'+(s?C.crest(s.owners[0].crest||0):'<b>'+(i+1)+'</b>')+'</span><div><b>'+(i+1)+' · '+(s?esc(s.owners[0].farm):'Empty')+'</b>'+(s?'<small>'+description(s)+'</small>':'')+'</div>'+
     (i+1===U.slot?'<b class="positive">Playing</b>':s?btn('load:'+(i+1),'Play','outline'):'')+btn('new:'+(i+1),s?'Reset':'New','outline')+'</div>';
-  dialog('Settings & saves',`<div class="prefGrid">${pref('mute','Mute')}${pref('music','Music')}${pref('ambience','Ambience')}${pref('calm','Reduced motion')}${pref('fastGfx','Fast graphics')}${pref('instant','Instant results')}${btn('speed','<span>Race speed</span><i class="switch dial">'+U.prefs.speed+'×</i>','prefTile')}</div>
+  dialog('Settings & saves',`<div class="prefGrid">${pref('big','Larger text')}${pref('calm','Reduced motion')}${pref('mute','Mute')}${pref('music','Music')}${pref('ambience','Ambience')}${pref('fastGfx','Fast graphics')}${pref('instant','Instant results')}${btn('speed','<span>Race speed</span><i class="switch dial">'+U.prefs.speed+'×</i>','prefTile')}</div>
     <details><summary>Sound levels</summary>${mixControls()}${[['volume','Interface'],['birds','Chickens'],['crowd','Crowd']].map(([k,name])=>soundLevel(k,name)).join('')}</details>
-    <h3>Careers</h3><p>Saved in this browser. Export a copy before clearing site data or switching devices. Seed · ${esc(U.s.seed)}</p>
+    <h3>Careers</h3><p>Saved in this browser. Export a copy before you clear browser data or change devices.</p>
     ${profiles.map((s,i)=>repairSlots.has(i+1)?btn('safeSlot:'+(i+1),'Recover slot '+(i+1),'outline wide item'):slot(s,i)).join('')}
-    <div class="actionGrid">${btn('export',icon('download')+'Export','outline')}${btn('import',icon('upload')+'Import','outline')}${btn('fullscreen','Fullscreen','outline')}${btn('cacheAudio','Cache audio', 'outline', !navigator.serviceWorker?.controller, navigator.serviceWorker?.controller?'Download audio for offline play':'Offline audio requires an installed web host')}${C.hotkeys?.legendHtml?btn('hotkeys','Keyboard shortcuts','outline'):''}${C.social?.challengeUrl?btn('copyChallenge','Copy challenge link','outline'):''}</div>
+    <div class="actionGrid">${btn('export',icon('download')+'Export','outline')}${btn('import',icon('upload')+'Import','outline')}${btn('fullscreen','Fullscreen','outline')}</div>
+    <details><summary>More</summary><p>League seed: ${esc(U.s.seed)}</p><div class="actionGrid">${btn('cacheAudio','Save the farm for offline play', 'outline', !navigator.serviceWorker?.controller, navigator.serviceWorker?.controller?'Download every hour of the farm and all sounds':'Offline play requires an installed web host')}${C.hotkeys?.legendHtml?btn('hotkeys','Keyboard shortcuts','outline'):''}${C.social?.challengeUrl?btn('copyChallenge','Copy challenge link','outline'):''}</div></details>
     <details><summary>Restore slot ${U.slot} · ${backups.length} snapshots</summary>${backups.map((s,i)=>'<div class="row item">'+description(s)+btn('restore:'+i,'Restore','outline')+'</div>').join('')}</details>
     <div class="actionGrid">${btn('help',icon('circle-help')+'Game guide','outline')}${btn('toTitle',icon('warehouse')+'Title screen','outline')}</div>`);
 }
@@ -436,14 +445,16 @@ async function action(el){
   const [act,key,other]=el.dataset.do.split(':'),id=+key,s=U.s,p=U.plan,o=s?me():null;
   if(act==='league'&&key==='paper'){U.prefs.read=s.news.map(n=>n.id);savePrefs()}
   const fieldAction=['wormCall','flightRun','flightCue','obstacleCall','relayRaceCall','tugCall'].includes(act);
-  const filmControl=['racePause','raceFollow','raceSlow','skip','olySlow','olyPause','wormSkip','flightSkip','obstacleSkip','relaySkip','tugSkip'].includes(act)||act==='speed'&&U.playing();
-  const venue=act==='venue'&&key!=='pavilion'?key:U.tab==='grounds'&&el.closest('.olyEvent,.olympicTabs')?
+  const filmControl=['racePause','raceSlow','skip','olySlow','olyPause','wormSkip','flightSkip','obstacleSkip','relaySkip','tugSkip'].includes(act)||act==='speed'&&U.playing();
+  const venue=act==='venue'&&key!=='pavilion'?key:U.tab==='grounds'&&el.closest('.olyEvent')?
     U.olympicEvents.find(e=>e.action===act)?.key:null;
   if(venue&&act!=='venue')C.score.venueCue(venue);
   else if(!venue&&U.tab==='grounds')C.score.silenceVenue();
   if(!venue&&!filmControl&&(!fieldAction||U.prefs.calm||U.prefs.instant)&&!['sound','frontSound','pauseFilm','skipFilm','watchIntro'].includes(act)){
     U.sfx((act==='choose'||act==='roam')?'peck':act==='bid'||act==='pass'?'thud':'click');
   }
+  const early=s&&!C.opening.active()&&U.shut(act,key);
+  if(early)return toast(early);
   if(act==='quick'){
     if(C.opening.active()){
       U.quickGuest={career:C.opening.current()};
@@ -475,7 +486,7 @@ async function action(el){
     case 'frontSettings':return frontSettings();
     case 'frontSound':return C.opening.sound();
     case 'frontPref':
-      U.prefs[key]=!U.prefs[key];savePrefs();
+      U.prefs[key]=!U.prefs[key];savePrefs();sizeText();
       if(['mute','music','ambience'].includes(key))syncScene();
       C.opening.sync();return frontSettings();
     case 'watchIntro':return C.opening.play();
@@ -491,7 +502,19 @@ async function action(el){
     case 'visit':return go(key,true,null,null,+other);
     case 'raceGate':return go('match');
     case 'fly':return go(key,true,null,null,null,key==='match');
-    case 'tab':return go(key,true,null,null,null,key==='match'&&!!el.closest('.radar'));
+    case 'newPlace':
+      U.prefs.seenPlace=U.slot+'/'+s.seed+'/'+key;savePrefs();
+      return key==='club'?U.desk(0):go(key);
+    case 'openAll':
+      U.prefs.openAll=true;savePrefs();render();
+      return dialog('Menu',U.menu());
+    case 'eggFix':{
+      const fix=C.pull.eggCheck(s,U.retire)?.fix;
+      if(!fix)return render();
+      await commit('move',{bird:fix.bird,...(fix.swap?{swap:fix.swap}:{})});
+      return toast(C.pull.eggCheck(U.s,U.retire)?.text||'There is room for an egg now.');
+    }
+    case 'tab':return go(key);
     case 'continue':return U.quickGuest?toTitle():go(U.where());
     case 'sound':{
       U.prefs.mute=!U.prefs.mute;savePrefs();
@@ -499,14 +522,15 @@ async function action(el){
       const label=U.prefs.mute?'Enable sound':'Mute sound';
       const glyph=icon(U.prefs.mute?'volume-x':'volume-2',19);
       for(const b of document.querySelectorAll('button[data-do="sound"]')){
-        b.innerHTML=glyph;b.title=label;b.setAttribute('aria-label',label);
+        if(b.querySelector('span'))b.innerHTML=glyph+'<span>'+(U.prefs.mute?'Sound off':'Sound on')+'</span>';
+        else{b.innerHTML=glyph;b.title=label;b.setAttribute('aria-label',label)}
       }
       U.sfx('peck');return;
     }
     case 'close':return close();
     case 'settings':return settings();
     case 'pref':
-      U.prefs[key]=!U.prefs[key];savePrefs();
+      U.prefs[key]=!U.prefs[key];savePrefs();sizeText();
       if(['mute','music','ambience'].includes(key))syncScene();
       if(U.prefs.calm||U.prefs.instant)U.freeze();
       if(!U.playing())render();
@@ -521,11 +545,11 @@ async function action(el){
     case 'export':return download();
     case 'import':return $('importer').click();
     case 'safeSlot':{
-      try{const state=await readCareer(id);return restore(state||await write(id,C.create(freshSeed()),0),id)}
+      try{const state=await readCareer(id);return restore(state||await write(id,fresh(C.create(freshSeed())),0),id)}
       catch(err){return recovery(id,err)}
     }
     case 'repairBackup':return recoveryDraft?.states?.[id]?repair(recoveryDraft.slot,recoveryDraft.states[id]):undefined;
-    case 'repairFresh':return repair(id,C.create(freshSeed()));
+    case 'repairFresh':return repair(id,fresh(C.create(freshSeed())));
     case 'repairImport':return importDraft?repair(id,importDraft):undefined;
     case 'importSlot':{
       if(!importDraft)return;
@@ -611,6 +635,7 @@ async function action(el){
       if(s.phase==='recap'){U.egg=id;break}
       await commit('eggPlan',{pair:[U.dam,U.sire],breed:id});
       U.egg=id;render();toast(C.breeds[id][0]+' egg selected for fair night.');return;
+    case 'menu':return dialog('Menu',U.menu());
     case 'dates':return dialog('Fair calendar',U.dates());
     case 'journey':return C.journey.open();
     case 'scout':return C.scouting.open(key==null?U.rival().id:id);
@@ -700,7 +725,12 @@ async function action(el){
     case 'dismissMilestone':
       C.guide?.dismissMilestone?.(key);render();return;
     case 'cheerBird':
+      close();if(U.tab!=='yard')go('yard');
       C.yardScene?.cheer?.(id);return;
+    case 'grain':
+      if(U.prefs.calm)return;
+      close();if(U.tab!=='yard')go('yard');
+      return C.yardScene.treat();
     case 'copyBirdCode':{
       const b=s.birds[id];if(!b||!C.social?.exportBird)return;
       return copyText(C.social.exportBird(b,s.owners[b.owner]?.farm),'Champion code');
@@ -717,9 +747,11 @@ async function action(el){
         return copyText(location.protocol.startsWith('http')?new URL(link,location.href).href:link,'Challenge link');
       }
     case 'cacheAudio':
-      if(!navigator.serviceWorker?.controller)return toast('Offline audio caching requires a hosted HTTPS or localhost server.');
+      if(!navigator.serviceWorker?.controller)return toast('Offline play requires a hosted HTTPS or localhost server.');
       navigator.serviceWorker.controller.postMessage({type:'CACHE_AUDIO'});
-      toast('Caching audio for offline play…');return;
+      // The farm at every hour as well. The worker keeps each picture it fetches.
+      for(const hour of Object.keys(C.daylight.hours))if(hour!=='noon')for(const k of ['county','landmarks','isles'])fetch(C.daylight.sheet(k,hour)).catch(()=>{});
+      toast('Saving the farm and its sounds for offline play…');return;
     case 'hotkeys':
       return C.hotkeys?.toggleLegend?C.hotkeys.toggleLegend():C.hotkeys?.legendHtml?dialog('Keyboard shortcuts',C.hotkeys.legendHtml()):null;
     case 'spar':{
@@ -816,7 +848,6 @@ async function action(el){
       close();break;
     }
     case 'undrill':p.drill=null;close();break;
-    case 'pastureSize':U.farmWide=!U.farmWide;C.county.request('yard');break;
     case 'roam':
       if(!s.birds[id])return;
       if(s.phase!=='yard'||p.bird===id)return dialog(s.birds[id].name,U.profile(s.birds[id]));
@@ -828,7 +859,7 @@ async function action(el){
       p.bird=id;if(p.drill?.bird===id)p.drill=null;
       el.closest('.scoutReport')?.syncPickedCards();
       break;
-    case 'bank':if(!s.birds[id])return;p.bank=toggle(p.bank,id);break;
+    case 'bank':if(!s.birds[id])return;p.bank=toggle(p.bank,id);if(popup.open)close();break;
     case 'lock':
       if(!U.olympics.warnBeforeLock())return commit('lock',{plan:p});
       return;
@@ -847,8 +878,10 @@ async function action(el){
       C.a11y?.announce(app.querySelector('.planForecast')?.innerText);
       return;
     }
+    case 'planDetails':return s.phase==='lineup'?dialog('Race details',U.planDetails()):undefined;
     case 'compete':return commit('compete',{tactic:U.tactic});
-    case 'racePause':case 'raceSlow':case 'raceFollow':return U.raceControl(act);
+    case 'howItHappened':return U.howItHappened();
+    case 'racePause':case 'raceSlow':return U.raceControl(act);
     case 'skip':U.freeze();break;
     case 'speed':
       if(!U.playing()||U.raceStatus().rate!==.5){
@@ -880,7 +913,6 @@ async function action(el){
       if(U.listId&&!$('reserve').reportValidity())return;
       return commit('list',{list:U.listId?{bird:U.listId,reserve:+$('reserve').value}:null});
     case 'picks':return go('league',true,null,'saved');
-    case 'sort':if(key!=='pairs')U.pairBreed=null;U.lotSort=['fit','price','pairs'].includes(key)?key:'skill';U.sortSkill=key;break;
     case 'marketEgg':{
       if(s.phase!=='receipt'||!s.sales.some(l=>l.winner===0&&l.bird===id))return;
       const pick=C.marketPair(s,s.birds[id],U.pairBreed);
@@ -900,12 +932,14 @@ async function action(el){
       $('bid')?.focus({preventScroll:true});$('bid')?.select();return;
     }
     case 'cancelbid':U.bidId=null;break;
+    case 'bidRules':return dialog('How bidding works',U.bidRules());
     case 'bid':if(!$('bid').reportValidity())return;
       return commit('settle',{bid:{bird:U.bidId,max:+$('bid').value}});
     case 'pass':return commit('settle',{bid:null});
     case 'retire':U.retire=toggle(U.retire,id);break;
     case 'fairEgg':case 'fairPass':{
       const pair=act==='fairEgg'?[U.dam,U.sire]:null;
+      if(pair&&!U.prefs.calm)C.finale?.prepare(s,pair);
       confirmAction('Finish season '+s.season+'?',(pair?'Hatch a '+C.breeds[U.egg][0]+' chicken for '+C.eggPrice(s,o,...pair)+' coins.'+(C.board(s).sex?' Spend one stamp for a '+(C.board(s).sex==='H'?'hen.':'rooster.'):'')+(C.board(s).focus>=0?' Favor '+C.skills[C.board(s).focus]+'.':''):'Skip this year’s egg.')+' '+(U.retire.length?'Retire '+U.retire.map(k=>s.birds[k].name).join(', ')+'. ':'')+'Birds aged five retire automatically.', 'Finish season',()=>commit('hatch',{plan:{pair,breed:pair?U.egg:undefined,retire:U.retire}}));return;
     }
     case 'credits':return dialog('The Golden Egg',U.credits());
@@ -949,10 +983,19 @@ document.onchange=e=>guard(async()=>{
     if(U.bidId&&!C.marketPair(U.s,U.s.birds[U.bidId],U.pairBreed))U.bidId=null;
     render();$('pairBreed')?.focus({preventScroll:true});return;
   }
+  if(id==='lotSort'){
+    if(value!=='pairs')U.pairBreed=null;
+    U.lotSort=['fit','price','pairs'].includes(value)?value:'skill';U.sortSkill=value;
+    render();$('lotSort')?.focus({preventScroll:true});return;
+  }
   if(dataset.volume){
     updateLevel(e.target);savePrefs();
     if(['birds','crowd','volume'].includes(dataset.volume))U.sfx(dataset.volume==='birds'?'peck':'bell');
     return;
+  }
+  if(id==='div'&&U.tab==='league'){
+    if(!['wealth','prestige'].includes(value))U.div=Number(value);
+    U.history=['wealth','prestige'].includes(value)?value:'division';render();$('div')?.focus({preventScroll:true});return;
   }
   if(['dam','sire','div','round','treeBird'].includes(id)){U[id]=id==='round'?value:Number(value);render();$(id)?.focus({preventScroll:true})}
 });
@@ -975,7 +1018,7 @@ document.onsubmit=e=>{
       const seedEl=e.target.querySelector('#seed');
       const seed=(seedEl?.value||'').trim();if(!seed)throw Error('Choose a league seed.');
       const mode=String(new FormData(e.target).get('mode')||'standard');
-      const s=C.create(seed,name,mode);
+      const s=fresh(C.create(seed,name,mode));
       return restore(await write(editingSlot,s,profiles[editingSlot-1]?.revision||0),editingSlot);
     }
     const fd=new FormData(e.target);
@@ -1021,7 +1064,7 @@ window.render_game_to_text=()=>{
     farm:o.farm,division:C.division(o.div),coins:o.coins,spendable:C.spendable(o),wins:o.wins,prestige:o.prestige,
     flock:o.roster.map(id=>{const b=s.birds[id];return {id,name:b.name,sex:b.sex,breed:C.breeds[b.breed||0][0],colorSet:C.plumes[b.breed||0][b.plume||0]||null,build:C.builds[b.build||0][0],mood:C.moods[C.mood(b)][0],habits:b.habits||'',podium:b.podium,skills:C.skills.map((_,i)=>C.total(b,i)),pep:b.pep,run:b.run,age:b.age}}),
     county:C.county.describe(),yard:U.tab==='yard'?C.yardScene.describe():null,location:C.locations.describe(),decision:s.phase==='yard'?U.plan:s.phase==='lineup'?U.tactic:null,course:C.courses[m.course],opponent:U.rival().farm,
-    replay:U.playing()?{playback:U.raceStatus(),coordinates:'Percentages from top left on the oval, lane 1 inside and lane 2 outside',heat:$('heatlabel').textContent,signatures:(app.querySelector('.trackAction')?.dataset.signatures||'0/0').split('/').map(n=>C.signatures[+n]||null),score:$('score').textContent,x:[0,1].map(i=>$('runner'+i).style.left),y:[0,1].map(i=>$('runner'+i).style.top)}:null,
+    replay:U.playing()?{playback:U.raceStatus(),coordinates:'Percentages from top left of the barn view, at the runner’s feet',heat:$('heatlabel').textContent,signatures:(app.querySelector('.trackAction')?.dataset.signatures||'0/0').split('/').map(n=>C.signatures[+n]||null),score:$('score').textContent,x:[0,1].map(i=>$('runner'+i).style.left),y:[0,1].map(i=>$('runner'+i).style.top)}:null,
     auction:s.phase==='bid'?{sort:U.lotSort,hasPair:C.farmHasPair(s),target:U.pairBreed,pairs:C.pairLots(s,U.pairBreed).map(({bird,mate,breed,reserve})=>({bird,mate,breed,reserve}))}:null,
     farmBook:{heritageOpens:C.heritageOpens(s),marketStars:o.roster.filter(id=>C.marketEntry(s,s.birds[id])).map(id=>({id,...C.marketEntry(s,s.birds[id])})),board:C.board(s),pasture:o.pasture||[],relay:C.relay(s),shields:o.shields||0,stamps:o.stamps||0,cups:o.cups||0,projects:o.projects||[],discoveries:s.discoveries||{},pennants:C.pennants(s),series:s.series?.[C.opponent(m)]||null,rematch:s.runback?.season!==s.season,egg:U.tab==='nest'?C.breeds[U.egg][0]:null,eggPlan:s.eggPlan||null},
     yardHeats:U.tab==='yard'&&s.phase==='yard'?U.yardHeats():undefined,
@@ -1031,6 +1074,7 @@ window.render_game_to_text=()=>{
     circuit:{wins:s.circuit?.length||0,feathers:C.circuit.feathers(s.circuit),plan:U.circuit.preview(),
       result:U.watch?.circuit&&!U.playing()?{stage:U.watch.stage,score:U.watch.score,badges:U.watch.badges}:null},
     gate:app.querySelector('.gatePanel')?U.callState():null,
+    result:app.querySelector('.winWords')?.innerText.replace(/\s+/g,' ').trim()||null,
     scorecard:app.querySelector('.coachSheet')?U.scorecardStatus():null,
     review:app.querySelector('.raceReview')?{impact:C.callImpact(C.recordFor(s,s.last)),tomorrow:U.scout(),marks:Object.fromEntries([...C.seasonMarks(s)].filter(([id])=>o.roster.includes(id)))}:null,
     text:(popup.open?popup:app).innerText.slice(0,1250),actions:[...(popup.open?popup:app).querySelectorAll('[data-do]:enabled')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility==='visible').slice(0,45).map(el=>el.dataset.do)});
@@ -1038,7 +1082,7 @@ window.render_game_to_text=()=>{
 async function enterCareer(initial){
   let state=await readCareer(U.slot);
   const last=state?.savedAt;
-  if(!state)state=await write(U.slot,C.create(freshSeed()),0);
+  if(!state)state=await write(U.slot,fresh(C.create(freshSeed())),0);
   if(!initial)await C.opening.depart();
   restore(state,U.slot,initial);
   welcome(last);
@@ -1046,7 +1090,7 @@ async function enterCareer(initial){
 if(navigator.serviceWorker?.addEventListener){
   navigator.serviceWorker.addEventListener('message',e=>{
     if(e.data?.type==='AUDIO_CACHED'){
-      toast(`Cached ${e.data.cached}/${e.data.total} audio tracks for offline play.`);
+      toast(`Cached ${e.data.cached}/${e.data.total} sounds for offline play.`);
     }
   });
 }
@@ -1064,6 +1108,7 @@ async function boot(){
   }
   if(route()||location.hash==='#/play')return enterCareer(true);
   const state=await readCareer(U.slot);
+  C.county.follow(state);
   C.opening.show(state,!U.prefs.opened&&location.hash!=='#/title');
 }
 boot().catch(e=>{

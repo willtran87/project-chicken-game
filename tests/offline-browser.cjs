@@ -72,13 +72,13 @@ const server=http.createServer((req,res)=>{
     assert.ok(result.total>0);
     assert.equal(result.cached,result.total);
     await p.locator('[data-do=lock]:visible').first().click();
-    await p.waitForSelector('.tactic');
+    await p.waitForSelector('.heatCard');
     await p.waitForFunction(()=>!!CTL.olympicFoley?.clips);
     const snapshot=await p.evaluate(()=>JSON.stringify(CTL.ui.s));
     await p.close();
     await ctx.setOffline(true);
     const cold=await ctx.newPage();
-    await cold.goto(url);await cold.waitForSelector('.tactic');
+    await cold.goto(url);await cold.waitForSelector('.heatCard');
     assert.equal(await cold.evaluate(()=>JSON.stringify(CTL.ui.s)),snapshot);
     const packets=await cold.evaluate(async()=>{
       const read=async range=>{
@@ -91,7 +91,7 @@ const server=http.createServer((req,res)=>{
       return [await read('bytes=123-222'),await read('bytes=-8'),await read('bytes=999999999-')];
     });
     assert.deepEqual(packets,[[206,100],[206,8],[416,0]]);
-    await cold.locator('[data-do=compete]:visible').first().click();await cold.waitForSelector('.report');
+    await cold.locator('[data-do=compete]:visible').first().click();await cold.waitForSelector('.winFirst');
     await cold.waitForFunction(()=>!!CTL.olympicFoley?.clips);
     const finished=await cold.evaluate(()=>JSON.stringify(CTL.ui.s));
     const before=await cold.evaluate(async()=>JSON.stringify(await CTL.storage.backups(1)));
@@ -113,7 +113,7 @@ const server=http.createServer((req,res)=>{
     assert.ok((await monitor.evaluate(()=>caches.keys())).includes('/another/:ctl-pages-111122223333'));
     await ctx.setOffline(true);
     const reopened=await ctx.newPage();
-    await reopened.goto(url);await reopened.waitForSelector('.report');
+    await reopened.goto(url);await reopened.waitForSelector('.winFirst');
     assert.equal(await reopened.evaluate(()=>JSON.stringify(CTL.ui.s)),finished);
     assert.equal(await reopened.evaluate(async()=>JSON.stringify(await CTL.storage.backups(1))),before);
     if(incoming){

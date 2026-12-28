@@ -11,6 +11,13 @@ entries.extend(sorted(p for p in (root / 'game').iterdir() if p.suffix in {'.js'
 # Bundle the generated county, original typefaces, opening track and seal used in play. Older reference
 # artwork, fonts and their notices stay together in the project.
 entries.extend(root / 'assets' / name for name in ('county.png', 'landmarks.png', 'isles.png', 'cover.png', 'spectators.png', 'mark.svg', 'coop.woff2', 'coop-text.woff2', 'coop-bold.woff2', 'first-flight.mp3'))
+# Package all 15 hour-lit county, landmark roof and island WebP sheets for on-demand SW caching.
+scene_sheets = {
+    f'assets/{kind}-{hour}.webp'
+    for kind in ('county', 'landmarks', 'isles')
+    for hour in ('dawn', 'gold', 'dusk', 'rain', 'night')
+}
+entries.extend(root / name for name in sorted(scene_sheets))
 # Keep each location's music and ambience in the same offline cache as the game.
 for scene in ('title', 'yard', 'match', 'race', 'market', 'nest', 'league', 'club', 'grounds'):
     entries.extend(root / 'assets' / f'{kind}-{scene}.mp3' for kind in ('music', 'ambience'))
@@ -91,6 +98,21 @@ for file, name in (('ambience', 'spectators'), ('ambience', 'landmarks'), ('coun
     file, name = f'game/{file}.js', f'assets/{name}.png'.encode()
     payload[file] = payload[file].replace(name, name + b'?v=' + vb)
 
+# Version all hour-lit and noon county/landmarks/isles sheets resolved by daylight.js,
+# and route noon county to the lossless WebP when packed.
+daylight = payload['game/daylight.js']
+stamp_old = b"const stamp='';"
+if stamp_old not in daylight:
+    raise ValueError('game/daylight.js missing expected stamp declaration')
+daylight = daylight.replace(stamp_old, b"const stamp='?v=" + vb + b"';", 1)
+if terrain == 'assets/county.webp':
+    sheet_old = b"const sheet=(name,hour)=>'./assets/'+name+(hour==='noon'?'.png':'-'+hour+'.webp')+stamp;"
+    sheet_new = b"const sheet=(name,hour)=>'./assets/'+name+(hour==='noon'?(name==='county'?'.webp':'.png'):'-'+hour+'.webp')+stamp;"
+    if sheet_old not in daylight:
+        raise ValueError('game/daylight.js missing expected sheet() helper')
+    daylight = daylight.replace(sheet_old, sheet_new, 1)
+payload['game/daylight.js'] = daylight
+
 # Preserve the order of classic deferred scripts and the CSS cascade. Only
 # the Pages build is bundled. Relative CSS URLs still resolve under game/.
 def bundle(pattern, name, tag, separator):
@@ -110,20 +132,22 @@ bundle(rb'<link rel="stylesheet" href="\./(game/[\w.-]+\.css)\?v=\w+">\s*',
 bundle(rb'<script src="\./(game/[\w.-]+\.js)\?v=\w+" defer></script>\s*',
        'game/league.js', b'<script src="./game/league.js?v=' + vb + b'" defer></script>', b'\n;\n')
 
-# Two-tier offline caching:
-# - CORE_ASSETS: precached eagerly on install (HTML, JS, CSS, fonts, county.png, mark.svg, manifest).
+# Three-tier offline caching:
+# - CORE_ASSETS: precached eagerly on install (HTML, JS, CSS, fonts, noon base sheets, mark.svg, manifest).
+# - SCENE_ASSETS: 15 alternate-hour WebP sheets, cached on-demand in fetch under a dedicated scoped store.
 # - AUDIO_ASSETS: all MP3 files, cached on-demand in fetch and warmable via { type: 'CACHE_AUDIO' }.
 # Skip .nojekyll (hidden dotfile may 404 on static hosts) and sw.js (never pin SW update script).
 html_text = payload['index.html'].decode('utf-8')
 versioned_game = set(re.findall(r'(\./game/[\w.-]+\.(?:js|css)\?v=' + re.escape(version) + r')', html_text))
 core_assets = ['./']
+scene_assets = []
 audio_assets = []
 for name in sorted(payload):
     if name in {'.nojekyll', 'sw.js'}:
         continue
     if name == 'index.html':
         url = './index.html'
-    elif name in (terrain, 'assets/landmarks.png', 'assets/isles.png', 'assets/cover.png', 'assets/spectators.png'):
+    elif name in scene_sheets or name in (terrain, 'assets/landmarks.png', 'assets/isles.png', 'assets/cover.png', 'assets/spectators.png'):
         url = f'./{name}?v={version}'
     elif name.startswith('game/') and f'./{name}?v={version}' in versioned_game:
         url = f'./{name}?v={version}'
@@ -131,6 +155,8 @@ for name in sorted(payload):
         url = f'./{name}'
     if name.lower().endswith('.mp3'):
         audio_assets.append(url)
+    elif name in scene_sheets:
+        scene_assets.append(url)
     else:
         core_assets.append(url)
 
@@ -139,9 +165,12 @@ sw_source = f"""/* Chicken League offline service worker (build {version}) */
 const CACHE = 'ctl-pages-{version}';
 const SCOPE = new URL(self.registration.scope);
 const STORE = SCOPE.pathname + ':' + CACHE;
+const SCENE_STORE = STORE + ':scenes';
 const CORE_ASSETS = {json.dumps(core_assets, indent=2)};
+const SCENE_ASSETS = {json.dumps(scene_assets, indent=2)};
 const AUDIO_ASSETS = {json.dumps(audio_assets, indent=2)};
 const MEDIA = new Set(AUDIO_ASSETS.map(path => new URL(path, SCOPE).href));
+const SCENES = new Set(SCENE_ASSETS.map(path => new URL(path, SCOPE).href));
 const FILES = new Set(CORE_ASSETS.map(path => new URL(path, SCOPE).href));
 
 self.addEventListener('install', event => {{
@@ -154,7 +183,7 @@ self.addEventListener('activate', event => {{
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key.startsWith(SCOPE.pathname + ':ctl-pages-') && key !== STORE)
+        keys.filter(key => key.startsWith(SCOPE.pathname + ':ctl-pages-') && key !== STORE && key !== SCENE_STORE)
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -213,18 +242,21 @@ self.addEventListener('fetch', event => {{
   const entry = req.mode === 'navigate' &&
     (url.pathname === SCOPE.pathname || url.pathname === SCOPE.pathname + 'index.html');
   const audio = MEDIA.has(url.href);
-  if (!entry && !audio && !FILES.has(url.href)) return;
+  const scene = SCENES.has(url.href);
+  if (!entry && !audio && !scene && !FILES.has(url.href)) return;
   let write;
   const response = (async () => {{
-    const cache = await caches.open(STORE).catch(() => null);
+    const cache = await caches.open(scene ? SCENE_STORE : STORE).catch(() => null);
     const hit = cache && await cache.match(entry ? './' : req);
     if (hit) return audio && req.headers.has('range') ? partialAudio(hit, req.headers.get('range')) : hit;
     const res = await fetch(req);
-    if (cache && audio && res.status === 200 && res.type === 'basic') write = cache.put(req, res.clone()).catch(() => {{}});
+    if (cache && (audio || scene) && res.status === 200 && res.type === 'basic') {{
+      write = cache.put(req, res.clone()).catch(() => {{}});
+    }}
     return res;
   }})();
   event.respondWith(response);
-  if (audio) event.waitUntil(response.then(() => write, () => {{}}));
+  if (audio || scene) event.waitUntil(response.then(() => write, () => {{}}));
 }});
 """
 payload['sw.js'] = sw_source.encode('utf-8')
@@ -257,15 +289,29 @@ for file, data in payload.items():
             if target not in payload:
                 raise ValueError(f'Missing {src} referenced in {file}')
 
-# Validate two-tier SW coverage strictly.
-if any(a.split('?')[0].lower().endswith('.mp3') for a in core_assets):
+# Validate three-tier SW coverage strictly.
+def strip_asset(asset_url):
+    raw = asset_url.split('?')[0].split('#')[0]
+    return raw[2:] if raw.startswith('./') else raw
+
+if any(strip_asset(a).lower().endswith('.mp3') for a in core_assets):
     raise ValueError('CORE_ASSETS must not contain MP3 files')
-if any(not a.split('?')[0].lower().endswith('.mp3') for a in audio_assets):
+if any(strip_asset(a) in scene_sheets for a in core_assets):
+    raise ValueError('CORE_ASSETS must not contain alternate-hour scene sheets')
+if any(strip_asset(a) not in scene_sheets or f'?v={version}' not in a for a in scene_assets):
+    raise ValueError('SCENE_ASSETS must contain only versioned alternate-hour scene sheets')
+if len(scene_assets) != len(scene_sheets):
+    raise ValueError(f'SCENE_ASSETS count mismatch: {len(scene_assets)} != {len(scene_sheets)}')
+if any(not strip_asset(a).lower().endswith('.mp3') for a in audio_assets):
     raise ValueError('AUDIO_ASSETS must contain only MP3 files')
-if set(core_assets) & set(audio_assets):
-    raise ValueError('CORE_ASSETS and AUDIO_ASSETS must be disjoint')
+if (
+    (set(core_assets) & set(scene_assets))
+    or (set(core_assets) & set(audio_assets))
+    or (set(scene_assets) & set(audio_assets))
+):
+    raise ValueError('CORE_ASSETS, SCENE_ASSETS and AUDIO_ASSETS must be pairwise disjoint')
 covered_targets = set()
-for asset_url in core_assets + audio_assets:
+for asset_url in core_assets + scene_assets + audio_assets:
     if asset_url == './':
         continue
     raw = asset_url.split('?')[0].split('#')[0]

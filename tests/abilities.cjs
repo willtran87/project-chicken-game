@@ -2,6 +2,7 @@
 // NODE_PATH points to Playwright. Pass a static site URL, engine and width.
 'use strict';
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium',width='1280',capture]=process.argv.slice(2);
 for(const f of ['engine','birds','market','planner','storage'])require('../game/'+f+'.js');
 const C=CTL,check=s=>C.checkImport(C.storage.validate(JSON.parse(JSON.stringify(s))));
@@ -89,7 +90,7 @@ console.log('PASS 270 trigger combinations, color choices, legacy defaults, vali
     const p=await browser.newPage({viewport:{width:+width,height:+width<600?844:850},reducedMotion:'no-preference'});
     p.setDefaultTimeout(16000);p.on('pageerror',e=>errors.push(e.message));
     const idle=()=>p.waitForFunction(()=>!!CTL.ui.s&&!CTL.ui.busy);
-    const hit=async key=>{await p.locator('[data-do="'+key+'"]:visible').first().click();await idle()};
+    const hit=async key=>{key=await reach(p,key);await p.locator('[data-do="'+key+'"]:visible').first().click();await idle()};
     const read=()=>p.evaluate(()=>JSON.parse(render_game_to_text()));
     const shot=async name=>{if(capture)await p.screenshot({path:capture+'/'+name+'.png'})};
     await p.goto(url.includes('#')?url:url+'#/play');await idle();
@@ -231,7 +232,7 @@ console.log('PASS 270 trigger combinations, color choices, legacy defaults, vali
     await shot('race-powers');
     await hit('skip');await hit('call:1');await jump(910);
     assert.deepEqual((await read()).replay.signatures,[null,'Chain Lightning']);
-    await hit('skip');
+    await hit('skip');await hit('howItHappened');
     assert.equal(await p.locator('.effectNote').count(),4);
     const match=await p.evaluate(()=>CTL.ui.s.last);
     await p.evaluate(()=>{CTL.ui.s.birds[1].plume=3});

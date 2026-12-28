@@ -6,7 +6,7 @@ const C=CTL,R=C.relayRace,A=C.countyArt,{P}=A,{sprite,colours}=C.obstacleField;
 const {round,floor,sin,cos,PI,min,max}=Math;
 const width=500,height=218,goal=446,lane=i=>187-40*i;
 const clamp=t=>max(0,min(1,t));
-let background;
+const F=C.venues.field;
 function box(g,c,x,y,w,h){
   g.fillStyle=c;g.fillRect(round(x),round(y),round(w),round(h));
 }
@@ -22,11 +22,11 @@ function badge(g,text,x,y,bg){
   box(g,'#40222c',x-w-1,y-13,2*w+2,19);box(g,bg,x-w,y-12,2*w,16);
   g.fillStyle='#fff8cf';g.fillText(text,x,y);
 }
-function stadium(){
+function stadium(hour){
   const cv=document.createElement('canvas');cv.width=width*2;cv.height=height*2;
   const g=cv.getContext('2d'),rng=A.makeRng(593);
   g.scale(2,2);
-  box(g,'#8ddaeb',0,0,width,height);box(g,'#8db538',0,15,width,height);
+  F.horizon(g,width*2,60,.4,hour);F.turf(g,width,15,height,(x,y)=>F.lawn(x,y,1.6));
   for(let i=0;i<4;i++){
     const y=lane(i);
     box(g,'#893c28',0,y-31,width,40);
@@ -35,11 +35,12 @@ function stadium(){
     for(let j=0;j<800;j++)box(g,rng()<.55?'#ffe3a93d':'#58251827',rng()*width,y-27+rng()*34,rng()*4+1,1);
     box(g,'#ffefc3',0,y-31,width,2);
     for(let x=32;x<width;x+=27)box(g,'#ffe6ba60',x,y-9,10,1);
-    badge(g,String(i+1),15,y-6,colours[i]);
     for(let a=0;a<2;a++)for(let j=-3;j<=3;j++)box(g,'#fff2bb',275+a*12-Math.abs(j)*2,y-10+j*2,5,2);
   }
   box(g,'#fff1a3',0,196,width,3);
-  const scene=A.world(width,height,{scale:2}),{at}=scene;
+  F.tone(g,hour,0,15,width,height-15);
+  for(let i=0;i<4;i++)badge(g,String(i+1),15,lane(i)-6,colours[i]);
+  const scene=A.world(width,height,F.plane),{at}=scene;
   for(let i=0;i<25;i++){
     A.hedge(at(i*21,16,0,1.25),i+73,i%3?P.leaf:P.moss);
     A.hedge(at(i*21,231,0,1.38),i+17);
@@ -55,6 +56,7 @@ function stadium(){
   g.drawImage(scene.draw(),0,0,width,height);
   return cv;
 }
+const scenery=F.daylit(stadium);
 function markings(g,n,close=false){
   const x=n?110:316,top=close?lane(0)-29:37;
   box(g,'#ffe9755c',x,top,108,196-top);
@@ -185,7 +187,7 @@ function raceClock(v,t){
 function paint(canvas,v,phase){
   const g=canvas.getContext('2d'),t=v.elapsed/1000;
   g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
-  background??=stadium();g.drawImage(background,0,0,width,height);
+  const background=scenery();g.drawImage(background,0,0,width,height);
   if(v.final){podium(g,v.e.field,v.r.places,t);return []}
   markings(g,v.n);
   const actors=[];
@@ -200,5 +202,5 @@ function paint(canvas,v,phase){
   }
   return actors;
 }
-C.relayField={width,height,paint,colours,runEnd,raceClock,signalAt,contactAt,backdrop:()=>background??=stadium()};
+C.relayField={width,height,paint,colours,runEnd,raceClock,signalAt,contactAt,backdrop:scenery};
 })();

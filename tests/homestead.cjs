@@ -72,9 +72,9 @@ for(let i=0;i<8;i++){
     assert.equal(r.p[0],live.p[0]);assert.equal(r.heats[0],live.heats[0]);assert.deepEqual(r.rolls,baseline.rolls);
     assert.deepEqual(r.p.map(x=>lane?100-x:x),C.chances(a,b,m.course,1,opp,signal));
     assert.equal(r.after[lane],4-C.signalCost(a,1,r.heats[1]===0,signal));
-    if(signal===1)assert.deepEqual(r.boosts,[0,4,-1]);
-    if(signal===3)assert.deepEqual(r.boosts,[0,2,1]);
-    if(signal===4)assert.equal(r.boosts[1],opp===1?6:2);
+    if(signal===1)assert.deepEqual(r.boosts,[0,8,-2]);
+    if(signal===3)assert.deepEqual(r.boosts,[0,4,2]);
+    if(signal===4)assert.equal(r.boosts[1],opp===1?9:3);
     if(signal===5)assert.ok(r.triggers[lane]&2);
     if(i===0)save(u);
   }

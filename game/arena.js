@@ -2,8 +2,8 @@
 'use strict';
 const C = CTL, U = C.ui;
 const {
-  btn, ib, esc, icon, skillIcon, me, oname, coin, fixture, sim,
-  title, versus, pip, named, birdPic, nicePct, backToDay, band, sex, qname, farmLink
+  btn, ib, esc, icon, skillIcon, me, oname, coin, fixture,
+  title, versus, pip, named, birdPic, nicePct, backToDay, sex, qname, farmLink
 } = U;
 
 // Replay timeline (10.5s total at 1x, 5.25s at 2x):
@@ -265,178 +265,101 @@ function racePlan(){
     pep:a.pep,pepWin:after(true),pepMiss:after(false)};
 }
 U.racePlan=racePlan;
-function forecastPanel({tactic,chance,coast,pep,pepWin,pepMiss}){
-  const odds=([lo,hi])=>nicePct(lo)+(lo===hi?'':'–'+nicePct(hi));
-  const label=tactic<0?'Coast':'Whistle H'+(tactic+1);
-  const meter=([lo,hi])=>'<span class="chanceTrack" aria-hidden="true" style="--low:'+lo+'%;--high:'+hi+'%"></span>';
-  const other=tactic<0?'':'<div class="coastLine"><span>Coast</span>'+meter(coast)+'<span>'+odds(coast)+'</span></div>';
-  const left=pepWin===pepMiss?pepWin+'/4 left':pepWin+'/4 on hit · '+pepMiss+'/4 on miss';
-  return '<div class="planForecast" role="status" aria-atomic="true">'+
-    '<div class="forecast-strip"><span>Win chance</span>'+meter(chance)+'<b>'+odds(chance)+'</b></div>'+other+
-    '<div class="pepPlan"><span>'+label+'</span><span>Pep '+pep+' → '+left+'</span></div></div>';
+// Words for a chance, so a heat can be read without doing the sums.
+const heatWord=n=>n>=72?'Big edge':n>=56?'Edge':n>=45?'Even':n>=30?'Behind':'Long shot';
+const raceWord=n=>n>=65?'Strong shot':n>=53?'Good shot':n>=45?'Even race':n>=33?'Tough race':'Long shot';
+const middle=([lo,hi])=>(lo+hi)/2;
+const oddsText=([lo,hi])=>lo===hi?nicePct(lo):nicePct(lo).slice(0,-1)+'–'+nicePct(hi);
+// Both birds, all three heats and the best and worst reply the rival can make.
+function planHeats(tactic){
+  const s=U.s,m=fixture(),c=C.courses[m.course],r=C.opponent(m);
+  const a=s.birds[s.lineups[0].bird],b=s.birds[s.lineups[r].bird],moves=C.possibleCalls(b,s.owners[r].div);
+  return c.heats.map((k,i)=>{
+    const odds=moves.map(([om,sig])=>C.chances(a,b,m.course,tactic,om,0,sig)[i]);
+    return {skill:k,beat:c.beats[i],whistled:tactic===i,odds:[Math.min(...odds),Math.max(...odds)],
+      // The rival whistles one heat at most, so weigh every reply instead of the worst one.
+      likely:odds.reduce((sum,n)=>sum+n,0)/odds.length,
+      mine:C.skill(a,k,c.ground,i,tactic,-1,b)+(tactic===i?C.callRules[C.RULES].whistle:0),theirs:C.skill(b,k,c.ground,i,-1,tactic,a)};
+  });
 }
-
-// --- Lineup Reveal (Post-lock tactic selection) ---
+// --- Race planning (after the lineup is locked) ---
 function lineup() {
-  const s = U.s, m = fixture(), r = C.opponent(m), them = s.owners[r], o = me();
+  const s = U.s, m = fixture(), r = C.opponent(m), them = s.owners[r];
   const c = C.courses[m.course];
   const a = s.birds[s.lineups[0].bird], b = s.birds[s.lineups[r].bird];
-  const plan=racePlan(),{tactic,pepWin,pepMiss}=plan;
+  const plan=racePlan(),{tactic,chance,pepWin,pepMiss}=plan,ready=a.pep>=3,stakes=U.stakes();
   U.tactic=tactic;
-  const oppCanWhistle = b.pep >= 3;
-  const oppMoves = C.possibleCalls(b,them.div);
-  const homecoming = a.transfers.some(t => t.from === r) || b.transfers.some(t => t.from === 0);
-  const riv = them.rivalry?.[0] || 0;
-  const previous=C.series(s,r).last;
-  const bill = C.bill(o.roster.length,o);
-  const day8Award = s.day === 8 ? C.awards[C.standings(s, o.div).indexOf(0)] : 0;
-  const benchedDay8Bank = s.day === 8
-    ? o.roster.filter(id => id !== a.id).reduce((sum, id) => sum + (C.pots[s.birds[id]?.run] || 0), 0)
-    : 0;
-  const shift=C.shift(s,a.id,s.lineups[0]?.drill);
-  const minAfter = Math.max(0, o.coins + 30 - bill) + (shift?.coins||0) + day8Award + benchedDay8Bank;
-  const needsRelief = o.coins + 30 < bill;
-
-  const myQuirk = quirkInfo(a, c.ground), oppQuirk = quirkInfo(b, c.ground);
-  const quirkChip = (bird, qi) => qi.delta
-    ? `<span class="cap-tag ${qi.delta > 0 ? 'pos-tag' : 'risk-tag'}">${esc(qname(bird))} ${C.skills[qi.skill]} ${qi.delta > 0 ? '+1' : '−1'}</span>`
-    : `<span class="cap-tag">${esc(qname(bird))} · 0</span>`;
-
-  const info = (id, bird, qi, isHuman) => `
-    <div class="contender ${isHuman ? 'is-human' : ''}">
-      ${birdPic(bird, !isHuman)}
-      <div>
-        <div class="contender-role">${isHuman ? 'Your ' + sex(bird) : 'Rival ' + sex(bird)} · ${band(bird)}</div>
-        <h3>${named(bird)}</h3>
-        <small>${farmLink(id)}</small>
-        <div class="contender-meta">
-          <span class="pep-readout">${pip(bird.pep)} <span class="num">${bird.pep}/4 Pep</span></span>
-          ${bird.pep < 2 && !C.resistsFatigue(bird) ? '<span class="cap-tag tired">Tired −1</span>' : ''}
-          ${!isHuman ? `<span class="cap-tag">${bird.pep >= 3 ? 'Can whistle' : 'Coast only'}</span>` : ''}
-          ${bird.run >= 2
-            ? `<span class="cap-tag gold-tag">${icon('flame', 13)} ${bird.run}W · ${C.pots[bird.run]}¢ on the line</span>`
-            : bird.run === 1
-              ? `<span class="cap-tag">${icon('flame', 13)} 1W (+1% momentum)</span>`
-              : ''}
-          ${quirkChip(bird, qi)}
-          ${U.traits(bird)?'<span class="cap-tag">'+U.traits(bird)+'</span>':''}
-        </div>
-      </div>
-    </div>`;
-
-  const heatRows = c.heats.map((k, i) => {
-    const myEff = C.skill(a, k, c.ground, i, tactic, -1, b) + (tactic === i ? 3 : 0);
-    const oppEff = C.skill(b, k, c.ground, i, -1, tactic, a);
-    const heatProbs = oppMoves.map(([om,sig]) => C.chances(a, b, m.course, tactic, om,0,sig)[i]);
-    const hMin = Math.min(...heatProbs), hMax = Math.max(...heatProbs);
-    const rawVsCoast = 50 + 5 * (myEff - oppEff) + Math.min(3, a.run) - Math.min(3, b.run);
-    const capped = tactic === i && rawVsCoast > 85;
-    const heatLabel='Heat '+(i+1)+' · '+C.skills[k]+' · '+(tactic===i?'Remove whistle':'Plan whistle');
-    const tag=a.pep<3?'div':'button';
-    const control=a.pep<3?'':' type="button" data-do="planHeat:'+i+'" aria-pressed="'+(tactic===i)+'" title="'+heatLabel+'"';
-    return `<${tag}${control} class="compare-grid-row ${tactic === i ? 'is-boosted' : ''}">
-      ${a.pep>=3?'<span class="visuallyHidden">'+heatLabel+'</span>':''}
-      <span class="compare-skill-cell mine num">${C.skill(a, k, c.ground, i, tactic, -1, b)}${tactic === i ? '<strong class="positive"> +3</strong>' : ''}</span>
-      <span class="compare-beat-cell">
-        <span class="compare-beat-title"><span class="heat-num" aria-hidden="true">${i + 1}</span>${skillIcon(k, 16)} ${esc(c.beats[i])}</span>
-        <small>${C.skills[k]}</small>
-      </span>
-      <span class="compare-skill-cell num">${oppEff}${oppCanWhistle ? (b.breed===7?'<small> (+4?)</small>':'<small> (+3?)</small>') : ''}</span>
-      <span class="compare-odds-cell num">${hMin === hMax ? hMin + '%' : hMin + '–' + hMax + '%'}${capped ? '<small>85% cap</small>' : ''}</span>
+  if(!U.prefs.instant)C.racing.warm(m,m.a===0?[a,b]:[b,a],matchTier(m),s.day);
+  const boost=C.callRules[C.RULES].whistle+Number(a.breed===7);
+  const racer=(bird,mine)=>`<article class="racer linen ${mine?'mine':'rival'}">
+      <h2>${btn('bird:'+bird.id,esc(bird.name),'racerName',false,'Inspect '+bird.name)}</h2>
+      ${birdPic(bird,mine)}
+      ${pip(bird.pep)}
+      <small>${bird.pep<2&&!C.resistsFatigue(bird)?icon('triangle-alert',16)+'Tired −1':
+        mine?bird.run?icon('flame',16)+bird.run+(bird.run===1?' win':' wins'):'Your '+sex(bird).toLowerCase():
+        bird.pep>=3?icon('megaphone',16)+'Can whistle':'Can’t whistle'}</small>
+    </article>`;
+  const heat=(h,i)=>{
+    const word=heatWord(h.likely),tag=ready?'button':'div';
+    const label='Heat '+(i+1)+', '+C.skills[h.skill]+'. '+a.name+' '+h.mine+', '+b.name+' '+h.theirs+'. '+word+', '+oddsText(h.odds)+'. '+(h.whistled?'Remove whistle':'Whistle here');
+    return `<${tag} class="heatCard linen ${h.whistled?'whistled':''}" ${ready?'type="button" data-do="planHeat:'+i+'" aria-pressed="'+h.whistled+'" aria-label="'+esc(label)+'"':''}>
+      <span class="heatCap">Heat ${i+1}${skillIcon(h.skill,24)}</span>
+      <span class="heatSkill">${C.skills[h.skill]}</span>
+      <span class="heatScore"><b>${h.mine}</b><i>vs</i><b>${h.theirs}</b></span>
+      <span class="heatBar" aria-hidden="true"><i style="width:${Math.round(h.likely)}%"></i></span>
+      <span class="heatWord ${h.likely>=56?'good':h.likely<45?'bad':''}">${word}</span>
+      ${ready?'<span class="heatKey">'+(h.whistled?icon('megaphone',20)+'Whistling':'Whistle +'+boost)+'</span>':''}
     </${tag}>`;
-  }).join('');
-
-  const pick = (k, i) => {
-    const chosen = tactic === i;
-    const disabled = i >= 0 && a.pep < 3;
-    const body = `<span class="moveIcon">${i<0?icon('feather',21):skillIcon(k,21)}</span>
-      <span class="moveName"><b>${i<0?'Coast':'Heat '+(i+1)+' · '+C.skills[k]}</b>
-      <small>${disabled?'Needs 3 Pep':i<0?'Save energy':a.breed===7?'Overdrive +4':'Whistle +3'}</small></span>
-      <span class="moveCost">${C.pepCost(a,i)} Pep</span>
-      <span class="moveChosen">${chosen?icon('check',14):''}</span>
-      <span class="visuallyHidden">Ends with ${pepLeft(a,i,shift?.care||0,true)} Pep${i<0?'':' on a heat win or '+pepLeft(a,i,shift?.care||0,false)+' Pep on a miss'}</span>`;
-    return `<button type="button" data-do="tactic:${i}" class="tactic ${chosen ? 'chosen' : ''}" aria-pressed="${chosen ? 'true' : 'false'}" ${disabled ? 'disabled' : ''}>${body}</button>`;
   };
-
-  // Rest & drill status for the other birds on the player's roster.
-  const drillId = s.lineups[0]?.drill;
-  const resting = o.roster.filter(id => id !== a.id && id !== drillId).map(id => s.birds[id]?.name+' (+'+C.resting(s.birds[id])+')').filter(Boolean);
-  const drilling = drillId != null ? s.birds[drillId]?.name : null;
-  const flockLine = [
-    shift?C.jobs[shift.job]+' · '+s.birds[shift.worker].name+(shift.coins?' earns '+shift.coins+' coins.':' restores '+shift.care+' Pep after racing.'):C.board(s).job?'No free reserve for this shift.':'',
-    resting.length ? `${resting.join(', ')} ${resting.length === 1 ? 'is' : 'are'} resting.` : '',
-    drilling ? `${drilling} is drilling today (${C.installed(o,1)?'+1 Pep':'no rest'}).` : ''
-  ].filter(Boolean).join(' ') || 'No other birds on the bench today.';
-
-  const tom = tomorrowInfo(s, 0);
-  const tomCourse = tom ? C.courses[tom.course] : null;
-  const confirmLabel = tactic < 0 ? 'Coast' : 'Whistle H' + (tactic+1);
-
-  const rivalryBanter = (riv >= 30 || homecoming) && C.ceremony?.banter ? `<p class="notice">${C.ceremony.banter(them, { favorite: them.favorite })}</p>` : '';
-  return title('Matchday ' + s.day + ' of 8 · ' + C.division(o.div), m.rank === 1 ? 'Tier final · ' + c.name : c.name, ib('help', 'circle-help', 'Match rules')) +
-    `${C.story?.marquee?.(m,a,b)||''}${rivalryBanter}<section class="lineup-panel" aria-label="Lineup reveal and tactics">
-      <div class="matchPreview panel">
-      <button type="button" class="moreMatch outline" aria-expanded="false">${esc(a.name)} vs ${esc(b.name)} · Details ${icon('chevron-right',14)}</button>
-      <div class="match-pills">
-        <span class="match-pill ${groundClass(c.ground)}">${groundIcon(c.ground)} ${esc(COURSE_FLAVOR[m.course])}</span>
-        ${m.rank === 1 ? `<span class="match-pill pill-final">${icon('trophy', 14)} Tier final</span>` : s.day === 8 ? `<span class="match-pill pill-fair">${icon('star', 14)} County fair</span>` : ''}
-        ${previous ? `<span class="match-pill">${icon('flag',14)} Last meeting ${previous.score}–${3-previous.score}${previous.won?'':' · Win for a pennant'}</span>` : ''}
-        ${homecoming ? `<span class="match-pill pill-home">${icon('heart-handshake', 14)} Former-owner reunion</span>` : ''}
-        ${riv >= 30 ? `<span class="match-pill pill-grudge">${icon('flame', 14)} ${riv >= 60 ? 'Grudge match' : 'Rival fixture'}</span>` : ''}
-        ${C.ceremony?.archetypeBadge?`<span class="match-pill">${C.ceremony.archetypeBadge(them.style)}${esc(C.styles[them.style]||'')}</span>`:''}
+  const left=pepWin===pepMiss?pepWin+' left':pepMiss+' or '+pepWin+' left';
+  return `<section class="racePlan" aria-label="Plan your race">
+      <header class="planTitle cap"><h1>${esc(c.name)}</h1><span class="ground">${icon(U.groundIcon(c.ground),20)}${c.ground}</span>
+        ${stakes?'<span class="stakes">'+icon('flame',16)+stakes+'</span>':''}<span class="prize">Win ${coin(54)} · Lose ${coin(30)}</span></header>
+      <div class="planCards">${racer(a,true)}<div class="heatCards" role="group" aria-label="Pick one heat to whistle, or coast">${planHeats(tactic).map(heat).join('')}</div>${racer(b,false)}</div>
+      <div class="planBar cap">
+        ${btn('tactic:-1',(tactic<0?icon('check',18):'')+'Coast','outline coastKey'+(tactic<0?' chosen':''),false,'Coast through all three heats and save Pep').replace('<button','<button aria-pressed="'+(tactic<0)+'"')}
+        <div class="planForecast" role="status" aria-atomic="true"><b>${raceWord(middle(chance))}</b><span class="visuallyHidden"> ${oddsText(chance)} to win. ${tactic<0?'Coasting':'Whistle in heat '+(tactic+1)}.</span>
+          <span class="planPep">${pip(pepMiss)} Pep ${left}</span></div>
+        ${btn('planDetails','Details','outline')}
+        <div class="raceChoices">${ready?btn('coach','Coach live','green'):''}${btn('compete','Start race'+icon('arrow-right',20),'gold')}</div>
       </div>
-
-      <div class="pair">${info(0, a, myQuirk, true)}<em>VS</em>${info(r, b, oppQuirk, false)}</div>
-
-      <div class="compare lineup-compare" aria-label="Heat-by-heat skill and odds comparison">
-        <div class="compare-head"><span>${esc(a.name)}</span><span>Three heats</span><span>${esc(b.name)}</span><span>Win %</span></div>
-        ${heatRows}
-      </div>
-
-      <div class="purse-bar">
-        <span><b>Win ${coin(54)}</b> / Loss ${coin(30)}</span>
-        <span>Feed <b>−${bill}</b></span>
-        <span>Wallet <b>${o.coins} → ≥${minAfter}</b>${needsRelief ? ' (relief covers shortfall)' : ''}${day8Award ? ' (incl. +' + day8Award + ' place' + (benchedDay8Bank ? ', +' + benchedDay8Bank + ' bench streaks' : '') + ')' : ''}</span>
-        ${a.run >= 2
-          ? `<span class="risk-inline">${icon('flame', 14)} Streak ${coin(C.pots[a.run])} at risk${C.pots[a.run + 1] ? ` (next win ${coin(C.pots[a.run + 1])})` : ''}</span>`
-          : ''}
-      </div>
-
-      </div>
-      <div class="callBox panel">
-        <h3>Plan your race</h3>
-        <div class="tactics" role="group" aria-label="Choose Coast or a heat to whistle">
-          ${pick(-1,-1)}${c.heats.map(pick).join('')}
-        </div>
-        ${forecastPanel(plan)}
-        <small class="forecastHelp" ${tactic>=0?'hidden':''}>${a.pep < 3 ? 'Under 3 Pep. Coast is your only option.' : 'Coach live to decide heat by heat.'}</small>
-        <div class="raceChoices">
-          ${a.pep>=3?btn('coach',icon('flag',17)+'Coach live','startHeat'):''}
-          ${btn('compete',esc(confirmLabel)+icon('chevron-right',15),a.pep>=3?'gold':'startHeat')}
-        </div>
-      </div>
-      <details class="matchNotes">
-        <summary>${icon('info',16)} Pep, odds &amp; tomorrow’s fixture</summary>
-        <p>${oppCanWhistle ? 'The forecast covers every tactic '+esc(b.name)+' can choose. Stripes show the range of possible win chances.' : esc(b.name)+' has under 3 Pep and must Coast, so the forecast is exact.'} All three heats count for standings.</p>
-      <div class="tactic-notes">
-        <div class="tactic-note-box">
-          <strong>Pep & bench</strong>
-          ${tactic < 0
-            ? `${esc(a.name)} spends <b>${C.pepCost(a,tactic)} Pep</b> and finishes at <b>${pepWin}/4 Pep</b>${pepWin < 2 && !C.resistsFatigue(a) ? ' (tired −1 tomorrow)' : ''}.`
-            : `${esc(a.name)} spends <b>${C.pepCost(a,tactic)} Pep</b> → <b>${pepWin}/4</b> if Heat ${tactic + 1} wins, or <b>4 Pep</b> → <b>${pepMiss}/4</b> if missed.`}
-          <br>${esc(flockLine)}
-        </div>
-        <div class="tactic-note-box">
-          <strong>${tomCourse ? 'Tomorrow · Day ' + tom.day : 'Fair night next'}</strong>
-          ${tomCourse
-            ? `<b>${esc(tomCourse.name)}</b> (${tomCourse.ground}) · ${tomCourse.heats.map(k => C.skills[k]).join(' / ')}${tom.oppId != null ? ' vs ' + oname(tom.oppId) : ' · Fair draw'}.`
-            : 'All surviving streaks bank after Day 8, then market and breeding open.'}
-        </div>
-      </div>
-
-      </details>
     </section>`;
 }
+// Everything else about the match: exact odds, money, traits and tomorrow.
+U.planDetails=()=>{
+  const s=U.s,m=fixture(),r=C.opponent(m),them=s.owners[r],o=me(),c=C.courses[m.course];
+  const a=s.birds[s.lineups[0].bird],b=s.birds[s.lineups[r].bird],plan=racePlan(),{tactic,chance,coast,pepWin,pepMiss}=plan;
+  const line=(name,value,note='')=>'<div class="row item"><span>'+name+(note?'<small>'+note+'</small>':'')+'</span><b>'+value+'</b></div>';
+  const shift=C.shift(s,a.id,s.lineups[0]?.drill),bill=C.bill(o.roster.length,o);
+  const award=s.day===8?C.awards[C.standings(s,o.div).indexOf(0)]:0;
+  const benched=s.day===8?o.roster.filter(id=>id!==a.id).reduce((sum,id)=>sum+(C.pots[s.birds[id]?.run]||0),0):0;
+  const least=Math.max(0,o.coins+30-bill)+(shift?.coins||0)+award+benched;
+  const traits=bird=>{
+    const q=quirkInfo(bird,c.ground);
+    return line(named(bird)+' · '+(bird===a?'You':farmLink(r)),q.delta?C.skills[q.skill]+(q.delta>0?' +1':' −1'):'No change',qname(bird)+(U.traits(bird)?' · '+U.traits(bird):'')+(bird.run===1?' · 1 win, +1% each heat':bird.run>1?' · '+bird.run+' wins in a row':''));
+  };
+  const drillId=s.lineups[0]?.drill,resting=o.roster.filter(id=>id!==a.id&&id!==drillId).map(id=>s.birds[id]?.name+' +'+C.resting(s.birds[id])+' Pep');
+  const bench=[resting.length?'Resting: '+resting.join(', '):'',drillId!=null?s.birds[drillId]?.name+' is training':'',
+    shift?C.jobs[shift.job]+': '+s.birds[shift.worker].name+(shift.coins?' earns '+shift.coins+' coins':' restores '+shift.care+' Pep'):''].filter(Boolean).join(' · ');
+  const tom=tomorrowInfo(s,0),next=tom?C.courses[tom.course]:null,last=C.series(s,r).last,riv=them.rivalry?.[0]||0;
+  const reunion=a.transfers.some(t=>t.from===r)||b.transfers.some(t=>t.from===0);
+  const banter=(riv>=30||reunion)&&C.ceremony?.banter?'<p class="notice">'+C.ceremony.banter(them,{favorite:them.favorite})+'</p>':'';
+  return `<div class="planNotes">${C.story?.marquee?.(m,a,b)||''}${banter}
+    <h3>Win chance</h3>
+    ${line(tactic<0?'Coasting':'Whistle in heat '+(tactic+1),oddsText(chance),tactic<0?'':'Coasting: '+oddsText(coast))}
+    ${planHeats(tactic).map((h,i)=>line('Heat '+(i+1)+' · '+C.skills[h.skill],oddsText(h.odds),esc(h.beat)+' · '+h.mine+' against '+h.theirs)).join('')}
+    <p>${b.pep>=3?esc(b.name)+' can whistle too, so each chance is a range. ':esc(b.name)+' can’t whistle, so these are exact. '}A heat never goes above ${C.callRules[C.RULES].high}%.</p>
+    <h3>After the race</h3>
+    ${line(esc(a.name)+'’s Pep',pepWin===pepMiss?pepWin+' of 4':pepWin+' if the whistle wins, '+pepMiss+' if not')}
+    ${line('Coins','At least '+least.toLocaleString('en-US'),'Feed '+bill+(award?' · Place prize '+award:'')+(benched?' · Bench streaks '+benched:'')+(o.coins+30<bill?' · Relief covers the gap':''))}
+    ${a.run>=2?line('Streak at risk',coin(C.pots[a.run]),C.pots[a.run+1]?'Win and it grows to '+C.pots[a.run+1]:''):''}
+    <h3>Birds and bench</h3>
+    ${traits(a)}${traits(b)}${bench?'<p>'+esc(bench)+'</p>':''}
+    ${last?line('Last meeting',(last.won?'Won ':'Lost ')+last.score+'–'+(3-last.score)):''}
+    <h3>Tomorrow</h3>
+    ${next?line(esc(next.name),next.ground,next.heats.map(k=>C.skills[k]).join(' · ')+(tom.oppId!=null?' · vs '+oname(tom.oppId):'')):'<p>Fair night. Streaks bank, then the market and Nest open.</p>'}
+    <div class="row foot">${btn('help','How racing works','outline')}${btn('close','Back to the plan','gold')}</div></div>`;
+};
 
 // --- Live Playback View & Animation Step ---
 function playback(m,gate=false) {
@@ -444,39 +367,23 @@ function playback(m,gate=false) {
   const sideA = matchBird(m, 0), sideB = matchBird(m, 1);
   const farmA = matchFarm(m, 0), farmB = matchFarm(m, 1);
   const tierIdx = matchTier(m);
-  const isFair = m.day === 8;
+  const isFair = m.day === 8, scarves=C.racing.scarves(m,[sideA.bird,sideB.bird]);
 
   return `<section class="panel arena-shell ${m.duel?'dualTeams':''} ${gate?'coached atGate':anim.coached?'coached':''}" aria-label="${gate?'Live coaching':'Race'}">
     <div class="livebar">
-      <div class="livebar-side"><i class="laneNo">1</i><span class="runner-cue" id="cue0"></span>
-        ${m.duel?'':m.storyRace?C.crest(m.a):U.crest(m.a)}
-        <div class="livebar-text">
-          <b>${esc(sideA.name)}</b>
-          <small>${esc(farmA.name)}${m.duel?' · P1':m.a ? ' · SIM' : ' · YOU'}</small>
-        </div>
-      </div>
-      <div class="livebar-center">
+      ${[sideA,sideB].map((side,j)=>`<div class="livebar-side${j?' right':''}" style="--team:${C.modes.scarfColors[scarves[j]].hex}">
+        <div class="livebar-text"><b>${esc(side.name)}</b><small class="visuallyHidden">${esc([farmA,farmB][j].name)}${m.duel?' · P'+(j+1):(j?m.b:m.a)?'':' · You'}</small></div>
+        <span class="runner-cue" id="cue${j}"></span>
+      </div>`).join(`<div class="livebar-center">
         <div id="score" aria-label="Current heat score">0 – 0</div>
-        <div class="heat-pips" aria-hidden="true">
-          <span class="heat-pip" id="heatpip0"></span>
-          <span class="heat-pip" id="heatpip1"></span>
-          <span class="heat-pip" id="heatpip2"></span>
-        </div>
-      </div>
-      <div class="livebar-side right">
-        <div class="livebar-text">
-          <b>${esc(sideB.name)}</b>
-          <small>${esc(farmB.name)}${m.duel?' · P2':m.b ? ' · SIM' : ' · YOU'}</small>
-        </div>
-        ${m.duel?'':m.storyRace?C.crest(m.b):U.crest(m.b)}<span class="runner-cue" id="cue1"></span><i class="laneNo">2</i>
-      </div>
+        <div class="heat-pips" aria-hidden="true">${[0,1,2].map(i=>'<span class="heat-pip" id="heatpip'+i+'"></span>').join('')}</div>
+      </div>`)}
     </div>
     <div class="arena ${groundClass(c.ground)} tier-${tierIdx} ${isFair ? 'is-fair' : ''}">
 
       ${C.racing.markup()}
-      <span class="heatlabel" id="heatlabel">${esc(c.name)} · ${c.ground}</span>
-      ${gate?btn('exitGate',icon('chevron-left',16)+(U.s.held?'Farm':'Tactics'),'leaveGate timber'):'<div id="prize" aria-hidden="true">'+icon('flag',24)+'</div>'}
-      <div class="arena-stamp" id="arena-stamp" aria-hidden="true"></div>
+      <span class="${gate?'heatlabel':'visuallyHidden'}" id="heatlabel">${esc(c.name)} · ${c.ground}</span>
+      ${gate?btn('exitGate',icon('chevron-left',16)+(U.s.held?'Farm':'Tactics'),'leaveGate timber'):''}
     </div>
     ${gate?U.gatePanel(m):`<div class="arena-controls raceFilm">
       <div class="comment-box" aria-live="polite" aria-atomic="true">
@@ -487,15 +394,13 @@ function playback(m,gate=false) {
         ${btn('racePause','Pause','outline')}
         ${btn('raceSlow','½×','outline',false,'Half speed')}
         ${btn('speed',U.prefs.speed+'×','outline',false,'Toggle replay speed between 1x and 2x')}
-        ${btn('raceFollow','Follow','outline',false,'Follow the runners')}
-        ${btn('skip','Skip '+icon('skip-forward'),'outline',false,anim.partial?'Skip to next gate':'Skip to scorecard')}
       </div>
       <div class="raceRail"><input type="range" min="0" step="1" value="0" aria-label="Race position"></div>
-    </div>`}
+    </div>
+    ${btn('skip','Skip','raceSkip',false,anim.partial?'Skip to next gate':'Skip to the result')}`}
   </section>`;
 }
 
-let follow=false;
 const speed=()=>anim.half?.5:U.prefs.speed;
 function silence(){
   anim?.sound?.stop();
@@ -508,7 +413,7 @@ function tick(now){
   frameId=0;
   if(!anim||!anim.world?.isConnected){freeze();return}
   if(document.hidden||anim.paused||anim.waiting)return;
-  step(Math.min(100,Math.max(0,now-anim.last)));
+  step(Math.min(100,Math.max(0,now-anim.last))*anim.clock.rate(anim.t));
   if(anim&&!anim.paused&&!anim.waiting&&!document.hidden){
     anim.last=now;
     frameId=requestAnimationFrame(tick);
@@ -522,66 +427,52 @@ function scheduleTick(){
 }
 function freeze() {
   stopLoop();
+  if(anim?.idle)clearTimeout(anim.idle);
   if(anim)silence();
   anim=null;
+}
+const hear=()=>anim.sound.sync(anim.clock.shown(anim.t),speed());
+// The rail and its buttons come up when somebody reaches for them.
+function reach(){
+  const shell=anim?.world.closest('.arena-shell');
+  if(!shell)return;
+  shell.classList.add('reaching');
+  clearTimeout(anim.idle);
+  anim.idle=setTimeout(()=>shell.classList.remove('reaching'),2200);
 }
 function hold(paused){
   if(!anim)return;
   anim.paused=paused;
   anim.pause.textContent=paused?'Play':'Pause';
+  anim.world.closest('.arena-shell').classList.toggle('held',paused);
   if(paused){
     stopLoop();
     silence();
   }else{
     anim.last=performance.now();
-    if(!anim.waiting)anim.sound.sync(anim.t-anim.start,speed());
+    if(!anim.waiting)hear();
     scheduleTick();
   }
 }
 function raceControl(act){
   if(!anim)return;
   if(act==='racePause')return hold(!anim.paused);
-  if(act==='raceFollow'){
-    follow=!follow;
-    anim.follow.setAttribute('aria-pressed',String(follow));
-    return frameCamera();
-  }
   anim.half=act==='raceSlow'&&!anim.half;
   anim.slow.setAttribute('aria-pressed',String(anim.half));
   anim.fast.setAttribute('aria-pressed',String(!anim.half));
-  if(!anim.paused&&!anim.waiting)anim.sound.sync(anim.t-anim.start,speed());
+  if(!anim.paused&&!anim.waiting)hear();
 }
 function raceStatus(){
   if(!anim)return null;
   const {t,start,end,paused,poses,stage,orders}=anim;
-  return {paused,rate:speed(),follow,elapsed:t-start,duration:end-start,
+  return {paused,rate:speed(),elapsed:t-start,duration:end-start,
     calls:orders[stage]||[],lanes:poses.map(({action,frame,gait,lift,progress})=>({action,frame,gait,lift,progress}))};
 }
-// Track the midpoint of the two ground contacts. A jump never jerks the
-// camera, and the rendered border of the oval stays outside the viewport.
-function frameCamera(){
-  const {world,poses}=anim;
-  world.classList.toggle('following',follow);
-  if(!follow||!poses.length){world.style.transform='';return}
-  const [a,b]=poses,{W,H,border}=C.trackArt,zoom=2.25;
-  if(!anim.bounds){
-    const view=world.parentElement;
-    if(!view||!world.offsetWidth||!world.offsetHeight)return;
-    anim.bounds={
-      x:border.width/2-W*view.clientWidth/(2*zoom*world.offsetWidth)-1,
-      y:border.height/2-H*view.clientHeight/(2*zoom*world.offsetHeight)-1
-    };
-  }
-  const limit=(d,bound)=>Math.sign(d)*Math.min(Math.abs(d),Math.max(0,bound));
-  const x=limit(W/2-(a.x+b.x)/2,anim.bounds.x);
-  const y=limit(H/2-(a.y+b.y)/2+14,anim.bounds.y);
-  world.style.transform='translate(-50%,-50%) scale('+zoom+') translate('+x/W*100+'%,'+y/H*100+'%)';
-}
-function heading(order,name,k){
-  const lines={
-    whistle:'kicks on the whistle',sprint:k===2?'sprints for the line':'sprints · −1 next heat',
-    pace:'holds a steady pace · 2 Pep',focus:'locks in · +1 next heat',
-    counter:'counters · no rival call',parry:'matches the rival call · +6',
+function heading(order,name,k,m){
+  const r=C.rulesOf(m),lines={
+    whistle:'kicks on the whistle',sprint:k===2?'sprints for the line':'sprints · −'+-r.tired+' next heat',
+    pace:'holds a steady pace · 2 Pep',focus:'locks in · +'+r.carry+' next heat',
+    counter:'counters · no rival call',parry:'matches the rival call · +'+r.counter[0],
     signature:'unleashes a signature',tired:'feels the last sprint',
     steady:'carries Focus into this heat'
   };
@@ -606,7 +497,7 @@ function lookAhead(){
   for(let i=0;i<10&&anim.seen<until;i++){
     anim.seen=Math.min(until,anim.seen+16);
     const {stage,intro,final,heat,k,pct,leader,reaction}=moment(anim.seen);
-    C.racing.foresee(m,birds,m.day,k,leader,pct,reaction,anim.seen,intro?'intro':final?'final':'heat',heat?anim.orders[k]:null);
+    C.racing.foresee(m,birds,matchTier(m),m.day,k,leader,pct,reaction,anim.seen,intro?'intro':final?'final':'heat',heat?anim.orders[k]:null);
   }
 }
 function step(ms,seek=false){
@@ -636,19 +527,18 @@ function step(ms,seek=false){
     }
     const skill=c.heats[k],close=isCloseHeat(m,k);
     $('heatlabel').textContent=intro?c.name+' · '+c.ground:final?'Final · '+c.name:'Heat '+(k+1)+'/3 · '+C.skills[skill];
-    $('prize').innerHTML=icon(intro?'flag':final?'trophy':['flag','wheat','sparkles'][skill],24);
     const powerNotes=[];
     for(const j of [0,1]){
       const order=heat&&orders[j],power=showing&&powers[j],cue=$('cue'+j);
       const trait=power?C.signatures[power]:'';
       cue.textContent=order?order.label:power?trait+' +1':'';
       cue.className='runner-cue'+(cue.textContent?' show':'')+(order?.value<0?' oops':'');
-      if(power)powerNotes.push(trait+(order?.style==='signature'&&order.value===4?' included':' +1'));
+      if(power)powerNotes.push(trait+(order?.style==='signature'&&order.value>C.rulesOf(m).signature?' included':' +1'));
     }
     const home=m.a===0?0:m.b===0?1:-1,side=home<0?0:home;
     const odds=side?100-m.p[k]:m.p[k],roll=side?101-m.rolls[k]:m.rolls[k];
     const change=impact?.heat===k?impact:anim.carry?.heat===k?anim.carry:null;
-    let line,detail,stamp='',tone='';
+    let line,detail,stamp='';
     if(intro){
       line=names.join(' vs ')+' · To the line!';
       detail=m.tournament?'Harvest Cup · '+C.stages[m.stage]:m===U.s.runback?'Rematch · Race for a pennant':
@@ -656,7 +546,6 @@ function step(ms,seek=false){
     }else if(final){
       const hi=Math.max(sc,3-sc);
       stamp=winner+' wins '+hi+'–'+(3-hi)+'!';
-      tone='final';
       const reason=anim.carry?.flipped?'Focus carried into Heat '+(anim.carry.heat+1):
         anim.carry?.lost?'Sprint fatigue cost you Heat '+(anim.carry.heat+1):
         impact?.flipped?'Your call flipped Heat '+(impact.heat+1):'';
@@ -664,7 +553,6 @@ function step(ms,seek=false){
       detail=reason||(m.streak>=2?winner+' reaches '+m.streak+' straight wins · '+C.pots[m.streak]+' coins':'Opening scorecard…');
     }else if(finished){
       stamp=(close?'Photo finish · ':'')+winner+' takes Heat '+(k+1);
-      tone=close?'photo':'';
       line=change?.lost?'Sprint fatigue cost you Heat '+(k+1):
         change?.flipped?'Your '+orders[side].name+' turned Heat '+(k+1)+'!':stamp;
       detail=(change?change.coast+'% → '+odds+'%':names[side]+' '+odds+'%')+' · Roll '+roll+
@@ -673,7 +561,7 @@ function step(ms,seek=false){
       const parry=orders.findIndex(o=>o?.matched);
       const active=parry>=0?parry:orders[side]?side:1-side;
       const call=orders[active];
-      line=call?heading(call,names[active],k):anim.partial?'You hold the whistle · '+c.beats[k]:c.beats[k]+' · Both coast';
+      line=call?heading(call,names[active],k,m):anim.partial?'You hold the whistle · '+c.beats[k]:c.beats[k]+' · Both coast';
       if(parry<0&&orders.every(o=>o&&!o.carry))line=orders.map(o=>o.label).join(' vs ');
       const chance=(home<0?names[side]:'Your odds')+' '+(change?change.coast+'% → ':'')+odds+'%';
       detail=(powerNotes.length?powerNotes.join(' · '):call?c.beats[k]:c.ground)+' · '+chance;
@@ -693,9 +581,6 @@ function step(ms,seek=false){
     }
     if($('comment').textContent!==line)$('comment').textContent=line;
     if($('beat-sub').textContent!==detail)$('beat-sub').textContent=detail;
-    const st=$('arena-stamp');
-    st.className='arena-stamp'+(stamp?' show '+tone:'');
-    st.textContent=stamp;
   }
   // Only crossings of a real, forward playhead can trigger signature voices.
   if(heat&&!seek&&!document.hidden){
@@ -710,12 +595,11 @@ function step(ms,seek=false){
     intro?'intro':final?'final':'heat',heat?orders:null);
   anim.poses=seek?C.studio.exact(draw):draw();
   if(!seek)lookAhead();
-  if(follow)frameCamera();
   const elapsed=anim.t-anim.start,duration=anim.end-anim.start;
   anim.seek.value=Math.round(elapsed);
   anim.seek.style.setProperty('--played',elapsed/duration*100+'%');
   anim.seek.setAttribute('aria-valuetext',$('heatlabel').textContent+' · '+(elapsed/1000).toFixed(1)+' of '+(duration/1000).toFixed(1)+' seconds');
-  if(!anim.paused&&!anim.fresh)anim.sound.sync(elapsed,speed());
+  if(!anim.paused&&!anim.fresh)hear();
 }
 
 function play(m,force=false,from=null,partial=false){
@@ -730,7 +614,8 @@ function play(m,force=false,from=null,partial=false){
   const orders=m.heats.map((_,k)=>birds.map((b,j)=>C.leagueMotion.call(m,j,k,birds)));
   const powers=m.heats.map((_,k)=>birds.map((b,j)=>C.raceFX.active(m,b,j,k)?b.breed:0));
   const impact=partial?null:C.callImpact(m);
-  anim={m,birds,names:sides.map(s=>s.name),orders,powers,impact,carry:C.leagueMotion.carryImpact(m,orders,impact),
+  const clock=C.leagueMotion.clock(m,orders,start,end);
+  anim={m,birds,clock,names:sides.map(s=>s.name),orders,powers,impact,carry:C.leagueMotion.carryImpact(m,orders,impact),
     start,end,t:start,partial,coached:from!==null,paused:false,half:false};
   U.render();
   const world=document.querySelector('main .raceWorld');
@@ -738,11 +623,12 @@ function play(m,force=false,from=null,partial=false){
   if(!world||!controls){freeze();return}
   const button=key=>controls.querySelector('[data-do="'+key+'"]');
   const seek=controls.querySelector('input');
-  const sound=C.olympicAudio.timeline(C.leagueAudio.sheet(m,birds,orders,start,end),world,end-start);
-  Object.assign(anim,{world,sound,seek,pause:button('racePause'),slow:button('raceSlow'),fast:button('speed'),follow:button('raceFollow')});
+  const sound=C.olympicAudio.timeline(clock.cues(C.leagueAudio.sheet(m,birds,orders,start,end)),world,clock.length);
+  Object.assign(anim,{world,sound,seek,pause:button('racePause'),slow:button('raceSlow'),fast:button('speed')});
   anim.slow.setAttribute('aria-pressed','false');
   anim.fast.setAttribute('aria-pressed','true');
-  anim.follow.setAttribute('aria-pressed',String(follow));
+  const shell=world.closest('.arena-shell');
+  shell.onpointermove=shell.onpointerdown=reach;
   seek.max=end-start-1;
   seek.onpointerdown=()=>hold(true);
   seek.oninput=()=>{
@@ -757,7 +643,7 @@ function play(m,force=false,from=null,partial=false){
     mark.style.left=(at-start)/(end-start)*100+'%';
     seek.parentElement.append(mark);
   }
-  // The track is normally laid while the lineup is on screen. If the race is
+  // The barn is normally painted while the lineup is on screen. If the race is
   // called first, hold it at the line for the moment that takes.
   const run=anim;
   // Mixing the race's sounds takes a moment, so put the picture up first.
@@ -769,7 +655,7 @@ function play(m,force=false,from=null,partial=false){
     scheduleTick();
   });
   if(anim.waiting){
-    document.getElementById('comment').textContent='Raking the track…';
+    document.getElementById('comment').textContent='Opening the barn…';
     anim.poses=[];world.style.visibility='hidden';
   }else{
     open();
@@ -782,11 +668,7 @@ document.addEventListener('visibilitychange',()=>{
   else scheduleTick();
 });
 window.addEventListener('pagehide',()=>{if(anim)silence()});
-window.addEventListener('resize',()=>{
-  if(!anim)return;
-  anim.bounds=null;
-  if(anim.poses&&follow)frameCamera();
-});
+window.addEventListener('resize',()=>{if(anim?.paused&&!anim.waiting)step(0,true)});
 
 // --- Reduced Motion: Three Illustrated Stills with Clear Stamps (GDD §11) ---
 function reducedMotionStills(m, sideA, sideB) {
@@ -831,6 +713,69 @@ function reducedMotionStills(m, sideA, sideB) {
     </div>
     <div class="stills-grid">${cards}</div>
   </section>`;
+}
+
+// --- The Win First ---
+// The bird, the score, the coins, what is close and what to press next. The
+// odds and rolls wait behind "How it happened".
+let opened;
+const winKey=id=>[U.slot,U.s.seed,U.s.season,id].join('/');
+const freshWin=m=>!!m&&U.s.phase==='results'&&m.id===U.s.last&&!m.exhibition&&(m.a===0||m.b===0)&&opened!==winKey(m.id);
+const resetWin=()=>{opened=null};
+// What happened, for the button that opens the rest of it.
+function howLine(m){
+  const s=U.s,mine=m.a===0?0:1,b=s.birds[mine?m.y:m.x],name=C.ui.esc(b?.name||matchBird(m,mine).name),c=C.courses[m.course];
+  const odds=k=>mine?100-m.p[k]:m.p[k],roll=k=>mine?101-m.rolls[k]:m.rolls[k];
+  const call=C.callImpact(m);
+  if(m.winner!==0){
+    if(m.stopped>=2)return name+'’s '+C.pots[m.stopped]+'-coin run is over';
+    const lost=[0,1,2].filter(k=>m.heats[k]!==0).sort((x,y)=>roll(x)-odds(x)-(roll(y)-odds(y)))[0],by=roll(lost)-odds(lost);
+    return by<=10?name+' lost Heat '+(lost+1)+' by '+by+(by===1?' point':' points'):'How it happened';
+  }
+  if(call?.flipped)return 'Your call turned Heat '+(call.heat+1);
+  const near=[0,1,2].filter(k=>m.heats[k]===0).sort((x,y)=>odds(x)-roll(x)-(odds(y)-roll(y)))[0],by=odds(near)-roll(near);
+  return by<=5?'Won Heat '+(near+1)+(by?' by '+by+(by===1?' point':' points'):' by a beak'):'How it happened';
+}
+// Without the moving race, three pictures tell it: who won each heat, and
+// wings on whoever was whistled for. This says the same aloud.
+function heatStory(m){
+  const names=[0,1].map(j=>matchBird(m,j).name);
+  return m.heats.map((w,k)=>names[w===m.a?0:1]+' won Heat '+(k+1)+[m.wa,m.wb].map((at,j)=>at===k?', '+names[j]+' whistled':'').join('')).join('. ')+'.';
+}
+// The one thing nearly earned, unless something was just earned.
+function nearLine(m){
+  const s=U.s,b=s.birds[m.a===0?m.x:m.y],earned=b?.rosettes?.some(r=>r.season===s.season&&r.day===s.day);
+  if(m.winner===0&&earned)return {key:'rosette',text:esc(b.name)+' earned the <span class="whole">All-Rounder</span> rosette!',have:3,need:3};
+  if(m.streak===5)return {key:'streak',text:'Five straight wins. Gold medal!',have:5,need:5};
+  const near=C.pull.nearly(s,m);
+  return {...near,text:esc(near.text).replace('All-Rounder','<span class="whole">All-Rounder</span>')};
+}
+function winFirst(m){
+  const side=matchBird(m,m.winner===m.a?0:1),hi=Math.max(m.score,3-m.score),won=m.winner===0,s=U.s,near=nearLine(m);
+  return `<section class="panel arena-shell winFirst ${won?'won':'lost'}" aria-label="Race result">
+    <div class="arena ${groundClass(C.courses[m.course].ground)}">${C.racing.markup()}</div>
+    <div class="winWords">
+      <h1 role="status"><b>${esc(side.name)}</b> <span>wins ${hi} – ${3-hi}</span></h1>
+      <div class="winCoins" aria-label="${won?54:30} coins"><span class="coin" aria-hidden="true">¢</span><b>+${won?54:30}</b></div>
+      <p class="winNear">${near.need>1?'<span class="nearFlags" aria-hidden="true">'+Array.from({length:near.need},(_,i)=>'<i class="'+(i<near.have?'won':'')+'"></i>').join('')+'</span>':''}${near.text}</p>
+      ${btn('next',[2,5,8].includes(s.day)?'Open market':'Next day','primary gold')}
+      ${btn('howItHappened',howLine(m),'winMore',false,'See how it happened')}
+      ${U.prefs.calm?'<div class="winStills" role="img" aria-label="'+esc(heatStory(m))+'">'+m.heats.map((w,k)=>C.racing.still(m,[matchBird(m,0).bird,matchBird(m,1).bird],matchTier(m),m.day,k,w===m.a?0:1)).join('')+'</div>':''}
+    </div>
+  </section>`;
+}
+// The race runs on into its result: the same birds, still celebrating.
+function paintWin(){
+  const m=U.s.matches.find(x=>x.id===U.s.last),world=document.querySelector('main .winFirst .raceWorld');
+  if(!m||!world)return;
+  const birds=[matchBird(m,0).bird,matchBird(m,1).bird],tier=matchTier(m),lead=m.winner===m.a?0:1;
+  const open=()=>C.racing.live(world,ms=>C.racing.paint(world,m,birds,tier,m.day,2,lead,1,1,TOTAL_MS+(U.prefs.calm?2600:ms),'final',null,TOTAL_MS));
+  if(C.racing.prepare(m.course,tier,m.day,false,open))open();
+}
+function howItHappened(){
+  opened=winKey(U.s.last);
+  U.render();
+  document.querySelector('main .heatSummary')?.closest('main').scrollTo?.(0,0);
 }
 
 // --- Scorecard & Payout Communication ---
@@ -952,7 +897,7 @@ function scorecard(m) {
       ? btn('bird:' + side.id, esc(side.name), 'link', false, side.renamed ? `${side.name} (now ${side.live.name})` : side.name)
       : `<b>${esc(side.name)}</b>`;
     const farmBtn = farm.live
-      ? btn('owner:' + farm.id, esc(farm.name) + ' ' + (farm.id ? sim : '<span class="you-badge">YOU</span>'), 'link')
+      ? btn('owner:' + farm.id, esc(farm.name) + ' ' + (farm.id ? '' : '<span class="you-badge">YOU</span>'), 'link')
       : esc(farm.name);
     const w = idx ? m.wb : m.wa;
     return `<div class="result-card-side ${m.winner===(idx?m.b:m.a)?'winner':''}">
@@ -1020,7 +965,7 @@ function scorecard(m) {
               }).join('');
               const abilities=[sideA,sideB].map((side,j)=>{
                 const call=orders[i][j];
-                const effect=call?.style==='signature'&&call.value===4?C.signatures[side.bird.breed]+' included':
+                const effect=call?.style==='signature'&&call.value>C.rulesOf(m).signature?C.signatures[side.bird.breed]+' included':
                   C.raceFX.label(m,side.bird,j,i);
                 return effect?'<small class="effectNote">'+esc(side.name)+' · '+effect+'</small>':'';
               }).join('');
@@ -1045,7 +990,7 @@ function scorecard(m) {
 
     ${m.ratings ? `<details>
       <summary>How odds work</summary>
-      <p>For ${esc(perspective.name)}, each heat begins at 50%. Every point of effective skill (base + drills + type, build and personality bonuses + ground quirk − tired penalty) adds 5 percentage points. The standard whistle adds 3 skill (+15%). ${m.signal&&C.signals[m.signal]?C.signals[m.signal].join(" · "):""} Each active streak win before the match adds 1 percentage point, capped at +3%. Heat odds clamp to 15%–85%. Match odds follow ab + ac + bc − 2abc = <b>${nicePct(C.majority(odds))}</b>.</p>
+      <p>For ${esc(perspective.name)}, each heat begins at 50%. Every point of effective skill (base + drills + type, build and personality bonuses + ground quirk − tired penalty) adds 5 percentage points. The standard whistle adds ${C.rulesOf(m).whistle} skill (+${5*C.rulesOf(m).whistle}%). ${m.rules===C.RULES&&m.signal&&C.signals[m.signal]?C.signals[m.signal].join(" · "):""} Each active streak win before the match adds 1 percentage point, capped at +3%. Heat odds stay between ${C.rulesOf(m).low}% and ${C.rulesOf(m).high}%. Match odds follow ab + ac + bc − 2abc = <b>${nicePct(C.majority(odds))}</b>.</p>
       ${c.heats.map((k, i) => {
         const skDiff = m.ratings[view][i] - m.ratings[other][i];
         const wDiff = bonus(view,i) - bonus(other,i);
@@ -1151,14 +1096,14 @@ function scoutingView() {
       const mine = C.skill(effMyBird, sk, c.ground, idx, -1, -1, ob);
       const theirs = C.skill(ob, sk, c.ground, idx, -1, -1, effMyBird);
       const cls = mine > theirs ? 'edge-up' : mine < theirs ? 'edge-down' : '';
-      return `<div class="scout-heat-cell ${cls}">${skillIcon(sk, 13)} ${mine} vs ${theirs}<small>H${idx + 1} ${C.skills[sk]}</small></div>`;
+      return `<div class="scout-heat-cell ${cls}">${skillIcon(sk, 13)} ${mine} vs ${theirs}<small>Heat ${idx + 1} ${C.skills[sk]}</small></div>`;
     }).join('');
     return `<article class="scout-card">
       <div class="scout-card-top">
         ${birdPic(ob, true)}
         <div class="scout-card-info">
           <h3>${named(ob)}</h3>
-          <small>${band(ob)} · ${sex(ob)} · Age ${ob.age}</small>
+          <small>${sex(ob)} · Age ${ob.age}</small>
           <div class="contender-meta">
             <span class="pep-readout">${pip(ob.pep)} <span class="num">${ob.pep}/4</span></span>
             ${ob.pep < 2 && !C.resistsFatigue(ob) ? '<span class="cap-tag tired">Tired −1</span>' : ''}
@@ -1194,7 +1139,7 @@ function scoutingView() {
 
       ${myBird ? `
         <div class="scout-rival-note">
-          <span><b>${esc(them.farm)}</b> ${sim} · ${esc(C.styles[them.style])} (favors ${C.skills[them.favorite]}) — ${esc(STYLE_NOTES[them.style] || '')}</span>
+          <span><b>${esc(them.farm)}</b> · ${esc(C.styles[them.style])} (favors ${C.skills[them.favorite]}) — ${esc(STYLE_NOTES[them.style] || '')}</span>
           ${btn('scout:' + oppId, 'Scout rival ' + icon('chevron-right'), 'link')}
         </div>
 
@@ -1222,12 +1167,16 @@ function match() {
   if (U.watch?.circuit) return U.circuit.result(U.watch);
   if (U.watch?.tournament) return U.cupResult(true);
   if (U.watch && U.watch===s.runback) return U.duelResult(true);
+  if (freshWin(U.watch)) return winFirst(U.watch);
   if (U.watch) return scorecard(U.watch);
   if (s.phase === 'lineup') return U.coaching||s.held ? playback(C.liveRace(s),true) : lineup();
-  if (s.phase === 'results') return scorecard(s.matches.find(m => m.id === s.last));
+  if (s.phase === 'results') {
+    const last = s.matches.find(m => m.id === s.last);
+    return freshWin(last) ? winFirst(last) : scorecard(last);
+  }
   return scoutingView();
 }
 
 window.advanceTime = ms => step(ms);
-Object.assign(U, { sfx, play, freeze, raceControl, raceStatus, matchTier, match, playing: () => !!anim });
+Object.assign(U, { sfx, play, freeze, raceControl, raceStatus, matchTier, match, paintWin, howItHappened, resetWin, nearLine,howLine, playing: () => !!anim });
 })();

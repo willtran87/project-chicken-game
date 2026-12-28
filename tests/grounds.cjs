@@ -1,6 +1,7 @@
 // node tests/grounds.cjs <static URL> [chromium|webkit]
 'use strict';
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium']=process.argv.slice(2);
 (async()=>{
   const browser=await require('playwright')[engine].launch();
@@ -10,7 +11,7 @@ const [url,engine='chromium']=process.argv.slice(2);
       hasTouch:mobile,reducedMotion:'reduce'});
     p.setDefaultTimeout(12000);
     const errors=[],islands=[];
-    p.on('request',r=>{if(r.url().includes('/assets/isles.png'))islands.push(r.url())});
+    p.on('request',r=>{if(/\/assets\/isles(?:-(?:dawn|gold|dusk|rain|night))?\.(?:png|webp)(?:\?|$)/.test(r.url()))islands.push(r.url())});
     p.on('pageerror',e=>errors.push(e.message));
     p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
     const ready=()=>p.waitForFunction(()=>window.CTL?.ui?.s&&!CTL.ui.busy&&CTL.county.describe()?.ready&&!CTL.county.describe().travelling);
@@ -21,7 +22,7 @@ const [url,engine='chromium']=process.argv.slice(2);
       if(mobile)await el.tap();else await el.click();
       await ready();
     };
-    const hit=key=>click('[data-do="'+key+'"]');
+    const hit=async key=>{key=await reach(p,key);return click('[data-do="'+key+'"]')};
     const venue=key=>click('[data-do="venue:'+key+'"] .venueSign');
     const close=()=>click('dialog[open] [data-do="close"]');
     await p.goto(url+'#/play');await ready();

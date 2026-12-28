@@ -1,88 +1,68 @@
 /* The medal hangs beside the other yard activities. */
-#app .yardgrid .yardTools .olympicsKey.sideKey{top:387px;left:22px}
-@media(min-width:1900px) and (min-height:1100px){
-  #app .yardgrid .yardTools .olympicsKey.sideKey{top:435px;left:32px}
-}
-@media(min-width:920px) and (max-width:1120px){
-  #app .yardgrid .yardTools .olympicsKey.sideKey{top:273px;left:15px}
-}
-@media(min-width:920px) and (max-height:600px){
-  #app .yardgrid .yardTools .olympicsKey.sideKey{top:208px;left:100px}
-}
 #popup:has(.ww){width:min(850px,96vw,108dvh);max-height:96dvh;padding-bottom:10px}
 #popup:has(.ww) .dialogHead{margin-bottom:6px}
-.ww{color:#472a20;line-height:1.13}
-.ww canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border:3px solid #613522;background:#75ad39;box-shadow:0 2px #be8036}
+.ww{color:var(--ink);line-height:1.13}
+.ww canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border:3px solid var(--ink);background:var(--green);box-shadow:0 2px var(--line)}
 .wwTitle,.wwMedals,.wwSkip,.wwTeam,.wwResult{display:flex;align-items:center;gap:7px}
-/* Shared event switcher. Keep the round label below the sports when needed. */
-.wwTitle{flex-wrap:wrap;padding:0 0 6px;color:#66301c;font:400 18px/1.06 var(--display)}
-#popup .olympicTabs{display:flex;flex:auto;max-width:100%;gap:4px}
-#popup .olympicTabs button{display:flex;flex:auto;align-items:center;gap:3px;padding:5px 4px 7px;font:400 clamp(14px,1.8dvh,17px)/1.1 var(--display);min-height:37px;white-space:nowrap}
-#popup .olympicTabs button:disabled{opacity:1;filter:none;color:#552811;cursor:default;border-color:#52271e;box-shadow:inset 0 0 0 2px #fff8c4,inset 0 -4px #c97624,0 2px #4b1c1a}
-#popup .wwTitle>div{font-size:16px;margin:auto}
-@media(max-width:865px),(max-height:820px){
-  #popup .olympicTabs .ico{display:none}
-}
+/* The event's name on the left, the round on the right. */
+.wwTitle{flex-wrap:wrap;padding:0 0 6px;color:var(--ink);font:400 var(--t2)/1.06 var(--display)}
+#popup .wwTitle>div{font-size:var(--t1)}
 @media(max-width:659px),(max-height:710px) and (min-height:541px){
   #popup .wwTitle{gap:4px}
-  #popup .olympicTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));flex-basis:100%}
-  #popup .olympicTabs button{grid-column:span 2;min-height:38px;font-size:clamp(14px,3.8vw,16px);padding:3px 1px 5px;min-width:0;white-space:normal}
-  #popup .olympicTabs button:nth-child(n+4){grid-column:span 3}
-  #popup .wwTitle>div{max-width:100%;display:flex;gap:8px;align-items:center;font-size:14px}
+  #popup .wwTitle>div{max-width:100%;display:flex;gap:8px;align-items:center;font-size:var(--t1)}
 }
 @media(max-width:359px),(max-height:540px) and (min-width:660px){
-  #popup .olympicTabs button{font-size:14px;padding-inline:1px}
-  #popup .wwTitle>div{font-size:14px}
+  #popup .wwTitle>div{font-size:var(--t1)}
 }
-body.calm .olympicTabs button,body.calm .relayRace button{transition:none;animation:none}
-@media(prefers-reduced-motion:reduce){.olympicTabs button,.relayRace button{transition:none;animation:none}}
-#popup .wwTitle h3{font:400 30px/1 var(--display);margin:0}
+body.calm .relayRace button{transition:none;animation:none}
+@media(prefers-reduced-motion:reduce){.relayRace button{transition:none;animation:none}}
+#popup .wwTitle h3{display:flex;align-items:center;gap:7px;font:400 var(--t3)/1 var(--display);margin:0}
 .wwTitle>div{margin-left:auto;text-align:right}
 .wwTitle img{width:36px}
 .wwRounds{display:flex;gap:3px;justify-content:flex-end;padding-top:3px}
-.wwRounds i{height:5px;width:14px;background:#c39759;border:1px solid #6b3d1e}
-.wwRounds i.won{background:#388249}
-.wwRounds i.now{background:#ff9f22;outline:1px solid #813e13}
+.wwRounds i{height:5px;width:14px;background:var(--line);border:1px solid var(--ink)}
+.wwRounds i.won{background:var(--green)}
+.wwRounds i.now{background:var(--gold);outline:1px solid var(--ink)}
 .wwIntro,.wwFoot,.wwCallout{text-align:center;line-height:1.15;margin:8px 0}
-.wwCallout b{color:#8d2e1b}
-.wwFoot{font-size:14px;color:#74462e}
+.wwCallout b{color:var(--red)}
+.wwFoot{font-size:var(--t1);color:var(--mute)}
 .wwPick,.wwScores,.wwButtons,.wwOrders{display:grid;gap:7px;margin:8px 0}
 .wwPick{grid-template-columns:repeat(auto-fit,minmax(min(137px,45%),1fr))}
 .wwButtons{grid-template-columns:repeat(2,minmax(0,1fr))}
 .wwScores,.wwOrders{grid-template-columns:repeat(4,minmax(0,1fr))}
-#popup .wwPick button,#popup .wwOrders button,#popup .wwButtons button{min-width:0;padding:5px 3px 7px;font:400 19px/1.1 var(--display)}
+#popup .wwPick button,#popup .wwOrders button,#popup .wwButtons button{min-width:0;padding:5px 3px 7px;font:400 var(--t2)/1.1 var(--display)}
 #popup .wwPick button{gap:0;flex-wrap:wrap}
 #popup .wwPick .chicken{width:52px;height:52px}
 .wwPick button span{min-width:0;max-width:100%}
 .wwPick strong,.wwScore b:not(.wwSeat),.wwScore small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-#popup .ww small{font:700 14px/1.18 CoopText,sans-serif;color:inherit}
+#popup .ww small{font:700 var(--t1)/1.18 CoopText,sans-serif;color:inherit}
 #popup .wwPick small .ico{margin-right:-3px}
 .wwPick strong{font-weight:400}
-.wwScore{background:var(--fibre),#fffae4;border:2px solid #be8347;padding:5px 7px;min-width:0;box-shadow:inset 0 2px #fffdf4,inset 0 -2px #e6c687,0 2px #7c472433}
-.wwYou{background:var(--fibre),#ffec93;border-color:#874012;box-shadow:inset 0 0 0 2px #fffbc4,inset 0 -3px #e5b34f,0 2px #6b3818}
-.wwScore>div{display:flex;align-items:center;gap:5px;font:400 17px/1.1 var(--display)}
-.wwScore>.wwPoints{justify-content:space-between;font:700 14px/1 CoopText,sans-serif;font-variant-numeric:tabular-nums}
-#popup .wwPoints span b{display:inline;font:400 18px/1 var(--display)}
-.wwPoints span:first-child{color:#145f46}
-.wwSeat{color:white;width:19px;display:inline-block;text-align:center;font:400 15px/17px var(--display);flex:none;border:1.5px solid #3c1e14;box-shadow:inset 0 1px #ffffff55,0 1px #3c1e1466;text-shadow:0 1px #24100a}
+.wwScore{background:var(--fibre),var(--card);border:2px solid var(--line);padding:5px 7px;min-width:0;box-shadow:0 2px rgb(35 28 46/0.20)}
+.wwYou{background:var(--fibre),var(--straw);border-color:var(--ink);box-shadow:0 2px var(--drop)}
+.wwScore>div{display:flex;align-items:center;gap:5px;font:400 var(--t1)/1.1 var(--display)}
+.wwScore>.wwPoints{justify-content:space-between;font:700 var(--t1)/1 CoopText,sans-serif;font-variant-numeric:tabular-nums}
+#popup .wwPoints span b{display:inline;font:400 var(--t2)/1 var(--display)}
+.wwPoints span:first-child{color:var(--green)}
+.wwSeat{color:var(--linen);width:19px;display:inline-block;text-align:center;font:400 var(--t1)/17px var(--display);flex:none;border:1.5px solid var(--ink);box-shadow:0 1px rgb(35 28 46/0.40)}
 #popup .wwScore small{margin:3px 0}
 .wwOrders button{display:flex;flex-direction:column;gap:2px}
 #popup .wwOrders button:disabled{opacity:.68;filter:grayscale(.7)}
-.wwMedals,.wwResult{justify-content:center;flex-wrap:wrap;background:var(--chestnut);color:#ffeaa2;padding:6px 8px;font:400 17px/1.1 var(--display);overflow-wrap:anywhere}
-.wwMedals{border:2px solid #492316;box-shadow:inset 0 2px #d9914b,inset 0 -2px #522618,0 2px #421d1244;font-variant-numeric:tabular-nums}
-.wwMedals span{color:#fffbeb}
-.wwResult{background:var(--grass);color:white;text-shadow:var(--title-shadow);font-size:21px;border:2px solid #20441c;box-shadow:inset 2px 2px #c3f475,inset -2px -3px #256532,0 3px #4b2114}
+.wwMedals,.wwResult{justify-content:center;flex-wrap:wrap;background:var(--chestnut);color:var(--gold);padding:6px 8px;font:400 var(--t1)/1.1 var(--display);overflow-wrap:anywhere}
+.wwMedals{border:2px solid var(--ink);box-shadow:0 2px rgb(35 28 46/0.27);font-variant-numeric:tabular-nums}
+.wwMedals span{color:var(--linen)}
+.wwResult{background:var(--grass);color:var(--linen);font-size:var(--t2);border:2px solid var(--green);box-shadow:0 3px var(--drop)}
 .wwSkip,.wwTeam{justify-content:space-between}
 .wwPlayback{margin:12px 0 4px}
-.wwTicker{background:var(--chestnut);color:#fff9df;text-align:center;padding:11px 6px;font:400 19px/1.2 var(--display);overflow-wrap:anywhere;border:2px solid #492316;box-shadow:inset 0 2px #d9914b,inset 0 -2px #522618,0 2px #421d1244}
-.wwBar{height:9px;background:#ac7043;border:2px solid #492316;border-top:0}
+.wwTicker{background:var(--chestnut);color:var(--linen);text-align:center;padding:11px 6px;font:400 var(--t2)/1.2 var(--display);overflow-wrap:anywhere;border:2px solid var(--ink);box-shadow:0 2px rgb(35 28 46/0.27)}
+.wwBar{height:9px;background:var(--plum);border:2px solid var(--ink);border-top:0}
 .wwBar i{display:block;height:100%;background:var(--honey);transform-origin:left}
-.wwSkip{min-height:72px;font:400 19px/1 var(--display)}
-.wwRules{border-top:1px solid #bf864d;margin-top:7px;font-size:15px}
-.wwRules summary{cursor:pointer;color:#72402c;font:400 17px/1.15 var(--display);padding:6px 0 2px}
+.wwSkip{min-height:72px;font:400 var(--t2)/1 var(--display)}
+.wwRules{border-top:1px solid var(--line);margin-top:7px;font-size:var(--t1)}
+.wwRules summary{cursor:pointer;color:var(--mute);font:400 var(--t1)/1.15 var(--display);padding:6px 0 2px}
 .wwTeam{justify-content:flex-start;overflow-wrap:anywhere;margin-top:5px}
 .wwTeam span{margin-left:auto;white-space:nowrap}
-#popup .wwRules p{color:#553226}
+#popup .wwRules p{color:var(--ink)}
 @media(min-width:621px) and (max-height:775px){
   #popup:has(.ww){width:min(96vw,95dvh)}
   #popup:has(.ww) .dialogHead{padding-block:3px;margin-bottom:3px}
@@ -93,9 +73,9 @@ body.calm .olympicTabs button,body.calm .relayRace button{transition:none;animat
 }
 @media(max-width:620px){
   #popup:has(.ww){width:97vw}
-  #popup:has(.ww) .dialogHead h2{font-size:19px}
-  #popup .wwTitle h3{font-size:23px}
-  .wwTitle{font-size:15px}
+  #popup:has(.ww) .dialogHead h2{font-size:var(--t2)}
+  #popup .wwTitle h3{font-size:var(--t3)}
+  .wwTitle{font-size:var(--t1)}
   .wwTitle img{width:26px}
   .wwTitle>div{max-width:48%}
   .wwScores,.wwOrders{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
@@ -103,10 +83,10 @@ body.calm .olympicTabs button,body.calm .relayRace button{transition:none;animat
   .wwScore{padding:4px}
   #popup .wwScore small{margin:3px 0}
   #popup .wwPick .chicken{width:44px;height:44px}
-  #popup .wwPick button,#popup .wwButtons button,#popup .wwOrders button{font-size:17px;min-height:44px}
-  .wwMedals{font-size:15px}
-  .wwIntro,.wwCallout{font-size:15px}
-  .wwResult{font-size:17px}
+  #popup .wwPick button,#popup .wwButtons button,#popup .wwOrders button{font-size:var(--t1);min-height:44px}
+  .wwMedals{font-size:var(--t1)}
+  .wwIntro,.wwCallout{font-size:var(--t1)}
+  .wwResult{font-size:var(--t1)}
 }
 @media(max-height:540px) and (min-width:660px){
   #popup:has(.ww){width:96vw}
@@ -114,27 +94,27 @@ body.calm .olympicTabs button,body.calm .relayRace button{transition:none;animat
   .ww canvas{grid-column:1;grid-row:2}
   .wwTitle{grid-column:1/-1}
   .ww>:not(.wwTitle,canvas){grid-column:2}
-  .ww .wwCallout,.ww .wwIntro{grid-column:1;grid-row:3;font-size:14px}
-  .ww .wwFoot{grid-column:1;grid-row:4;font-size:13px}
+  .ww .wwCallout,.ww .wwIntro{grid-column:1;grid-row:3;font-size:var(--t1)}
+  .ww .wwFoot{grid-column:1;grid-row:4;font-size:var(--t0)}
   .wwScores,.wwOrders{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:2px 0}
   .wwScore{padding:3px}
   .wwOrders{grid-row:3/5;align-self:start}
-  #popup .wwOrders button{min-height:41px;font-size:16px;padding-block:2px 4px}
+  #popup .wwOrders button{min-height:41px;font-size:var(--t1);padding-block:2px 4px}
   .wwTitle img{width:22px}
-  #popup .wwTitle h3{font-size:20px}
+  #popup .wwTitle h3{font-size:var(--t2)}
   .wwPick{align-self:center}
   .ww .wwButtons{align-self:start}
   .ww .wwPlayback{grid-row:3/5;margin:0}
-  .wwTicker{padding:5px;font-size:16px}
+  .wwTicker{padding:5px;font-size:var(--t1)}
   .wwSkip{min-height:52px}
 }
 @media(max-width:365px){
-  #popup .wwTitle h3{font-size:20px;white-space:nowrap}
-  .wwTitle{font-size:13px;gap:4px}
+  #popup .wwTitle h3{font-size:var(--t2);white-space:nowrap}
+  .wwTitle{font-size:var(--t0);gap:4px}
   .wwTitle img{width:21px}
-  .wwScore>div:first-child{font-size:15px}
+  .wwScore>div:first-child{font-size:var(--t1)}
   #popup .wwPick .chicken{width:36px;height:36px}
-  #popup .wwPick button{font-size:16px}
+  #popup .wwPick button{font-size:var(--t1)}
 }
 body.calm .wwBar i,body.calm .ww button{transition:none;animation:none}
 @media(prefers-reduced-motion:reduce){.wwBar i,.ww button{transition:none;animation:none}}

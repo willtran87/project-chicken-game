@@ -34,6 +34,8 @@ Written 2026-12-28 after playing and measuring the current build. Pictures of th
 
 Two small visual fixes: at 1440 × 900 a beam of light runs through the words "Play sound" on the title screen, and Flight School still has mountains behind it.
 
+![Steam review findings showing the original race camera, scorecard wordiness, frame times, and text sizes](./design/steam-review.png)
+
 ## Milestones
 
 Targets are my proposals unless they're marked as Valve's rule.
@@ -61,6 +63,8 @@ Everything later adds more to draw, so this comes first. Prepare bird and scener
 
 [Before and after](./design/smooth-before-after.png). Two things are left: a freeze of about two seconds while the game first loads, and one 131 ms freeze opening the lineup at 2560 × 1440.
 
+![Before and after performance comparison across yard, county map, and race](./design/smooth-before-after.png)
+
 ### 2 · Race day
 
 The race should be the picture that sells the game. *Three concepts first.*
@@ -78,6 +82,21 @@ The race should be the picture that sells the game. *Three concepts first.*
 - The first results view has 40 words or fewer, with the full scorecard one press away.
 - A normal race lasts 10–15 seconds and can always be skipped. Reduced motion still tells the whole story.
 
+**Result, 28 December 2026.** Built as **Big Shadows**, the first of the [three concepts](./design/race-day-concepts/): each bird's shadow on the barn is what it thinks it is, and the bigger one is winning. The muted-clip check is still open, because it needs ten people. Everything else on the list is met.
+
+| | Before | After |
+|---|---|---|
+| Racers at 1440 × 900 | about 60 px tall | about 230–250 px, roughly three times the crowd |
+| Words on the first results view | 181 | 16–19, with the full scorecard one press away |
+| Length of a race | 10.5 s | 10.5–12.8 s, with **Skip** always on the screen |
+| Longest freeze in a race | 76 ms, at the start | 67–83 ms, one to three times a race |
+
+Races ran at 60 frames per second at 1280 × 800, 1440 × 900, 1920 × 1080 and 2560 × 1440, with 95% of frames under 17 ms. The winner is visibly in front at the line in all 3,000 mixes of calls, rolls and courses tried. With reduced motion, three still pictures on the win tell the race.
+
+[Before and after](./design/race-day-before-after.png) · [Film of one race, silent](./design/race-day.mp4), ready for the muted-clip check. League races can't be played with a controller yet; that is part of milestone 6.
+
+![Before and after comparison of the Big Shadows barn race and simplified results screen](./design/race-day-before-after.png)
+
 ### 3 · Readable screens
 
 One question per screen, with one obvious answer button. *Three concepts first, shown on the yard, race planning and market screens.*
@@ -93,6 +112,26 @@ One question per screen, with one obvious answer button. *Three concepts first, 
 - Race planning shows 80 words or fewer before you open details, and the yard 60 or fewer.
 - After five seconds on any main screen, 8 of 10 new players can say what they're being asked to do.
 - Colour is never the only signal, and text contrast is at least 4.5 to 1.
+
+**Result, 28 December 2026.** Built as **Fairground Pennants**, the third of the [three concepts](./design/readable-screens-concepts/), in the game's own pixel lettering. The five-second check is still open, because it needs ten people. Everything else on the list is met.
+
+| At 1280 × 800 | Before | After |
+|---|---|---|
+| Words in the yard | 80 | 34 |
+| Words on race planning | 148 | 59 |
+| Words at the auction | 94 | 52 |
+| Smallest text, over 44 screens | 10 px, with small text on 43 of them | 16 px |
+| Text under 4.5 to 1 contrast | on 41 screens | none |
+| Most tabs in one panel | 8 | 4 |
+| Presses of Tab from the yard to the race button | 43 | 15 |
+
+**Larger text** in Settings raises everything by a fifth, to 19 px or more. Everything that isn't today's decision moved into one **Menu**. The exact odds are behind **Details** on race planning. No odds, prices or rewards changed. Longer reading, such as the scorecard, the Daily Cluck and How to play, still runs past 100 words.
+
+![Before and after comparison of the yard, race planning and auction](./design/readable-screens-before-after.png)
+
+**Concepts ready, 28 December 2026.** [Compare all three](./design/readable-screens-concepts/compare.png) ([1 · Barn Chalkboard](./design/readable-screens-concepts/1-barn-chalkboard.png) · [2 · County Broadsheet](./design/readable-screens-concepts/2-county-broadsheet.png) · [3 · Fairground Pennants](./design/readable-screens-concepts/3-fairground-pennants.png)). All nine 1280 × 800 concept stills meet the `>= 16 px` font floor, word limits (`21–37` words on Yard, `47–69` on Race Planning), `<= 4` tab cap, and plain-word rules.
+
+![Side-by-side comparison of the three Readable Screens concepts across Yard, Race Planning, and Market](./design/readable-screens-concepts/compare.png)
 
 ### 4 · The pull
 
@@ -112,6 +151,37 @@ Players should come back because they care about a bird and want to see what hap
 - Every call is the best option in at least 5% of tested situations.
 - No season reaches Fair Night with a blocked egg and no earlier warning.
 - In playtests, 7 of 10 new players start season 2 without being asked.
+
+**Result, 28 December 2026.** Built with the full odds package you approved. The playtest is still open, because it needs ten people. Everything else on the list is met.
+
+| First seasons, 1,500 simulated farms | Before | After | Goal |
+|---|---|---|---|
+| Best bird each day, no calls | 40.9% of races won | 48.4% | 48–52% |
+| Careful play | 50.3% | 61.5% | 57–62% |
+| Same bird every day | 33.7% | 37.4% | under 40% |
+| Whistle changes the result | about 15% of the time | 27.8% | at least 25% |
+| First race won, without calls | 42% | 54% | |
+| Least useful call | Pace, never chosen by rivals | Focus, best in 10.5% of situations | at least 5% |
+| Fair nights with a blocked egg and no warning | not warned at all | 0 of 240 seasons | 0 |
+
+- **First ten minutes.** A new farm starts with one race on a course that suits one of its birds. The market, Desk, Olympic Grounds and Nest open on days 2 to 5, and **Show it all now** in the Menu opens everything.
+- **Always something close.** The win screen now ends on one thing within reach instead of a second line of statistics. It still has under 40 words.
+- **Birds you remember.** Each bird has a favorite spot and habit in the yard, and a story on its page. The bird that beats you most becomes your rival and turns up at the back fence. Every win hangs a pennant between the barn and the windmill.
+- **Fair Night.** A blocked egg is announced days ahead. When one move solves it, the button beside the warning makes it. A season without an egg closes on its result, led by the bird of the season.
+- **The season's ending.** Built from [Hold It to the Light](./design/season-finale-concepts/README.md), the concept you picked. Hold the egg to the light to see the chick's shadow inside, and keep holding to hatch it. The barn lights up, and then your best bird's shadow fills the wall. It wears a crown after a prize, a promotion or a winning season. Every season now ends this way, not only the promoted ones.
+
+Coasting isn't counted as a call. It's the best choice in 1.5% of situations, because saving Pep mostly pays off later. Old careers load unchanged, keep all their places open, and replay old races with the old odds.
+
+**Different from the card you approved**
+- Every bird must have 15 inherited skill points, so Mabel is 7/5/3 plus a talent of her own worth one Dash, and Barnaby 3/5/7 plus one Flair. They race at the approved 8/5/3 and 3/5/8. Chicks don't inherit the extra point.
+- County and Crown rivals now use Pace when they're saving Pep. Backyard rivals forget to whistle 9 times in 10.
+- All 14 County Circuit stages have new targets that can be reached with the new odds.
+- Mabel's Return charges 240 coins for winter repairs instead of 220, so that its choice still matters.
+- Daily Cup codes now start with `CTL2`. Old `CTL1` codes still replay with the old odds.
+
+![Before and after comparison of a win, a full coop on day 6 and fair night](./design/the-pull-before-after.png)
+
+![Before and after comparison of the egg, the hatch and the end of the season](./design/season-finale-before-after.png)
 
 ### 5 · A richer world
 
@@ -157,8 +227,8 @@ Online multiplayer, new minigames, new currencies, in-app purchases, phone app s
 
 ## Your decisions
 
-1. **Which look** to build in milestones 2, 3 and 5, from the concepts.
-2. **Whether to change the odds** in milestone 4. I recommend it, because losing most early races will cost you players.
+1. **Which look** to build in milestone 5, from the concepts. Milestones 2 and 3 are decided.
+2. ~~Whether to change the odds in milestone 4.~~ Decided: the full package.
 3. **Price, release date and demo.** I recommend a free demo of season 1.
 4. **Who tests it.** Milestones 2, 3, 4 and 6 need real people, a Steam Deck and a controller.
 

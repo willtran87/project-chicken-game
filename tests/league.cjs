@@ -1,5 +1,6 @@
 // Usage: node tests/league.cjs <static URL or local index.html>
 const assert=require('node:assert/strict'),{chromium}=require('playwright');
+const reach=require('./lib/open-menu.cjs');
 const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path').resolve('index.html')).href;
 (async()=>{
   const browser=await chromium.launch();
@@ -14,13 +15,13 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     const idle=()=>p.waitForFunction(()=>!CTL.ui.busy);
     const ready=()=>p.waitForSelector('main.league.painted',{timeout:30000});
     const click=async selector=>{await p.locator(selector).first().click();await idle()};
-    const hit=k=>click('[data-do="'+k+'"]:visible');
+    const hit=async k=>{k=await reach(p,k);return click('[data-do="'+k+'"]:visible')};
     const landmark=k=>click('.landmark[data-do="league:'+k+'"]');
     const tab=k=>click('#counter [data-do="league:'+k+'"]');
     const check=async()=>{
       await ready();
       const issues=await p.evaluate(()=>{
-        const r=el=>el.getBoundingClientRect(),fail=[],hud=r(document.querySelector('.gameHud')),dock=r(document.querySelector('.gameDock'));
+        const r=el=>el.getBoundingClientRect(),fail=[],hud=r(document.querySelector('.gameHud')),dock={top:innerHeight};
         for(const el of document.querySelectorAll('.landmark span,.guest span,.savedShelf,#counter,.counterTabs button,.scroller,.counterBody')){
           if(el.closest('[inert]'))continue;
           const box=r(el),name=el.className||el.innerText;
@@ -69,7 +70,7 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
           await p.selectOption('#div','0');await idle();
           assert.equal(await p.inputValue('#div'),'0');
           for(const link of ['wealth','prestige']){
-            await tab(link);await check();
+            await p.selectOption('#div',link);await idle();await check();
             assert.equal(await p.locator('.standings tbody tr').count(),64);
           }
         }
@@ -91,7 +92,7 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     const lineup=await p.evaluate(()=>[0,CTL.ui.rival().id].map(id=>CTL.ui.s.lineups[id].bird));
     await hit('tab:league');await ready();
     assert.deepEqual((await state()).location.birds.map(b=>b.id),lineup);
-    await hit('continue');await hit('compete');await hit('tab:league');await ready();
+    await hit('continue');await hit('compete');await hit('howItHappened');await hit('tab:league');await ready();
     const [wins,losses]=(await state()).location.record;
     assert.equal(wins+losses,1);
     assert.equal(wins,await p.evaluate(()=>CTL.ui.me().wins));

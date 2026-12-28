@@ -25,9 +25,10 @@ function crate(s){
 }
 // Bake the detailed marker and each lane's challenge separately. The foot
 // pivot is shared by all models so shadows and landings stay on the dirt.
-function obstacle(key,yaw=-PI/4,night=false,size=.7){
-  const g=world(108,82,{scale:density,elevation,night,ground:()=>0,shadowPlane:true});
-  const s=g.at(48,50,yaw,size),{sub,box,beam,ball,drum}=s;
+function obstacle(key,yaw=-PI/4,night=false,size=.7,side){
+  const g=side?world(108,82,{scale:side.scale,elevation:side.elevation,night}):
+    world(108,82,{scale:density,elevation,night,ground:()=>0,shadowPlane:true});
+  const s=g.at(48,side?70:50,yaw,size),{sub,box,beam,ball,drum}=s;
   switch(key){
     case 'curtain':
       box(P.oak,0,2,0,50,4,20,1);

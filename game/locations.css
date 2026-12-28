@@ -11,39 +11,37 @@ body.atLocation #app main.frame{
   position:absolute;left:1.65%;right:1.65%;top:10px;z-index:2;
   display:flex;align-items:start;justify-content:space-between;gap:8px;pointer-events:none
 }
-.villageBar button{pointer-events:auto;border-width:2px;max-width:45%}
+.villageBar button{pointer-events:auto;border-width:2px;max-width:45%;margin-left:auto}
 .villageSign,#counter{
-  border:4px solid #532519;border-image:var(--brassTrim) 12 / 12px / 1px stretch;
-  background:var(--oak);box-shadow:0 4px #391c19,3px 6px #27132152;image-rendering:pixelated
+  border:4px solid var(--ink);border-image:var(--brassTrim) 12 / 12px / 1px stretch;
+  background:var(--oak);box-shadow:0 4px var(--drop),3px 6px rgb(35 28 46/0.32);image-rendering:pixelated
 }
 .villageSign,.counterTop{
-  display:flex;gap:10px;align-items:center;padding:7px 16px 8px 10px;color:#fff6d9;
-  text-shadow:0 2px #431913
+  display:flex;gap:10px;align-items:center;padding:7px 16px 8px 10px;color:var(--linen)
 }
-.villageSign h1,.counterTop h2{font:400 26px/1.1 var(--display)}
-.villageSign small,.counterTop small{font-size:14px;color:#ffdf97;line-height:1.3}
-.villageSign img,.counterTop img{width:46px;height:43px;flex:none}
+.counterTop h2{font:400 var(--t3)/1.1 var(--display)}
+.villageSign small,.counterTop small{font-size:var(--t1);color:var(--gold);line-height:1.3}
+.counterTop img{width:46px;height:43px;flex:none}
 .villageField button{position:absolute;display:flex;align-items:end;outline:none;min-height:40px}
 :is(.landmark,.siteSign) span,:is(.guest,.visitor) span{
   position:absolute;white-space:nowrap;display:flex;align-items:center;gap:6px;
-  background:var(--chestnut);color:#fff6d5;font:400 clamp(14px,1.56cqw,26px)/1.08 var(--display);
-  padding:7px 7px 7px 10px;border:2px solid #4b211a;text-shadow:0 2px #512318;
-  box-shadow:inset 0 2px #efb161,inset 2px 0 #c07439,inset -2px -3px #612d21,0 3px #391714ad
+  background:var(--chestnut);color:var(--linen);font:400 var(--t2)/1.08 var(--display);
+  padding:7px 7px 7px 10px;border:2px solid var(--ink);
+  box-shadow:0 3px rgb(35 28 46/0.68)
 }
 :is(.landmark,.siteSign) span:before{
   content:"";position:absolute;left:calc(50% - 9px);top:-11px;width:18px;height:10px;
-  background:#54291c;clip-path:polygon(0 100%,0 70%,20% 70%,20% 40%,38% 40%,38% 10%,62% 10%,62% 40%,80% 40%,80% 70%,100% 70%,100% 100%)
+  background:var(--ink);clip-path:polygon(0 100%,0 70%,20% 70%,20% 40%,38% 40%,38% 10%,62% 10%,62% 40%,80% 40%,80% 70%,100% 70%,100% 100%)
 }
 .villageField:not(:has([aria-expanded=true])) :is(.landmark,.siteSign):first-of-type span,:is(.landmark,.siteSign)[aria-expanded=true] span,.villageField button:is(:hover,:focus-visible) span{
-  color:#47240e;background:var(--honey);box-shadow:inset 0 2px #fffad7,inset -2px -3px #d47a29,0 3px #391714ad;
-  text-shadow:0 1px #fff1a2
+  color:var(--ink);background:var(--honey);box-shadow:0 3px rgb(35 28 46/0.68)
 }
-.villageField button:is(:hover,:focus-visible) span{outline:3px solid #fffcec;outline-offset:1px}
+.villageField button:is(:hover,:focus-visible) span{outline:3px solid var(--line);outline-offset:1px}
 :is(.guest,.visitor){translate:-50% -100%}
 :is(.guest,.visitor) span{
   top:105%;max-width:clamp(82px,9cqw,172px);overflow:hidden;display:block;text-overflow:ellipsis;
-  background:#244857;color:white;border:1px solid #2a2431;padding:3px 7px;
-  font-size:clamp(13px,1.18cqw,21px);text-shadow:0 1px #242433;box-shadow:0 2px #25131688,inset 0 1px #67918e
+  background:var(--plum);color:var(--linen);border:1px solid var(--ink);padding:3px 7px;
+  font-size:var(--t1);box-shadow:0 2px rgb(35 28 46/0.53)
 }
 /* A live phase opens the main counter. Other visits start out in the square. */
 #counter{
@@ -52,94 +50,78 @@ body.atLocation #app main.frame{
   max-height:100%;overflow:hidden;align-self:center
 }
 .counterTop{padding:6px 6px 8px}
-.counterTop .ib{margin-left:auto;color:#ffedc3;background:#451d1aab;border:2px solid #562a18}
-.counterTop .ib:hover{background:#802c1b}
+.counterTop .ib{margin-left:auto;color:var(--linen);background:rgb(35 28 46/0.67);border:2px solid var(--ink)}
+.counterTop .ib:hover{background:var(--plum)}
 .counterTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:1px 3px 5px}
 .counterTabs button{
-  background:var(--chestnut);box-shadow:inset 0 2px #d58d4e,inset -2px -2px #612d21;
-  color:#ffefd4;min-height:42px;gap:4px;padding:4px 6px;font:400 15px/1.1 var(--display)
+  background:var(--chestnut);box-shadow:none;
+  color:var(--linen);min-height:42px;gap:4px;padding:4px 6px;font:400 var(--t1)/1.1 var(--display)
 }
 .counterTabs button[aria-current],.counterTabs button:hover{
-  background:var(--honey);color:#482215;box-shadow:inset 0 2px #fff6af,inset -2px -3px #cb792b
+  background:var(--honey);color:var(--ink);box-shadow:none
 }
-.counterTabs button:focus-visible{outline:3px solid #ffea8a;outline-offset:-3px}
+.counterTabs button:focus-visible{outline:3px solid var(--line);outline-offset:-3px}
 .counterBody{
-  overflow:auto;overscroll-behavior:contain;scrollbar-color:#ac6432 #efce95;scrollbar-width:thin;
-  background:var(--fibre),#ffebbf;padding:7px 7px 10px;min-height:0;container-type:inline-size
+  overflow:auto;overscroll-behavior:contain;scrollbar-color:var(--line) var(--line);scrollbar-width:thin;
+  background:var(--fibre),var(--linen);padding:7px 7px 10px;min-height:0;container-type:inline-size
 }
 .counterBody:focus-visible{outline-offset:-3px}
 .counterFoot{display:flex;justify-content:end;padding:7px 5px 6px}
-.counterFoot button{width:100%;min-height:42px;padding:8px;font-size:16px}
+.counterFoot button{width:100%;min-height:42px;padding:8px;font-size:var(--t1)}
 #counter .pad{padding:14px}
 #counter .item{padding-block:8px}
-#counter .auctionDays>div{grid-template-columns:1fr;justify-items:center;padding:6px 2px;gap:3px}
-#counter .auctionDays .itemIcon{width:40px}
-#counter .auctionDays b{font-size:18px}
-#counter .auctionDays small{font-size:13px}
 #counter .row.compact.foot{flex-wrap:wrap}
-#counter .lotgrid{grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:10px;margin-top:10px}
-#counter .lotgrid .lot{margin-top:0}
-#counter .bidbar{display:grid;grid-template-columns:1fr auto auto;gap:8px;padding:10px;top:0}
-#counter .bidbar>div{grid-column:span 3}
-#counter .bidbar input{width:100%;min-width:0}
 #counter .subnav{gap:4px}
-#counter .subnav button{font-size:14px;padding:7px 9px}
+#counter .subnav button{font-size:var(--t1);padding:7px 9px}
 #counter .pair .portrait{width:35%}
 #counter .item>.portrait{width:25%;max-width:100px}
 #counter .item>.portrait+div{flex:1}
 #counter .item .birdlink .portrait{width:60px}
-#counter .trophyShelf>div{font-size:14px}
-@media(min-width:1450px){
- .market #counter:has(.lotgrid){width:clamp(560px,39vw,880px)}
-}
+#counter .trophyShelf>div{font-size:var(--t1)}
 @media(max-width:1019px){
  #counter{position:absolute;right:0;max-height:calc(100% - 14px);width:min(500px,95%);margin-right:2.5%}
 }
 @media(max-width:850px),(max-height:640px){
  .villageBar{position:relative;left:auto;right:auto;top:auto;margin:4px 10px 0;align-items:center}
  .villageSign{padding:5px 9px;gap:5px}
- .villageSign h1,.counterTop h2{font-size:21px}
- .villageSign small,.counterTop small{font-size:12px}
- .villageSign img,.counterTop img{width:38px;height:35px}
- .villageBar button{font-size:14px;padding:8px;min-height:44px;gap:3px}
- :is(.landmark,.siteSign) span{font-size:15px;gap:4px;padding:6px 5px 6px 7px}
+ .counterTop h2{font-size:var(--t2)}
+ .villageSign small,.counterTop small{font-size:var(--t0)}
+ .counterTop img{width:38px;height:35px}
+ .villageBar button{font-size:var(--t1);padding:8px;min-height:44px;gap:3px}
+ :is(.landmark,.siteSign) span{font-size:var(--t1);gap:4px;padding:6px 5px 6px 7px}
 }
 @media(max-width:580px){
  #counter{margin:0 7px;width:calc(100% - 14px);align-self:end;bottom:4px}
- .counterTabs button{font-size:14px}
- .villageBar button{font-size:13px}
- :is(.landmark,.siteSign) span{font-size:14px;gap:3px;padding:7px 6px 8px}
+ .counterTabs button{font-size:var(--t1)}
+ .villageBar button{font-size:var(--t0)}
+ :is(.landmark,.siteSign) span{font-size:var(--t1);gap:3px;padding:7px 6px 8px}
  :is(.landmark,.siteSign) span .ico:last-child{display:none}
  :is(.landmark,.siteSign) span .ico{width:16px}
- :is(.guest,.visitor) span{font-size:13px}
+ :is(.guest,.visitor) span{font-size:var(--t0)}
 }
 @media(max-width:374px){
- .villageSign img{display:none}
  .villageSign{padding:4px 6px}
- .counterTabs button{font-size:13px;padding:4px 2px}
+ .counterTabs button{font-size:var(--t0);padding:4px 2px}
  .counterTabs .ico{display:none}
- :is(.landmark,.siteSign) span{font-size:13px}
+ :is(.landmark,.siteSign) span{font-size:var(--t0)}
  :is(.guest,.visitor) span{max-width:68px}
 }
 @container (max-width:385px){
  #counter .pad{padding:10px}
  #counter .item .birdlink .portrait{width:42px}
- #counter .row{gap:6px;font-size:14px}
- #counter .trophyShelf>div{font-size:13px}
- #counter .outline,#counter .gold{font-size:14px;padding:8px 10px}
- #counter .bidbar .ib{width:34px}
- #counter .auctionDays b{font-size:15px}
- #counter .auctionDays small{font-size:12px}
+ #counter .row{gap:6px;font-size:var(--t1)}
+ #counter .trophyShelf>div{font-size:var(--t0)}
+ #counter .outline,#counter .gold{font-size:var(--t1);padding:8px 10px}
 }
 @media(max-height:540px){
  .villageBar{position:absolute;margin:0;left:8px;right:8px}
- .villageSign img,.villageSign small,:is(.landmark,.siteSign) span .ico{display:none}
- .villageBar button{padding:5px;font-size:12px;min-height:32px}
- :is(.landmark,.siteSign) span{font-size:13px;padding:4px}
+ .villageSign small,:is(.landmark,.siteSign) span .ico{display:none}
+ .villageBar button{padding:5px;font-size:var(--t0);min-height:32px}
+ :is(.landmark,.siteSign) span{font-size:var(--t0);padding:4px}
  .counterTop{padding:2px}
  .counterTop img,.counterTop small,.counterTabs .ico{display:none}
- .counterTop h2{font-size:18px}
- .counterTabs button{min-height:30px;font-size:12px;padding:3px}
+ .counterTop h2{font-size:var(--t2)}
+ .counterTabs button{min-height:30px;font-size:var(--t0);padding:3px}
  .counterFoot{padding:3px}
  .counterFoot button{min-height:30px;padding:5px}
 }
@@ -147,22 +129,22 @@ body.atLocation #app main.frame{
 #app .counterFoot{gap:8px}
 .counterFoot button:nth-child(2){width:38%;flex:none}
 @media(max-width:400px){
- #app .counterFoot button{font-size:14px;padding:6px 4px}
+ #app .counterFoot button{font-size:var(--t1);padding:6px 4px}
 }
 /* Four buildings share a compact directory, including the secondary pages. */
 .league #counter{width:clamp(446px,38vw,720px)}
 .league .counterTabs{grid-template-columns:repeat(4,minmax(0,1fr))}
-.league .counterTabs button{min-height:34px;padding:5px 2px;font-size:15px}
+.league .counterTabs button{min-height:34px;padding:5px 2px;font-size:var(--t1)}
 .league .counterTop img{height:38px;width:42px}
 .league .savedShelf{
   translate:-50% -50%;min-height:32px;gap:4px;align-items:center;
-  border:2px solid #51221b;background:var(--chestnut);color:#fff5cc;
-  padding:4px 7px;box-shadow:inset 0 2px #d88b49,0 2px #3e1d15;
-  font:400 16px var(--display)
+  border:2px solid var(--ink);background:var(--chestnut);color:var(--linen);
+  padding:4px 7px;box-shadow:0 2px var(--drop);
+  font:400 var(--t1) var(--display)
 }
-.league .savedShelf:is(:hover,:focus-visible){outline:3px solid #fff3b2;background:var(--honey);color:#4e2014}
+.league .savedShelf:is(:hover,:focus-visible){outline:3px solid var(--line);background:var(--honey);color:var(--ink)}
 .league #counter .standings{table-layout:auto;width:100%}
-.league #counter .standings :is(td,th){font-size:14px;padding:7px 4px;min-width:0}
+.league #counter .standings :is(td,th){font-size:var(--t1);padding:7px 4px;min-width:0}
 .league #counter .standings td:nth-child(2){width:100%;position:static}
 .league #counter .standings .link{line-height:1.24}
 .league #counter .standings tr:has(>:nth-child(7)) :is(td,th):is(:nth-child(3),:nth-child(4)){min-width:22px}
@@ -170,14 +152,14 @@ body.atLocation #app main.frame{
 .league #counter .standings :is(td,th):not(:nth-child(2)){text-align:center;white-space:nowrap}
 .league #counter .standings td:nth-child(2) .row{gap:4px}
 .league #counter .standings td:first-child{padding-left:6px}
-.league #counter .standings small,.league #counter .standings .sim{font-size:12px}
+.league #counter .standings small,.league #counter .standings .sim{font-size:var(--t0)}
 .league #counter .standings .coinval{white-space:nowrap;display:inline-flex}
-.league #counter .standings .underFarm{font-size:12px;line-height:1.3;color:#744024}
-.league #counter .fixture,.league #counter .schedule{font-size:14px}
-.league #counter .schedule.today{background-color:#ffecae}
+.league #counter .standings .underFarm{font-size:var(--t0);line-height:1.3;color:var(--mute)}
+.league #counter .fixture,.league #counter .schedule{font-size:var(--t1)}
+.league #counter .schedule.today{background-color:var(--straw)}
 .league #counter .story{margin-top:0;padding-block:11px}
 .league #counter .storyRow:first-of-type .story{border-top:0}
-.league #counter .storyRow small{font-size:13px}
+.league #counter .storyRow small{font-size:var(--t0)}
 @container (max-width:590px){
  .league #counter .standings :is(th,td):nth-child(6){display:none}
  .league #counter .standings .underFarm{display:block}
@@ -185,14 +167,14 @@ body.atLocation #app main.frame{
  .league #counter .standings .crest{display:none}
  .league #counter .standings .link{display:inline}
  .league #counter .standings .sim{padding:2px}
- .league #counter .panel:has(.standings)>.row label{gap:2px;display:grid;font-size:12px}
- .league #counter .panel:has(.standings) select{font-size:14px;padding:4px 30px 4px 8px;min-height:31px}
+ .league #counter .panel:has(.standings)>.row label{gap:2px;display:grid;font-size:var(--t0)}
+ .league #counter .panel:has(.standings) select{font-size:var(--t1);padding:4px 30px 4px 8px;min-height:31px}
 }
 @container (max-width:375px){
- .league #counter .standings :is(th,td){font-size:12px;padding-inline:2px}
+ .league #counter .standings :is(th,td){font-size:var(--t0);padding-inline:2px}
  .league #counter .standings tr:has(>:nth-child(7)) :is(td,th):is(:nth-child(3),:nth-child(4)){min-width:16px}
  .league #counter .standings .coin{width:12px;height:12px}
- .league #counter .fixture,.league #counter .schedule{font-size:13px}
+ .league #counter .fixture,.league #counter .schedule{font-size:var(--t0)}
  .league #counter .story{gap:5px}
  .league #counter .schedule{gap:4px}
 }
@@ -201,35 +183,29 @@ body.atLocation #app main.frame{
 }
 @media(max-width:580px){
  .league #counter{width:calc(100% - 14px)}
- .league .counterTabs button{font-size:14px;min-height:38px}
- .league :is(.landmark,.siteSign) span{font-size:13px}
- .league .savedShelf{font-size:14px;padding:3px;gap:2px}
+ .league .counterTabs button{font-size:var(--t1);min-height:38px}
+ .league :is(.landmark,.siteSign) span{font-size:var(--t0)}
+ .league .savedShelf{font-size:var(--t1);padding:3px;gap:2px}
 }
 @media(max-width:374px),(max-height:540px){
- .league .villageSign h1{font-size:17px}
  .league :is(.landmark,.siteSign) span .ico{display:none}
- .league .counterTabs button{font-size:12px;min-height:28px}
+ .league .counterTabs button{font-size:var(--t0);min-height:28px}
 }
 
 /* Landscape phones keep the directory beside the page so a table can use the
    entire height between the resource strip and the dock. */
 @media(max-height:540px) and (min-width:500px){
- body.atLocation #app:has(main.league){--dock:55px;padding-bottom:calc(68px + env(safe-area-inset-bottom))}
- #app:has(main.league) .gameDock{bottom:calc(4px + env(safe-area-inset-bottom));padding:4px}
- #app:has(main.league) .gameDock button{font-size:12px;gap:0}
- #app:has(main.league) .gameDock .itemIcon{width:25px;height:23px}
  .league #counter{
    position:absolute;inset:5px 1.5%;margin:0;width:97%;height:calc(100% - 12px);
    max-height:none;display:grid;grid-template-columns:clamp(148px,25%,232px) minmax(0,1fr);
-   grid-template-rows:40px minmax(0,1fr);align-self:stretch
- }
+   grid-template-rows:40px minmax(0,1fr);align-self:stretch}
  .league .counterBody{grid-row:1/3;grid-column:2}
  .league .counterTop{gap:3px}
- .league .counterTop h2{font-size:16px}
+ .league .counterTop h2{font-size:var(--t1)}
  .league .counterTop .ib{height:30px;width:30px}
- .league .counterTabs{grid-template-columns:repeat(2,minmax(0,1fr));overflow-y:auto}
- .league .counterTabs button{min-height:24px;padding:2px;font-size:13px}
- .league :is(.guest,.visitor) span{top:80%;left:94%;font-size:12px;max-width:80px}
+ .league .counterTabs{grid-template-columns:1fr;align-content:start;overflow-y:auto}
+ .league .counterTabs button{min-height:28px;padding:2px;font-size:var(--t1)}
+ .league :is(.guest,.visitor) span{top:80%;left:94%;font-size:var(--t0);max-width:80px}
  .league :is(.landmark,.siteSign)+:is(.guest,.visitor) span{left:auto;right:94%}
- .league :is(.landmark,.siteSign) span{font-size:13px}
+ .league :is(.landmark,.siteSign) span{font-size:var(--t0)}
 }

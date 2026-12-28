@@ -163,12 +163,14 @@ function applyStart(s, mode) {
       hen.age = 2;
       hen.base = [7, 4, 4];
       hen.drill = [1, 0, 0];
+      delete hen.knack;
       hen.build = 1;
     }
     if (roo) {
       roo.age = 1;
       roo.base = [4, 4, 7];
       roo.drill = [0, 0, 1];
+      delete roo.knack;
       roo.build = 3;
     }
   }

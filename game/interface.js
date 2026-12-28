@@ -1,4 +1,4 @@
-// Pixel materials for the menus. These tiles are local to the interface, and
+// Pixel cloth for the menus. These tiles are local to the interface, and
 // never advance the league RNG or require a texture download.
 (() => {
 'use strict';
@@ -17,51 +17,38 @@ function tile(name,w,h,draw){
   draw(rect);
   root.setProperty('--'+name,'url('+surface.toDataURL()+')');
 }
-// Wood fibres with gently curved runs of darker grain and occasional knots.
-tile('grain',160,64,rect=>{
-  for(let i=0;i<125;i++){
-    const x=Math.floor(rand()*160),y=Math.floor(rand()*64),length=2+Math.floor(rand()*43);
-    const amp=rand()*1.7,angle=rand()*6;
-    const cut=rand()<.5?'#ffc06b1a':'#39121725';
-    for(let j=0;j<length;j++){
-      const v=y+Math.round(amp*Math.sin(j*.15+angle));
-      rect(cut,(x+j)%160,(v+64)%64);
-      if(i%5===0)rect('#ffd78514',(x+j)%160,(v+65)%64);
-    }
-  }
-  for(const [x,y] of [[43,15],[127,49]]){
-    for(let i=-12;i<=12;i++){
-      const k=Math.round(2.7*Math.sqrt(1-(i/12)**2));
-      rect('#43172244',x+i,y-k);rect('#ffcf712d',x+i,y+k);
-    }
-    rect('#42151c52',x-5,y,10,2);
-  }
+// Cap cloth: a dark twill, with a thread catching the light here and there.
+tile('grain',32,32,rect=>{
+  for(let y=0;y<32;y++)for(let x=0;x<32;x++)if((x+y)%4===0)rect('#ffffff0b',x,y);
+  for(let i=0;i<14;i++)rect('#ffe6a814',Math.floor(rand()*32),Math.floor(rand()*32),2);
 });
-tile('fibre',64,64,rect=>{
-  for(let i=0;i<275;i++){
-    const x=Math.floor(rand()*64),y=Math.floor(rand()*64);
-    rect(i%3?'#cd782018':'#fffdda44',x,y,i%4===0?2:1);
-  }
+// Linen: an open weave with a few slubs, quiet enough to read over.
+tile('fibre',32,32,rect=>{
+  for(let y=0;y<32;y+=2)for(let x=y%4?0:2;x<32;x+=4)rect('#8a6a2e0c',x,y,2);
+  for(let i=0;i<9;i++)rect('#8a6a2e14',Math.floor(rand()*32),Math.floor(rand()*32),3+Math.floor(rand()*3));
 });
 tile('shade',4,4,rect=>{
-  rect('#1b101144',0,0,2,2);rect('#1b101144',2,2,2,2);
+  rect('#17102044',0,0,2,2);rect('#17102044',2,2,2,2);
 });
-// Small detachable brass corner plates. Nine-slice keeps the hardware the
-// same size on the league table, mobile ticket and live score.
+// Gold piping round a cap. Nine-slice keeps it two pixels wide at any size.
 tile('brassTrim',32,32,rect=>{
   for(let y=0;y<32;y++)for(let x=0;x<32;x++){
     const u=Math.min(x,31-x),v=Math.min(y,31-y),dist=Math.min(u,v);
-    const bright=y<16&&v<=u||x<16&&u<v;
-    const bevel=['#331820','#331820',bright?'#ffdd82':'#9e4820',bright?'#ed9a3e':'#bf6729','#743619','#49221c'];
-    if(dist<bevel.length)rect(bevel[dist],x,y);
-    if(u<9&&v<9&&u+v<=14){
-      const d=Math.max(Math.abs(u-5),Math.abs(v-5));
-      const edge=u+v>=13;
-      if(dist>=2)rect(edge?'#552221':dist===2?'#fff1a0':u+v<10?'#ffbf47':'#c97726',x,y);
-      if(d===2 && u!==v && u+v!==10)rect('#924122',x,y);
-      if(d<=1)rect(d===0?'#fff8be':'#743216',x,y);
-    }
+    if(u+v<2)continue;
+    if(dist<2||u+v<5)rect('#231c2e',x,y);
+    else if(dist<4||u+v<9)rect(y>15&&v<=u||x>15&&u<v?'#dba02c':'#ffcf4a',x,y);
   }
+});
+// Bunting: a row of small flags to hang under a cap.
+tile('bunting',48,14,rect=>{
+  ['#ffcf4a','#1c6f8c','#fff9ec','#ad2b20'].forEach((color,i)=>{
+    for(let y=0;y<11;y++){
+      const w=11-y;
+      rect('#231c2e',i*12+Math.floor((12-w)/2)-(y?1:0),y,w+(y?2:1));
+      if(w>2&&y<9)rect(color,i*12+Math.floor((12-w)/2)+1,y,w-2);
+    }
+  });
+  rect('#231c2e',0,0,48,2);
 });
 // Leafy crowns around the phone race, where the field is shorter than the
 // screen. Clumps wrap at the edges, back to front, lit from the upper left.
@@ -82,7 +69,7 @@ tile('canopy',128,128,rect=>{
   }
 });
 tile('caret',12,8,b=>{
-  for(let y=0;y<5;y++)b('#63301b',1+y,1+y,10-y*2,2);
+  for(let y=0;y<5;y++)b('#231c2e',1+y,1+y,10-y*2,2);
 });
 tile('money',18,18,b=>{
   for(let y=0;y<18;y++)for(let x=0;x<18;x++){

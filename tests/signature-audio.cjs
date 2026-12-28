@@ -1,6 +1,7 @@
 // node tests/signature-audio.cjs <static URL> [chromium|webkit|firefox]
 'use strict';
 const assert=require('node:assert/strict');
+const reach=require('./lib/open-menu.cjs');
 const [url,engine='chromium']=process.argv.slice(2);
 globalThis.CTL={};
 require('../game/signature-audio.js');
@@ -26,7 +27,7 @@ console.log('PASS 30 distinct, non-silent effects with quieter, shorter footstep
     p.on('pageerror',err=>errors.push(err.message));
     p.setDefaultTimeout(12000);
     const idle=()=>p.waitForFunction(()=>!!CTL.ui.s&&!CTL.ui.busy);
-    const hit=async key=>{await p.locator('[data-do="'+key+'"]:visible').first().click();await idle()};
+    const hit=async key=>{key=await reach(p,key);await p.locator('[data-do="'+key+'"]:visible').first().click();await idle()};
     const take=()=>p.evaluate(()=>cueLog.splice(0));
     const save=()=>p.evaluate(()=>JSON.stringify(CTL.ui.s));
     const jump=t=>p.evaluate(ms=>advanceTime(ms),t);
@@ -130,7 +131,7 @@ console.log('PASS 30 distinct, non-silent effects with quieter, shorter footstep
     // footfall on the way back from the obstacle, once per lane.
     await jump(640);await jump(35);
     assert.deepEqual((await take()).map(e=>e.id),[-1,-4]);
-    await hit('skip');
+    await hit('skip');await hit('howItHappened');
     const id=await p.evaluate(()=>CTL.ui.s.last),after=await save();
     await hit('watch:'+id);await hit('speed');await jump(905);await jump(30);
     if(mediaOnly)await p.clock.runFor(75);

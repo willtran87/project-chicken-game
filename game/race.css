@@ -1,150 +1,120 @@
-/* The field, runners and timing marks share one 544 × 320 window.
-   Expand the painted margin around it, never stretch the camera axes. */
-.arena{container-type:size;background:#34502e}
-.raceWorld{
-  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  width:min(105cqw,148cqh,max(68cqw,117.25cqh,var(--yard-width,148cqh)));aspect-ratio:544/320;container-type:inline-size;
-  image-rendering:pixelated;pointer-events:none
+.arena{container-type:size;background:var(--green)}
+.laneNo{
+  display:grid;place-items:center;border:2px solid var(--line);box-shadow:0 0 0 1.5px var(--drop),0 3px 2px rgb(35 28 46/0.53);
+  background:var(--team);border-radius:50%;width:1.52em;height:1.52em;
+  color:var(--linen);font:400 var(--t1)/1 var(--display);flex-shrink:0
 }
-.raceWorld canvas{position:absolute;display:block;image-rendering:pixelated}
-.trackSurface{width:147.058824%;height:145%;left:-23.529412%;top:-22.5%}
-.trackAction{inset:0;width:100%;height:100%}
-.laneMarker{
-  position:absolute;transform:translate(var(--dx),calc(-1 * var(--dy)));
-  z-index:3;display:grid;place-items:center;width:0;height:0
-}
-.laneNo,.laneMarker i{
-  display:grid;place-items:center;border:2px solid #fff7d9;box-shadow:0 0 0 1.5px #432515,0 3px 2px #29151b88;
-  background:linear-gradient(#138fc1,#105580);border-radius:50%;width:1.52em;height:1.52em;
-  color:white;font:400 clamp(12px,1.4vw,17px)/1 var(--display);text-shadow:0 2px #34192266;flex-shrink:0
-}
-.laneMarker i{position:absolute;transform:translateY(-25%)}
-.right .laneNo,.laneMarker:last-child i{background:linear-gradient(#f16237,#af251f)}
+.right .laneNo{background:var(--red)}
 
 
-.arena .heatlabel,.arena #prize,.arena .cup-prize{
-  color:#ffecac;background:linear-gradient(#733c25,#492718);border:2px solid #ffce74;
-  box-shadow:0 0 0 2px #371a17,0 4px 6px #27111175;text-shadow:0 2px #45200e;
+.arena .heatlabel,.arena .cup-prize{
+  color:var(--linen);background:var(--ink);border:2px solid var(--line);
+  box-shadow:0 0 0 2px var(--drop),0 4px 6px rgb(35 28 46/0.46);
   z-index:5;white-space:nowrap
 }
-.arena .heatlabel{font:400 clamp(13px,1.5vw,20px)/1.15 var(--display)}
+.arena .heatlabel{font:400 var(--t1)/1.15 var(--display)}
 /* Career playback gets the full stage for the duration of the replay. */
 body:not(.atFarm) #app:has(.arena-shell){padding:0}
-#app:has(.arena-shell) .gameHud{display:none}
 body:not(.atFarm) main.frame.match:has(.arena-shell){
   position:relative;padding:0;width:100%;max-width:none;border:0;border-radius:0;
   box-shadow:none;overflow:hidden;flex:1;background:none;margin:0
 }
 body:not(.atFarm) .panel.arena-shell{
   position:absolute;inset:0;margin:auto;border:0;border-radius:0;box-shadow:none;
-  background:#39271e;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;
+  background:var(--ink);display:grid;grid-template-rows:auto 1fr auto;justify-items:center;
   max-height:min(100%,112vw)
 }
 .arena-shell .arena{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
 .arena-shell .arena:after{
   content:"";position:absolute;inset:0;pointer-events:none;
-  box-shadow:inset 0 0 70px #1820166b;background:linear-gradient(#17271445,transparent 22% 78%,#17110f55)
+  box-shadow:none;background:linear-gradient(rgb(35 28 46/0.27),transparent 22% 78%,rgb(35 28 46/0.33))
 }
 .arena-shell .livebar,.arena-shell .arena-controls{
   z-index:7;position:relative;max-width:96%;margin:14px auto;gap:12px;border-radius:18px;
-  border:3px solid #452519;box-shadow:inset 0 0 0 2px #f3b959,0 4px #361a14,0 8px 12px #30191361
+  border:3px solid var(--ink);box-shadow:0 4px var(--drop),0 8px 12px rgb(35 28 46/0.38)
 }
 .arena-shell .livebar{
-  grid-row:1;background:linear-gradient(#945933,#774122 50%,#66351c 51%,#613522);
-  color:#fff4c8;text-shadow:0 2px #412018;padding:8px 18px;width:min(620px,85%);
+  grid-row:1;background:var(--plum);
+  color:var(--linen);padding:8px 18px;width:min(620px,85%);
   grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)
 }
-.arena-shell .livebar-text b{font:400 clamp(18px,1.62vw,24px)/1.05 var(--display)}
-.arena-shell .livebar-text small{display:block;color:#ffe4a5}
+.arena-shell .livebar-text b{font:400 var(--t2)/1.05 var(--display)}
+.arena-shell .livebar-text small{display:block;color:var(--gold)}
 .arena-shell .livebar .crest{width:40px;height:44px;flex-shrink:0}
-.arena-shell .livebar-center{padding:3px 18px 6px;border-radius:12px;background:#371f1bf2;box-shadow:0 1px #ffbe67a8}
-.arena-shell #score{font-size:31px;line-height:1}
-.arena-shell .heat-pip:not(.active,.win-a,.win-b){background:#77482a}
-.arena-shell .heat-pip.win-a{background:#47c3fb}
+.arena-shell .livebar-center{padding:3px 18px 6px;border-radius:12px;background:var(--ink);box-shadow:0 1px rgb(255 207 74/0.66)}
+.arena-shell #score{font-size:var(--t4);line-height:1}
+.arena-shell .heat-pip:not(.active,.win-a,.win-b){background:var(--plum)}
+.arena-shell .heat-pip.win-a{background:var(--team)}
 .arena-shell .heatlabel{left:23px;top:20px;transform:none;max-width:calc(49% - 316px);padding:9px 14px}
-.arena-shell #prize{top:20px;right:23px;padding:7px}
-.arena-shell .arena-stamp{top:auto;bottom:125px;max-width:92%}
 .arena-shell .arena-controls{
-  grid-row:3;width:min(770px,94%);align-self:end;background:linear-gradient(#fff5cd,#fbe1a8);
-  color:#472319;padding:13px 16px 13px 22px
+  grid-row:3;width:min(770px,94%);align-self:end;background:var(--straw);
+  color:var(--ink);padding:13px 16px 13px 22px
 }
-.arena-shell .arena-controls h3{font:400 clamp(17px,1.72vw,23px)/1.12 var(--display);margin:0}
-.arena-shell .arena-controls small{font-size:13px;color:#744026}
+.arena-shell .arena-controls h3{font:400 var(--t2)/1.12 var(--display);margin:0}
+.arena-shell .arena-controls small{font-size:var(--t0);color:var(--mute)}
 .arena-shell .arena-controls .outline{
-  padding:8px 14px;color:#fff2d8;border-radius:12px;background:linear-gradient(#af682f,#844322);
-  box-shadow:inset 0 2px #ffcb70,0 3px 0 #542512;border:2px solid #613416
+  padding:8px 14px;color:var(--linen);border-radius:12px;background:var(--plum);
+  box-shadow:0 3px 0 var(--drop);border:2px solid var(--ink)
 }
-.arena-shell .arena-controls [data-do="skip"]{background:linear-gradient(#87c636,#33832e);box-shadow:inset 0 2px #daf586,0 3px 0 #204b20;border-color:#2f571f}
+.arena-shell .arena-controls [data-do="skip"]{background:var(--green);box-shadow:0 3px 0 var(--drop);border-color:var(--green)}
 .arena.cup-arena{aspect-ratio:544/320}
-.cup-arena .raceWorld{width:100%}
-.cup-arena .heatlabel{font-size:14px;top:3%;padding:4px 10px}
+.cup-arena .heatlabel{font-size:var(--t1);top:3%;padding:4px 10px}
 .cup-arena .cup-prize{top:3%;right:3%;padding:4px}
-.cup-arena .laneMarker i{font-size:12px;border-width:1px}
-.still-stage{aspect-ratio:252/148;background:#86af3e}
+.still-stage{aspect-ratio:252/148;background:var(--green)}
 .still-stage img.trackStill{width:100%;height:auto;display:block;image-rendering:pixelated}
 @media(max-width:1120px){
  .arena-shell .heatlabel{left:12px;top:84px;max-width:55%;padding:5px 13px}
  .arena-shell .livebar{margin-top:8px;padding-block:7px}
  .arena-shell .livebar-center{padding-block:1px 4px}
  .arena-shell .arena-controls{padding:10px 12px;margin-bottom:10px}
- .arena-shell .arena-stamp{bottom:105px}
- .arena-shell #prize{right:12px;top:14px}
 }
 @media(max-aspect-ratio:5/4){
- .arena-shell .raceWorld{width:110cqw}
  body:not(.atFarm) .panel.arena-shell{border-radius:18px}
 }
 @media(max-width:720px){
  body:not(.atFarm) .panel.arena-shell{max-height:min(100%,calc(90vw + 225px));border-radius:16px}
  .arena-shell .arena{inset:74px 0 121px;height:auto}
- .arena-shell .raceWorld{width:min(114cqw,177cqh)}
  .arena-shell .livebar{width:98%;max-width:99%;margin:2px auto;padding:8px 9px;gap:5px}
- .arena-shell .livebar-text b{font-size:16px}
- .arena-shell .livebar-text small{font-size:12px}
+ .arena-shell .livebar-text b{font-size:var(--t1)}
+ .arena-shell .livebar-text small{font-size:var(--t0)}
  .arena-shell .livebar .crest{display:none}
  .arena-shell .livebar-side{gap:6px}
  .arena-shell .livebar-center{padding:2px 9px 5px}
- .arena-shell #score{font-size:26px}
+ .arena-shell #score{font-size:var(--t3)}
  .arena-shell .heatlabel{left:50%;transform:translateX(-50%);top:10px;max-width:78%}
- .arena-shell #prize{right:10px;top:10px;padding:4px}
- .arena-shell .arena-stamp{bottom:12px}
  .arena-shell .arena-controls{height:114px;justify-content:center;flex-wrap:wrap;gap:4px;padding:8px 10px 11px;width:99%;max-width:99%;margin:0 auto 4px}
  .arena-shell .arena-controls .comment-box{flex-basis:100%;text-align:center}
- .arena-shell .arena-controls h3{font-size:15px}
+ .arena-shell .arena-controls h3{font-size:var(--t1)}
  .arena-shell .arena-controls .beat-meta{justify-content:center;margin-top:2px}
- .arena-shell .arena-controls small{font-size:12px}
+ .arena-shell .arena-controls small{font-size:var(--t0)}
  .arena-shell .arena-controls .outline{min-height:34px;padding:4px 14px}
- .arena-shell .laneMarker i{border-width:1px}
 
 
- .cup-arena .heatlabel{font-size:12px;padding:3px 7px}
+ .cup-arena .heatlabel{font-size:var(--t0);padding:3px 7px}
  .cup-arena .cup-prize{display:none}
 }
 
 .livebar-side{position:relative}
-.livebar-side .runner-cue{border-radius:0;top:100%;left:22px;right:auto;margin-top:3px;text-shadow:none}
+.livebar-side .runner-cue{border-radius:0;top:100%;left:22px;right:auto;margin-top:3px}
 .livebar-side.right .runner-cue{right:22px;left:auto}
 @media(max-width:720px){
- .livebar-side .runner-cue{left:0;font-size:12px}
+ .livebar-side .runner-cue{left:0;font-size:var(--t0)}
  .livebar-side.right .runner-cue{right:0;left:auto}
 }
 @media(max-height:590px) and (min-aspect-ratio:13/10){
  body:not(.atFarm) .panel.arena-shell{max-height:none}
  .arena-shell .arena{inset:0;width:100%;height:100%}
- .arena-shell .raceWorld{width:min(100cqw,137cqh)}
  .arena-shell .livebar{margin:3px 0;padding:4px 8px;width:min(58%,460px);border-radius:12px}
  .arena-shell .livebar-text small,.arena-shell .livebar .crest,.arena-shell .beat-meta{display:none}
  .arena-shell .livebar-center{padding:1px 6px 3px}
  .arena-shell .heat-pip{height:4px;width:12px}
- .arena-shell #score{font-size:19px;line-height:1}
- .arena-shell .livebar-text b{font-size:15px}
- .arena-shell .heatlabel{max-width:20%;top:8px;left:6px;font-size:12px;transform:none;padding:4px 7px}
- .arena-shell #prize{top:8px;right:7px;padding:5px}
+ .arena-shell #score{font-size:var(--t2);line-height:1}
+ .arena-shell .livebar-text b{font-size:var(--t1)}
+ .arena-shell .heatlabel{max-width:20%;top:8px;left:6px;font-size:var(--t0);transform:none;padding:4px 7px}
  .arena-shell .arena-controls{margin:0 auto 6px;width:min(88%,660px);padding:4px 10px 6px;gap:6px;height:auto;flex-wrap:nowrap;border-radius:11px}
- .arena-shell .arena-controls h3{font-size:14px;line-height:1.08}
+ .arena-shell .arena-controls h3{font-size:var(--t1);line-height:1.08}
  .arena-shell .arena-controls .comment-box{flex:1;text-align:left}
- .arena-shell .arena-controls .outline{min-height:29px;min-width:40px;font-size:13px;padding:4px 8px}
- .arena-shell .arena-stamp{bottom:auto;top:17%;left:auto;right:10px;transform:none;max-width:35%;font-size:12px}
+ .arena-shell .arena-controls .outline{min-height:29px;min-width:40px;font-size:var(--t0);padding:4px 8px}
 }
 
 /* Daily Cup leaves its close, speed and skip controls in reach during a heat. */
@@ -153,16 +123,15 @@ dialog:has(.cup-live-wrap){width:min(940px,98%);max-width:98%;padding:12px}
 .cup-livebar{padding:7px 10px}
 .cup-livebar .compact{gap:6px;max-width:100%;min-width:0}
 .cup-livebar .compact b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cup-livebar .laneNo{font-size:13px}
+.cup-livebar .laneNo{font-size:var(--t0)}
 .cup-arena .heatlabel{top:2%;left:4%;transform:none}
 @media(max-width:640px){
  .cup-livebar .compact .crest{display:none}
- .cup-livebar .laneNo{font-size:12px}
- .cup-livebar .compact b{font-size:13px}
+ .cup-livebar .laneNo{font-size:var(--t0)}
+ .cup-livebar .compact b{font-size:var(--t0)}
  .arena.cup-arena{aspect-ratio:1.29}
- .cup-arena .raceWorld{width:110%}
  .cup-controls{padding:10px;gap:6px;justify-content:center}
- .cup-controls h3{font-size:17px}
+ .cup-controls h3{font-size:var(--t1)}
  .cup-controls>div:first-child{text-align:center}
- .cup-controls small{font-size:12px}
+ .cup-controls small{font-size:var(--t0)}
 }

@@ -172,7 +172,7 @@
   }
 
   function skillTotal(bird, skill) {
-    return (bird.base[skill] || 0) + (bird.drill[skill] || 0);
+    return (bird.base[skill] || 0) + (bird.drill[skill] || 0) + Number(bird.knack === skill);
   }
 
   function drillSum(bird) {
@@ -616,12 +616,14 @@
     return { bird: chosenId, bank, drill };
   }
 
-  function aiWhistle(s, o, bird, opposingBird, courseIndex, tomorrowIndexOrNull) {
+  function aiWhistle(s, o, bird, opposingBird, courseIndex, tomorrowIndexOrNull, rules = C.RULES) {
     if (!s || !o || !bird || !opposingBird || !validCourseIndex(courseIndex)) {
       throw new Error('Invalid arguments to aiWhistle');
     }
     // Legal requirement: a bird needs at least 3 Pep at reveal to whistle.
     if ((bird.pep || 0) < 3) return -1;
+    // Backyard farms are still learning. Nine times in ten they forget to whistle.
+    if (o.div > 5 && C.int(s, 10, 'forgot whistle', o.id) < 9) return -1;
 
     const oppTactics = (opposingBird.pep || 0) >= 3 ? [-1, 0, 1, 2] : [-1];
     const hasTomorrow = validCourseIndex(tomorrowIndexOrNull);
@@ -670,7 +672,7 @@
       let winSum = 0;
       let heatLossSum = 0;
       for (let i = 0; i < oppTactics.length; i++) {
-        const probs = C.chances(bird, opposingBird, courseIndex, tactic, oppTactics[i]);
+        const probs = C.chances(bird, opposingBird, courseIndex, tactic, oppTactics[i], 0, 0, rules);
         winSum += C.majority(probs);
         if (tactic >= 0) heatLossSum += 100 - probs[tactic];
       }
@@ -1119,6 +1121,9 @@
     ) {
       return 1;
     }
+
+    // 4. Pace: thrifty farms, or a tired bird that is already ahead, take the cheap edge and save Pep.
+    if (s.day < 8 && (o.style === STYLE.THRIFTY || bird.pep === 3 && diff > 0) && C.canSignal(bird, whHeat, 2)) return 2;
 
     return 0;
   }

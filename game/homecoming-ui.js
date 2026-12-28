@@ -36,9 +36,9 @@ function open(){
   draft=H.open();
   const {s,reserves,rival}=draft,b=s.birds[1],nell=s.owners[rival];
   page('auction',scene(b,s.birds[2],'A fourth perch','Day 2 · Willowbank',2)+
-    '<p>Winter repairs took 220 coins. Mabel just won twice for you. Her streak is worth <b>18 coins</b>, but your flock has filled the coop.</p>'+
+    '<p>Winter repairs took 240 coins. Mabel just won twice for you. Her streak is worth <b>18 coins</b>, but your flock has filled the coop.</p>'+
     '<div class="hmLedger"><span>Wallet<b>'+coin(s.owners[0].coins)+'</b></span><span>After feed reserve<b>'+coin(C.spendable(s.owners[0]))+'</b></span><span>Fourth perch<b>'+coin(105)+'</b></span></div>'+
-    '<div class="hmNote">'+C.crest(rival)+'<span><b>'+esc(nell.name)+' · '+esc(nell.farm)+' '+U.sim+'</b><small>Looking for '+C.skills[nell.favorite]+'. We race each other on day five.</small></span></div>'+
+    '<div class="hmNote">'+C.crest(rival)+'<span><b>'+esc(nell.name)+' · '+esc(nell.farm)+'</b><small>Looking for '+C.skills[nell.favorite]+'. We race each other on day five.</small></span></div>'+
     '<h3>Would you sell Mabel?</h3><small>Listing banks her streak and costs 5 coins, even if nobody buys. Buyers bid in secret.</small>'+
     '<div class="hmOffers">'+reserves.slice(1).map((n,i)=>action('hcOffer:'+n,'<span>'+['Bring in bids','Hold firm','Aim high'][i]+'</span><b>'+coin(n)+'</b>','gold')).join('')+'</div>'+
     action('hcOffer:0','Keep Mabel · Carry the streak','green')+album());
@@ -79,10 +79,10 @@ function calls(id){
   page('call',scene(runner,rival,'vs Velvet Spur','Day 5 · '+c.name,5)+
     '<p>'+(other===1?'There she is. Mabel used to run toward your whistle. Today it belongs to '+esc(runner.name)+'.':esc(runner.name)+' lines up against '+esc(rival.name)+'. Win two heats to take the race.')+'</p>'+
     '<div class="hmCourse">'+c.heats.map((k,h)=>'<span>'+skillIcon(k,17)+' '+C.skills[k]+'<b>'+C.skill(runner,k,c.ground,h,-1,-1,rival)+' vs '+C.skill(rival,k,c.ground,h,-1,-1,runner)+'</b></span>').join('')+'</div>'+
-    '<h3>Call the race</h3><small>'+(runner.pep>=3?'Whistle for +3 in one heat. The percentages show your chance of winning the race.':'Only '+runner.pep+' Pep left. You can coast this time.')+'</small>'+
+    '<h3>Call the race</h3><small>'+(runner.pep>=3?'Whistle for +'+C.callRules[C.RULES].whistle+' in one heat. The percentages show your chance of winning the race.':'Only '+runner.pep+' Pep left. You can coast this time.')+'</small>'+
     C.tactics(runner).map(k=>{
       const [lo,hi]=C.forecast(runner,rival,course,k,s.owners[0].div).map(Math.round);
-      return action('hcRun:'+k,'<span>'+(k<0?'Coast':'Heat '+(k+1)+' · '+C.skills[c.heats[k]]+' +3')+'</span><b>'+lo+(lo===hi?'':'–'+hi)+'%</b>',(k<0?'outline':'gold')+' hmCall');
+      return action('hcRun:'+k,'<span>'+(k<0?'Coast':'Heat '+(k+1)+' · '+C.skills[c.heats[k]]+' +'+C.callRules[C.RULES].whistle)+'</span><b>'+lo+(lo===hi?'':'–'+hi)+'%</b>',(k<0?'outline':'gold')+' hmCall');
     }).join(''));
 }
 function result(m){
