@@ -71,7 +71,7 @@ function makeSigned(tag, arr) {
 // Corruption, oversize, whitespace, wrong prefix, control chars
 assert.throws(() => S.importBird(''), /CLB1/);
 assert.throws(() => S.importBird(code1.slice(0, -1) + (code1.endsWith('0') ? '1' : '0')), /checksum/);
-assert.throws(() => S.importBird('CLB1-' + 'A'.repeat(260) + '-00000000'), /maximum length/);
+assert.throws(() => S.importBird('CLB1-' + 'A'.repeat(520) + '-00000000'), /maximum length/);
 assert.deepEqual(S.importBird(' ' + code1 + ' '), imported1, 'leading/trailing copy-paste whitespace is trimmed safely');
 assert.throws(() => S.importBird(code1.slice(0, 8) + ' ' + code1.slice(8)), /whitespace/);
 assert.throws(() => S.importBird('CLR1-abc-00000000'), /CLB1/);
@@ -158,7 +158,7 @@ assert.equal(realRebuilt.course, realMatch.course);
 
 // CLR1 rejections
 assert.throws(() => S.importReplay(replayCode.slice(0, -1) + (replayCode.endsWith('a') ? 'b' : 'a')), /checksum/);
-assert.throws(() => S.importReplay('CLR1-' + 'B'.repeat(520) + '-00000000'), /maximum length/);
+assert.throws(() => S.importReplay('CLR1-' + 'B'.repeat(1040) + '-00000000'), /maximum length/);
 // Valid checksum but inconsistent heat outcome
 const badHeatSpec = [0, 1, 1, [-1, -1], [80, 80, 80], [10, 10, 10], [1, 1, 1], 0, 1, ['A', 'B'], ['F1', 'F2'], [[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]]];
 assert.throws(() => S.importReplay(makeSigned('CLR1', badHeatSpec)), /outcomes do not match/);

@@ -77,7 +77,7 @@ function polish(root){
   pages(root,'.lotgrid>.lot',()=>innerWidth>680||innerHeight>=900?3:innerHeight>=640?2:1,'lots');
   pages(root,'.counterBody .fixture',5,'results',true);
   pages(root,'.counterBody .standings tbody>tr',8,'standings',true);
-  pages(root,'.counterBody .story',3,'news',true);
+  pages(root,'.counterBody .storyRow',3,'news',true);
   pages(root,'.counterBody .panel:has([data-do^="pin:"])>.row:has([data-do^="pin:"])',5,'farms',true);
   pages(root,'.deskPage1 .bookFlock:not(.alumni)>button',5,'pasture birds');
   pages(root,'.deskPage1 .alumni>button',6,'retired chickens',true);

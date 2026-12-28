@@ -18,6 +18,83 @@ const shoulder={horse:[2,72],fox:[2,53]};
 const mod=(a,n)=>(a%n+n)%n,ease=r=>1-(1-r)*(1-r);
 const racers=C.studio.shelf('barn',260,(...args)=>B.draw(args));
 
+// ---- The start line, where the race is planned. A sheet hangs over it for each
+// heat, with both shadows on it. The better runner's is the bigger, and as much
+// of the hem is teal as you are likely to win. `hung` is the plan on show, and
+// the race that follows starts from it. `eaves` is how far down the words at
+// the top of the planning screen come, for the window they were measured in.
+let hung=null,eaves=null;
+const INKS=['#4c7f9c','#a45468'],girth={horse:168,fox:168,peacock:236},height={horse:105,fox:77,peacock:142};
+const cardKey=m=>[C.ui?.slot,m.season??C.ui?.s?.season,m.day??C.ui?.s?.day,m.a,m.b].join('-');
+function cardOf(m){
+  if(hung?.key===cardKey(m))return hung.card;
+  // An older race hangs what its record says. Trials and duels have no sheets.
+  if(!m.ratings||!m.p||m.season==null||m.circuit||m.duel)return null;
+  const n=homeLane(m),orders=[0,1,2].map(k=>[0,1].map(j=>C.leagueMotion.call(m,j,k)?.value||0));
+  return {lit:-1,heats:C.courses[m.course].heats.map((skill,k)=>({skill,mine:m.ratings[n][k]+orders[k][n],theirs:m.ratings[1-n][k]+orders[k][1-n],odds:n?100-m.p[k]:m.p[k]}))};
+}
+// Held upright, the three sheets are narrow and the shadows stand in pairs.
+const narrow=(w,h)=>w<560*min(h/450,w/480);
+function lineOf(v){
+  const {w,h,u,base,stand,k,ratio}=v,known=eaves?.key===w+'x'+h?eaves:null,px=n=>n*ratio/k,upright=narrow(w,h);
+  const wide=round(min(206*u,(w-4*mix(8,38,clamp((w/u-480)/240))*u)/3)),step=round(min(wide+64*u,wide+(w-3*wide)/4));
+  const cap=known?px(known.cap):26*u,low=base-round(81*u);
+  let y=max(50*u,known?px(known.roof)-4*u:0,low-262*u,base-286*stand);
+  // Whatever the words need, leave enough sheet to see a horse on.
+  y=round(min(y,low-cap-34*stand-52*u));
+  const drop=low-y,row=drop/V.rows(drop,stand),hem=round(low-V.hem[0]*row),top=round(y+10*u);
+  return {wide,step,drop,top:base-y,y,low,upright,gap:step-wide,xs:[-1,0,1].map(i=>round(w/2)+i*step),
+    cap:top,hem,deep:round((V.hem[0]-V.hem[1])*row),from:round(top+cap+4*u),to:hem-round(3*u)};
+}
+// The numbers on show, on their way from the last plan to this one.
+function shown(q,i){
+  const to=q.card.heats[i],from=q.card===hung?.card&&q.v.plan&&!C.ui?.prefs?.calm&&hung.from?.heats[i],n=from?smooth(0,380,q.time-hung.at):1;
+  return from&&n<1?{skill:to.skill,...Object.fromEntries(['mine','theirs','odds'].map(k=>[k,mix(from[k],to[k],n)]))}:to;
+}
+// Two shadows that fill a sheet between them. They face each other, or stand one
+// above the other where the sheets are narrow.
+function pair(L,i,{skill,mine,theirs}){
+  const kind=kinds[skill],a=max(1,mine)**.72,b=max(1,theirs)**.72,W=L.wide*.97,H=L.to-L.from,x=L.xs[i],wide=girth[kind],tall=height[kind];
+  if(L.upright){
+    const f=min(W/(wide*max(a,b)),H/(tall*(a+b))*.97);
+    return [{x,y:L.from+tall*a*f,s:a*f},{x,y:L.to,s:b*f}];
+  }
+  const f=min(W/(wide*(a+b)),H/(tall*max(a,b)));
+  return [{x:x-L.wide/2+wide/2*a*f+2,y:L.to,s:a*f},{x:x+L.wide/2-wide/2*b*f-2,y:L.to,s:b*f}];
+}
+function dyed(kind,lane,k){
+  const key=['dyed',kind,lane,k].join('/'),known=stock.get(key);
+  if(known)return known;
+  const im=take('shade',kind,-1,k),c=blank(im.width,im.height),g=c.getContext('2d');
+  if(kind==='peacock')g.drawImage(take('shade','fan',2,k),0,0);
+  g.drawImage(im,0,0);
+  return put(key,tint(c,INKS[lane]));
+}
+function sheets(g,q,shift){
+  const {u}=q.v,{line:L,red}=q.start,{lit}=q.card,k=fine(u);
+  g.imageSmoothingEnabled=false;
+  for(let i=0;i<3;i++){
+    const now=shown(q,i),x=L.xs[i]-L.wide/2,cut=round(L.wide*clamp(now.odds/100,.06,.94));
+    if(x-shift>q.v.w||x+L.wide-shift<0)continue;
+    if(red)g.drawImage(red,x+cut,0,L.wide-cut+4,red.height,x+cut-shift,q.v.base-red.height,L.wide-cut+4,red.height);
+    if(q.leave==null||q.leave>=1)continue;
+    const [a,b]=pair(L,i,now),gone=i?smooth(0,.6,q.leave):q.leave;
+    g.save();
+    // The first two are on their way out, so nothing holds them in.
+    if(i||!q.leave){g.beginPath();g.rect(x-shift+1,L.y,L.wide-2,L.hem-L.y);g.clip()}
+    if(i===lit)C.openingLight.glow(g,a.x-shift,a.y-60*a.s,120*u,0xffd060,.55*(1-gone));
+    g.globalCompositeOperation='multiply';g.globalAlpha=1-gone;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    for(const [spot,lane] of a.s>b.s?[[b,1],[a,0]]:[[a,0],[b,1]]){
+      const to=i?spot:flight(q,spot,lane?1-q.near:q.near),{box}=B,flip=lane&&!L.upright;
+      g.save();g.translate(to.x-(i?shift:0),to.y);if(flip)g.scale(-1,1);
+      g.drawImage(dyed(kinds[now.skill],lane,k),-box.left*to.s,-box.top*to.s,(box.left+box.right)*to.s,(box.top+box.foot)*to.s);g.restore();
+    }
+    g.restore();
+  }
+}
+// Off the sheet and on to the wall behind its runner, where it will race.
+const flight=(q,spot,j)=>q.leave?{x:mix(spot.x,q.thrown[j].X,q.leave),y:mix(spot.y,q.thrown[j].Y,q.leave)-sin(PI*q.leave)*14*q.v.u,s:mix(spot.s,q.thrown[j].s,q.leave)}:spot;
+
 // ---- What a view of this size needs. Whole screen pixels to each drawn one.
 function measure(width,height,ratio=1,foot=0){
   const pw=max(1,round(width*ratio)),ph=max(1,round(height*ratio)),k=max(1,round(sqrt(pw*ph/4e5)));
@@ -29,13 +106,19 @@ function measure(width,height,ratio=1,foot=0){
   return {w,h,k,u,ratio,base:h-low,low,tall,stand:round(u*max(1,tall)*200)/200};
 }
 const views=new WeakMap();
+// The least that the controls take up on an upright screen, and what they last did.
+const film=()=>innerWidth<=720&&innerHeight>700?208:188;
+let footing=0;
 function view(el){
   const known=views.get(el),width=el.clientWidth,height=el.clientHeight,ratio=window.devicePixelRatio||1;
-  const shell=el.closest('.arena-shell,.cup-arena'),panel=shell?.querySelector(width<height?'.arena-controls,.winWords .primary':'.gatePanel');
-  const foot=panel&&width?max(0,el.getBoundingClientRect().bottom-panel.getBoundingClientRect().top):0;
-  const gate=!!shell?.classList.contains('atGate');
+  const shell=el.closest('.arena-shell,.cup-arena,.racePlan'),panel=shell?.querySelector(width<height?'.arena-controls,.winWords .primary,.planFoot':'.gatePanel');
+  let foot=panel&&width?max(0,el.getBoundingClientRect().bottom-panel.getBoundingClientRect().top):0;
+  const gate=!!shell?.classList.contains('atGate'),plan=!!shell?.classList.contains('racePlan');
+  // Held upright, the ground stays where it is as planning gives way to the race.
+  if(foot&&plan)foot=footing=max(round(foot),film());
+  else if(foot&&panel.matches('.arena-controls'))foot=max(foot,footing);
   if(known&&(!width&&known.gate===gate||known.width===width&&known.height===height&&known.device===ratio&&known.foot===foot&&known.gate===gate))return known;
-  const v={...measure(width||1440,height||900,width?ratio:1,foot),width,height,device:ratio,foot,gate};
+  const v={...measure(width||1440,height||900,width?ratio:1,foot),width,height,device:ratio,foot,gate,plan,cup:!!shell?.classList.contains('cup-arena')};
   views.set(el,v);
   return v;
 }
@@ -43,7 +126,13 @@ function view(el){
 const stock=new Map();
 const item=(kind,...args)=>({key:[kind,...args].join('/'),args:[kind,...args]});
 function put(key,image){
-  if(stock.size>=190)stock.delete(stock.keys().next().value);
+  const prev=stock.get(key);
+  if(prev===image){stock.delete(key);stock.set(key,image);return image}
+  if(prev!==undefined){stock.delete(key);prev.close?.()}
+  else if(stock.size>=190){
+    const oldest=stock.keys().next().value,gone=stock.get(oldest);
+    stock.delete(oldest);gone?.close?.();
+  }
   stock.set(key,image);
   return image;
 }
@@ -54,9 +143,10 @@ function take(kind,...args){
 }
 const fine=u=>round(u*16)/10; // shadows are drawn soft, so they can be made small
 const tracks=(v,tier,mood)=>item('track',tier,v.stand,mood),earths=(v,mood,tier)=>item('earth',v.low,v.w,v.u,mood,tier);
+const starts=(v,tier,mood,red)=>{const L=lineOf(v);return item('start',tier,v.stand,mood,red,v.w,L.wide,L.drop,L.top,L.step)};
 const skies=(v,mood)=>item('sky',v.w,v.base,v.u,mood),fars=(v,mood)=>item('far',v.base,v.u,mood),hazes=v=>item('haze',v.u);
-function needs(v,course,tier,day){
-  const c=C.courses[course],mood=B.lightFor(c.ground,day),list=[tracks(v,tier,mood),earths(v,mood,tier),skies(v,mood),fars(v,mood)],k=fine(v.u);
+function needs(v,course,tier,day,cup){
+  const c=C.courses[course],mood=B.lightFor(c.ground,day),list=[tracks(v,tier,mood),...cup?[]:[0,1].map(red=>starts(v,tier,mood,red)),earths(v,mood,tier),skies(v,mood),fars(v,mood),item('edge',v.w,v.h,.42)],k=fine(v.u);
   if(mood.startsWith('dawn')||mood.endsWith('wet'))list.push(hazes(v));
   for(const skill of new Set(c.heats)){
     const kind=kinds[skill];
@@ -79,7 +169,23 @@ const zoom=(u,p)=>round(p.scale*u*20)/10,propAt=(u,mood,p)=>item('prop',p.name,p
 // its way, and then calls back when it is there.
 const oval=C.racing.prepare;
 const clampTier=tier=>clamp(tier|0,0,V.seats.length-1);
-function prepare(course,tier,day,propsOnly=false,then){
+// A plan only waits for `scene`: what can be seen before anybody runs.
+const standing=({args:[kind,a,b]})=>kind==='shade'?a==='folk'||a==='fan'&&b===2||b===-1:kind!=='prop';
+function fit(canvas,v){
+  if(canvas.width===v.w&&canvas.height===v.h)return;
+  canvas.width=v.w;canvas.height=v.h;
+  canvas.style.width=v.w*v.k/v.ratio+'px';canvas.style.height=v.h*v.k/v.ratio+'px';
+}
+// A new picture has to be copied to the graphics card before it can be shown.
+// Copying a whole scene at once makes the game stutter, so while the scene is
+// still hidden each picture is drawn once as it arrives.
+function send(el,v,image){
+  const canvas=el?.isConnected&&!el.closest('.hung')&&el.querySelector('.trackAction');
+  if(!canvas)return;
+  fit(canvas,v);
+  canvas.getContext('2d',{alpha:false})?.drawImage(image,0,0);
+}
+function prepare(course,tier,day,propsOnly=false,then,scene=false){
   if(propsOnly)return oval(course,tier,day,true,then);
   tier=clampTier(tier);
   const cup=document.querySelector('#popup[open] .cup-root');
@@ -90,15 +196,19 @@ function prepare(course,tier,day,propsOnly=false,then){
     const cw=max(1,cup.clientWidth-4);
     const ch=innerHeight<=500?max(150,innerHeight-226):round(cw*320/544);
     v=measure(cw,ch,window.devicePixelRatio||1);
-  }else v=measure(innerWidth,innerHeight,window.devicePixelRatio||1);
+  }else v=measure(innerWidth,innerHeight,window.devicePixelRatio||1,innerWidth<innerHeight?max(footing,film()):0);
   // The birds in the stands can still be arriving when the race begins.
   const mood=B.lightFor(C.courses[course].ground,day);
   for(const size of new Set(V.seats[tier].map(p=>p.size)))for(let i=0;i<96;i++)fan(i%12,i>47,floor(i/12)%4,seated(size,v),mood);
-  const missing=needs(v,course,tier,day).filter(({key})=>!stock.has(key));
+  const missing=needs(v,course,tier,day,!!cup).filter(it=>!stock.has(it.key)&&(!scene||standing(it)));
   let left=missing.length,open=left>0;
   for(const {key,args} of missing){
     const ordered=C.studio.order('barn:'+key,'barn',()=>args,image=>{
-      if(image&&!stock.has(key))put(key,image);
+      if(image){
+        if(!stock.has(key))put(key,image);
+        else if(stock.get(key)!==image)image.close?.();
+        if(scene&&open&&left>1)send(world,v,stock.get(key));
+      }
       if(--left===0&&open)then?.();
     },args[0]==='shade'?then?'urgent':'ahead':then?'next':'large');
     if(!ordered&&then){open=false;return true}
@@ -125,6 +235,7 @@ function lead(m,heat,lane,leader,orders,t,apart){
   return {level:mix(level,won,home)*(1-back),gap:mix(mix(gap,apart(won),home),apart(0),back)};
 }
 function homeLane(m){return m.b===0&&m.a!==0?1:0}
+const HOP=90; // one hop is eight pictures, this many milliseconds each
 function state(v,m,birds,tier,day,heat,leader,pct,reaction,time,stage,orders){
   tier=clampTier(tier);
   const {u,w}=v,course=C.courses[m.course],skill=course.heats[heat],final=stage==='final',intro=stage==='intro';
@@ -141,9 +252,14 @@ function state(v,m,birds,tier,day,heat,leader,pct,reaction,time,stage,orders){
   const coast=final?1:pct>=1?ease(clamp(reaction)):0;
   const world=(heat*(RUN+COAST)+RUN*P+COAST*coast)*u;
   const hold=stage==='heat'&&pct===0?clamp(mod(time-INTRO,HEAT)/110):0;
+  const card=v.name||v.cup?null:cardOf(m),mine=card&&card===hung?.card;
   const calls=[0,1].map(j=>surge(orders?.[j],pct,hold));
   return {v,m,birds,tier,course,skill,mood:B.lightFor(course.ground,day),day,heat,leader,pct,reaction:clamp(reaction),time,stage,final,intro,
-    orders,poses,near:n,far:f,P,T,gap,ahead,scarf:scarves(m,birds),place,world,coast,hold,calls,tie};
+    orders,poses,near:n,far:f,P,T,gap,ahead,scarf:scarves(m,birds),place,world,coast,hold,calls,tie,
+    // The air and the crowd carry on from planning into the race.
+    card,breeze:time+(mine&&!v.plan?hung.time:0),cheer:mine&&v.plan&&card.lit>=0&&hung.at>0&&time-hung.at<HOP*8,
+    // How far the first two shadows have come off their sheet.
+    leave:card&&intro&&!v.gate?v.plan?0:smooth(.06,.82,reaction):null};
 }
 // What a call does to a runner's shadow, and how hard it hits.
 const force={whistle:[1,0,.6],sprint:[1.25,0,.58],signature:[1.2,.02,.92],pace:[.45,0,.96],focus:[.9,.28,.8],counter:[1,.3,.78],parry:[1.2,.3,.84],steady:[.45,0,.42]};
@@ -169,7 +285,8 @@ function scarves(m,birds){
 function pose(q,j){
   const {time,stage,pct,reaction,skill,calls,poses,leader,heat}=q,p=poses[j],beat=n=>floor(time/n+j*3);
   if(q.final)return j===leader?['strut',mod(beat(92),8)]:q.away<1?['slump',mod(beat(118),8)]:['sit',mod(beat(190),8)];
-  if(q.intro)return ['idle',mod(beat(150),8)];
+  if(q.cheer&&j===q.near)return ['hop',clamp(floor((time-hung.at)/HOP),0,7)];
+  if(q.intro)return ['idle',mod(floor(q.breeze/150+j*3),8)];
   if(pct===0)return ['ready',mod(beat(120),8)];
   const step=floor((q.world+(p.progress-q.P)*RUN*q.v.u)/(strides[skill]*q.v.u)*8+j*3),run=name=>[name,mod(step,8)];
   if(pct>=1){
@@ -218,6 +335,8 @@ function warm(m,birds,tier,day){
   const v=measure(innerWidth,innerHeight,window.devicePixelRatio||1),q=state(v,m,birds,tier,day,0,0,0,0,0,'intro');
   q.away=0;
   for(const name of ['idle','ready'])for(let i=0;i<8;i++)for(const j of [0,1])soon(birds[j],[name,i],size(q,j),q.mood,0,q.scarf[j],'large');
+  // Your own bird hops when you whistle, so have that ready too.
+  if(!C.ui?.prefs?.calm)for(let i=0;i<8;i++)soon(birds[q.near],['hop',i],size(q,q.near),q.mood,0,q.scarf[q.near],'large');
   rehearse(v,m,birds,tier,day);
 }
 // Dust, light and glitter are each made once and kept. Make them a little at a
@@ -229,7 +348,7 @@ function rehearse(v,m,birds,tier,day){
   const L=C.openingLight,q=state(v,even,birds,tier,day,0,0,.03,0,INTRO+200,'heat',[null,null]),key=[v.w,v.h,q.mood].join();
   if(rehearsed===key)return;
   rehearsed=key;settle(q);q.lift=[0,0];
-  const g=blank(1,1).getContext('2d'),turns=[()=>L.fine(),()=>L.vignette(g,v.w,v.h,.42),()=>verge(v.u,q.mood,q.tier),()=>{
+  const g=blank(1,1).getContext('2d'),turns=[()=>L.fine(),()=>verge(v.u,q.mood,q.tier),()=>{
     q.calls[0]=surge({style:'whistle'},.03,0);burst(g,q,0);
   }];
   for(let i=0;i<12;i++)for(const j of [0,1])turns.push(()=>kick(g,{...q,world:q.world+i*12.5*v.u},j,1));
@@ -288,7 +407,7 @@ function own(g,im,x,y,s){
   g.drawImage(im,x-n/2,y-n*B.pivot,n,n);
 }
 function crowd(g,q,hype){
-  const {v:{u,w,base},world,time}=q,gap=38*u,shift=world*WALL,k=fine(u);
+  const {v:{u,w,base},world,breeze:time}=q,gap=38*u,shift=world*WALL,k=fine(u);
   for(let i=floor((shift-40*u)/gap);i*gap<shift+w+40*u;i++){
     const r=hash(i,3,5),glad=hash(i,floor(time/260+r*4),9)<hype*.85?1:0;
     const hop=hype*(4+hash(i,4,5)*20)*abs(sin(time/150+r*9))*u,size=(.84+.28*hash(i,5,5))*u;
@@ -309,6 +428,10 @@ function shadows(q,sprites){
     const s=(lead>0?mix(even,hi,lead):mix(even,lo,-lead))*(1-winged)*tall*(1+.05*q.calls[j].burst)*(1-.05*q.calls[j].hold);
     const X=x[j]+(14+side*mix(86,40,abs(T)))*u,Y=base+3*u-q.lift[j]*.8;
     show[j]={x:X,y:base,wide:mix(40,46,(1+lead)/2)*s/2,size:s*grown};
+    if(q.leave!=null){
+      show[j]={...show[j],X,Y,s:s*u};
+      continue;
+    }
     if(q.final){
       const win=j===q.leader,home=j===n&&q.m[n?'b':'a']===0;
       // The winner has nothing to pretend. A beaten hen of yours still dreams.
@@ -322,6 +445,13 @@ function shadows(q,sprites){
     if(grown>.03)animal(g,q,j,skill,X,Y,s,grown);
   }
   q.thrown=show;
+  if(q.leave){
+    // They darken from ink on a sheet to the shadows of the two runners.
+    const L=lineOf(q.v),spots=pair(L,0,shown(q,0));
+    g.globalAlpha=q.leave;
+    for(const j of [0,1]){const to=flight(q,spots[j===n?0:1],j);animal(g,q,j,q.dream,to.x,to.y,to.s/u,1)}
+    g.globalAlpha=1;
+  }
   return cv;
 }
 function tint(cv,color){
@@ -367,9 +497,16 @@ function fan(look,glad,step,n,mood,slot){
   return slot===undefined?crowds.soon(args.slice(2).join('/')+'/'+look,()=>args):crowds.get(args.slice(2).join('/')+'/'+look,()=>args,slot,true);
 }
 function stands(g,q){
-  const {v,tier,mood,world,time,hype}=q,{u,w,base,stand:s}=v,held=v.name||C.ui?.prefs?.calm,long=V.long(s),shift=mod(world*WALL,long);
-  for(const [i,p] of V.seats[clampTier(tier)].entries())for(let x=p.x*s-shift;x<w+40*u;x+=long){
-    if(x<-40*u)continue;
+  const {v,tier,mood,world,breeze:time,hype}=q,{u,w,base,stand:s}=v,held=v.name||C.ui?.prefs?.calm,long=V.long(s),shift=mod(world*WALL,long),first=q.start&&world*WALL<long;
+  let seats=V.seats[clampTier(tier)];
+  if(first){
+    // Nobody can be seen through a sheet. In the yard two look out between them.
+    const L=q.start.line;
+    g.save();g.beginPath();g.rect(0,0,w,base);for(const x of L.xs)g.rect(x-L.wide/2-shift,L.y,L.wide,L.low-L.y);g.clip('evenodd');
+    if(tier===3)seats=[...seats.map(p=>p.x*s>w?p:{...p,late:1}),...L.gap>=30*s?[0,1].map(i=>({x:(L.xs[i]+L.xs[i+1])/2/s,foot:60,size:.6,rail:31,look:2+i*5,once:1})):[]];
+  }
+  for(const [i,p] of seats.entries())for(let x=p.x*s-shift,lap=0;x<w+40*u;x+=long,lap++){
+    if(x<-40*u||lap&&p.once||!lap&&p.late)continue;
     const n=seated(p.size,v),glad=hash(i,p.foot,floor(time/700+i*.37))<hype,step=held?0:mod(floor(time/(glad?150:420))+i*3,4),foot=base-p.foot*s;
     if(foot<0)continue;
     const im=fan(p.look,glad,step,n,mood,'seat'+p.look+n);
@@ -377,6 +514,7 @@ function stands(g,q){
     const rows=round(n*B.pivot-p.rail*s);
     g.drawImage(im,0,0,n,rows,round(x-n/2),round(foot-n*B.pivot),n,rows);
   }
+  if(first)g.restore();
 }
 function ground(g,q){
   const {v:{u,w,base,low},world,mood,tier}=q,im=take(...earths(q.v,mood,tier).args),long=B.earthLong(u);
@@ -387,16 +525,34 @@ function ground(g,q){
 function venue(q){
   const {v,tier,mood}=q,want=tracks(v,tier,mood),known=stock.get(want.key);
   if(known||!C.studio.staffed()||C.studio.strict?.())return take(...want.args);
-  C.studio.order('barn:'+want.key,'barn',()=>want.args,image=>{if(image&&!stock.has(want.key))put(want.key,image)},'large');
+  C.studio.order('barn:'+want.key,'barn',()=>want.args,image=>{
+    if(image){
+      if(!stock.has(want.key))put(want.key,image);
+      else if(stock.get(want.key)!==image)image.close?.();
+    }
+  },'large');
   for(const [key,image] of stock)if(key.startsWith('track/'+tier+'/')&&key.endsWith('/'+mood))return image;
   v.late=want.key;
   return null;
 }
+// Both halves of the start line, or nothing until they have been made.
+function startLine(q){
+  const want=[0,1].map(red=>starts(q.v,q.tier,q.mood,red)),here=want.every(({key})=>stock.has(key));
+  if(!here&&C.studio.staffed()&&!C.studio.strict?.()){
+    for(const {key,args} of want)if(!stock.has(key))C.studio.order('barn:'+key,'barn',()=>args,image=>{if(image&&!stock.has(key))put(key,image)},'large');
+    return null;
+  }
+  const [whole,red]=want.map(({args})=>take(...args));
+  return {whole,red,line:lineOf(q.v)};
+}
 function wall(g,q,im){
   const {v:{w,base,stand:s},world}=q,long=V.long(s),tall=round(V.tall*s),plain=im.width===long;
   g.imageSmoothingEnabled=!plain;
-  for(let x=-floor(mod(world*WALL,long));x<w;x+=long)
-    if(plain)g.drawImage(im,x,base-im.height);else g.drawImage(im,x,base-tall,long,tall);
+  // The first length of a race is the one with the sheets over its start line.
+  const first=q.start&&world*WALL<long;
+  for(let x=-floor(mod(world*WALL,long)),lap=0;x<w;x+=long,lap++)
+    if(first&&!lap)g.drawImage(q.start.whole,x,base-q.start.whole.height);
+    else if(plain)g.drawImage(im,x,base-im.height);else g.drawImage(im,x,base-tall,long,tall);
   g.imageSmoothingEnabled=false;
 }
 // Their shadows run from their feet along the ground and up the wall.
@@ -543,7 +699,7 @@ function straw(g,q,X,Y,power,seed){
   g.globalAlpha=1;
 }
 function air(g,q){
-  const {v:{u,w,h,base,stand},tier,mood,time,world}=q,L=C.openingLight,tone=B.lights[mood];
+  const {v:{u,w,h,base,stand},tier,mood,breeze:time,world}=q,L=C.openingLight,tone=B.lights[mood];
   for(let i=0;i<(tone.wet?0:44);i++){
     const x=mod(hash(i,1,31)*w*1.2-world*(.3+.5*hash(i,2,31))+time*.006*u,w*1.1),y=hash(i,3,31)*h*.75+sin(time/900+i)*6*u;
     if(tone.dark&&i%3===0){const a=.5+.5*sin(time/260+i*2);L.glow(g,x,y,9*u,0xffd65a,a*.7);rect(g,tone.mote[1],x,y,2,2)}
@@ -575,14 +731,16 @@ function air(g,q){
 // Behind the runners: the sky, the far fields, and whatever they are racing past.
 function behind(g,q,cast){
   const {v,mood,world}=q,{u,w,base}=v,tone=B.lights[mood],im=venue(q);
+  q.start=q.card&&im?startLine(q):null;
   g.drawImage(take(...skies(v,mood).args),0,0);
-  repeat(g,take(...fars(v,mood).args),world*.1+q.time*.0012*u,0,w);
+  repeat(g,take(...fars(v,mood).args),world*.1+q.breeze*.0012*u,0,w);
   if(!im)return;
   // A shadow is only a hint on the open air, and solid on what stands there.
   tint(cast,tone.shadow);
   g.globalCompositeOperation='multiply';g.globalAlpha=tone.depth*.26;g.drawImage(cast,0,0);
   g.globalAlpha=1;g.globalCompositeOperation='source-over';
   wall(g,q,im);
+  if(q.start&&world*WALL<w)sheets(g,q,floor(world*WALL));
   stands(g,q);
   const c=cast.getContext('2d');
   c.globalCompositeOperation='destination-in';
@@ -608,13 +766,13 @@ function render(g,q){
   const {v:{u,w,h,base},birds,near:n,far:f,mood,stage,pct,time,m}=q,L=C.openingLight,tone=B.lights[mood],heatOn=stage==='heat';
   q.rest=q.final?q.reaction+max(0,time-q.since)/1000:0;
   q.lift=q.poses.map((p,j)=>p.lift/15*40*u+q.calls[j].burst*8*u);
-  const kept=k=>'barn'+(q.v.name||'')+k,sprites=[0,1].map(j=>sprite(birds[j],pose(q,j),size(q,j),mood,kept(j),0,q.scarf[j]));
+  const kept=k=>'barn'+(q.v.name||'')+k,sprites=[0,1].map(j=>sprite(birds[j],pose(q,j),size(q,j),mood,kept(j+'/'+birds[j].id),0,q.scarf[j],q.v.plan));
   // The dream belongs to this heat, then to the next.
   const next=q.reaction>.66&&q.heat<2&&heatOn&&pct>=1;
   q.dream=q.course.heats[q.heat+Number(next)];
   q.grown=q.v.gate?1:q.intro?smooth(.2,.85,q.reaction):q.final?0:pct<1?1:next?smooth(.7,.98,q.reaction):smooth(.52,.26,q.reaction);
   const calling=max(...q.calls.map(c=>max(c.burst,c.wings*.8)));
-  q.hype=q.final?1:clamp(max(calling,pct>=1?1-.5*q.reaction:0,heatOn?.18+.5*smooth(.72,1,pct):.12)-.9*max(...q.calls.map(c=>c.hold)));
+  q.hype=q.final?1:clamp(max(calling,pct>=1?1-.5*q.reaction:0,q.cheer?.7:heatOn?.18+.5*smooth(.72,1,pct):.12)-.9*max(...q.calls.map(c=>c.hold)));
   q.pals=flock(q,birds[q.leader]);
   // The wall, then every shadow on it at once.
   g.imageSmoothingEnabled=false;g.globalAlpha=1;g.globalCompositeOperation='source-over';
@@ -629,7 +787,7 @@ function render(g,q){
   ground(g,q);
   shine(g,q,mask);
   // Lines come up out of the ground ahead and go by with it.
-  const start=q.place(n)+38*u,cross=(q.final?0:q.place(q.leader,q.ahead(launch+run).gap))+34*u-(q.leader===n?0:q.tie);
+  const start=q.place(n)+38*u,cross=(q.final||q.intro?0:q.place(q.leader,q.ahead(launch+run).gap))+34*u-(q.leader===n?0:q.tie);
   const lines=[];
   if(!q.final){lines.push([start-q.P*RUN*u-q.coast*COAST*u,0]);if(q.heat<2&&heatOn&&pct>=1)lines.push([start+COAST*u*(1-q.coast),0])}
   const finish=cross+(1-q.P)*RUN*u-q.coast*COAST*u,seen=!q.intro&&finish>-160*u&&finish<w+160*u;
@@ -637,10 +795,12 @@ function render(g,q){
   if(seen)chalk(g,q,finish,1);
   fallen(g,q);
   repeat(g,verge(u,mood,q.tier),q.world*WALL,base-9*u,w);
-  if(mood.startsWith('dawn')||tone.wet){g.globalAlpha=tone.wet?.3:.6;repeat(g,take(...hazes(q.v).args),q.world*.6+time*.01*u,round(base-76*u),w);g.globalAlpha=1}
+  if(mood.startsWith('dawn')||tone.wet){g.globalAlpha=tone.wet?.3:.6;repeat(g,take(...hazes(q.v).args),q.world*.6+q.breeze*.01*u,round(base-76*u),w);g.globalAlpha=1}
   station(g,q);
   if(seen)post(g,q,finish+q.tie*1.42,54,86);
   const stand=(j)=>{
+    // On the start line a runner may still be on its way from the workers.
+    if(!sprites[j])return;
     const im=sprites[j],k=im.width,running=heatOn&&pct>0&&(pct<1||q.reaction<.5);
     if(running)kick(g,q,j,(pct>=1?1-2*q.reaction:.72+.9*q.calls[j].burst+.3*q.calls[j].wings)*(q.skill===0?1:.74));
     if(heatOn&&pct>0)steps(g,q,j,max(0,1-4*q.reaction));
@@ -664,8 +824,9 @@ function render(g,q){
   if(heatOn&&pct>=1)straw(g,q,q.x[q.leader],base+30*u,smooth(0,.08,q.reaction)*smooth(1,.7,q.reaction),q.heat);
   flash(g,q);
   air(g,q);
-  if(!q.final&&!q.intro)for(let i=0,b=barley(u);i<2;i++){const x=round(mod(i*760*u-q.world*1.7,1520*u)-200*u);if(x<w)g.drawImage(b,x,h-b.height+6*u)}
-  L.vignette(g,w,h,.42);
+  // Barley grows beside the grassy tracks, not on the street or in the stadium.
+  if(q.tier%2&&!q.final&&!q.intro)for(let i=0,b=barley(u);i<2;i++){const x=round(mod(i*760*u-q.world*1.7,1520*u)-200*u);if(x<w)g.drawImage(b,x,h-b.height+6*u)}
+  g.drawImage(take('edge',w,h,.42),0,0);
   // The whole yard holds its breath before a whistle.
   const held=max(...q.calls.map(c=>c.hold));
   if(held>0)L.veil(g,'#1c0a22',.44*held,w,h);
@@ -686,13 +847,11 @@ function paint(el,m,birds,tier,day,heat,leader,pct,reaction,time,stage,orders,si
   const canvas=el?.querySelector('.trackAction');
   if(!canvas)return [];
   const v=view(el);
-  if(canvas.width!==v.w||canvas.height!==v.h){
-    canvas.width=v.w;canvas.height=v.h;
-    canvas.style.width=v.w*v.k/v.ratio+'px';canvas.style.height=v.h*v.k/v.ratio+'px';
-  }
+  fit(canvas,v);
   const g=canvas.getContext('2d',{alpha:false});
   const q=state(v,m,birds,tier,day,heat,leader,pct,reaction,time,stage,orders);
   settle(q);
+  if(v.plan&&hung)hung.time=time;
   q.since=since;
   q.on=birds.map((b,j)=>stage==='heat'&&C.raceFX.inWindow(pct)&&!!C.raceFX.active(m,b,j,heat));
   const now=q.on.map((on,j)=>on?birds[j].breed:0).join('/');
@@ -705,6 +864,18 @@ function paint(el,m,birds,tier,day,heat,leader,pct,reaction,time,stage,orders,si
     if(tag){tag.style.left=x/v.w*100+'%';tag.style.top=y/v.h*100+'%'}
     return {...p,x,y,tall:size(q,j)*.5*v.k/v.ratio};
   });
+}
+// Show a plan over the start line. `card` has the skill, both scores and the odds
+// of each heat, and which one is `lit`. Returns where everything hangs, in the
+// page's own pixels, so the words can be put on it.
+function hang(el,m,card,{roof=0,cap=0}={},time=0){
+  const key=cardKey(m),v=view(el),r=v.k/v.ratio;
+  eaves={key:v.w+'x'+v.h,roof,cap};
+  if(hung?.key!==key)hung={key,card,from:null,at:0,time};
+  else if(JSON.stringify(hung.card)!==JSON.stringify(card))hung={key,card,from:hung.card,at:max(1,time),time};
+  const L=lineOf(v),q={x:v.w*(v.w<480*v.u*1.05?.47:.445),half:TIE*v.u/2};
+  return {upright:L.upright,wide:L.wide*r,top:L.y*r,tall:(L.low-L.y)*r,cap:(L.cap-L.y)*r,hem:(L.hem-L.y)*r,deep:L.deep*r,xs:L.xs.map(x=>(x-L.wide/2)*r),
+    runners:[[q.x-q.half,near],[q.x+q.half,far]].map(([x,p])=>({x:x*r,y:(v.base+p.y*v.u)*r})),unit:v.u*r};
 }
 // One heat as a picture, at the moment it is won.
 let stills=0;
@@ -721,7 +892,13 @@ function still(m,birds,tier,day,heat,leader){
   if(v.late){
     // A race that was never watched has no track yet. Fill it in when it comes.
     const id='s'+(++stills),key=v.late;mark='" data-late="'+id;
-    C.studio.order('barn:'+key,'barn',()=>tracks(v,q.tier,q.mood).args,()=>{const el=document.querySelector('[data-late="'+id+'"]');if(el&&stock.has(key))el.src=shoot()},'large');
+    C.studio.order('barn:'+key,'barn',()=>tracks(v,q.tier,q.mood).args,image=>{
+      if(image){
+        if(!stock.has(key))put(key,image);
+        else if(stock.get(key)!==image)image.close?.();
+      }
+      const el=document.querySelector('[data-late="'+id+'"]');if(el&&stock.has(key))el.src=shoot();
+    },'large');
   }
   return '<img class="trackStill'+mark+'" data-prop="'+C.beatKeys[m.course][heat]+'" src="'+src+'" alt="">';
 }
@@ -729,21 +906,37 @@ function still(m,birds,tier,day,heat,leader){
 const liveLoops=new WeakMap();
 function live(el,draw){
   const prev=liveLoops.get(el);
-  if(prev!=null){cancelAnimationFrame(prev);liveLoops.delete(el)}
+  if(prev){prev();liveLoops.delete(el)}
   // The player may have left while the barn was being made.
   if(!el.isConnected)return;
   const from=performance.now();
   if(C.ui?.prefs?.calm)return C.studio.exact(()=>draw(0));
-  let id=0;
-  const frame=now=>{
-    if(!el.isConnected||C.ui?.prefs?.calm){if(liveLoops.get(el)===id)liveLoops.delete(el);return}
-    if(!document.hidden)draw(max(0,now-from));
-    if(!el.isConnected||C.ui?.prefs?.calm||liveLoops.get(el)!==id){if(liveLoops.get(el)===id)liveLoops.delete(el);return}
-    id=requestAnimationFrame(frame);liveLoops.set(el,id);
+  let id=0,stopped=false;
+  const stop=()=>{
+    if(stopped)return;
+    stopped=true;
+    if(id){cancelAnimationFrame(id);id=0}
+    document.removeEventListener?.('visibilitychange',onVis);
+    if(liveLoops.get(el)===stop)liveLoops.delete(el);
   };
+  const frame=now=>{
+    id=0;
+    if(stopped||!el.isConnected||C.ui?.prefs?.calm){stop();return}
+    if(document.hidden)return;
+    draw(max(0,now-from));
+    if(stopped||!el.isConnected||C.ui?.prefs?.calm||liveLoops.get(el)!==stop){stop();return}
+    if(!document.hidden)id=requestAnimationFrame(frame);
+  };
+  const onVis=()=>{
+    if(stopped||!el.isConnected||C.ui?.prefs?.calm){stop();return}
+    if(document.hidden){if(id){cancelAnimationFrame(id);id=0}}
+    else if(!id)id=requestAnimationFrame(frame);
+  };
+  liveLoops.set(el,stop);
+  document.addEventListener?.('visibilitychange',onVis);
   draw(0);
-  if(!el.isConnected||C.ui?.prefs?.calm||liveLoops.has(el))return;
-  id=requestAnimationFrame(frame);liveLoops.set(el,id);
+  if(stopped||!el.isConnected||C.ui?.prefs?.calm||liveLoops.get(el)!==stop){stop();return}
+  if(!document.hidden)id=requestAnimationFrame(frame);
 }
-Object.assign(C.racing,{markup,paint,still,prepare,foresee,warm,live,close,scarves});
+Object.assign(C.racing,{markup,paint,hang,upright:narrow,still,prepare,foresee,warm,live,close,scarves});
 })();

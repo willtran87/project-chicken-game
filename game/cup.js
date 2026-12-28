@@ -1135,7 +1135,7 @@
       ? document.activeElement.dataset && document.activeElement.dataset.do
       : null;
 
-    const circuit=!anim&&!watching&&viewMode==='play'&&session.stage==='pick'&&session.round===0
+    const circuit=U.s&&!anim&&!watching&&viewMode==='play'&&session.stage==='pick'&&session.round===0
       ?btn('circuit',icon('flag',17)+' Legends Circuit · 14 challenge races','outline wide item'):'';
     const html = `<div class="cup-root">${renderBanner()}${renderTabs()}${renderBody()}${circuit}</div>`;
     if (typeof U.dialog === 'function') {

@@ -219,19 +219,45 @@ self.addEventListener('message', event => {{
   }})());
 }});
 
+const WARMING_AUDIO = new Map();
+
 // Media elements can request individual byte ranges while offline.
 async function partialAudio(hit, range) {{
-  const parts = /^bytes=([0-9]*)-([0-9]*)$/.exec(range);
+  if (hit.status && hit.status !== 200) return hit;
+  const parts = /^bytes=([0-9]*)-([0-9]*)$/.exec(String(range || '').trim());
   if (!parts || !(parts[1] || parts[2])) return hit;
-  const blob = await hit.blob();
-  const first = parts[1] ? Number(parts[1]) : Math.max(0, blob.size - Number(parts[2]));
-  const last = parts[1] && parts[2] ? Math.min(blob.size - 1, Number(parts[2])) : blob.size - 1;
-  if (first > last) return new Response(null, {{status: 416, headers: {{'Content-Range': 'bytes */' + blob.size}}}});
-  return new Response(blob.slice(first, last + 1), {{status: 206, headers: {{
-    'Content-Type': blob.type || 'audio/mpeg', 'Accept-Ranges': 'bytes',
+  const buf = await hit.arrayBuffer();
+  const total = buf.byteLength;
+  const first = parts[1] ? Number(parts[1]) : Math.max(0, total - Number(parts[2]));
+  const last = parts[1] && parts[2] ? Math.min(total - 1, Number(parts[2])) : total - 1;
+  if (first >= total || first > last) {{
+    return new Response(null, {{status: 416, headers: {{'Content-Range': 'bytes */' + total}}}});
+  }}
+  const type = (hit.headers && hit.headers.get('content-type')) || 'audio/mpeg';
+  return new Response(buf.slice(first, last + 1), {{status: 206, headers: {{
+    'Content-Type': type,
+    'Accept-Ranges': 'bytes',
     'Content-Length': String(last - first + 1),
-    'Content-Range': 'bytes ' + first + '-' + last + '/' + blob.size
+    'Content-Range': 'bytes ' + first + '-' + last + '/' + total
   }}}});
+}}
+
+// Cache the full HTTP 200 audio file in the background when <audio> streams via Range/206.
+function warmAudio(cache, href) {{
+  if (WARMING_AUDIO.has(href)) return WARMING_AUDIO.get(href);
+  const job = (async () => {{
+    try {{
+      if (await cache.match(href)) return;
+      const full = await fetch(typeof Request === 'function' ? new Request(href) : href);
+      if (full && full.status === 200 && full.type === 'basic') {{
+        await cache.put(href, full);
+      }}
+    }} catch (_) {{}} finally {{
+      WARMING_AUDIO.delete(href);
+    }}
+  }})();
+  WARMING_AUDIO.set(href, job);
+  return job;
 }}
 
 self.addEventListener('fetch', event => {{
@@ -247,11 +273,17 @@ self.addEventListener('fetch', event => {{
   let write;
   const response = (async () => {{
     const cache = await caches.open(scene ? SCENE_STORE : STORE).catch(() => null);
-    const hit = cache && await cache.match(entry ? './' : req);
-    if (hit) return audio && req.headers.has('range') ? partialAudio(hit, req.headers.get('range')) : hit;
+    const cacheKey = entry ? './' : (audio ? url.href : req);
+    const hit = cache && await cache.match(cacheKey);
+    const hasRange = !!(req.headers && req.headers.has && req.headers.has('range'));
+    if (hit) return audio && hasRange ? partialAudio(hit, req.headers.get('range')) : hit;
     const res = await fetch(req);
-    if (cache && (audio || scene) && res.status === 200 && res.type === 'basic') {{
-      write = cache.put(req, res.clone()).catch(() => {{}});
+    if (cache && (audio || scene)) {{
+      if (res.status === 200 && res.type === 'basic') {{
+        write = cache.put(cacheKey, res.clone()).catch(() => {{}});
+      }} else if (audio && (hasRange || res.status === 206)) {{
+        write = warmAudio(cache, url.href);
+      }}
     }}
     return res;
   }})();

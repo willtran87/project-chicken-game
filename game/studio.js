@@ -101,12 +101,13 @@ function dispatch(){
 function finish(hand,job,image){
   hand.jobs.delete(job);hand.large=false;
   jobs.delete(job.id);pending.delete(job.key);
-  for(const done of job.done)done(image);
+  for(const done of job.done)done(image&&image.width===0&&image.height===0?null:image);
 }
 // Someone is now looking at a picture that was only going to be made early.
 function hurry(job){
-  const at=ahead.indexOf(job);
+  const at=ahead.indexOf(job),big=large.indexOf(job);
   if(at>=0){ahead.splice(at,1);urgent.push(job);dispatch()}
+  else if(big>0){large.splice(big,1);large.unshift(job)}
 }
 function dismiss(hand){
   const at=crew.indexOf(hand);
@@ -152,7 +153,7 @@ function hire(){
 function order(key,kind,args,done,rank='ahead',light=null){
   if(!crew.length)return false;
   const known=pending.get(key);
-  if(known){known.done.push(done);return true}
+  if(known){known.done.push(done);if(rank==='urgent'||rank==='next')hurry(known);return true}
   // `next` is for one big picture that somebody is already waiting for.
   const queue={urgent,ahead,large,next:large}[rank];
   if(rank==='ahead'&&queue.length>=160)return false;
@@ -194,9 +195,23 @@ function afford(){
 // lives on the farm is `lit` by the hour that is on show there.
 const hour=()=>C.county?.hour||null;
 function shelf(kind,limit,make,lit=false){
-  const store=new Map(),worn=new Map(),refused=new Set(),name=kind+(++serial)+':';
+  const store=new Map(),worn=new Map(),refs=new Map(),refused=new Set(),name=kind+(++serial)+':';
+  const grab=im=>{if(typeof im?.close==='function')refs.set(im,(refs.get(im)||0)+1)};
+  const drop=im=>{
+    if(typeof im?.close!=='function')return;
+    const n=(refs.get(im)||0)-1;
+    if(n>0)refs.set(im,n);
+    else{refs.delete(im);im.close()}
+  };
   function put(key,image){
-    if(store.size>=limit)store.delete(store.keys().next().value);
+    const prev=store.get(key);
+    if(prev===image){store.delete(key);store.set(key,image);return image}
+    if(prev!==undefined){store.delete(key);drop(prev)}
+    else if(store.size>=limit){
+      const oldest=store.keys().next().value,gone=store.get(oldest);
+      store.delete(oldest);drop(gone);
+    }
+    grab(image);
     store.set(key,image);
     return image;
   }
@@ -216,8 +231,7 @@ function shelf(kind,limit,make,lit=false){
     get(key,args,slot,wait=false){
       key=dated(key);
       let image=store.get(key);
-      if(image)store.delete(key);
-      else{
+      if(!image){
         if(moving()&&slot!==undefined&&(wait||worn.has(slot))&&
           (!refused.has(key)&&ask(key,args,'urgent')||!afford()))return worn.get(slot);
         const from=performance.now();
@@ -226,8 +240,16 @@ function shelf(kind,limit,make,lit=false){
       }
       put(key,image);
       if(slot!==undefined){
-        if(worn.size>400)worn.clear();
-        worn.set(slot,image);
+        if(worn.size>400){
+          for(const old of worn.values())drop(old);
+          worn.clear();
+        }
+        const prev=worn.get(slot);
+        if(prev!==image){
+          grab(image);
+          worn.set(slot,image);
+          if(prev!==undefined)drop(prev);
+        }
       }
       return image;
     },
@@ -242,11 +264,17 @@ function shelf(kind,limit,make,lit=false){
 // arrive while the next is made, along with the values it was made from.
 function feed(kind,make){
   let latest=null,busy=false;
+  const keep=(image,args)=>{
+    const prev=latest?.image;
+    latest={image,args};
+    if(prev&&prev!==image)prev.close?.();
+    return latest;
+  };
   return {next(args){
-    if(!moving()||!crew.length)return latest={image:make(...args),args};
+    if(!moving()||!crew.length)return keep(make(...args),args);
     if(!busy)busy=order(kind,kind,()=>args,image=>{
       busy=false;
-      if(image)latest={image,args};
+      if(image)keep(image,args);
     },'urgent');
     return latest;
   }};

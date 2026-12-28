@@ -136,6 +136,7 @@
   function handle(e) {
     if (!e || !e.key || e.defaultPrevented) return false;
     if (e.altKey || e.ctrlKey || e.metaKey) return false;
+    if (C.ui?.busy) return false;
     if (isOpeningActive() || isCarnivalOpen()) return false;
 
     const target = e.target || (typeof document !== 'undefined' ? document.activeElement : null);
@@ -145,6 +146,12 @@
     const key = rawKey.toLowerCase();
 
     if (rawKey === '?') {
+      if (isPopupOpen()) {
+        const title = typeof document !== 'undefined' && typeof document.getElementById === 'function'
+          ? document.getElementById('dialog-title')
+          : null;
+        if (!title || title.textContent !== LEGEND_TITLE) return false;
+      }
       const didToggle = toggleLegend();
       if (didToggle && typeof e.preventDefault === 'function') e.preventDefault();
       return didToggle;
@@ -175,14 +182,17 @@
     }
 
     // The book and desk open from the menu, so their keys work without it.
+    const exploring = typeof document !== 'undefined' && Boolean(document.body?.classList?.contains?.('exploring'));
     const atYard = C.ui?.s && C.ui.tab === 'yard';
     if (key === 'b') {
+      if (exploring) return false;
       const bookBtn = queryFirst('[data-do="book:0"], [data-do^="book:"]');
       if (!bookBtn && atYard && !C.ui.quickGuest && !C.ui.shut?.('book', '0') && C.ui.book) { e.preventDefault?.(); C.ui.book(0); return true; }
       return triggerElement(bookBtn, e);
     }
 
     if (key === 'd') {
+      if (exploring) return false;
       const deskBtn = queryFirst('[data-do="desk:0"], [data-do^="desk:"]');
       if (!deskBtn && atYard && !C.ui.quickGuest && !C.ui.shut?.('desk', '0') && C.ui.desk) { e.preventDefault?.(); C.ui.desk(0); return true; }
       return triggerElement(deskBtn, e);

@@ -1,25 +1,43 @@
 # Release checks
 
+## Auction: Last Lantern Lit
+
+[Before and after](../design/auction-before-after.png) · [Concepts](../design/auction-concepts/README.md)
+
+These checks ran on the project folder, on a snapshot of it and on a package identical to the ZIP in the project.
+
+- [sale.cjs](./sale.cjs) is new. It plays eight real auctions through the market in Chromium, Firefox and WebKit: a win, being outbid, your own sale followed by a win, a bird nobody wants, Skip, Escape, reduced motion and instant results. It reads the screen on every frame and fails if any word or sound gives the result away early. It also checks every lantern against that farm's real bid.
+- A screenshot from it showed your own flock missing from the reduced-motion picture. That's fixed, and the test now checks for it.
+- The old pop-up played its hammer sound the moment you won, before the reveal. The sound now waits for the last lantern.
+- Reduced motion used to skip this moment. It now shows the ending as a still picture.
+- [ceremony.cjs](./ceremony.cjs) checks the words for every ending, ties included. [juice.cjs](./juice.cjs) covers the two new sounds.
+- All 41 rule checks and 55 browser tests passed in Chromium, though not all in one run. [art.cjs](./art.cjs), [obstacle-coach.cjs](./obstacle-coach.cjs) and [olympic-audio.cjs](./olympic-audio.cjs) failed on a busy computer, then passed alone. [long-day.cjs](./long-day.cjs) passed once its rainy first day was fixed. [startup.cjs](./startup.cjs) needs the packaged game and passed there, without its speed and size limits.
+- The scene ran at 57 to 60 frames a second at 1920 × 1080 and 2560 × 1440 with a graphics card, and at 56 on a phone profile slowed to a quarter speed. Its pictures take 23 MB, all given back when it closes.
+- The tent is dark for one to three seconds while its first pictures are drawn. The bird's name fills the wait.
+- The layout was checked by eye from 320 × 568 to 2560 × 1440, upright and on its side.
+- Not tested: a real phone, a physical controller or Safari itself.
+
 ## A richer world: The Long Day
 
 [Before and after](../design/richer-world-before-after.png) · [Races](../design/richer-world-races-before-after.png) · [Goal and measurements](../GOAL.md#5--a-richer-world)
 
-BUILD_LINE
+Build `85cee4c9acd6` contains 130 files, 23,114,379 bytes unpacked and 21,064,991 bytes in the ZIP. It also holds the season finale and the auction scene.
 
-- TESTS_LINE
-- [long-day.cjs](./long-day.cjs) is new. It checks the light of all eight days, that all 18 hour pictures line up with noon, that a lost picture falls back to the noon farm, that the rain stands still with reduced motion, and that ten race views can be told apart.
+- 97 of 100 tests passed in the last full run in Chromium, on a frozen copy of the project. [repro.cjs](./repro.cjs) looked for a Firefox build that isn't installed here. [long-day.cjs](./long-day.cjs) expected a dry first day, and [yard.cjs](./yard.cjs) expected two birds to greet when they had bickered. Both checks are fixed, and all three passed when run again.
+- After that run, the moon was moved clear of the clouds and the barley taken off the street and the stadium track. The 16 tests that cover races and the package passed again on the final build.
+- [long-day.cjs](./long-day.cjs) is new. It checks the light of all eight days, that all 18 hour pictures line up with noon, that a lost picture falls back to the noon farm, that the rain stands still with reduced motion, and that ten race views can be told apart. It passes in Chromium, Firefox and WebKit. Firefox crashed once with four other test runs beside it, then passed alone.
 - [yard.cjs](./yard.cjs) now accepts birds that cheer, mope, nap and shake off the rain. [pull.cjs](./pull.cjs) checks which retired birds stand in copper. [studio.cjs](./studio.cjs) follows the new waiting screen before a race.
-- The first start was too heavy at first, at up to 2.66 MB. Tidier dithering made the hour pictures a third smaller. Three cold starts on the packaged game now take STARTUP_LINE, inside the 3 second and 2 MiB budget.
+- The first start was too heavy at first, at up to 2.66 MB. Tidier dithering made the hour pictures a third smaller. Three cold starts on the packaged game now take 2,476–2,916 ms and up to 2,000,556 bytes, inside the 3 second and 2 MiB budget.
 - Drawing without a graphics card showed that the new light made the yard and map slower. The crowd was tinted again for every picture, and birds on the roads redrew most of the view. With both fixed, the yard and map need about 40% less work per picture than before this milestone. Races need the same as before.
 - The audit of 44 screens at 1280 × 800, 1920 × 1080, 2560 × 1440 and 390 × 844 found no text under 16 px on computers or 13 px on phones, and none under 4.5 to 1 contrast. The yard has 35 words, race planning 59 and the win screen 18.
 - A career saved by the version before this work loads unchanged, and played on for two more days without an error. The game also runs when opened straight from the folder.
-- Not tested: a physical controller, a Steam Deck, Firefox or Safari beyond the tests above, or how people judge the pictures.
+- Not tested: a physical controller, a Steam Deck, Firefox or Safari beyond the tests above, or how people judge the pictures. The pauses when opening the map, the lineup and a race need measuring again on a quiet PC. [The measurements](../GOAL.md#5--a-richer-world) show old and new side by side.
 
 ## Season finale: Hold It to the Light
 
 [Before and after](../design/season-finale-before-after.png) · [Concepts](../design/season-finale-concepts/README.md)
 
-**The ZIP in the project doesn't contain this yet.** It was last built partway through this work, so its Fair Night shows a black box. It will be rebuilt when milestone 5 is finished. These checks ran on the project folder, on a snapshot of it and on private packages built from the snapshot.
+These checks ran on the project folder, on a snapshot of it and on private packages built from the snapshot.
 
 - All 41 rule checks passed, and 46 of 47 browser tests in Chromium. [county.cjs](./county.cjs) failed because the map's new pictures were half in place. [opening-audio.cjs](./opening-audio.cjs) and [olympic-playback.cjs](./olympic-playback.cjs) ran out of time on a busy computer, then passed alone.
 - [season-podium.cjs](./season-podium.cjs) now plays six season endings in Chromium, Firefox and WebKit. It holds the egg with a mouse and with the keyboard, lets go early, skips, presses Escape and starts the next season. It also checks that the chick's name stays hidden until the shell breaks.

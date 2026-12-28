@@ -39,7 +39,7 @@ function pump(){
   while(todo.length&&flying.size<6){
     const job=todo.shift(),g=gen;
     flying.add(job.key);
-    const sent=C.studio?.order('finale:'+job.key,'finale',()=>job.args,image=>{
+    const sent=C.studio?.order('finale:'+g+':'+job.key,'finale',()=>job.args,image=>{
       if(g!==gen){image?.close?.();return}
       flying.delete(job.key);
       if(scenes.size&&!needed().has(job.key)){image?.close?.();pump();return}
@@ -446,11 +446,21 @@ function stage(canvas,still,planOf,listOf,draw,st){
     if(raf){cancelAnimationFrame(raf);raf=0}
     if(ro){ro.disconnect();ro=null}
     dlg?.removeEventListener?.('close',onClose);
+    document.removeEventListener?.('visibilitychange',onVis);
     scenes.delete(scene);
     clearTimeout(closing);closing=setTimeout(forget,1500);
   };
   const onClose=()=>{if(!canvas.isConnected||!canvas.closest('dialog[open]'))stop()};
-  const wake=()=>{if(!dead&&!raf)raf=requestAnimationFrame(tick)};
+  const wake=()=>{if(!dead&&!raf&&!document.hidden)raf=requestAnimationFrame(tick)};
+  const onVis=()=>{
+    if(dead)return;
+    if(document.hidden){
+      if(raf){cancelAnimationFrame(raf);raf=0}
+      last=0;
+    }else if(!still||!shown){
+      wake();
+    }
+  };
   const lay=()=>{
     const next=measure(canvas.parentElement);
     if(v?.key===next.key)return false;
@@ -463,6 +473,7 @@ function stage(canvas,still,planOf,listOf,draw,st){
   function tick(now){
     raf=0;
     if(!present()){stop();return}
+    if(document.hidden){last=0;return}
     const dt=last?min(.1,(now-last)/1000):0;
     last=now;time+=dt;
     lay();drawHere();
@@ -479,11 +490,13 @@ function stage(canvas,still,planOf,listOf,draw,st){
         if(still||st.open)canvas.dataset.drawn='1';
       }
     }
+    if(document.hidden){last=0;return}
     if(!still||(g&&!shown))raf=requestAnimationFrame(tick);
   }
   const scene={present,stop,keys:()=>p?listOf(p):[],ready,describe:()=>({age:st.age,look:st.look,s:st.s,waiting:p?listOf(p).filter(e=>!at(e)).length:0})};
   scenes.add(scene);
   dlg?.addEventListener?.('close',onClose);
+  document.addEventListener?.('visibilitychange',onVis);
   if(still&&typeof ResizeObserver==='function'&&canvas.parentElement){
     ro=new ResizeObserver(()=>{
       if(!present()){stop();return}

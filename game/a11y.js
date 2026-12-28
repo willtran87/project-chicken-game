@@ -10,6 +10,9 @@
 
   const boundDialogs = new WeakSet();
   const dialogOpeners = new WeakMap();
+  const handledEvents = new WeakSet();
+  const trackedDialogs = new Set();
+  let trackedDoc = null;
   let liveRegion = null;
 
   function isElementFocusable(el, boundary) {
@@ -97,10 +100,67 @@
     return false;
   }
 
+  function isTopModal(dialogEl) {
+    if (!dialogEl || !dialogEl.open) return false;
+    if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
+      const carnival = document.getElementById('carnival');
+      if (carnival && carnival !== dialogEl && carnival.open) return false;
+    }
+    return true;
+  }
+
+  function trapTab(dialogEl, e) {
+    if (!e || e.key !== 'Tab' || e.defaultPrevented || handledEvents.has(e) || !isTopModal(dialogEl)) return;
+    handledEvents.add(e);
+    const items = getFocusable(dialogEl);
+    if (!items.length) {
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      safeFocus(dialogEl);
+      return;
+    }
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = typeof document !== 'undefined' ? document.activeElement : null;
+    if (e.shiftKey) {
+      if (active === first || active === dialogEl || !containsNode(dialogEl, active)) {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        safeFocus(last);
+      }
+    } else {
+      if (active === last || !containsNode(dialogEl, active)) {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        safeFocus(first);
+      }
+    }
+  }
+
+  function onDocKeydown(e) {
+    if (!e || e.key !== 'Tab' || e.defaultPrevented || handledEvents.has(e)) return;
+    for (const dialogEl of trackedDialogs) {
+      if (isTopModal(dialogEl)) {
+        trapTab(dialogEl, e);
+        return;
+      }
+    }
+  }
+
+  function ensureDocTrap() {
+    if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
+    if (trackedDoc === document) return;
+    if (trackedDoc && typeof trackedDoc.removeEventListener === 'function') {
+      try { trackedDoc.removeEventListener('keydown', onDocKeydown); } catch {}
+    }
+    trackedDialogs.clear();
+    document.addEventListener('keydown', onDocKeydown);
+    trackedDoc = document;
+  }
+
   function bind(dialogEl) {
     if (!dialogEl || typeof dialogEl !== 'object') return false;
     if (boundDialogs.has(dialogEl)) return false;
     boundDialogs.add(dialogEl);
+    ensureDocTrap();
+    trackedDialogs.add(dialogEl);
 
     if (typeof dialogEl.showModal === 'function') {
       const origShowModal = dialogEl.showModal;
@@ -120,29 +180,7 @@
     }
 
     if (typeof dialogEl.addEventListener === 'function') {
-      dialogEl.addEventListener('keydown', e => {
-        if (!e || e.key !== 'Tab' || !dialogEl.open) return;
-        const items = getFocusable(dialogEl);
-        if (!items.length) {
-          if (typeof e.preventDefault === 'function') e.preventDefault();
-          safeFocus(dialogEl);
-          return;
-        }
-        const first = items[0];
-        const last = items[items.length - 1];
-        const active = typeof document !== 'undefined' ? document.activeElement : null;
-        if (e.shiftKey) {
-          if (active === first || active === dialogEl || !containsNode(dialogEl, active)) {
-            if (typeof e.preventDefault === 'function') e.preventDefault();
-            safeFocus(last);
-          }
-        } else {
-          if (active === last || !containsNode(dialogEl, active)) {
-            if (typeof e.preventDefault === 'function') e.preventDefault();
-            safeFocus(first);
-          }
-        }
-      });
+      dialogEl.addEventListener('keydown', e => trapTab(dialogEl, e));
 
       dialogEl.addEventListener('close', () => {
         if (dialogEl.open) return;

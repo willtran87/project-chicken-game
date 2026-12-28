@@ -186,12 +186,35 @@ function advance(dt){
   render();
   if(left!==undefined&&clock>=left+(title?.doors?leave:.35))gone?.();
 }
+function needsFrame(){
+  if(!mode||document.hidden)return false;
+  if(resizing)return true;
+  if(paused||popup?.open)return false;
+  const still=mode==='title'&&Boolean(U.prefs.calm)&&left===undefined;
+  return !still||preload.length>0;
+}
+function sleep(){
+  if(raf){cancelAnimationFrame(raf);raf=0}
+  last=0;
+}
+function wake(){
+  if(raf||!needsFrame())return;
+  last=0;
+  raf=requestAnimationFrame(tick);
+}
+function syncLoop(){
+  if(needsFrame())wake();
+  else sleep();
+}
 function tick(now){
-  if(!mode){raf=0;return}
-  if(document.hidden){last=now;raf=requestAnimationFrame(tick);return}
+  raf=0;
+  if(!mode||document.hidden){last=0;return}
   if(resizing&&now>=settled){resize();render()}
-  const still=mode==='title'&&U.prefs.calm;
-  if(popup?.open||paused||still)last=now;
+  if(!last)last=now;
+  if(lastPaint>now)lastPaint=0;
+  const still=mode==='title'&&Boolean(U.prefs.calm)&&left===undefined;
+  const hold=Boolean(popup?.open)||paused;
+  if(hold||still)last=now;
   else if(now-lastPaint>=(mode==='title'&&left===undefined&&!(full&&clock<4)?50:30)){
     let dt=clamp((now-last)/1000,0,.1);
     if(mode==='intro'&&!track.paused&&!track.seeking&&track.readyState>=3){
@@ -206,7 +229,7 @@ function tick(now){
     advance(dt);
     cost+=(performance.now()-start-cost)*.2;
   }
-  if(mode&&left===undefined&&!closing()&&preload.length){
+  if(mode&&!hold&&left===undefined&&!closing()&&preload.length){
     // Prepare what comes next in the time left over after each frame, in steps
     // short enough that the picture keeps moving on a slow device. A busy shot
     // is left alone when the next piece isn't wanted for a while: `cost` misses
@@ -223,7 +246,8 @@ function tick(now){
     }
     if(still&&unlit&&title?.ready)render();
   }
-  raf=mode?requestAnimationFrame(tick):0;
+  if(needsFrame()){if(!raf)raf=requestAnimationFrame(tick)}
+  else sleep();
 }
 function focusPrimary(){
   if(root.contains(document.activeElement))document.activeElement.blur();
@@ -240,6 +264,7 @@ function play(){
   root.setAttribute('aria-label','Opening film');
   resize();render();last=lastPaint=performance.now();
   startMix();
+  syncLoop();
 }
 function landing(finished=false){
   // A skip cuts straight to the barn. A full viewing sees its doors shut.
@@ -259,6 +284,7 @@ function landing(finished=false){
   C.score.select('title');
   U.prefs.opened=true;U.savePrefs();
   focusPrimary();
+  syncLoop();
 }
 // Start: the doors swing open and everyone runs out into the light. Resolves
 // once the light fills the screen. The caller then closes the title.
@@ -274,8 +300,9 @@ function depart(){
       clearTimeout(departTimer);departTimer=0;gone=undefined;
       const resolve=departDone;departDone=null;resolve?.();
       // If the farm couldn't open after all, come back in and shut the doors.
-      departResetTimer=setTimeout(()=>{departResetTimer=0;if(mode==='title'&&left!==undefined){left=undefined;root.classList.remove('leaving');render()}},1200);
+      departResetTimer=setTimeout(()=>{departResetTimer=0;if(mode==='title'&&left!==undefined){left=undefined;root.classList.remove('leaving');render();syncLoop()}},1200);
     };
+    syncLoop();
   });
 }
 function show(state,intro){
@@ -286,14 +313,14 @@ function show(state,intro){
   root.hidden=false;menuState=state;
   prepareMix();
   if(intro&&!U.prefs.calm)play();else landing();
-  raf=requestAnimationFrame(tick);
+  syncLoop();
 }
 function close(){
   if(!mode)return;
   clearTimeout(departTimer);clearTimeout(departResetTimer);departTimer=departResetTimer=0;
   const pendingDone=departDone;departDone=null;
   stopMix(Boolean(U.prefs.mute||document.hidden));
-  if(raf){cancelAnimationFrame(raf);raf=0}
+  sleep();
   resizing=false;mode='';
   const reducedMotion=U.prefs.calm||document.body.classList.contains('calm')||document.hidden||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   if(left!==undefined&&!reducedMotion){
@@ -317,6 +344,7 @@ function togglePause(){
   if(paused)stopMix();else startMix();
   const b=find('[data-do="pauseFilm"]');
   if(b)b.textContent=paused?'Resume':'Pause';
+  syncLoop();
 }
 function sound(){
   if(mode==='title'&&find('.wakeAudio')){
@@ -337,6 +365,7 @@ function sound(){
   updateSoundButton();
   if(mode==='intro'){if(quiet())stopMix(true);else startMix()}
   else{stopMix(U.prefs.mute);C.score.sync();U.sfx('peck')}
+  syncLoop();
 }
 function keys(e){
   if(!mode)return false;
@@ -359,7 +388,7 @@ function describe(){
     text:(popup?.open?popup:root).innerText};
 }
 // The barn takes a moment to light, so wait until a window stops changing.
-window.addEventListener('resize',()=>{if(mode){resizing=true;settled=performance.now()+(mode==='title'?160:0)}});
+window.addEventListener('resize',()=>{if(mode){resizing=true;settled=performance.now()+(mode==='title'?160:0);wake()}});
 function resumeMix(){
   last=performance.now();
   if(track.paused)startMix();
@@ -367,14 +396,22 @@ function resumeMix(){
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
     stopMix(true);
-    if(raf){cancelAnimationFrame(raf);raf=0}
+    sleep();
   }else{
     resumeMix();
-    if(mode&&!raf)raf=requestAnimationFrame(tick);
+    syncLoop();
   }
 });
+if(popup){
+  popup.addEventListener?.('close',()=>{if(mode)syncLoop()});
+  if(typeof MutationObserver==='function'){
+    try{
+      new MutationObserver(()=>{if(mode)syncLoop()}).observe(popup,{attributes:true,attributeFilter:['open']});
+    }catch{}
+  }
+}
 window.addEventListener('pagehide',()=>stopMix(true));
-window.addEventListener('pageshow',e=>{if(e.persisted)resumeMix()});
+window.addEventListener('pageshow',e=>{if(e.persisted){resumeMix();syncLoop()}});
 const prior=window.advanceTime;
 window.advanceTime=ms=>{
   if(!mode)return prior?.(ms);
@@ -391,6 +428,7 @@ function sync(){
   updateSoundButton();
   if(mode==='title')prepare();
   render();
+  syncLoop();
 }
 C.opening={refreshSound,sync,active:()=>!!mode,current:()=>menuState,show,close,depart,rehearse,play,skip,sound,togglePause,keys,describe};
 })();

@@ -65,16 +65,17 @@ function bring(name,then){
   });
 }
 function turn(name){
-  if(hour===name&&image)return;
+  if(hour===name&&image===sheets.get(name))return;
   if(fadeFrame){cancelAnimationFrame(fadeFrame);fadeFrame=0}
   fade=null;
-  if(image&&cam&&!U.prefs.calm&&!U.playing())fade={image,from:performance.now()};
+  if(image&&hour!==name&&cam&&!U.prefs.calm&&!U.playing())fade={image,from:performance.now()};
   image=sheets.get(name);hour=name;sea=seaCell=null;
   for(const key of sheets.keys())if(key!==name)sheets.delete(key);
   root.classList.add('ready');root.dataset.hour=name;
   if(charted)chart();
   if(!cam||!U.s)return;
   outdoors();C.yardScene.mount();project();
+  C.studio.idle(()=>{sea=sea||seaTile()});
   if(fade)fadeFrame=requestAnimationFrame(function step(now){
     fadeFrame=0;
     if(!fade||!cam||!U.s){fade=null;return}
@@ -90,6 +91,9 @@ function follow(s){
   if(due!==hour)bring(due,()=>turn(due));
   clearTimeout(later);
   later=setTimeout(()=>C.studio.idle(()=>{if(U.s&&hour===due&&!U.prefs.fastGfx&&!U.playing())bring(D.after(U.s))}),6000);
+  // Fetch the islands ahead too. Copying them to the graphics card while the
+  // camera is pulling back would hold the whole map up.
+  if(!U.prefs.calm)setTimeout(()=>C.studio.idle(()=>{if(U.s&&hour===due&&!U.playing())chart()}),2200);
 }
 // The outlying islands are decoration, so the map never waits for them.
 let isles=null,charted='';
@@ -109,8 +113,11 @@ function chart(fallback=false){
 function outdoors(){
   C.racing.prepare(course,3,1,true,()=>{if(cam&&U.s)project()});
 }
+// The map's size, kept from the last time the browser laid it out. Asking for
+// it straight after the page is rewritten would lay everything out once more.
+let size=null;
 function viewport(){
-  const rw=root.clientWidth,rh=root.clientHeight;
+  const [rw,rh]=size||[root.clientWidth,root.clientHeight];
   if(!rw||!rh){
     if(!w||!h){w=innerWidth||1;h=innerHeight||1;scale=min(devicePixelRatio||1,2,4096/max(w,h))}
     return;
@@ -521,6 +528,7 @@ function resize(){
   else{cam=limits(cam);project()}
 }
 window.addEventListener('resize',()=>{
+  size=null;
   if(cam&&!resizeFrame)resizeFrame=requestAnimationFrame(resize);
 });
 function mount(){
@@ -545,13 +553,16 @@ function mount(){
     C.olympicAudio?.warm();
   }
   C.yardScene.mount();C.locations.mount();
-  C.ambience?.sync(()=>(cam&&image?{cam,w,h,scale,image}:null));
+  C.ambience?.sync(()=>(cam&&image?{cam,w,h,scale,image,moving:!!flight}:null));
+  layoutKey=layout();
   if(!cam||focus)move(target(U.tab),!!cam&&!U.playing());
   else if(mode==='focus')move(target(U.tab),false);
   else{project();arrive()}
   observer?.disconnect();
-  layoutKey=layout();
-  observer=new ResizeObserver(()=>{if(!resizeFrame)resizeFrame=requestAnimationFrame(resize)});
+  observer=new ResizeObserver(entries=>{
+    if(entries.some(e=>e.target===root))size=[root.clientWidth,root.clientHeight];
+    if(!resizeFrame)resizeFrame=requestAnimationFrame(resize);
+  });
   observer.observe(root);
   const panel=document.querySelector('.yardDeck,.fieldSpace');
   if(panel)observer.observe(panel);

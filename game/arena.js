@@ -291,40 +291,129 @@ function lineup() {
   U.tactic=tactic;
   if(!U.prefs.instant)C.racing.warm(m,m.a===0?[a,b]:[b,a],matchTier(m),s.day);
   const boost=C.callRules[C.RULES].whistle+Number(a.breed===7);
-  const racer=(bird,mine)=>`<article class="racer linen ${mine?'mine':'rival'}">
-      <h2>${btn('bird:'+bird.id,esc(bird.name),'racerName',false,'Inspect '+bird.name)}</h2>
-      ${birdPic(bird,mine)}
-      ${pip(bird.pep)}
-      <small>${bird.pep<2&&!C.resistsFatigue(bird)?icon('triangle-alert',16)+'Tired −1':
-        mine?bird.run?icon('flame',16)+bird.run+(bird.run===1?' win':' wins'):'Your '+sex(bird).toLowerCase():
-        bird.pep>=3?icon('megaphone',16)+'Can whistle':'Can’t whistle'}</small>
-    </article>`;
+  const racer=(bird,mine)=>{
+    const tired=bird.pep<2&&!C.resistsFatigue(bird);
+    const note=tired?icon('triangle-alert',16)+'<i>Tired </i>−1':mine?bird.run?icon('flame',16)+bird.run+'<i>'+(bird.run===1?' win':' wins')+'</i>':'':
+      bird.pep>=3?icon('megaphone',16)+'<i>Can whistle</i>':'<i>Can’t whistle</i>';
+    return btn('bird:'+bird.id,'<b>'+esc(bird.name)+'</b>'+pip(bird.pep)+(note?'<small>'+note+'</small>':''),'racer cap '+(mine?'mine':'rival'),false,
+      'Inspect '+bird.name+', '+(mine?'your '+sex(bird).toLowerCase():'the rival')+'. '+bird.pep+' of 4 Pep'+(note?'. '+note.replace(/<[^>]+>/g,''):''));
+  };
+  // The cap at the top of a sheet names the heat. Its shadows and hem are drawn
+  // by the race, and stay plain linen until that is ready.
   const heat=(h,i)=>{
     const word=heatWord(h.likely),tag=ready?'button':'div';
     const label='Heat '+(i+1)+', '+C.skills[h.skill]+'. '+a.name+' '+h.mine+', '+b.name+' '+h.theirs+'. '+word+', '+oddsText(h.odds)+'. '+(h.whistled?'Remove whistle':'Whistle here');
-    return `<${tag} class="heatCard linen ${h.whistled?'whistled':''}" ${ready?'type="button" data-do="planHeat:'+i+'" aria-pressed="'+h.whistled+'" aria-label="'+esc(label)+'"':''}>
-      <span class="heatCap">Heat ${i+1}${skillIcon(h.skill,24)}</span>
-      <span class="heatSkill">${C.skills[h.skill]}</span>
-      <span class="heatScore"><b>${h.mine}</b><i>vs</i><b>${h.theirs}</b></span>
-      <span class="heatBar" aria-hidden="true"><i style="width:${Math.round(h.likely)}%"></i></span>
-      <span class="heatWord ${h.likely>=56?'good':h.likely<45?'bad':''}">${word}</span>
-      ${ready?'<span class="heatKey">'+(h.whistled?icon('megaphone',20)+'Whistling':'Whistle +'+boost)+'</span>':''}
+    return `<${tag} class="heatCard ${h.whistled?'whistled':''}" ${ready?'type="button" data-do="planHeat:'+i+'" aria-pressed="'+h.whistled+'" aria-label="'+esc(label)+'"':''}>
+      <span class="heatCap cap"><span>Heat ${i+1}</span><span class="heatSkill">${skillIcon(h.skill,24)}<i>${C.skills[h.skill]}</i></span>
+        <span class="heatWord ${h.likely>=56?'good':h.likely<45?'bad':''}">${h.whistled?icon('megaphone',18):''}${word}</span></span>
+      <span class="heatScore" style="--odds:${Math.round(h.likely)}%"><b>${h.mine}</b><b>${h.theirs}</b></span>
     </${tag}>`;
   };
   const left=pepWin===pepMiss?pepWin+' left':pepMiss+' or '+pepWin+' left';
+  const hint=!ready?'3 Pep needed to whistle':tactic<0?'Tap a heat to whistle +'+boost:'Whistling in heat\u00a0'+(tactic+1);
   return `<section class="racePlan" aria-label="Plan your race">
+      <div class="planScene">${C.racing.markup()}</div>
       <header class="planTitle cap"><h1>${esc(c.name)}</h1><span class="ground">${icon(U.groundIcon(c.ground),20)}${c.ground}</span>
-        ${stakes?'<span class="stakes">'+icon('flame',16)+stakes+'</span>':''}<span class="prize">Win ${coin(54)} · Lose ${coin(30)}</span></header>
-      <div class="planCards">${racer(a,true)}<div class="heatCards" role="group" aria-label="Pick one heat to whistle, or coast">${planHeats(tactic).map(heat).join('')}</div>${racer(b,false)}</div>
-      <div class="planBar cap">
-        ${btn('tactic:-1',(tactic<0?icon('check',18):'')+'Coast','outline coastKey'+(tactic<0?' chosen':''),false,'Coast through all three heats and save Pep').replace('<button','<button aria-pressed="'+(tactic<0)+'"')}
-        <div class="planForecast" role="status" aria-atomic="true"><b>${raceWord(middle(chance))}</b><span class="visuallyHidden"> ${oddsText(chance)} to win. ${tactic<0?'Coasting':'Whistle in heat '+(tactic+1)}.</span>
-          <span class="planPep">${pip(pepMiss)} Pep ${left}</span></div>
-        ${btn('planDetails','Details','outline')}
-        <div class="raceChoices">${ready?btn('coach','Coach live','green'):''}${btn('compete','Start race'+icon('arrow-right',20),'gold')}</div>
+        ${stakes?'<span class="stakes">'+icon('flame',16)+stakes+'</span>':''}<span class="prize">Win 54 · Lose 30</span></header>
+      <div class="heatCards" role="group" aria-label="Pick one heat to whistle, or coast">${planHeats(tactic).map(heat).join('')}</div>
+      <div class="planFoot">
+        <div class="planNames">${racer(a,true)}${racer(b,false)}</div>
+        <div class="planBar cap">
+          ${btn('tactic:-1',(tactic<0?icon('check',18):'')+'Coast','outline coastKey'+(tactic<0?' chosen':''),false,'Coast through all three heats and save Pep').replace('<button','<button aria-pressed="'+(tactic<0)+'"')}
+          <span class="planHint">${icon('megaphone',20)}${hint}</span>
+          <div class="planForecast" role="status" aria-atomic="true"><b>${raceWord(middle(chance))}</b><span class="visuallyHidden"> ${oddsText(chance)} to win. ${tactic<0?'Coasting':'Whistle in heat '+(tactic+1)}.</span>
+            <span class="planPep">${pip(pepMiss)} Pep ${left}</span></div>
+          ${btn('planDetails','Details','outline')}
+          <div class="raceChoices">${ready?btn('coach','Coach live','green'):''}${btn('compete','Start race'+icon('arrow-right',20),'gold')}</div>
+        </div>
       </div>
     </section>`;
 }
+// Put the plan on its start line. The words are placed on the sheets first, so
+// they can be read and pressed while the scenery is still being made.
+let planning=null,turning=0;
+function paintPlan(){
+  const plan=document.querySelector('main .racePlan'),world=plan?.querySelector('.raceWorld');
+  if(!world||!C.racing.hang)return;
+  const s=U.s,m=fixture(),r=C.opponent(m),a=s.birds[s.lineups[0].bird],b=s.birds[s.lineups[r].bird],tier=matchTier(m);
+  const id=[U.slot,s.season,s.day].join('/'),now=performance.now();
+  if(planning?.id!==id)planning={id,from:now};
+  const run=planning,rect=el=>el.getBoundingClientRect(),px=n=>Math.round(n)+'px',all=name=>[...plan.querySelectorAll(name)];
+  const [title,bar]=['.planTitle','.planBar'].map(name=>plan.querySelector(name)),cards=all('.heatCard'),caps=all('.heatCap'),racers=all('.racer');
+  // Wherever the words do not fit, say less, one step at a time.
+  const steps={'.heatCap':['tight','tighter'],'.racer,.racer b':['brief'],'.planBar':['snug','bare','lean']};
+  plan.classList.remove(...Object.values(steps).flat());
+  plan.classList.toggle('upright',C.racing.upright(innerWidth,innerHeight));
+  title.classList.remove('short','curt');title.style.maxWidth='';
+  // Looking at the page after a change makes the browser lay it all out again.
+  // So look at everything first, and only then move things.
+  const called=title.querySelector('h1');
+  if(called.scrollWidth>called.clientWidth)title.classList.add('curt');
+  const place=document.querySelector('.placeCap'),keys=document.querySelector('.hudKeys'),hud=document.querySelector('.gameHud');
+  let wide=title.offsetWidth,tall=title.offsetHeight,left=(innerWidth-wide)/2,top=0,roof=tall;
+  if(place&&keys&&hud){
+    // The race's name goes on the top bar if there is room beside the buttons.
+    const p=rect(place),from=p.right,to=rect(keys).left,under=rect(hud).bottom;
+    top=under+6;
+    if(to-from-32>=wide){top=p.top+(p.height-tall)/2;left=Math.min(to-16-wide,Math.max(from+16,left))}
+    else if(innerHeight<=540){
+      // A low screen has no second row to spare, so the name shortens to fit.
+      title.classList.add('short');title.style.maxWidth=to-from-16+'px';
+      wide=title.offsetWidth;tall=title.offsetHeight;
+      top=p.top+(p.height-tall)/2;left=(from+to-wide)/2;
+    }
+    roof=Math.max(top+tall,under);
+  }
+  const card={lit:U.tactic,heats:planHeats(U.tactic).map(h=>({skill:h.skill,mine:h.mine,theirs:h.theirs,odds:Math.round(h.likely)}))};
+  const capped=()=>Math.max(...caps.map(el=>el.offsetHeight));
+  let cap;
+  const hang=()=>{
+    cap=capped();
+    const size=racers.map(el=>[el.offsetWidth,el.offsetHeight]),floor=rect(bar).top;
+    const at=C.racing.hang(world,m,card,{roof,cap},performance.now()-run.from);
+    title.style.top=top+'px';title.style.left=left+'px';
+    cards.forEach((el,i)=>{
+      el.style.cssText='left:'+px(at.xs[i])+';top:'+px(at.top)+';width:'+px(at.wide)+';height:'+px(at.tall)+';--cap:'+px(at.cap)+';--hem:'+px(at.hem)+';--deep:'+px(at.deep);
+    });
+    racers.forEach((el,j)=>{
+      const {x,y}=at.runners[j],k=at.unit,[w,h]=size[j],most=floor-h/2-8;
+      el.style.cssText=at.upright?'':'top:'+px(Math.min(most,y-(j?46:37)*k))+';'+(j?'left:'+px(Math.min(x+66*k,innerWidth-w-8)):'right:'+px(Math.min(innerWidth-x+76*k,innerWidth-w-8)));
+    });
+  };
+  hang();
+  const over=el=>{const r=rect(el);return el.scrollWidth>el.clientWidth||r.right>innerWidth-4||r.left<4};
+  let less=false;
+  for(const [part,names] of Object.entries(steps))for(const name of names)if(all(part).some(over)){plan.classList.add(name);less=true}
+  // A cap can fold on to a second line once it knows how wide it is.
+  if(less||capped()!==cap)hang();
+  const birds=m.a===0?[a,b]:[b,a];
+  // Scenery ordered for a size the window has since left opens nothing.
+  const turn=run.turn=(run.turn||0)+1;
+  const open=()=>{
+    if(!world.isConnected||run.turn!==turn)return;
+    let last=-100;
+    plan.classList.add('hung');
+    C.racing.live(world,()=>{
+      const time=performance.now()-run.from;
+      if(turning||!U.prefs.calm&&time-last<30)return;
+      last=time;
+      C.racing.paint(world,m,birds,tier,s.day,0,0,0,0,U.prefs.calm?0:time,'intro');
+    });
+  };
+  // The scene fades in when it first arrives. After that every whistle builds
+  // the page again, and the scene has to stay up through it.
+  const ready=C.racing.prepare(m.course,tier,s.day,false,open,true);
+  plan.classList.toggle('steady',ready);
+  if(ready)open();else plan.classList.remove('hung');
+  // The rest of the race is made while the player makes up their mind.
+  if(!U.prefs.instant)C.racing.prepare(m.course,tier,s.day);
+}
+// Every size needs scenery of its own, so wait until the window stops moving.
+window.addEventListener('resize',()=>{
+  if(!U.s||!document.querySelector('main .racePlan'))return;
+  clearTimeout(turning);
+  turning=setTimeout(()=>{turning=0;paintPlan()},140);
+});
 // Everything else about the match: exact odds, money, traits and tomorrow.
 U.planDetails=()=>{
   const s=U.s,m=fixture(),r=C.opponent(m),them=s.owners[r],o=me(),c=C.courses[m.course];
@@ -351,6 +440,7 @@ U.planDetails=()=>{
     <p>${b.pep>=3?esc(b.name)+' can whistle too, so each chance is a range. ':esc(b.name)+' can’t whistle, so these are exact. '}A heat never goes above ${C.callRules[C.RULES].high}%.</p>
     <h3>After the race</h3>
     ${line(esc(a.name)+'’s Pep',pepWin===pepMiss?pepWin+' of 4':pepWin+' if the whistle wins, '+pepMiss+' if not')}
+    ${line('Prize','Win 54 · Lose 30')}
     ${line('Coins','At least '+least.toLocaleString('en-US'),'Feed '+bill+(award?' · Place prize '+award:'')+(benched?' · Bench streaks '+benched:'')+(o.coins+30<bill?' · Relief covers the gap':''))}
     ${a.run>=2?line('Streak at risk',coin(C.pots[a.run]),C.pots[a.run+1]?'Win and it grows to '+C.pots[a.run+1]:''):''}
     <h3>Birds and bench</h3>
@@ -1178,5 +1268,5 @@ function match() {
 }
 
 window.advanceTime = ms => step(ms);
-Object.assign(U, { sfx, play, freeze, raceControl, raceStatus, matchTier, match, paintWin, howItHappened, resetWin, nearLine,howLine, playing: () => !!anim });
+Object.assign(U, { sfx, play, freeze, raceControl, raceStatus, matchTier, match, paintPlan, paintWin, howItHappened, resetWin, nearLine,howLine, playing: () => !!anim });
 })();

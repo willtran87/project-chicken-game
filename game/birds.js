@@ -368,6 +368,9 @@
       if (!b || b.status !== 'active' || b.owner !== o.id) {
         return { error: 'Retiring bird is not active', set };
       }
+      if (b.loan) {
+        return { error: 'Loan birds cannot retire', set };
+      }
       if (b.age < 3) {
         return { error: 'Only birds aged 3 or older can retire', set };
       }
@@ -501,8 +504,8 @@
         if (b.run >= 1) C.bank(s, o, b);
         b.run = 0;
         b.owner = -1;
-        b.status = 'retired';
-        retired.push(id);
+        b.status = b.loan ? 'rehomed' : 'retired';
+        if (!b.loan) retired.push(id);
       } else {
         kept.push(id);
       }

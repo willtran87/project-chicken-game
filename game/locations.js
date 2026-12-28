@@ -137,7 +137,8 @@ function tick(t){
   clock=0;
   if(!live.length||U.prefs.calm||document.hidden)return;
   if(!live.some(v=>v.field.isConnected)){live=[];return}
-  if(U.playing())lastTick=t;
+  // Nothing moves on the map while a race, or its plan, covers all of it.
+  if(U.playing()||document.querySelector('.racePlan.hung'))lastTick=t;
   else if(t-lastTick>=1000/24){
     const dt=Math.min(.1,(t-lastTick)/1000);
     for(const view of live)if(view.visible)advance(view,dt);

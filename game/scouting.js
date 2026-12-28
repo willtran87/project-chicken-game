@@ -1634,7 +1634,7 @@
 
   // --- Interactive dialog controller (local view state only, zero career mutation) ---
 
-  function bindReportInteractions(root, report, state) {
+  function bindReportInteractions(root, report, state, customCourse = null) {
     if (!root || typeof root.querySelector !== 'function') return;
     const panel = root.querySelector('#sc-panel');
     const tabButtons = Array.from(root.querySelectorAll('[data-scout-tab]'));
@@ -1650,7 +1650,7 @@
       }
       panel.setAttribute('aria-labelledby', 'sc-tab-' + tabId);
       // Re-analyze read-only in case player picked a different bird via choose:ID
-      const fresh = analyze(report.ownerId, state, { course: report.course.index });
+      const fresh = analyze(report.ownerId, state, customCourse != null ? { course: customCourse } : {});
       panel.innerHTML = renderPanelBody(fresh.ok ? fresh : report, state, tabId);
     }
 
@@ -1715,6 +1715,7 @@
 
   function open(ownerId, opts = {}) {
     const s = getState(opts.state);
+    const customCourse = Number.isInteger(opts.course) && C.courses?.[opts.course] ? opts.course : null;
     const report = analyze(ownerId, s, opts);
     const html = render(report, s, opts);
     const title = report.ok ? `Scouting · ${report.rival.farm}` : 'Rival Scouting';
@@ -1723,7 +1724,7 @@
       ui().dialog(title, html);
       if (typeof document !== 'undefined' && typeof document.querySelector === 'function') {
         const root = document.querySelector('#popup .scoutReport');
-        if (root && report.ok) bindReportInteractions(root, report, s);
+        if (root && report.ok) bindReportInteractions(root, report, s, customCourse);
       }
       return { ok: report.ok, ownerId: report.ownerId, report, html, opened: true };
     }

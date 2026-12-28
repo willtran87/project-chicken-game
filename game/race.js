@@ -17,7 +17,13 @@ function surface(w,h){
 const light=propsOnly=>propsOnly?C.daylight.now||C.county?.hour||null:null;
 const stageKey=(courseId,tier,day,propsOnly)=>[courseId,tier,day===8,propsOnly,light(propsOnly)].join('/');
 function keep(key,field){
-  if(stages.size>=4)stages.delete(stages.keys().next().value);
+  const prev=stages.get(key);
+  if(prev===field){stages.delete(key);stages.set(key,field);return field}
+  if(prev!==undefined){stages.delete(key);prev.close?.()}
+  else if(stages.size>=4){
+    const oldest=stages.keys().next().value,gone=stages.get(oldest);
+    stages.delete(oldest);gone?.close?.();
+  }
   stages.set(key,field);
   return field;
 }
@@ -29,13 +35,18 @@ function prepare(courseId,tier,day,propsOnly=false,then){
   if(stages.has(key))return true;
   if(!then&&C.studio.waiting('course'+key))return false;
   return !C.studio.order('course'+key,'course',()=>args,field=>{
-    if(field&&!stages.has(key))keep(key,field);
+    if(field){
+      if(!stages.has(key))keep(key,field);
+      else if(stages.get(key)!==field)field.close?.();
+    }
     then?.();
   },'large',light(propsOnly));
 }
 function course(courseId,tier,day,propsOnly=false){
   const key=stageKey(courseId,tier,day,propsOnly);
-  return stages.get(key)||keep(key,C.daylight.within(light(propsOnly),()=>lay(courseId,tier,day,propsOnly)));
+  const known=stages.get(key);
+  if(known){stages.delete(key);stages.set(key,known);return known}
+  return keep(key,C.daylight.within(light(propsOnly),()=>lay(courseId,tier,day,propsOnly)));
 }
 function lay(courseId,tier,day,propsOnly){
   const night=day===8;

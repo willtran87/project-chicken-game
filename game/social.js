@@ -7,8 +7,8 @@
 
   const BIRD_PREFIX = 'CLB1';
   const REPLAY_PREFIX = 'CLR1';
-  const MAX_BIRD_CODE_LEN = 256;
-  const MAX_REPLAY_CODE_LEN = 512;
+  const MAX_BIRD_CODE_LEN = 512;
+  const MAX_REPLAY_CODE_LEN = 1024;
   const MAX_SEED_LEN = 40;
   const VALID_MODES = Object.freeze(['standard', 'struggling', 'ironman', 'crown']);
 
@@ -79,12 +79,15 @@
 
   function decodeJson(tag, raw, maxLen) {
     if (typeof raw !== 'string') throw new Error('Paste a ' + tag + ' code first.');
-    if (raw.length > maxLen) {
+    if (raw.length > maxLen + 64) {
       throw new Error('Code exceeds maximum length of ' + maxLen + ' characters.');
     }
-    if (hasCtrlChars(raw)) throw new Error('Code contains unsupported control characters.');
     const trimmed = raw.trim();
     if (!trimmed) throw new Error('Paste a ' + tag + ' code first.');
+    if (trimmed.length > maxLen) {
+      throw new Error('Code exceeds maximum length of ' + maxLen + ' characters.');
+    }
+    if (hasCtrlChars(trimmed)) throw new Error('Code contains unsupported control characters.');
     if (/\s/.test(trimmed)) throw new Error('Code must not contain whitespace.');
 
     const parts = trimmed.split('-');
@@ -146,8 +149,14 @@
 
     if (!isIntIn(quirk, 0, 5)) throw new Error('Quirk must be an integer 0..5.');
     if (!isIntIn(breed, 0, 15)) throw new Error('Breed must be an integer 0..15.');
-    if (!isIntIn(plume, 0, 3)) throw new Error('Plume must be an integer 0..3.');
+    const plumeCount = C.plumes ? (C.plumes[breed]?.length || 0) : (breed ? 4 : 0);
+    if (!isIntIn(plume, 0, 3) || (plume > 0 && plume >= plumeCount)) {
+      throw new Error('Plume is invalid for this breed.');
+    }
     if (!isIntIn(build, 0, 3)) throw new Error('Build must be an integer 0..3.');
+    if (build !== 0 && !(drill[build - 1] > 0)) {
+      throw new Error('Build requires a matching trained drill.');
+    }
 
     if (!Array.isArray(look) || look.length !== 5) {
       throw new Error('Appearance array must contain 5 integers.');
@@ -161,6 +170,7 @@
 
     if (!isIntIn(wins, 0, 999999)) throw new Error('Wins must be a non-negative integer.');
     if (!isIntIn(titles, 0, 999999)) throw new Error('Titles must be a non-negative integer.');
+    if (titles > wins) throw new Error('Titles cannot exceed wins.');
 
     return {
       name,
@@ -228,6 +238,17 @@
       }
       drill = [bird.drill[0], bird.drill[1], bird.drill[2]];
     }
+    const podium = bird.podium && typeof bird.podium === 'object' &&
+      Array.isArray(bird.podium.xp) && bird.podium.xp.length === 3 &&
+      bird.podium.xp.every(v => isIntIn(v, 0, 999999))
+      ? {
+          xp: bird.podium.xp.slice(0, 3),
+          medals: Array.isArray(bird.podium.medals) && bird.podium.medals.length === 3 &&
+            bird.podium.medals.every(v => isIntIn(v, 0, 999999))
+            ? bird.podium.medals.slice(0, 3)
+            : [0, 0, 0]
+        }
+      : undefined;
     return {
       id: ownerId === 0 ? 1 : 2,
       name: cleanText(String(bird.name ?? fallbackName), 26, false, 'Bird name'),
@@ -235,6 +256,8 @@
       sex: bird.sex === 'R' ? 'R' : 'H',
       base,
       drill,
+      ...(isIntIn(bird.knack, 0, 2) ? { knack: bird.knack } : {}),
+      ...(podium ? { podium } : {}),
       quirk: isIntIn(bird.quirk, 0, 5) ? bird.quirk : 0,
       breed: isIntIn(bird.breed, 0, 15) ? bird.breed : 0,
       plume: isIntIn(bird.plume, 0, 3) ? bird.plume : 0,
@@ -399,9 +422,14 @@
     const farmA = cleanText(String((match.farms && match.farms[0]) || state?.owners?.[aId]?.farm || 'Farm A'), 26, true, 'Lane A farm');
     const farmB = cleanText(String((match.farms && match.farms[1]) || state?.owners?.[bId]?.farm || 'Farm B'), 26, true, 'Lane B farm');
 
-    const heats = Array.isArray(match.heats) && match.heats.length === 3
-      ? match.heats.map(h => (h === aId ? 0 : 1))
-      : match.p.map((pc, i) => (match.rolls[i] <= pc ? 0 : 1));
+    const expectedHeats = match.p.map((pc, i) => (match.rolls[i] <= pc ? 0 : 1));
+    if (match.heats !== undefined) {
+      if (!Array.isArray(match.heats) || match.heats.length !== 3 ||
+          !match.heats.every((h, i) => (h === aId || h === bId) && (h === aId ? 0 : 1) === expectedHeats[i])) {
+        throw new Error('Match heat outcomes do not match odds and rolls.');
+      }
+    }
+    const heats = expectedHeats;
     const score = heats.filter(h => h === 0).length;
     const winner = score >= 2 ? 0 : 1;
 
@@ -665,7 +693,7 @@
     const activeIds = o ? o.roster.slice() : [];
     const hallIds = s?.birds
       ? Object.values(s.birds)
-          .filter(b => b.status === 'retired' && (b.playerOwned || b.breeder === 0))
+          .filter(b => b.status === 'retired' && !b.loan && (b.playerOwned || b.breeder === 0))
           .map(b => b.id)
       : [];
     const allIds = [...activeIds, ...hallIds.filter(id => !activeIds.includes(id))];

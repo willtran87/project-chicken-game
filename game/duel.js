@@ -11,6 +11,7 @@ const guestIndices=[0,1,2,3,4,11];
 function check(ok,msg){if(!ok)throw Error(msg)}
 const pool=()=>guestIndices.map(i=>C.circuit.stable[i]);
 const cloneBird=b=>({...b,base:b.base.slice(),drill:b.drill.slice()});
+const validCall=(c,s)=>Number.isInteger(c)&&c>=0&&c<3&&calls.includes(s)&&!(s===3&&c===2);
 const rng=(seed,round=0)=>({seed:'duel:'+String(seed),season:1,day:round+1});
 function validState(d){
   return Boolean(d&&typeof d==='object'&&Array.isArray(d.wins)&&d.wins.length===2&&
@@ -43,6 +44,7 @@ function choices(d){
 }
 function resolve(d,p0,p1){
   const round=d.round,course=d.course,{heats:skills,ground}=C.courses[course];
+  check(p0&&p1&&validCall(p0.call,p0.signal)&&validCall(p1.call,p1.signal),'Invalid duel call.');
   const raw=pool();
   const b0=raw.find(b=>b.id===p0.runner),b1=raw.find(b=>b.id===p1.runner);
   check(b0&&b1,'Invalid duel bird.');
@@ -70,7 +72,7 @@ function lock(d,entry){
   check(validState(d)&&!d.done&&d.round<3,'Duel series is already complete.');
   check(entry&&typeof entry==='object','Invalid duel entry.');
   const {runner,call,signal}=entry,team=d.turn;
-  check(!d._pick||d._pick.team!==team,'Invalid duel turn.');
+  check(!d._pick||(typeof d._pick==='object'&&(d._pick.team===0||d._pick.team===1)&&d._pick.team!==team&&!d.used[d._pick.team].includes(d._pick.runner)),'Invalid duel turn.');
   const guest=pool().find(b=>b.id===runner);
   check(Number.isInteger(runner)&&guest&&!d.used[team].includes(runner),'Choose an unused guest bird.');
   check(Number.isInteger(call)&&call>=0&&call<3,'Choose heat 1, 2 or 3.');

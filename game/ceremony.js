@@ -102,16 +102,39 @@
   function scheduleAnim(durationMs, drawFrame, onDone, present) {
     let cancelled = false;
     let rafId = 0;
+    let elapsed = 0;
+    let last = 0;
     const nowFn = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
-    const start = nowFn();
+    const isHidden = () => typeof document !== 'undefined' && Boolean(document.hidden);
+
+    const stop = () => {
+      cancelled = true;
+      if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+      rafId = 0;
+      if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+        document.removeEventListener('visibilitychange', onVis);
+      }
+    };
 
     const finish = () => {
       if (cancelled) return;
-      cancelled = true;
-      if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+      stop();
       drawFrame(1);
       if (onDone) onDone();
     };
+
+    function onVis() {
+      if (cancelled) return;
+      if (present && !present()) { stop(); return; }
+      if (isHidden()) {
+        if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+        rafId = 0;
+        last = 0;
+      } else if (!rafId) {
+        last = nowFn();
+        rafId = requestAnimationFrame(tick);
+      }
+    }
 
     if (durationMs <= 0 || typeof requestAnimationFrame !== 'function') {
       drawFrame(1);
@@ -119,19 +142,31 @@
       return finish;
     }
 
-    const tick = now => {
-      if (cancelled || (present && !present())) return;
-      const t = Math.min(1, Math.max(0, (now - start) / durationMs));
+    function tick(now) {
+      rafId = 0;
+      if (cancelled || (present && !present())) { stop(); return; }
+      if (isHidden()) { last = 0; return; }
+      const ts = typeof now === 'number' ? now : nowFn();
+      if (last) elapsed += Math.max(0, ts - last);
+      last = ts;
+      const t = Math.min(1, Math.max(0, elapsed / durationMs));
       drawFrame(t);
       if (t >= 1) {
-        cancelled = true;
+        stop();
         if (onDone) onDone();
         return;
       }
       rafId = requestAnimationFrame(tick);
-    };
+    }
+
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('visibilitychange', onVis);
+    }
     drawFrame(0);
-    rafId = requestAnimationFrame(tick);
+    if (!isHidden()) {
+      last = nowFn();
+      rafId = requestAnimationFrame(tick);
+    }
     return finish;
   }
 

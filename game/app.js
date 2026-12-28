@@ -49,11 +49,16 @@ function dialog(name,body,controls=''){
   C.signatureAudio.stop('preview');
   C.signatureAudio.stop('yard');
   if(popup.contains($('toast')))document.body.append($('toast'));
-  popup.innerHTML='<div class="row dialogHead"><h2 id="dialog-title">'+esc(name)+'</h2>'+controls+ib('close','x','Close')+'</div>'+body;
+  const wasOpen=popup.open;
+  popup.innerHTML='<div class="row dialogHead"><h2 id="dialog-title" tabindex="-1">'+esc(name)+'</h2>'+controls+ib('close','x','Close')+'</div>'+body;
   U.polish(popup);
   C.bindViewer(popup);
   C.a11y?.bind?.(popup);
-  if(!popup.open)popup.showModal();
+  if(!wasOpen)popup.showModal();
+  else if(!popup.contains(document.activeElement)){
+    const target=C.a11y?.getFocusable?.(popup)?.[0]||$('dialog-title')||popup;
+    target?.focus?.({preventScroll:true});
+  }
   popup.scrollTop=0;
 }
 function confirmAction(name,description,label,fn){
@@ -99,6 +104,7 @@ function render(){
   C.county.mount();
   if(app.querySelector('.gatePanel'))U.paintGate();
   if(app.querySelector('.winFirst'))U.paintWin();
+  if(app.querySelector('.racePlan'))U.paintPlan();
   if(inside){const cb=app.querySelector('.counterBody');if(cb)cb.scrollTop=inside;}
   if(focus&&!popup.open)Array.from(app.querySelectorAll('[data-do]')).find(b=>b.dataset.do===focus)?.focus({preventScroll:true});
   syncScene();
@@ -125,7 +131,10 @@ function go(key,push=true,m=null,leagueTab=null,station=null,trackOnly=false){
   if(leagueTab)app.querySelector('.counterTabs [aria-current]')?.focus({preventScroll:true});
   window.scrollTo(0,0);
 }
-window.onhashchange=()=>{
+let pendingHash=false;
+function handleHashChange(){
+  if(U.busy){pendingHash=true;return}
+  pendingHash=false;
   if(U.quickGuest)return toTitle();
   if(location.hash==='#/title'&&!C.opening.active()&&U.s)return toTitle();
   if(C.opening.active()){
@@ -133,7 +142,11 @@ window.onhashchange=()=>{
     return;
   }
   if(U.s)go(openRoute()||U.where(),false);
-};
+}
+function flushHash(){
+  if(pendingHash&&!U.busy){pendingHash=false;handleHashChange()}
+}
+window.onhashchange=handleHashChange;
 let leaseToken=0,releaseLease,heldSlot,repairSlots=new Set(),importDraft,recoveryDraft;
 // A missing current record can still have surviving snapshots. Never seed
 // a new farm on top of them just because the player opened the game.
@@ -230,14 +243,29 @@ function restore(s,slot,initial=false){
 async function write(slot,s,rev){
   if(U.quickGuest)throw Error('Return to your career to save a farm.');
   if(slot===U.slot&&U.readonly)throw Error('This tab is read-only. Close the other tab and reload this slot.');
-  s.savedAt=Date.now();s.slotId=slot;
-  if(!U.asked&&navigator.storage?.persist){U.asked=true;navigator.storage.persist().catch(()=>{})}
-  try{return await C.storage.write(slot,s,rev)}catch(e){
-    if(U.s&&!/revision conflict/i.test(e.message)){
-      dialog('Could not save','<p>Progress is paused. The last confirmed save is intact. Free up browser storage and retry, or export the current save.</p>'+btn('close','Return to decision','outline')+' '+btn('export','Export','gold'));
+  const doWrite=async()=>{
+    s.savedAt=Date.now();s.slotId=slot;
+    if(!U.asked&&navigator.storage?.persist){U.asked=true;navigator.storage.persist().catch(()=>{})}
+    try{return await C.storage.write(slot,s,rev)}catch(e){
+      if(U.s&&!/revision conflict/i.test(e.message)){
+        dialog('Could not save','<p>Progress is paused. The last confirmed save is intact. Free up browser storage and retry, or export the current save.</p>'+btn('close','Return to decision','outline')+' '+btn('export','Export','gold'));
+      }
+      throw e;
     }
-    throw e;
+  };
+  if(slot!==U.slot&&heldSlot!==slot&&navigator.locks?.request){
+    let locked=false,denied=false;
+    try{
+      return await navigator.locks.request('ctl:playing:'+slot,{ifAvailable:true},lock=>{
+        if(!lock){denied=true;throw Error('Slot '+slot+' is open in another tab. Close that tab before replacing it.');}
+        locked=true;
+        return doWrite();
+      });
+    }catch(e){
+      if(denied||locked)throw e;
+    }
   }
+  return doWrite();
 }
 async function commit(type,fields={}){
   const from=U.s.held||0;
@@ -306,7 +334,7 @@ U.finishMedal=async g=>{
   }catch(err){
     if(/revision conflict/i.test(err.message)){U.stale=true;render()}
     throw err;
-  }finally{U.busy=false}
+  }finally{U.busy=false;flushHash()}
 };
 async function medalStart(act,key,ids){
   if(U.readonly||U.stale||U.quickGuest||U.s.phase!=='yard')throw Error('Enter before lineup lock.');
@@ -809,9 +837,16 @@ async function action(el){
       if(![0,1,2].includes(sk))return;
       const d=U.simDrills||(U.simDrills={hen:[0,0,0],roo:[0,0,0]});
       const baseBird=s.birds[side==='roo'?U.sire:U.dam];
-      const baseSum=(baseBird?.drill||[0,0,0]).reduce((a,v)=>a+v,0);
+      const baseDrill=baseBird?.drill||[0,0,0];
+      const baseSum=baseDrill.reduce((a,v)=>a+v,0);
+      let rem=Math.max(0,3-baseSum);
+      for(let i=0;i<3;i++){
+        const cap=Math.min(Math.max(0,2-(baseDrill[i]||0)),rem);
+        d[side][i]=Math.max(0,Math.min(d[side][i]|0,cap));
+        rem-=d[side][i];
+      }
       const addSum=d[side].reduce((a,v)=>a+v,0);
-      const curTotal=(baseBird?.drill?.[sk]||0)+d[side][sk];
+      const curTotal=(baseDrill[sk]||0)+d[side][sk];
       if(curTotal<2&&baseSum+addSum<3)d[side][sk]++;
       else d[side][sk]=0;
       const box=app.querySelector('.ctl-breed-sim');
@@ -919,7 +954,7 @@ async function action(el){
       if(!pick)return;
       const save=async()=>{
         await commit('eggPlan',{pair:pick.pair,breed:pick.breed});
-        [U.dam,U.sire]=pick.pair;U.egg=pick.breed;toast('Pair saved for fair night.');
+        [U.dam,U.sire]=pick.pair;U.egg=pick.breed;U.simDrills=null;toast('Pair saved for fair night.');
       };
       if(s.eggPlan)return confirmAction('Change your planned egg?','Save '+C.breeds[pick.breed][0]+' with '+s.birds[id].name+' and '+s.birds[pick.mate].name+' instead? No coins spent.','Save pair',save);
       return save();
@@ -962,7 +997,7 @@ async function guard(fn){
   try{await fn()}catch(e){
     if(U.s&&/revision conflict/i.test(e.message)){close();U.freeze();U.stale=true;render()}
     toast(e.message);
-  }finally{U.busy=false;pressed?.removeAttribute('aria-busy')}
+  }finally{U.busy=false;pressed?.removeAttribute('aria-busy');flushHash()}
 }
 document.addEventListener('click',e=>{
   const el=e.target.closest('button[data-do]');
@@ -997,7 +1032,7 @@ document.onchange=e=>guard(async()=>{
     if(!['wealth','prestige'].includes(value))U.div=Number(value);
     U.history=['wealth','prestige'].includes(value)?value:'division';render();$('div')?.focus({preventScroll:true});return;
   }
-  if(['dam','sire','div','round','treeBird'].includes(id)){U[id]=id==='round'?value:Number(value);render();$(id)?.focus({preventScroll:true})}
+  if(['dam','sire','div','round','treeBird'].includes(id)){U[id]=id==='round'?value:Number(value);if(id==='dam'||id==='sire')U.simDrills=null;render();$(id)?.focus({preventScroll:true})}
 });
 function updateLevel(input){
   U.prefs[input.dataset.volume]=+input.value;
@@ -1045,14 +1080,16 @@ document.onkeydown=e=>{
   if(e.key==='Escape'&&!popup.open&&app.querySelector('.gatePanel')){
     e.preventDefault();app.querySelector('[data-do="exitGate"]').click();return;
   }
-  // D opens the desk in the focused yard. On the map it pans east.
-  if(U.tab==='yard'&&!document.body.classList.contains('exploring')&&e.key.toLowerCase()==='d'&&C.hotkeys?.handle?.(e))return;
+  // B and D open the book/desk in the focused yard. On the map they are blocked (D pans east).
+  const exploring=document.body.classList.contains('exploring');
+  const k=e.key.toLowerCase();
+  if(U.tab==='yard'&&!exploring&&k==='d'&&C.hotkeys?.handle?.(e))return;
   if(!app.querySelector('.arena-shell')&&C.county.keyboard(e))return;
   if(e.key==='Escape'&&!popup.open&&(C.locations.escape()||U.tab==='grounds')){e.preventDefault();return}
-  if(C.hotkeys?.handle?.(e))return;
+  if(!(exploring&&(k==='b'||k==='d'))&&C.hotkeys?.handle?.(e))return;
   if(e.target.matches('input,select,textarea')||e.altKey||e.ctrlKey||e.metaKey||popup.open)return;
-  if(e.key.toLowerCase()==='f')guard(fullscreen);
-  if(e.key==='Escape'){if(U.playing())U.freeze();else if(U.s){U.bidId=U.listId=null;U.tactic=-1;if(U.s.phase==='yard')resetPlan()}if(U.s)render()}
+  if(k==='f')guard(fullscreen);
+  if(e.key==='Escape'){if(U.busy)return;if(U.playing())U.freeze();else if(U.s){U.bidId=U.listId=null;U.tactic=-1;if(U.s.phase==='yard')resetPlan()}if(U.s)render()}
 };
 window.render_game_to_text=()=>{
   if(U.carnival.active())return JSON.stringify(U.carnival.describe());

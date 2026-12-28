@@ -1217,7 +1217,9 @@ function prime(){
   fade('source-over',()=>g.createLinearGradient(0,0,90,40));
   fade('source-over',()=>g.createRadialGradient(50,50,3,50,50,90));
   fade('lighter',()=>g.createRadialGradient(50,50,3,50,50,90));
-  for(const blend of ['multiply','destination-out','destination-in']){
+  // The lights and shadows of a race.
+  fade('screen',()=>g.createLinearGradient(0,0,90,40));
+  for(const blend of ['multiply','destination-out','destination-in','screen']){
     g.globalCompositeOperation=blend;
     g.fillStyle='#adb8ed';g.fillRect(0,0,50,50);g.drawImage(dab,0,0,60,60);
   }
@@ -1236,6 +1238,10 @@ function prime(){
     chip.style.cssText='width:12px;height:16px;border-radius:'+round+'px;background:'+fill;
     swatch.append(chip);
   }
+  // The point under each name on the map is cut to shape.
+  const point=document.createElement('i');
+  point.style.cssText='width:16px;height:9px;background:#261c2b;clip-path:polygon(0 0,100% 0,100% 33%,65% 66%,65% 100%,35% 100%,35% 66%,0 33%)';
+  swatch.append(point);
   primeSwatch=swatch;
   document.body.append(swatch);
   swatchTimer=setTimeout(()=>{swatchTimer=0;if(primeSwatch===swatch){swatch.remove();primeSwatch=null}},2500);
@@ -1254,7 +1260,9 @@ function startLoop(viewFn){
     if(document.getElementById('popup')?.open||U.playing?.())last=now;
     else if(now-last>=interval){
       const dt=min(.1,(now-last)/1000);
-      time+=dt;updateActors(dt);last=now;render();
+      time+=dt;updateActors(dt);last=now;
+      // A moving camera already paints every frame, so don't paint it twice.
+      if(!getView()?.moving)render();
     }
     raf=requestAnimationFrame(tick);
   }

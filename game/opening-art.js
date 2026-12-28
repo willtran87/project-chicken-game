@@ -46,10 +46,19 @@ function paste(g,cv,x,y,w=cv.width,h=cv.height){
   if(!(w>0&&h>0))return;
   g.drawImage(cv,round(x),round(y),round(w),round(h));
 }
+const ART_CACHE_LIMIT=120;
 const art=new Map();
 function cached(key,draw){
-  if(!art.has(key))art.set(key,draw());
-  return art.get(key);
+  if(art.has(key)){
+    const v=art.get(key);
+    art.delete(key);
+    art.set(key,v);
+    return v;
+  }
+  const v=draw();
+  art.set(key,v);
+  while(art.size>ART_CACHE_LIMIT)art.delete(art.keys().next().value);
+  return v;
 }
 function model(name){
   return cached(name,()=>{

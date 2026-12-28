@@ -14,18 +14,25 @@ const names={
   league:'Pennant Hall',
   grounds:'Parade by the Sea'
 };
-const channels=['music','ambience'].map(kind=>({kind,key:null,active:null}));
+const channels=['music','ambience'].map(kind=>({kind,key:null,active:null,deferred:false}));
 const positions=new Map(),loops=new Map(),effects=new Map(),retiring=new Set();
 let locationId='silent',air='silent',absent=false,context=null,duckTimer=0;
+const isRunning=ac=>Boolean(ac&&(!ac.state||ac.state==='running'));
 // A career deep link can paint the yard before a user gesture permits sound.
 // Wait to download its loops until the first interaction.
 let waitingForInput=typeof location!=='undefined'&&location.protocol!=='file:'&&!(typeof navigator!=='undefined'&&navigator.userActivation?.hasBeenActive);
 function needsGesture(){
-  return !inactive()&&(waitingForInput||channels.some(ch=>ch.active?.media?ch.active.blocked:
-    ch.key&&(ch.active?.source?.context||context)?.state==='suspended'));
+  return !inactive()&&(waitingForInput||channels.some(ch=>{
+    if(ch.active?.media)return ch.active.blocked;
+    const st=(ch.active?.source?.context||context)?.state;
+    return Boolean(ch.key&&(st==='suspended'||st==='interrupted'));
+  }));
 }
 function refreshButton(){C.opening?.refreshSound?.()}
-function onStateChange(){refreshButton();C.soundscape?.sync?.()}
+function onStateChange(){
+  if(isRunning(context)&&channels.some(ch=>ch.deferred))sync();
+  else{refreshButton();C.soundscape?.sync?.()}
+}
 const path=key=>'./assets/'+key+'.mp3';
 const level=(n,fallback=0)=>{const x=Number(n??fallback);return Number.isFinite(x)?Math.max(0,Math.min(1,x/100)):0};
 const clamp01=x=>{const n=Number(x);return Number.isFinite(n)?Math.max(0,Math.min(1,n)):0};
@@ -96,7 +103,7 @@ function dispose(v,immediate=false){
   }
   const ac=v.source?.context||context;
   const cur=v.gain?.gain?.value;
-  if(!immediate&&!absent&&!isHidden()&&ac?.state==='running'&&Number.isFinite(cur)&&cur>0.001){
+  if(!immediate&&!absent&&!isHidden()&&isRunning(ac)&&Number.isFinite(cur)&&cur>0.001){
     try{
       const t=ac.currentTime,g=v.gain.gain;
       g.cancelScheduledValues(t);g.setValueAtTime(cur,t);
@@ -148,6 +155,8 @@ function retire(v,duration,immediate=false){
   if(!v||v.dead)return;
   positions.set(v.key,voiceTime(v));
   if(!duration)return dispose(v,immediate);
+  const ac=v.source?.context||context;
+  if(v.gain&&!isRunning(ac))return dispose(v,true);
   retiring.add(v);fade(v,0,duration);
   v.timer=setTimeout(()=>dispose(v,true),duration*1000+40);
 }
@@ -185,6 +194,7 @@ function voice(key,buf,loop=true,side=0){
     nativePlay(v);
     return v;
   }
+  if(!isRunning(ac))return null;
   const source=ac.createBufferSource(),gain=ac.createGain();
   gain.gain.value=0;source.buffer=buf;source.loop=loop;
   const panVal=Math.max(-1,Math.min(1,Number(side)||0));
@@ -201,7 +211,16 @@ async function change(channel,key,duration){
   // A pan or mute can complete while a download is in progress.
   if(channel.key!==key||inactive()||channel.active?.key===key)return;
   const next=voice(key,buf);
-  if(!next)return;
+  if(!next){
+    const ac=buf?audioContext():null;
+    if(ac&&ac.state!=='closed'&&!isRunning(ac)){
+      channel.deferred=true;
+      if(channel.active){retire(channel.active,0,true);channel.active=null}
+      refreshButton();
+    }
+    return;
+  }
+  channel.deferred=false;
   if(channel.kind==='music'){clearTimeout(duckTimer);duckTimer=0}
   retire(channel.active,duration);
   channel.active=next;
@@ -262,13 +281,13 @@ function sync(){
     const gain=volume(ch.kind),key=gain?ch.kind+'-'+locationId:null;
     if(!key){
       if(ch.kind==='music'){clearTimeout(duckTimer);duckTimer=0}
-      ch.key=null;
+      ch.key=null;ch.deferred=false;
       for(const v of Array.from(retiring))if(v.key.startsWith(ch.kind+'-'))dispose(v,immediate);
       retire(ch.active,0,immediate);ch.active=null;
     }else if(ch.active?.key===key){
-      ch.key=key;fade(ch.active,gain,.10);
-    }else if(ch.key!==key){
-      ch.key=key;
+      ch.key=key;ch.deferred=false;fade(ch.active,gain,.10);
+    }else if(ch.key!==key||(ch.deferred&&isRunning(audioContext()))){
+      ch.key=key;ch.deferred=false;
       const short=locationId==='race'||ch.active?.key.endsWith('-race');
       change(ch,key,short?.18:.8);
     }
@@ -298,7 +317,12 @@ function unlock(event){
   if(waitingForInput){waitingForInput=false;sync()}
   if(U.prefs.mute)return;
   const ac=audioContext();
-  if(ac?.state==='suspended'||ac?.state==='interrupted')ac.resume().catch(()=>{});
+  if(ac?.state==='suspended'||ac?.state==='interrupted'){
+    Promise.resolve(ac.resume()).then(()=>{
+      if(isRunning(ac)&&channels.some(ch=>ch.deferred))sync();
+      else{refreshButton();C.soundscape?.sync?.()}
+    },()=>{});
+  }
   for(const ch of channels)if(ch.active?.media?.paused&&!ch.active.failed)nativePlay(ch.active);
 }
 function describe(){
@@ -306,14 +330,14 @@ function describe(){
   if(cue?.voice)status.venue={id:cue.id,practice:cue.ambient,volume:cue.voice.target};
   for(const {active:v,kind} of channels){
     const ac=v?.source?.context||context;
-    status[kind]=v?{key:v.key,volume:v.target,playing:v.media?!v.media.paused:ac?.state==='running',
+    status[kind]=v?{key:v.key,volume:v.target,playing:v.media?!v.media.paused:isRunning(ac),
       seconds:voiceTime(v)}:null;
   }
   return status;
 }
 function hasAmbience(){
   const a=channels[1].active;
-  return !inactive()&&!!a&&(a.media?!a.media.paused&&!a.blocked:(a.source?.context||context)?.state==='running');
+  return !inactive()&&!!a&&(a.media?!a.media.paused&&!a.blocked:isRunning(a.source?.context||context));
 }
 function rampDuck(v,to,duration){
   if(!v||v.dead)return;

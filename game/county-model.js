@@ -476,15 +476,31 @@ function dress(owner,tier,day,flags,line,titles,hall){
 }
 // What a farm has earned, drawn away from the page. The last picture stays up
 // until `then` says that the next one has come.
+let decorNotify=null,decorWant='';
 function decor(owner,tier,day,flags=0,line=[],hour=null,hall=[],then){
   const farm={decor:owner?.decor||[],projects:owner?.projects||[],shields:owner?.shields||0},faces=hall.slice(0,4).map(C.studio.likeness);
   const args=[farm,tier,day,flags,line,owner?.titles||0,faces],key=hour+JSON.stringify(args);
+  decorWant=key;
+  if(then)decorNotify=then;
   if(extras?.key===key)return extras.image;
-  const farmId=[C.ui?.slot,C.ui?.s?.seed].join(),keep=image=>{extras={key,image,farmId}};
+  const farmId=[C.ui?.slot,C.ui?.s?.seed].join(),keep=image=>{
+    const prev=extras?.image;
+    extras={key,image,farmId};
+    if(decorNotify&&decorNotify!==then)decorNotify();
+    if(prev&&prev!==image)prev.close?.();
+  };
   if(!then||!C.studio.order('decor'+key,'decor',()=>args,image=>{
     if(!image)return;
-    if(extras?.key!==key)keep(image);
-    then();
+    if(key!==decorWant){image.close?.();return}
+    if(extras?.key!==key){
+      const prev=extras?.image;
+      extras={key,image,farmId};
+      then();
+      if(decorNotify&&decorNotify!==then)decorNotify();
+      if(prev&&prev!==image)prev.close?.();
+    }else if(extras.image!==image){
+      image.close?.();
+    }
   },'next',hour))keep(C.daylight.within(hour,()=>dress(...args)));
   return extras?.farmId===farmId?extras.image:null;
 }

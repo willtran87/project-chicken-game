@@ -145,9 +145,13 @@ function readGameFile(rel) {
     });
     const st = sb.CTL.storage;
     // Two concurrent reads trigger the 400ms onblocked timeout simultaneously.
-    const [r1, r2] = await Promise.all([st.read(1), st.read(2)]);
-    assert.equal(r1, null);
-    assert.equal(r2, null);
+    // Per Review #4 P1 #5, both reject with recoverable IDB_BLOCKED (never silently falling back to empty KV),
+    // while sharing a single openIDB attempt and letting a subsequent write retry and succeed.
+    const [r1, r2] = await Promise.allSettled([st.read(1), st.read(2)]);
+    assert.equal(r1.status, 'rejected', 'Blocked IDB read 1 must reject instead of silent KV split');
+    assert.equal(r2.status, 'rejected', 'Blocked IDB read 2 must reject instead of silent KV split');
+    assert.equal(r1.reason?.code, 'IDB_BLOCKED');
+    assert.equal(r2.reason?.code, 'IDB_BLOCKED');
     assert.equal(openCalls, 1, 'Expected single shared IDB open for concurrent calls');
     // Subsequent write must retry openIDB (not poisoned by IDB_BLOCKED).
     const state = sb.CTL.create('IDB-Retry');
@@ -1456,6 +1460,300 @@ function readGameFile(rel) {
     const ambSrc = readGameFile('game/ambience.js');
     assert.ok(ambSrc.includes('if(!sctx)return false;') && ambSrc.includes('ctx.drawImage(spectators,'),
       'ambience.js dipCrowd/paintSpectators must guard null sctx with untinted fallback');
+  });
+
+  // =========================================================================
+  // 10. DEEP CODE REVIEW #4 REGRESSIONS (PERSISTENCE, UI/A11Y, BITMAPS, AUDIO, SW — #137..#144)
+  // =========================================================================
+  await runCase('core-sim', 'Review #4 persistence/economy/social: poison keys, validation hardening, CLB1/UTF-8/spar, fair() atomicity, loan hygiene, Struggling Coop pasture, duel, rename, cup', () => {
+    // 1. Recursive __proto__ / constructor / prototype rejection in validateState & checkImport
+    const sProto = JSON.parse(JSON.stringify(C.create('Proto-Poison')));
+    sProto.birds['1'].extra = JSON.parse('{"__proto__":{"polluted":true}}');
+    assert.throws(() => C.storage.validate(sProto), /incomplete|inconsistent|proto|forbidden|invalid/i);
+    assert.throws(() => C.checkImport(sProto), /incomplete|inconsistent|proto|forbidden|invalid/i);
+    const sCtor = JSON.parse(JSON.stringify(C.create('Ctor-Poison')));
+    sCtor.owners[0].meta = JSON.parse('{"constructor":{"x":1}}');
+    assert.throws(() => C.storage.validate(sCtor), /incomplete|inconsistent|constructor|forbidden|invalid/i);
+
+    // 2. Hardened save validation: owners[1].pasture, status:'lot' on roster, related eggPlan, invalid sign, archive bounds
+    const sPast = C.create('Hard-Pasture');
+    sPast.owners[1].pasture = [99999];
+    assert.throws(() => C.storage.validate(sPast));
+
+    const sLot = C.create('Hard-Lot');
+    sLot.birds[sLot.owners[0].roster[0]].status = 'lot';
+    assert.throws(() => C.storage.validate(sLot));
+
+    const sPlan = C.create('Hard-EggPlan');
+    const [hId, rId] = sPlan.owners[0].roster;
+    sPlan.birds[rId].parents = [hId, 99999];
+    sPlan.eggPlan = { hen: hId, roo: rId, breed: 0 };
+    assert.throws(() => C.storage.validate(sPlan));
+
+    const sSign = C.create('Hard-Sign');
+    sSign.owners[0].sign = sSign.owners[0].roster[0]; // active bird cannot be Hall of Fame yard sign
+    assert.throws(() => C.storage.validate(sSign));
+
+    const sArch = C.create('Hard-Archive');
+    sArch.archive.push({ season: 99, div: 7, rank: 9, wins: 8, heats: 0, coins: 100, prestige: 0, roster: 2, born: 0, sold: 0, spent: 0, trophy: 0 });
+    assert.throws(() => C.storage.validate(sArch));
+
+    // Locked KV reads & quota backup pruning source checks
+    const stSrc = readGameFile('game/storage.js');
+    assert.ok(stSrc.includes('idbActive') && stSrc.includes('isPermanentIDBError'),
+      'storage.js must track idbActive and permanent vs transient IDB errors');
+    assert.ok(stSrc.includes('withSlotLock(slot, () => kvRead') || stSrc.includes('withSlotLock(slot,'),
+      'storage.js must guard KV reads/backups/inspect under withSlotLock');
+
+    // 3. CLB1 validation (untrained build, Classic plume, titles > wins), 26-char UTF-8 round-trip, spar knack/podium, trailing newline trim, exportReplay heats check
+    const sSoc = C.create('Social-R4');
+    const baseB = sSoc.birds[sSoc.owners[0].roster[0]];
+    assert.throws(() => C.social.exportBird({ ...baseB, drill: [0, 0, 0], build: 1 }, 'Oak'));
+    assert.throws(() => C.social.exportBird({ ...baseB, breed: 0, plume: 1 }, 'Oak'));
+    assert.throws(() => C.social.exportBird({ ...baseB, wins: 2, titles: 3 }, 'Oak'));
+
+    const utfName = '🐓'.repeat(13); // 26 UTF-16 code units, 52 UTF-8 bytes
+    const utfFarm = 'é'.repeat(26);
+    const utfCode = C.social.exportBird({ ...baseB, name: utfName, wins: 5, titles: 2 }, utfFarm);
+    assert.ok(utfCode.length <= 512, 'UTF-8 CLB1 code must fit inside 512 cap');
+    const utfBack = C.social.importBird(utfCode + '\n'); // trailing newline trims cleanly before hasCtrlChars
+    assert.equal(utfBack.name, utfName);
+    assert.equal(utfBack.farm, utfFarm);
+
+    const knackBird = { ...baseB, knack: 2, podium: { xp: [3, 1, 0], medals: [1, 0, 0] } };
+    const snapPodium = JSON.stringify(knackBird.podium);
+    const sparM = C.social.spar(knackBird, utfBack, 0, -1, 'KnackSeed');
+    assert.equal(sparM.guestBirds[0].knack, 2, 'spar must preserve knack');
+    assert.deepEqual(Array.from(sparM.guestBirds[0].podium.xp), [3, 1, 0], 'spar must preserve podium.xp');
+    assert.equal(JSON.stringify(knackBird.podium), snapPodium, 'spar must not mutate source podium');
+
+    assert.throws(() => C.social.exportReplay({
+      course: 0, season: 1, day: 1, wa: -1, wb: -1,
+      p: [80, 80, 80], rolls: [10, 10, 10], heats: [1, 1, 1], score: 0, winner: 1,
+      a: 0, b: 1, x: 1, y: 3,
+    }, sSoc), /heat|outcome/i);
+
+    // 4. fair() atomicity & loan bird hygiene (never playerOwned, rejected in retire/sign, age-5 loan -> rehomed)
+    const sFair = C.create('Fair-Atomic-R4');
+    sFair.day = 8; sFair.phase = 'fair';
+    const [fh, fr] = sFair.owners[0].roster;
+    sFair.birds[fh].playerOwned = false;
+    sFair.birds[fr].playerOwned = false;
+    assert.throws(() => C.transact(sFair, { type: 'hatch', plan: { pair: [fh, fr], breed: 99, retire: [] } }), /cannot produce this type/i);
+    assert.equal(sFair.birds[fh].playerOwned, false, 'Failed fair() must not stamp playerOwned');
+
+    const sLoan = C.create('Loan-Hygiene-R4');
+    sLoan.day = 8; sLoan.phase = 'fair';
+    const loanB = C.spawn(sLoan, 0, 'hen', 'loan-r4');
+    loanB.loan = true; loanB.age = 5;
+    loanB.status = 'retired';
+    assert.throws(() => C.transact(sLoan, { type: 'sign', bird: loanB.id }), /Hall of Fame|loan|retired|invalid/i);
+    loanB.status = 'active';
+    assert.throws(() => C.transact(sLoan, { type: 'hatch', plan: { pair: null, retire: [loanB.id] } }), /Invalid retire selection/i);
+    C.transact(sLoan, { type: 'hatch', plan: null });
+    assert.equal(sLoan.birds[loanB.id].status, 'rehomed', 'Age-5 loan bird must retire as rehomed, not retired');
+    assert.ok(!sLoan.birds[loanB.id].playerOwned, 'Loan bird must never be stamped playerOwned');
+
+    // 5. Struggling Coop Day-1 pasture round-trip keeps loan bird
+    const sStrug = C.create('Strug-Pasture', 'Farm', 'struggling');
+    const oS = sStrug.owners[0];
+    const loanBefore = oS.roster.find(id => sStrug.birds[id].loan);
+    const permBird = oS.roster.find(id => !sStrug.birds[id].loan);
+    assert.ok(loanBefore && permBird, 'Struggling start must have both loan and permanent birds');
+    C.transact(sStrug, { type: 'move', bird: permBird }); // move out to pasture
+    C.transact(sStrug, { type: 'move', bird: permBird }); // move back in
+    assert.ok(oS.roster.includes(loanBefore), 'Struggling Coop Day-1 pasture round-trip must NOT dismiss loan for free');
+
+    // 6. duel.resolve tampered call/signal rejected; rename NaN rejected while id:0 renames farm; cup.js U.s guard
+    const d4 = C.duel.create('Duel-R4');
+    const dc0 = C.duel.choices(d4)[0];
+    C.duel.lock(d4, { runner: dc0.id, call: 0, signal: 0 });
+    d4._pick.call = 99;
+    const dc1 = C.duel.choices(d4)[0];
+    assert.throws(() => C.duel.lock(d4, { runner: dc1.id, call: 0, signal: 0 }));
+
+    const sRen = C.create('Rename-R4');
+    assert.throws(() => C.transact(sRen, { type: 'rename', id: NaN, name: 'Oops' }));
+    assert.throws(() => C.transact(sRen, { type: 'rename', id: '', name: 'Oops' }));
+    C.transact(sRen, { type: 'rename', id: 0, name: 'Sunny Acres', crest: 1 });
+    assert.equal(sRen.owners[0].farm, 'Sunny Acres', 'rename id:0 must still rename farm');
+
+    const cupSrc = readGameFile('game/cup.js');
+    assert.ok(cupSrc.includes('U.s&&!anim') || cupSrc.includes('U.s && !anim'), 'cup.js must gate Legends Circuit button on U.s');
+  });
+
+  await runCase('ui-routing', 'Review #4 UI/a11y/scouting: busy guards, .storyRow pager, ?/exploring hotkeys, document Tab trap, scouting customCourse, simDrills reset, cross-slot lock, ceremony hidden pause, simBreed gate', () => {
+    const appSrc = readGameFile('game/app.js');
+    assert.ok(appSrc.includes('pendingHash') && appSrc.includes('flushHash'), 'app.js must defer onhashchange while U.busy');
+    assert.ok(appSrc.includes('tabindex="-1"') && appSrc.includes('C.a11y?.getFocusable'), 'app.js dialog() must retain focus inside open #popup');
+    assert.ok(appSrc.includes('U.simDrills=null'), 'app.js must reset U.simDrills on Nest parent change');
+    assert.ok(appSrc.includes("navigator.locks.request('ctl:playing:'+slot") || appSrc.includes("navigator.locks.request('ctl:playing:' + slot"),
+      'app.js write() must check cross-slot lock before overwriting another slot');
+
+    const cmpSrc = readGameFile('game/compact.js');
+    assert.ok(cmpSrc.includes("'.counterBody .storyRow'"), 'compact.js must paginate .counterBody .storyRow');
+
+    const hkSrc = readGameFile('game/hotkeys.js');
+    assert.ok(hkSrc.includes('if (C.ui?.busy) return false;') && hkSrc.includes("contains?.('exploring')"),
+      'hotkeys.js must guard C.ui.busy and exploring');
+
+    const a11ySrc = readGameFile('game/a11y.js');
+    assert.ok(a11ySrc.includes('isTopModal'), 'a11y.js must attach document-level Tab trap gated by isTopModal');
+
+    const scSrc = readGameFile('game/scouting.js');
+    assert.ok(scSrc.includes('customCourse'), 'scouting.js must track customCourse across activateTab()');
+
+    const cerSrc = readGameFile('game/ceremony.js');
+    assert.ok(cerSrc.includes('visibilitychange'), 'ceremony.js scheduleAnim must pause on document.hidden');
+
+    // Runtime check for ui.js shut('simBreed') on Day 1 welcome farm
+    const sb = loadSandbox(['engine.js', 'dynasty.js', 'homestead.js', 'pull.js', 'icons.js', 'art.js', 'birds.js', 'market.js', 'planner.js', 'storage.js', 'ui.js']);
+    const s = sb.CTL.create('Shut-SimBreed');
+    s.welcome = true;
+    sb.CTL.ui.s = s;
+    sb.CTL.ui.prefs = { openAll: false };
+    assert.equal(sb.CTL.ui.shut('simBreed'), 'The Nest opens on day 5.');
+  });
+
+  await runCase('render-world', 'Review #4 bitmaps, GPU restore, hidden-tab pause, podium guards, suspended AudioContext, opening-art LRU, opening idle rAF, and SW 206 Range caching', async () => {
+    const finSrc = readGameFile('game/finale.js');
+    assert.ok(finSrc.includes("'finale:'+g+':'+job.key"), 'finale.js must include generation g in studio.order key');
+    assert.ok(finSrc.includes('visibilitychange') && finSrc.includes('if(document.hidden){last=0;return}'),
+      'finale.js stage() must pause rAF and clock on document.hidden');
+
+    const stSrc = readGameFile('game/studio.js');
+    assert.ok(stSrc.includes('image.width===0&&image.height===0'), 'studio.js finish() must guard closed ImageBitmaps');
+    assert.ok(stSrc.includes('prev.close?.()') && stSrc.includes('grab') && stSrc.includes('drop'),
+      'studio.js feed() and shelf() must close replaced/evicted ImageBitmaps safely');
+
+    const ctySrc = readGameFile('game/county.js');
+    assert.ok(ctySrc.includes('if(hour===name&&image===sheets.get(name))return;'),
+      'county.js turn() must compare image === sheets.get(name) for GPU context restore');
+
+    const podSrc = readGameFile('game/olympic-podium.js');
+    assert.ok(podSrc.includes('clampPlace') && podSrc.includes('prefers-reduced-motion'),
+      'olympic-podium.js must clamp place and honor reduced-motion');
+
+    // Opening-art 120-entry LRU & opening.js idle rAF sleep/wake
+    const oaSrc = readGameFile('game/opening-art.js');
+    assert.ok(oaSrc.includes('ART_CACHE_LIMIT=120') || oaSrc.includes('120'), 'opening-art.js must bound art cache at 120 entries');
+    const opSrc = readGameFile('game/opening.js');
+    assert.ok(opSrc.includes('needsFrame') && opSrc.includes('MutationObserver'), 'opening.js must stop idle rAF and wake on change');
+
+    // Suspended AudioContext zero-node runtime check across soundscape & signature-audio
+    let oscCreated = 0;
+    const suspendedAc = {
+      state: 'suspended',
+      currentTime: 0,
+      destination: {},
+      addEventListener() {},
+      resume: () => Promise.resolve(),
+      createOscillator() { oscCreated++; throw new Error('Must not create oscillator on suspended AudioContext'); },
+      createBufferSource() { oscCreated++; throw new Error('Must not create bufferSource on suspended AudioContext'); },
+      createGain() { return { gain: { value: 1, setValueAtTime() {}, linearRampToValueAtTime() {}, cancelScheduledValues() {} }, connect() {}, disconnect() {} }; },
+    };
+    const audioSb = loadSandbox(['soundscape.js', 'signature-audio.js'], {
+      AudioContext: function() { return suspendedAc; },
+      CTL: { ui: { prefs: { mute: false, sfx: true, sfxVolume: 80, ambience: true, ambienceVolume: 60, birds: 85 } } },
+    });
+    assert.equal(audioSb.CTL.soundscape.stinger('win'), false, 'stinger() must return false on suspended AudioContext');
+    assert.doesNotThrow(() => audioSb.CTL.soundscape.sync());
+    assert.equal(oscCreated, 0, 'Suspended AudioContext must create 0 audio source nodes');
+
+    // SW inside Chicken-League-Pages.zip: Range 206 background warm + cached 206/416 slicing
+    const { execFileSync } = require('node:child_process');
+    const swText = execFileSync('python', ['-c', "import zipfile; print(zipfile.ZipFile('Chicken-League-Pages.zip').read('sw.js').decode('utf-8'))"], { encoding: 'utf8' });
+    assert.ok(swText.includes('partialAudio') && swText.includes('warmAudio') && swText.includes('WARMING_AUDIO'),
+      'Packaged sw.js must include Range 206 slicing and background audio warming');
+    const swListeners = {};
+    const swCacheMap = new Map();
+    const fullBytes = new Uint8Array([10, 20, 30, 40, 50, 60, 70, 80, 90, 100]);
+    let fullFetchCount = 0;
+    const makeMockResp = (status, bodyBytes, headersObj = {}) => {
+      const hdrs = new Map(Object.entries(headersObj).map(([k, v]) => [k.toLowerCase(), String(v)]));
+      return {
+        status,
+        ok: status >= 200 && status < 300,
+        type: 'basic',
+        headers: { get: k => hdrs.get(String(k).toLowerCase()) || null },
+        arrayBuffer: async () => bodyBytes.buffer.slice(bodyBytes.byteOffset, bodyBytes.byteOffset + bodyBytes.byteLength),
+        clone() { return makeMockResp(status, bodyBytes, headersObj); },
+      };
+    };
+    class MockResponse {
+      constructor(body, init = {}) {
+        this.body = body;
+        this.status = init.status || 200;
+        this.headers = new Map(Object.entries(init.headers || {}).map(([k, v]) => [k.toLowerCase(), String(v)]));
+      }
+      getHeader(k) { return this.headers.get(k.toLowerCase()); }
+    }
+    class MockRequest {
+      constructor(u, opts = {}) {
+        this.url = typeof u === 'string' ? u : u.url;
+        this.method = opts.method || 'GET';
+        const m = new Map(Object.entries(opts.headers || {}).map(([k, v]) => [k.toLowerCase(), String(v)]));
+        this.headers = {
+          get: k => m.get(String(k).toLowerCase()) || null,
+          has: k => m.has(String(k).toLowerCase()),
+        };
+      }
+    }
+    const mockSwCache = {
+      match: async key => swCacheMap.get(typeof key === 'string' ? key : key.url) || null,
+      put: async (key, val) => { swCacheMap.set(typeof key === 'string' ? key : key.url, val); },
+      addAll: async () => {},
+    };
+    const audioMatch = swText.match(/const AUDIO_ASSETS = (\[[\s\S]*?\]);/);
+    const firstMp3 = JSON.parse(audioMatch[1])[0];
+    const mp3Href = 'https://example.test/league/' + firstMp3.replace(/^\.\//, '');
+    const swSandbox = {
+      URL,
+      Promise,
+      Response: MockResponse,
+      Request: MockRequest,
+      caches: { open: async () => mockSwCache, keys: async () => [], delete: async () => true, match: async () => null },
+      fetch: async req => {
+        const range = req.headers?.get?.('range');
+        if (range) return makeMockResp(206, fullBytes.slice(0, 4), { 'content-type': 'audio/mpeg', 'content-range': 'bytes 0-3/10' });
+        fullFetchCount++;
+        return makeMockResp(200, fullBytes, { 'content-type': 'audio/mpeg' });
+      },
+      self: {
+        registration: { scope: 'https://example.test/league/' },
+        location: { origin: 'https://example.test' },
+        addEventListener: (t, fn) => { swListeners[t] = fn; },
+        clients: { claim: async () => {}, matchAll: async () => [] },
+      },
+    };
+    vm.runInContext(swText, vm.createContext(swSandbox), { filename: 'sw.js' });
+    // 1. Two overlapping uncached Range requests -> return 206 and schedule 1 deduped non-Range warm fetch
+    const waits = [];
+    const fireFetch = (rangeHdr) => {
+      let respP;
+      swListeners.fetch({
+        request: new MockRequest(mp3Href, { headers: rangeHdr ? { range: rangeHdr } : {} }),
+        respondWith: p => { respP = p; },
+        waitUntil: p => { waits.push(p); },
+      });
+      return respP;
+    };
+    const rA = await fireFetch('bytes=0-3');
+    const rB = await fireFetch('bytes=0-3');
+    await Promise.all(waits);
+    assert.equal(rA.status, 206);
+    assert.equal(rB.status, 206);
+    assert.equal(fullFetchCount, 1, 'Overlapping uncached Range requests must dedupe background 200 warm to 1 fetch');
+    assert.ok(swCacheMap.has(mp3Href), 'Full 200 audio response should be cached after background warm');
+    // 2. Subsequent Range request hits cache -> returns exact sliced 206 (and 416 on unsatisfiable range) with 0 network refetches
+    const rHit = await fireFetch('bytes=2-5');
+    assert.equal(rHit.status, 206);
+    assert.equal(rHit.getHeader('content-range'), 'bytes 2-5/10');
+    assert.equal(rHit.getHeader('content-length'), '4');
+    assert.deepEqual(Array.from(new Uint8Array(rHit.body)), [30, 40, 50, 60]);
+    const r416 = await fireFetch('bytes=99-');
+    assert.equal(r416.status, 416);
+    assert.equal(fullFetchCount, 1, 'Cached Range requests must not refetch from network');
   });
 
   console.log(`PASS review-regressions: ${results.length}/${results.length} cases passed across 6 domains`);

@@ -146,9 +146,9 @@ For example, a Heritage hatch in season 3 means seasons 4 and 5 use active paren
 
 Select a chicken in the yard to see its starting skill in each of the three heats. The numbers include terrain and fatigue, and a tick marks a heat where it's the best of your flock. Conditional bonuses against a particular rival appear after the lineup reveal. The green button names the bird it will race, and says **Coast only** when that bird has less than the 3 Pep needed to whistle.
 
-After locking in, [the two birds stand either side of the three heats](./design/race-plan.png). Each heat card shows both skills and says in words who's ahead. Press **Whistle +6** on a card, or **1**, **2** or **3**, to try a call there. Press it again to return to Coast. The bar at the bottom says how the race looks and how much Pep will be left. **Details** has the exact odds, the traits in play and your last meeting. Trying a call spends nothing. Choose **Start race**, or **Coach live** to decide at the gates.
+After locking in, [the two birds wait at the start line](./design/start-line.png), under three sheets hung out for the three heats. Each sheet has both birds' shadows on it, and **the bigger shadow has the higher score**. The scores and your odds are along the hem, and a cap says in words who's ahead. Press a sheet, or **1**, **2** or **3**, to try a whistle there. Press it again to return to Coast. The bar at the bottom says how the race looks and how much Pep will be left. **Details** has the exact odds, the traits in play and your last meeting. Trying a call spends nothing. Choose **Start race**, or **Coach live** to decide at the gates. The race sets off from the same spot, and the shadows leave the sheets to run it.
 
-![Comparing whistle calls against coasting before a league race](./design/race-plan.png)
+![Two birds at the start line under three sheets, with the whistle on heat 2](./design/start-line.png)
 
 ### Live coaching
 
@@ -343,7 +343,7 @@ The active counter opens automatically at auction time, fair night and the seaso
 [Watch a full lap](./design/race-lap.gif) or see the [mobile view](./design/race-mobile.png). The blue number 1 marks the inside lane and red number 2 marks the outside lane. Each heat covers one section of the oval. Both runners start the next heat together at the timing line. The checkered stripe ends the third heat. The winner takes two or more heats.
 
 1. Look for the skill used twice on today’s course. Yard ratings already include the ground effect and tiredness. Use the dumbbell to drill a reserve in place of its rest.
-2. Lock your entrant to reveal the rival and [plan your race](./design/tactics-preview.png). Choose Coast or a whistle heat for a quick race. With at least 3 Pep, you can also choose [Coach live](./design/coach-preview.png) on [desktop or phone](./design/coach-mobile.png).
+2. Lock your entrant to reveal the rival and [plan your race](./design/start-line.png). Choose Coast or a whistle heat for a quick race. With at least 3 Pep, you can also choose [Coach live](./design/coach-preview.png) on [desktop or phone](./design/coach-mobile.png).
 3. **Hold** runs one heat and saves the result. The game waits at the next gate. **Whistle** adds six skill points to this heat and runs the rest of the race. Your rival’s order stays hidden until used. Odds ranges cover both possibilities. Base costs are 2 Pep to coast and 3 Pep to whistle, or 4 if you miss. Personalities can reduce the cost. Below 2 Pep, most birds lose one point in every skill until rested.
 4. The [scorecard](./design/scorecard-preview.png) shows whether your call changed the result. Choose the suggested starter to advance to tomorrow’s yard with that chicken selected. You can still change your mind. A benched bird keeps its streak. Bank it before lock or risk it for a larger purse.
 5. Auctions follow days 2, 5 and 8. Leave a spare perch, an eligible unrelated pair and 60 spendable coins for fair night, or 45 with the Sun incubator.
@@ -679,6 +679,7 @@ node tests/grounds-sound.cjs http://127.0.0.1:8563/project-chicken-game/ webkit
 node tests/locations.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/season-podium.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/sale.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/start-line.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/league.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/track.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/studio.cjs http://127.0.0.1:8563/project-chicken-game/ chromium

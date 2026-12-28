@@ -331,6 +331,7 @@ function level(kind){
   const amb=Number.isFinite(rawAmb)?max(0,rawAmb):0;
   return birds*min(1.3,sqrt(amb/39));
 }
+const isRunning=ac=>Boolean(ac&&(!ac.state||ac.state==='running'));
 function release(v){
   if(!v||v.released)return;
   v.released=true;
@@ -353,7 +354,7 @@ function stop(kind){
     if(v.media){release(v);continue}
     const ac=v.source?.context;
     const t=ac?.currentTime??0;
-    if(!ac||ac.state!=='running'||v.startAt>t){
+    if(!isRunning(ac)||v.startAt>t){
       try{v.source.stop()}catch{}
       release(v);
       continue;
@@ -412,7 +413,7 @@ function play(kind,breed,mode,pan=0,scale=1,speed=1,delay=0,offset=0){
     else start();
     return true;
   }
-  if(ac.state==='closed'||(kind==='yard'&&ac.state!=='running'))return false;
+  if(!isRunning(ac))return false;
   const clip=buffer(ac,breed,mode);
   if(!clip||safeOffset>=clip.duration)return false;
   const source=ac.createBufferSource(),gain=ac.createGain(),stereo=ac.createStereoPanner?.();

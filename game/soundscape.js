@@ -35,9 +35,12 @@
   let desiredScene = 'silent';
   let activeGroup = null;
   const retiringGroups = new Set();
+  const stateBound = new WeakSet();
   const clashTimers = new WeakMap();
   const activeCheers = new Map();
   let boundDoc = null;
+
+  const isRunning = ac => Boolean(ac && (!ac.state || ac.state === 'running'));
 
   const clamp01 = v => {
     const n = Number(v);
@@ -121,9 +124,22 @@
     if (typeof ctx.resume === 'function') {
       safeCall(() => {
         const res = ctx.resume();
-        if (res && typeof res.catch === 'function') res.catch(() => {});
+        if (res && typeof res.then === 'function') {
+          res.then(() => {
+            if (isRunning(ctx)) syncAmbience();
+          }, () => {});
+        }
       });
     }
+  }
+
+  function bindStateChange(ac) {
+    if (!ac || ac.state === 'closed' || stateBound.has(ac)) return;
+    if (typeof ac.addEventListener !== 'function') return;
+    stateBound.add(ac);
+    safeCall(() => ac.addEventListener('statechange', () => {
+      if (ac === ctx && isRunning(ac)) syncAmbience();
+    }));
   }
 
   function bindGlobalListeners() {
@@ -141,7 +157,10 @@
       }
     });
 
-    const unlock = () => resumeContext();
+    const unlock = () => {
+      resumeContext();
+      if (isRunning(ctx)) syncAmbience();
+    };
 
     for (const ev of ['pointerdown', 'keydown', 'touchstart', 'touchend', 'click']) {
       safeCall(() => document.addEventListener(ev, unlock, { passive: true }));
@@ -175,6 +194,7 @@
     }
 
     bindGlobalListeners();
+    bindStateChange(ctx);
     resumeContext();
     return ctx;
   }
@@ -240,7 +260,7 @@
     clearGroupTimers(group);
     if (activeGroup === group) activeGroup = null;
 
-    if (immediate || !group.ctx || group.ctx.state === 'closed') {
+    if (immediate || !isRunning(group.ctx)) {
       disposeGroupImmediate(group);
       return;
     }
@@ -302,7 +322,7 @@
   }
 
   function playTransientTone(ac, dest, f0, f1, len, delay, type, vol) {
-    if (!Number.isFinite(vol) || vol <= 0.0001 || !Number.isFinite(len) || len <= 0) return null;
+    if (!isRunning(ac) || !Number.isFinite(vol) || vol <= 0.0001 || !Number.isFinite(len) || len <= 0) return null;
     const t0 = (ac.currentTime || 0) + (delay || 0);
     const osc = ac.createOscillator();
     const g = ac.createGain();
@@ -330,7 +350,7 @@
   }
 
   function playTransientNoise(ac, dest, len, delay, filterType, freq0, freq1, q, vol) {
-    if (!Number.isFinite(vol) || vol <= 0.0001 || !Number.isFinite(len) || len <= 0) return null;
+    if (!isRunning(ac) || !Number.isFinite(vol) || vol <= 0.0001 || !Number.isFinite(len) || len <= 0) return null;
     const t0 = (ac.currentTime || 0) + (delay || 0);
     const src = ac.createBufferSource();
     src.buffer = getNoiseBuffer(ac);
@@ -370,7 +390,7 @@
       const id=setTimeout(()=>{
         group.timeouts.delete(id);
         if(group.disposed||activeGroup!==group)return;
-        safeCall(fn);
+        if(isRunning(group.ctx))safeCall(fn);
         later(minMs+Math.random()*(maxMs-minMs));
       },delay);
       if(id&&typeof id.unref==='function')id.unref();
@@ -538,7 +558,7 @@
 
     const Ctor = getAudioCtor();
     if (activeGroup && !activeGroup.disposed && activeGroup.scene === desiredScene &&
-        activeGroup.ctx && activeGroup.ctx.state !== 'closed' && (!cachedCtor || cachedCtor === Ctor)) {
+        isRunning(activeGroup.ctx) && (!cachedCtor || cachedCtor === Ctor)) {
       const now = activeGroup.ctx.currentTime || 0;
       safeRamp(activeGroup.master.gain, Math.max(0.0001, vol), now + 0.14, false, now);
       const crowdScale = channelLevel('crowd');
@@ -549,8 +569,9 @@
     }
 
     const ac = ensureContext();
-    if (!ac) {
+    if (!isRunning(ac)) {
       pauseActiveBed(true);
+      if (ac && ac.state !== 'closed') bindStateChange(ac);
       return 'silent';
     }
 
@@ -591,7 +612,7 @@
     if (kind === 'pet-chirp' && birds <= 0) return false;
 
     const ac = ensureContext();
-    if (!ac) return false;
+    if (!isRunning(ac)) return false;
 
     const dest = ac.destination;
     const tone = (f0, f1, len, delay, type, amp) => playTransientTone(ac, dest, f0, f1, len, delay, type, amp * vol);

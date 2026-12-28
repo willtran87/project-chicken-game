@@ -284,29 +284,36 @@ U.playClip=(key,v,duration,paint,finish,idleDelay)=>{
     render();
   }
   function tick(now){
+    clip.raf=0;
     if(!connected()||paused)return;
-    if(document.hidden){then=undefined;clip.raf=requestAnimationFrame(tick);return}
+    if(document.hidden){then=undefined;return}
     then??=now;
     const dt=now-then;
     if(dt>=(playing?15:idleDelay)){
       then=now;advance(Math.min(100,dt)*speed());
     }
-    if(connected())clip.raf=requestAnimationFrame(tick);
+    if(connected()&&!paused&&!document.hidden)clip.raf=requestAnimationFrame(tick);
+  }
+  function resume(){
+    if(!connected()||paused||U.prefs.calm||document.hidden||clip.raf)return;
+    then=undefined;
+    clip.raf=requestAnimationFrame(tick);
   }
   function hold(on){
     paused=on;
     pause.textContent=paused?'Play':'Pause';
     pause.setAttribute('aria-pressed',String(paused));
-    cancelAnimationFrame(clip.raf);
+    if(clip.raf){cancelAnimationFrame(clip.raf);clip.raf=0}
     then=undefined;
     if(paused)sound?.stop();
     else if(!U.prefs.calm){
       sound?.sync(v.elapsed,speed());
-      clip.raf=requestAnimationFrame(tick);
+      resume();
     }
   }
   const clip=film={
-    duration:playing?duration:0,connected,advance,sound,
+    raf:0,
+    duration:playing?duration:0,connected,advance,sound,resume,
     status:()=>({paused:paused||!!v.still,rate:speed(),progress:v.phase,still:!!v.still}),
     control(action){
       if(!seek||!connected())return;
@@ -327,18 +334,27 @@ U.playClip=(key,v,duration,paint,finish,idleDelay)=>{
     };
   }
   render();
-  if(!U.prefs.calm)clip.raf=requestAnimationFrame(tick);
+  if(!U.prefs.calm&&!document.hidden)clip.raf=requestAnimationFrame(tick);
 };
 const advance=window.advanceTime;
 window.advanceTime=ms=>film?.connected()?film.advance(ms):advance(ms);
 function stop(){
   if(!film)return;
-  cancelAnimationFrame(film.raf);
+  if(film.raf)cancelAnimationFrame(film.raf);
+  film.raf=0;
   film.sound?.stop();
   film=null;
 }
 popup.addEventListener('close',()=>{if(!popup.open)stop()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)film?.sound?.stop()});
+document.addEventListener('visibilitychange',()=>{
+  if(!film)return;
+  if(document.hidden){
+    if(film.raf){cancelAnimationFrame(film.raf);film.raf=0}
+    film.sound?.stop();
+  }else{
+    film.resume?.();
+  }
+});
 window.addEventListener('pagehide',()=>film?.sound?.stop());
 U.olympics={open,board,report,describe,sport,scorecard,stop,waiting,warnBeforeLock,illustrate,control:action=>film?.control(action),
   soundCues:()=>film?.sound?.cues||[]};

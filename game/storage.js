@@ -48,6 +48,32 @@
     return OWN_PROP.call(obj, key);
   }
 
+  function assertNoPoisonKeys(root) {
+    if (typeof root !== 'object' || root === null) return;
+    const seen = new Set();
+    const stack = [root];
+    while (stack.length > 0) {
+      const cur = stack.pop();
+      if (seen.has(cur)) continue;
+      seen.add(cur);
+      if (hasOwn(cur, '__proto__') || hasOwn(cur, 'constructor') || hasOwn(cur, 'prototype')) {
+        fail('forbidden key in save payload');
+      }
+      if (Array.isArray(cur)) {
+        for (let i = 0; i < cur.length; i++) {
+          const v = cur[i];
+          if (typeof v === 'object' && v !== null) stack.push(v);
+        }
+      } else {
+        const keys = Object.keys(cur);
+        for (let i = 0; i < keys.length; i++) {
+          const v = cur[keys[i]];
+          if (typeof v === 'object' && v !== null) stack.push(v);
+        }
+      }
+    }
+  }
+
   function isPlainObject(v) {
     if (typeof v !== 'object' || v === null || Array.isArray(v)) return false;
     const proto = Object.getPrototypeOf(v);
@@ -260,6 +286,15 @@
     if (o.sign !== undefined && o.sign !== null && !isPosInt(o.sign)) fail(`${p}.sign invalid`);
     if (o.goldenBird !== undefined && !isPosInt(o.goldenBird)) fail(`${p}.goldenBird invalid`);
     if (
+      o.pasture !== undefined &&
+      (!Array.isArray(o.pasture) ||
+        o.pasture.length > 15 ||
+        new Set(o.pasture).size !== o.pasture.length ||
+        !o.pasture.every((bid) => isPosInt(bid)))
+    ) {
+      fail(`${p}.pasture invalid`);
+    }
+    if (
       o.projects !== undefined &&
       (!Array.isArray(o.projects) ||
         !o.projects.every((i) => isIntInRange(i, 0, C.projects.length - 1)) ||
@@ -459,18 +494,17 @@
       ) {
         fail('Invalid pasture membership');
       }
-    } else if (compact) {
+    } else if (compact || b.status === 'lot') {
       if (rosterOwner !== undefined) {
         fail(`${p} with status '${b.status}' cannot be on a roster`);
       }
-    } else if (rosterOwner !== undefined && rosterOwner !== b.owner) {
-      fail(`${p} lot ownership disagrees with roster`);
     }
   }
 
   function validateState(s, checkSize) {
     if (!isPlainObject(s)) fail('state must be a plain object');
     if (isFutureState(s)) throw makeVersionError();
+    assertNoPoisonKeys(s);
     if (s.schema !== 1) fail('unsupported schema version');
     if (s.rulesVersion !== undefined && s.rulesVersion !== 1) fail('unsupported rules version');
     if (s.welcome !== undefined && (s.welcome !== true || s.season !== 1)) fail('invalid first season');
@@ -497,7 +531,36 @@
       fail('slotId invalid');
     }
     if (s.board !== undefined && !isPlainObject(s.board)) fail('board must be an object');
-    if (!Array.isArray(s.archive)) fail('archive must be an array');
+    const validateArchiveEntry = (r, label) => {
+      if (!isPlainObject(r)) fail(`${label} must be an object`);
+      if (!isIntInRange(r.season, 1, s.season)) fail(`${label}.season invalid`);
+      if (r.div !== undefined && !isIntInRange(r.div, 0, DIV_COUNT - 1)) fail(`${label}.div invalid`);
+      if (r.to !== undefined && !isIntInRange(r.to, 0, DIV_COUNT - 1)) fail(`${label}.to invalid`);
+      if (r.rank !== undefined && !isIntInRange(r.rank, 1, 8)) fail(`${label}.rank invalid`);
+      if (r.wins !== undefined && !isIntInRange(r.wins, 0, 7)) fail(`${label}.wins invalid`);
+      if (r.dues !== undefined && !isNonNegInt(r.dues)) fail(`${label}.dues invalid`);
+      if (
+        r.retired !== undefined &&
+        (!Array.isArray(r.retired) || r.retired.length > 64 || !r.retired.every((id) => isPosInt(id) && id < s.nextBand))
+      ) {
+        fail(`${label}.retired invalid`);
+      }
+      if (
+        r.loans !== undefined &&
+        (!Array.isArray(r.loans) || r.loans.length > 16 || !r.loans.every((id) => isPosInt(id) && id < s.nextBand))
+      ) {
+        fail(`${label}.loans invalid`);
+      }
+    };
+    if (!Array.isArray(s.archive) || s.archive.length > Math.min(10000, s.season)) {
+      fail('archive invalid or exceeds cap');
+    }
+    for (let i = 0; i < s.archive.length; i++) {
+      validateArchiveEntry(s.archive[i], `archive[${i}]`);
+    }
+    if (s.seasonReport !== undefined && s.seasonReport !== null) {
+      validateArchiveEntry(s.seasonReport, 'seasonReport');
+    }
     if (s.expanded !== undefined && s.expanded !== null) {
       if (!isPlainObject(s.expanded)) fail('expanded must be an object');
       const expKeys = Object.keys(s.expanded);
@@ -563,8 +626,28 @@
     }
     for (let i = 0; i < OWNER_COUNT; i++) {
       const o = s.owners[i];
-      if (o.sign !== undefined && o.sign !== null && !hasOwn(s.birds, String(o.sign))) {
-        fail(`owners[${i}].sign references missing bird ${o.sign}`);
+      if (o.pasture !== undefined) {
+        for (let j = 0; j < o.pasture.length; j++) {
+          const pid = o.pasture[j];
+          if (!hasOwn(s.birds, String(pid))) {
+            fail(`owners[${i}].pasture references missing bird ${pid}`);
+          }
+          const pb = s.birds[String(pid)];
+          if (pb.status !== 'pasture' || pb.owner !== i || pb.loan || rostered.has(pid)) {
+            fail(`owners[${i}].pasture[${j}] invalid pasture bird ${pid}`);
+          }
+        }
+      }
+      if (o.sign !== undefined && o.sign !== null) {
+        if (!hasOwn(s.birds, String(o.sign))) {
+          fail(`owners[${i}].sign references missing bird ${o.sign}`);
+        }
+        if (i === 0) {
+          const sb = s.birds[String(o.sign)];
+          if (sb.status !== 'retired' || sb.loan || (!sb.playerOwned && sb.breeder !== 0)) {
+            fail(`owners[0].sign must reference a non-loan Hall of Fame retired bird`);
+          }
+        }
       }
       if (o.goldenBird !== undefined && !hasOwn(s.birds, String(o.goldenBird))) {
         // Older seasons could prune retired rival champions. Their allocated IDs
@@ -594,8 +677,12 @@
     if(s.eggPlan!==undefined){
       const r=s.eggPlan;
       if(s.phase==='recap'||!isPlainObject(r)||!isIntInRange(r.breed,0,C.breeds.length-1)||!isPosInt(r.hen)||!isPosInt(r.roo)||
-         !hasOwn(s.birds,String(r.hen))||!hasOwn(s.birds,String(r.roo))||
-         ![r.hen,r.roo].every(id=>C.parentOnFarm(s,s.owners[0],s.birds[id]))||s.birds[r.hen].sex!=='H'||s.birds[r.roo].sex!=='R')fail('Invalid egg plan');
+         !hasOwn(s.birds,String(r.hen))||!hasOwn(s.birds,String(r.roo)))fail('Invalid egg plan');
+      const hen=s.birds[r.hen],roo=s.birds[r.roo];
+      const mp=Array.isArray(hen.parents)?hen.parents:[],fp=Array.isArray(roo.parents)?roo.parents:[];
+      const related=mp.includes(r.roo)||fp.includes(r.hen)||mp.some(p=>fp.includes(p));
+      if(![hen,roo].every(b=>C.parentOnFarm(s,s.owners[0],b))||hen.sex!=='H'||roo.sex!=='R'||related||
+         !C.eggTypes(hen,roo).includes(r.breed))fail('Invalid egg plan');
     }
     if(s.runback!==undefined){
       const m=s.runback;
@@ -881,6 +968,26 @@
   let cachedIdbFactory = null;
   let dbPromise = null;
   let idbFailed = false;
+  let idbActive = false;
+
+  function isPermanentIDBError(err) {
+    if (!err || typeof err !== 'object') return false;
+    return (
+      err.name === 'SecurityError' ||
+      err.name === 'NotSupportedError' ||
+      err.name === 'InvalidAccessError'
+    );
+  }
+
+  function makeIDBError(err) {
+    if (err instanceof Error) {
+      if (!err.code) err.code = 'IDB_UNAVAILABLE';
+      return err;
+    }
+    const e = new Error('IndexedDB temporarily unavailable');
+    e.code = 'IDB_UNAVAILABLE';
+    return e;
+  }
 
   function getIDBFactory() {
     let factory;
@@ -920,17 +1027,23 @@
 
   async function openIDB() {
     const factory = getIDBFactory();
-    if (!factory) return null;
+    if (!factory) {
+      cachedIdbFactory = null;
+      dbPromise = null;
+      idbFailed = false;
+      idbActive = false;
+      return null;
+    }
 
     if (factory !== cachedIdbFactory) {
       cachedIdbFactory = factory;
       dbPromise = null;
       idbFailed = false;
+      idbActive = false;
     }
-    if (idbFailed) return null;
+    if (idbFailed && !idbActive) return null;
 
     if (!dbPromise) {
-      let blockedErr = false;
       const pending = new Promise((resolve, reject) => {
         let settled = false;
         let blockedTimer = null;
@@ -964,7 +1077,6 @@
           // Give another tab's onversionchange handler a brief window to close before failing.
           if (blockedTimer === null) {
             blockedTimer = setTimeout(() => {
-              blockedErr = true;
               const err = new Error('IndexedDB open blocked');
               err.code = 'IDB_BLOCKED';
               done(reject, err);
@@ -990,7 +1102,11 @@
             if (dbPromise === pending) dbPromise = null;
           };
           probeIDB(db).then(
-            (ready) => done(resolve, ready),
+            (ready) => {
+              idbActive = true;
+              idbFailed = false;
+              done(resolve, ready);
+            },
             (err) => {
               try {
                 db.close();
@@ -1003,9 +1119,12 @@
       dbPromise = pending;
       try {
         return await pending;
-      } catch (_) {
-        if (!blockedErr) idbFailed = true;
+      } catch (err) {
         if (dbPromise === pending) dbPromise = null;
+        if (idbActive || (err && err.code === 'IDB_BLOCKED')) {
+          throw makeIDBError(err);
+        }
+        if (isPermanentIDBError(err)) idbFailed = true;
         return null;
       }
     }
@@ -1014,8 +1133,11 @@
     try {
       return await pending;
     } catch (err) {
-      if (!(err && err.code === 'IDB_BLOCKED')) idbFailed = true;
       if (dbPromise === pending) dbPromise = null;
+      if (idbActive || (err && err.code === 'IDB_BLOCKED')) {
+        throw makeIDBError(err);
+      }
+      if (isPermanentIDBError(err)) idbFailed = true;
       return null;
     }
   }
@@ -1243,11 +1365,34 @@
               // Replace a damaged or older copy, never the only usable copy.
               checkBackup(target, other => rotate(other > rev ? 1 - target : target));
             });
+          } else if (dropSecondBackup) {
+            const req0 = store.get(b0Key);
+            req0.onerror = () => abortWith(req0.error || new Error('IndexedDB backup read failed'));
+            req0.onsuccess = () => {
+              const rec0 = req0.result;
+              const req1 = store.get(b1Key);
+              req1.onerror = () => abortWith(req1.error || new Error('IndexedDB backup read failed'));
+              req1.onsuccess = () => {
+                try {
+                  const rec1 = req1.result;
+                  const r0 = isValidStoredRecord(rec0) ? rec0.revision : -1;
+                  const r1 = isValidStoredRecord(rec1) ? rec1.revision : -1;
+                  let pruneKey = null;
+                  if (r0 >= 0 && r1 >= 0) pruneKey = r0 >= r1 ? b1Key : b0Key;
+                  else if (r0 >= 0 && rec1 !== undefined && rec1 !== null) pruneKey = b1Key;
+                  else if (r1 >= 0 && rec0 !== undefined && rec0 !== null) pruneKey = b0Key;
+                  if (pruneKey) {
+                    const delReq = store.delete(pruneKey);
+                    delReq.onerror = () => abortWith(delReq.error || new Error('IndexedDB backup prune failed'));
+                  }
+                  const pc = store.put(nextRecord, cKey);
+                  pc.onerror = () => abortWith(pc.error || new Error('IndexedDB write failed'));
+                } catch (err) {
+                  abortWith(err);
+                }
+              };
+            };
           } else {
-            if (dropSecondBackup) {
-              const d1 = store.delete(b1Key);
-              d1.onerror = () => abortWith(d1.error || new Error('IndexedDB backup prune failed'));
-            }
             const pc = store.put(nextRecord, cKey);
             pc.onerror = () => abortWith(pc.error || new Error('IndexedDB write failed'));
           }
@@ -1606,21 +1751,21 @@
     assertSlot(slot);
     const res = await runIDB((db) => idbRead(db, slot));
     if (res.used) return res.value;
-    return kvRead(getKVAdapter(), slot);
+    return withSlotLock(slot, () => kvRead(getKVAdapter(), slot));
   }
 
   async function backups(slot) {
     assertSlot(slot);
     const res = await runIDB((db) => idbBackups(db, slot));
     if (res.used) return res.value;
-    return kvBackups(getKVAdapter(), slot);
+    return withSlotLock(slot, () => kvBackups(getKVAdapter(), slot));
   }
 
   async function inspect(slot) {
     assertSlot(slot);
     const res = await runIDB((db) => idbInspect(db, slot));
     if (res.used) return res.value;
-    return kvInspect(getKVAdapter(), slot);
+    return withSlotLock(slot, () => kvInspect(getKVAdapter(), slot));
   }
 
   async function write(slot, s, expectedRevision) {
@@ -1848,12 +1993,25 @@ C.checkImport=s=>{
     err.code='UNSUPPORTED_VERSION';
     throw err;
   }
+  {
+    const seen=new Set(),stack=[s];
+    while(stack.length){
+      const cur=stack.pop();
+      if(seen.has(cur))continue;
+      seen.add(cur);
+      check(!hasOwn(cur,'__proto__')&&!hasOwn(cur,'constructor')&&!hasOwn(cur,'prototype'));
+      if(Array.isArray(cur)){for(let i=0;i<cur.length;i++){const v=cur[i];if(typeof v==='object'&&v!==null)stack.push(v)}}
+      else{const ks=Object.keys(cur);for(let i=0;i<ks.length;i++){const v=cur[ks[i]];if(typeof v==='object'&&v!==null)stack.push(v)}}
+    }
+  }
   const n=x=>Number.isSafeInteger(x)&&x>=0;
+  const pos=x=>Number.isSafeInteger(x)&&x>=1;
   const nums=(a,k)=>Array.isArray(a)&&a.length===k&&a.every(n);
   const owner=x=>n(x)&&x<64;
   const date=x=>isObj(x)&&n(x.season)&&x.season>0&&x.season<=s.season&&n(x.day)&&x.day>=1&&x.day<=8;
-  const report=r=>isObj(r)&&n(r.season)&&n(r.div)&&n(r.to)&&n(r.rank)&&n(r.wins)&&n(r.dues)&&
-    r.div<8&&r.to<8&&Array.isArray(r.retired)&&Array.isArray(r.loans)&&nums(r.champions,4)&&r.champions.every(owner);
+  const report=r=>isObj(r)&&pos(r.season)&&r.season<=s.season&&n(r.div)&&n(r.to)&&pos(r.rank)&&r.rank<=8&&n(r.wins)&&r.wins<=7&&n(r.dues)&&
+    r.div<8&&r.to<8&&Array.isArray(r.retired)&&r.retired.length<=64&&r.retired.every(id=>pos(id)&&id<s.nextBand)&&
+    Array.isArray(r.loans)&&r.loans.length<=16&&r.loans.every(id=>pos(id)&&id<s.nextBand)&&nums(r.champions,4)&&r.champions.every(owner);
   check(Array.isArray(s.fixtures)&&s.fixtures.length===32&&n(s.openCoins)&&Array.isArray(s.lineups)&&Array.isArray(s.honors));
   check(Array.isArray(s.owners)&&s.owners.length===64&&isObj(s.birds)&&Array.isArray(s.schedule)&&s.schedule.length===7);
   check(Array.isArray(s.news)&&Array.isArray(s.matches)&&Array.isArray(s.ledger)&&Array.isArray(s.lots)&&Array.isArray(s.sales));
@@ -1873,7 +2031,7 @@ C.checkImport=s=>{
   check(s.news.every(t=>date(t)&&owner(t.owner)));
   check(Array.isArray(s.pins)&&s.pins.every(owner)&&s.pins.length<=8);
   check(Array.isArray(s.marketLog)&&s.marketLog.every(t=>isObj(t)&&date(t)&&n(t.price)&&owner(t.winner)&&(owner(t.seller)||t.seller===-1)));
-  check(Array.isArray(s.archive)&&s.archive.every(report)&&(!s.seasonReport||report(s.seasonReport)));
+  check(Array.isArray(s.archive)&&s.archive.length<=Math.min(10000,s.season)&&s.archive.every(report)&&(!s.seasonReport||report(s.seasonReport)));
   check(s.owners[0].heritageSeason===s.archive.find(r=>r.harvest?.heritage)?.season);
   for(const r of [...s.archive,s.seasonReport]){
     if(r?.star!==undefined)check(Number.isInteger(r.star)&&hasOwn(s.birds,String(r.star))&&s.birds[r.star].transfers?.some(t=>isObj(t)&&t.starChick&&t.starChick===r.chick));

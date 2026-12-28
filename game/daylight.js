@@ -315,12 +315,13 @@ const waters=new Map();
 function sea(color,name){
   const m=name&&typeof name==='object'?name:hours[name];
   if(!m||!m.water||!color)return color;
-  const key=typeof name==='string'?name+color:null;
-  let k=key!==null?waters.get(key):undefined;
+  let tones=null;
+  if(m!==name){tones=waters.get(name);if(!tones)waters.set(name,tones=new Map())}
+  let k=tones?.get(color);
   if(k===undefined){
     const q=[0,8,16].map((n,i)=>min(255,mix(channel(color,n)*m.water[i],m.water[3]>>16-n&255,m.water[4])));
     k=0xff000000|q[2]<<16|q[1]<<8|q[0];
-    if(key!==null)waters.set(key,k);
+    tones?.set(color,k);
   }
   return k;
 }

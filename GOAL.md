@@ -209,12 +209,27 @@ Coasting isn't counted as a call. It's the best choice in 1.5% of situations, be
 - **Life up close.** Yesterday's winner is cheered. The loser mopes until a friend comes over. Birds greet, bicker and nap.
 - **One look everywhere.** Races and all five minigames share the farm's hour, sky and light. Flight School now looks out over farmland.
 
-SPEED_TABLE
+You can name the league and the weather from a race picture. An AI reader that hadn't seen the game got both right in all nine pictures, and the time of day in every dry race. In the rain, dawn and dusk look alike. No people have tried it yet.
+
+**The frame target passes. Two of the pauses still go over.** By the browser's own frame clock, the yard, map and race hold 60 frames per second. Changing location stays within 100 ms. Opening the map and starting a race sometimes take longer, and opening the lineup is slower than before.
+
+These figures are for build `85cee4c9acd6`, with the old and new versions measured in turn. The PC wasn't quiet: other programs kept its processor 56 to 99% busy, so measure the pauses again when it is. The first figures noted here, 23–38 ms for the yard and map, timed when the game's script got its turn. That also counts waiting for a busy processor, and it still reads 25–31 ms.
+
+| At 1920 × 1080 | Before this milestone | After | Target |
+|---|---|---|---|
+| Yard, 95% of frames | under 17 ms, none skipped | under 17 ms, none skipped | 20 ms |
+| Map, 95% of frames | under 17 ms, none skipped | under 17 ms, 2 of 600 skipped | 20 ms |
+| Race, 95% of frames | under 17 ms, none skipped | under 17 ms, none skipped | 20 ms |
+| Longest pause opening the map, middle run (range) | 117 ms (67–150) | 117 ms (83–150) | 100 ms |
+| Longest pause changing location | 50 ms (17–117) | 67 ms (17–100) | 100 ms |
+| Longest pause opening the lineup | 50 ms (50–117) | 117 ms (50–150) | 100 ms |
+| Longest pause in the first 5 seconds of a race | 250 ms (183–267) | 117 ms (67–167) | 100 ms |
+| Work per picture without a graphics card, yard and map | 37 and 44 ms | 22 and 23 ms | |
 
 **Different from the concept**
 - The Crown races in daylight on days 1 to 6. Its floodlights come on at dusk, at night and in rain.
 - Days 1 and 2 share the dawn, 3 and 4 noon, and 5 and 6 the gold light, so there are six kinds of light, not eight.
-- The hours are pictures drawn ahead, which makes the download larger: ZIP_SIZE. The first start still loads about 2 MB. Offline, an hour you haven't seen yet shows the noon farm, unless you press **Save the farm for offline play**.
+- The hours are pictures drawn ahead, which makes the packaged game larger: 21.1 MB instead of 14.0 MB. The first start still loads about 2 MB. Offline, an hour you haven't seen yet shows the noon farm, unless you press **Save the farm for offline play**.
 
 ![Before and after comparison of the farm at dawn and on fair night](./design/richer-world-before-after.png)
 

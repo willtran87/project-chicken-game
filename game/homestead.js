@@ -239,7 +239,8 @@ function move(s,id,swap){
   if(!out){
     requireRule(o.roster.length<o.slots||o.roster.some(k=>s.birds[k].loan),'Make room or choose a swap.');
     p.splice(p.indexOf(id),1);b.status='active';o.roster.push(id);
-    if(!swap)C.returnLoan(s,o);
+    const permanent=o.roster.filter(k=>!s.birds[k].loan).length;
+    if(!swap&&(permanent>=3||o.roster.length>o.slots))C.returnLoan(s,o);
   }
   o.pasture=p;
 }

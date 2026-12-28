@@ -179,7 +179,7 @@ function yardNote(s){
 const isOpen=key=>U.prefs.openAll||C.pull.isOpen(U.s,key);
 // Where a press would lead, if that place has not opened yet.
 function shut(act,key){
-  const at=act==='desk'||act==='book'?'club':['olympics','venue','circuit','daily'].includes(act)?'grounds':['fly','tab','visit'].includes(act)?key:'';
+  const at=act==='desk'||act==='book'?'club':act==='simBreed'?'nest':['olympics','venue','circuit','daily'].includes(act)?'grounds':['fly','tab','visit'].includes(act)?key:'';
   if(!at||!C.pull.places[at]||isOpen(at)||U.where()===at)return '';
   const name=act==='book'?'The Farm Book':act==='desk'?'The Farm Desk':act==='circuit'?'Legends Circuit':act==='daily'?'Daily Cup':at==='club'?'The Clubhouse':C.pull.places[at][1];
   return name+' opens on day '+C.pull.places[at][0]+'.';

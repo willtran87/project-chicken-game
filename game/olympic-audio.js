@@ -101,6 +101,13 @@ function texture(name){
   }
   return data;
 }
+// tanh to within .00002, and several times faster. A race has over
+// half a million samples to soften before its first sound can play.
+function soften(x){
+  if(x>4||x<-4)return Math.tanh(x);
+  const q=x*x;
+  return x*(135135+q*(17325+q*(378+q)))/(135135+q*(62370+q*(3150+q*28)));
+}
 function mix(cues,seconds,prefs=defaults,speed=1){
   const dur=Number.isFinite(seconds)&&seconds>0?seconds:0;
   const spd=Number.isFinite(speed)&&speed>0?speed:1;
@@ -120,9 +127,12 @@ function mix(cues,seconds,prefs=defaults,speed=1){
       left[j]+=l*v;right[j]+=r*v;
     }
   }
+  const tail=.026*rate;
   for(let i=0;i<n;i++){
-    const out=clamp((n-1-i)/(.026*rate));
-    left[i]=out*Math.tanh(left[i]);right[i]=out*Math.tanh(right[i]);
+    const l=left[i],r=right[i];
+    if(!l&&!r)continue;
+    const out=min(1,(n-1-i)/tail);
+    left[i]=out*soften(l);right[i]=out*soften(r);
   }
   return [left,right];
 }
@@ -359,8 +369,9 @@ function mediaTrack(cues,duration){
 function track(key,v,duration){
   return timeline(sheet(key,v),v.canvas,duration);
 }
+const isRunning=ac=>Boolean(ac&&(!ac.state||ac.state==='running'));
 function timeline(cues,canvas,duration){
-  let current,buffer,bufferAc,signature,fallback,disabled=false;
+  let current,buffer,bufferAc,pausedAc,signature,fallback,disabled=false;
   function cleanup(voice){
     if(!voice||voice.done)return;
     voice.done=true;
@@ -375,7 +386,7 @@ function timeline(cues,canvas,duration){
     const voice=current;
     current=null;
     const {source,gain,ac}=voice;
-    if(!ac||ac.state!=='running'){
+    if(!isRunning(ac)){
       try{source.stop()}catch{}
       cleanup(voice);
       return;
@@ -397,16 +408,19 @@ function timeline(cues,canvas,duration){
     const lv=levels(p);
     const sig=[lv.volume,lv.crowd,lv.birds,speed].join('/');
     const offset=max(0,elapsed/(1000*speed));
-    if(current&&current.ac.state!=='closed'&&signature===sig&&Math.abs(current.ac.currentTime-current.zero-offset)<.10)return;
+    if(current&&isRunning(current.ac)&&signature===sig&&Math.abs(current.ac.currentTime-current.zero-offset)<.10)return;
     if(signature!==sig||current)stop();
     if(!lv.volume&&!lv.birds&&!lv.crowd)return stop();
     try{
+      if(pausedAc&&pausedAc.state!=='closed'&&!isRunning(pausedAc))return stop();
+      pausedAc=null;
       const ac=fallback||!C.olympicFoley?null:C.soundscape?.context?.();
       if(!ac||ac.state==='closed'){
         fallback??=mediaTrack(cues,duration);
         signature=sig;
         return fallback.sync(elapsed,speed,p);
       }
+      if(!isRunning(ac)){pausedAc=ac;return stop()}
       if(!buffer||bufferAc!==ac||signature!==sig){
         const stereo=mix(cues,duration/(1000*speed),p,speed);
         buffer=ac.createBuffer(2,stereo[0].length,rate);

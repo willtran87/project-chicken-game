@@ -6,10 +6,15 @@ const ink='#462130',sun='#ffcc36',cream='#fff5ac';
 const metals=[null,['#ffbd1f','#fffaaf','#b75212'],['#c1d9ec','#ffffff','#5874a6'],
   ['#e88844','#ffde9f','#923823'],['#42c3af','#c4ffda','#185674']];
 const flags={worms:'#ad3051',flight:'#345ebc',obstacles:'#198c6f',relayRace:'#ca4621',tug:'#76329e'};
+const clampPlace=v=>Number.isFinite(Number(v))?Math.max(1,Math.min(4,Math.trunc(Number(v)))):4;
+const isCalm=()=>Boolean(C.ui?.prefs?.calm||document.body?.classList?.contains('calm')||
+  globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
 function stage(key,place,pair){
   const cv=document.createElement('canvas');
   cv.width=240;cv.height=120;
-  const g=cv.getContext('2d'),[base,light,dark]=metals[place],flag=flags[key];
+  const g=cv.getContext('2d');
+  if(!g)return cv;
+  const p=clampPlace(place),[base,light,dark]=metals[p],flag=flags[key]||flags.worms;
   function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(round(x),round(y),w,h)}
   function oval(x,y,w,h,c){
     for(let i=-h;i<=h;i++){
@@ -75,17 +80,20 @@ function stage(key,place,pair){
   }
   for(const [r,c] of [[16,ink],[14,light],[12,dark],[10,base]])oval(120,101,r,r,c);
   const mark=['','010110010010111','111001111100111','111001111001111'];
-  if(place===4){
+  if(p===4){
     for(const [i,row] of ['0001000','0011100','1111111','0111110','0011100','0110110','0100010'].entries())
       for(let j=0;j<7;j++)if(row[j]==='1')box(113+j*2,94+i*2,2,2,cream);
-  }else for(let i=0;i<15;i++)if(mark[place][i]==='1')box(116+i%3*3,94+3*Math.floor(i/3),3,3,ink);
+  }else for(let i=0;i<15;i++)if(mark[p][i]==='1')box(116+i%3*3,94+3*Math.floor(i/3),3,3,ink);
   return cv;
 }
 C.ui.podiumArt=(canvas,birds,place,key,celebrate)=>{
-  const pair=birds.length>1,scene=stage(key,place,pair);
+  if(!canvas||!Array.isArray(birds)||!birds.length)return;
+  const p=clampPlace(place),pair=birds.length>1,scene=stage(key,p,pair);
   // Leave enough room for the tallest crests even at the top of the hop.
-  const g=canvas.getContext('2d'),size=pair?102:birds[0].sex==='R'?102:110;
-  const athletes=birds.map((bird,i)=>C.sprite(bird,{action:place===4?'idle':'emote',frame:1,
+  const g=canvas.getContext('2d');
+  if(!g)return;
+  const size=pair?102:birds[0]?.sex==='R'?102:110;
+  const athletes=birds.map((bird,i)=>C.sprite(bird,{action:p===4?'idle':'emote',frame:1,
     yaw:i?-.73:.73,elevation:.16,resolution:size,span:134,pivot:.8,shadow:false}));
   const start=performance.now();
   function draw(t){
@@ -106,8 +114,8 @@ C.ui.podiumArt=(canvas,birds,place,key,celebrate)=>{
       g.fillStyle=colors[i%4];
       g.fillRect(round(x+4*sin(t*9+i)),round((i*47+132*t)%146)-12,3,4);
     }
-    if(t<1)requestAnimationFrame(now=>draw(Math.max(0,Math.min(1,(now-start)/920))));
+    if(t<1&&!isCalm())requestAnimationFrame(now=>draw(document.hidden?1:Math.max(0,Math.min(1,(now-start)/920))));
   }
-  draw(celebrate&&!C.ui.prefs.calm?0:1);
+  draw(celebrate&&!isCalm()?0:1);
 };
 })();

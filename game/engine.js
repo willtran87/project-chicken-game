@@ -270,7 +270,7 @@
       b.rosettes??=[];
       if(b.rosettes.some(x=>x.season===s.season))continue;
       b.rosettes.push({season:s.season,day:mark.day,owner:mark.owner});
-      if(!mark.owner)b.playerOwned=true;
+      if(!mark.owner&&!b.loan)b.playerOwned=true;
     }
   }
   function result(s,m,orders,signal){
@@ -452,10 +452,23 @@
   }
   function fair(s,plan){
     plan=plan&&typeof plan==='object'?plan:{};
-    for(const id of s.owners[0].roster)s.birds[id].playerOwned=true;
-    const plans=s.owners.map(o=>o.id?C.aiFair(s,o):plan);
+    const me=s.owners[0];
+    if(plan.retire!=null){
+      check(Array.isArray(plan.retire),'Invalid retire list');
+      for(const id of plan.retire){
+        const b=Number.isInteger(id)&&me.roster.includes(id)?s.birds[id]:null;
+        check(b&&b.status==='active'&&b.owner===me.id&&!b.loan&&b.age>=3,'Invalid retire selection.');
+      }
+    }
+    if(plan.pair!=null){
+      check(Array.isArray(plan.pair)&&plan.pair.length===2,'Pair must be [motherId, fatherId]');
+      const err=C.pairError(s,me,plan.pair[0],plan.pair[1],plan.retire??[]);
+      check(!err,err);
+    }
     if(plan.breed!=null)check(Array.isArray(plan.pair)&&plan.pair.length===2&&plan.pair.every(id=>Number.isInteger(id)&&s.birds[id])&&C.eggTypes(...plan.pair.map(id=>s.birds[id])).includes(plan.breed),'Those parents cannot produce this type.');
-    const me=s.owners[0],rank=standings(s,me.div).indexOf(0)+1;
+    for(const id of me.roster){const b=s.birds[id];if(b&&!b.loan)b.playerOwned=true}
+    const plans=s.owners.map(o=>o.id?C.aiFair(s,o):plan);
+    const rank=standings(s,me.div).indexOf(0)+1;
     const next=s.divisions.map(()=>[]),champions=[];
     const round=matchOf(s.fixtures);
     const report={season:s.season,div:me.div,wins:me.wins,rank,champions,
@@ -596,7 +609,7 @@
         const a=s.watchlist||[];s.watchlist=a.includes(b.id)?a.filter(id=>id!==b.id):[b.id,...a].slice(0,24);break;
       }
       case 'sign':{
-        const b=s.birds[cmd.id];check(b&&b.status==='retired'&&(b.playerOwned||b.breeder===0),'Choose a Hall of Fame bird.');
+        const b=s.birds[cmd.id];check(b&&b.status==='retired'&&!b.loan&&(b.playerOwned||b.breeder===0),'Choose a Hall of Fame bird.');
         me.sign=me.sign===b.id?null:b.id;break;
       }
       case 'story':{
@@ -612,7 +625,7 @@
       }
       case 'rename':{
         let name=String(cmd.name??'').trim().slice(0,26);check(name,'Choose a name.');
-        if(cmd.id){check(Number.isInteger(cmd.id)&&me.roster.includes(cmd.id),'You can only rename your flock.');s.birds[cmd.id].name=name}
+        if(cmd.id!==undefined&&cmd.id!==null&&cmd.id!==0){check(Number.isInteger(cmd.id)&&me.roster.includes(cmd.id),'You can only rename your flock.');s.birds[cmd.id].name=name}
         else {
           const crest=cmd.crest===undefined?0:cmd.crest;
           check(Number.isSafeInteger(crest)&&crest>=0,'Choose a valid farm crest.');
