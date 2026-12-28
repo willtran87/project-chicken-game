@@ -45,10 +45,14 @@ function face(who){
   if(!faces.has(key)){
     if(faces.size>60)faces.clear();
     const c=kinds.bird(who.src,{action:'idle',frame:0,yaw:who.yaw,elevation:.12},who.n,{shade:[.25,.15,.21],light:[.62,.43,.39]});
-    faces.set(key,c.getContext('2d').getImageData(0,0,who.n,who.n).data);
+    const fg=c.getContext('2d');
+    if(!fg)return new Uint8ClampedArray(who.n*who.n*4);
+    faces.set(key,fg.getImageData(0,0,who.n,who.n).data);
   }
   return faces.get(key);
 }
+// A full ring glows. It never burns out to flat white.
+const soft=(e,knee,top)=>e<knee?e:knee+(top-knee)*(1-Math.exp((knee-e)/(top-knee)));
 // `lights` are {x,y,z,p}: where each flame is, in bird-heights, and its power.
 function tent(w,h,cam,lights,ambient,crowd,shadows){
   const {X,Z,tone,kind}=survey(w,h,cam),c=blank(w,h),g=c.getContext('2d');
@@ -60,10 +64,10 @@ function tent(w,h,cam,lights,ambient,crowd,shadows){
     if(k){
       e*=1.1;
       for(const l of lights){const dx=l.x-x,dy=l.y-z,dz=l.z-FAR;e+=l.p*1.5/(1+(dx*dx+dy*dy*.8+dz*dz)*.62)}
-      v=ink(k===1?red:cream,clamp(e*tone[p]),i,j);
+      v=ink(k===1?red:cream,clamp(soft(e,.5,.84)*tone[p]),i,j);
     }else{
       for(const l of lights){const dx=l.x-x,dz=l.z-z;e+=l.p*.44/(.3+(dx*dx+dz*dz+l.y*l.y)*.95)}
-      v=ink(dust,clamp(e*tone[p]),i,j);
+      v=ink(dust,clamp(soft(e,.62,1.02)*tone[p]),i,j);
     }
     px[p]=(0xff000000|(v&255)<<16|v&0xff00|v>>16)>>>0;
   }
@@ -83,13 +87,16 @@ function tent(w,h,cam,lights,ambient,crowd,shadows){
     }
   }
   // Whoever stands in the ring presses a shadow into the sawdust.
-  for(const [x,y,r,a] of shadows)for(let j=-ceil(r*.2);j<=r*.2;j++){
-    const d=round(r*Math.sqrt(max(0,1-(j/(r*.2))**2)));
-    for(let i=-d;i<=d;i++){
-      const X=round(x)+i,Y=round(y)+j;
-      if(X<0||X>=w||Y<0||Y>=h)continue;
-      const p=Y*w+X,o=px[p],b=1-a;
-      px[p]=(0xff000000|round((o>>16&255)*b+10*a)<<16|round((o>>8&255)*b+2*a)<<8|round((o&255)*b+5*a))>>>0;
+  for(const [x,y,r,a] of shadows){
+    if(!(r>0))continue;
+    for(let j=-ceil(r*.2);j<=r*.2;j++){
+      const d=round(r*Math.sqrt(max(0,1-(j/(r*.2))**2)));
+      for(let i=-d;i<=d;i++){
+        const X=round(x)+i,Y=round(y)+j;
+        if(X<0||X>=w||Y<0||Y>=h)continue;
+        const p=Y*w+X,o=px[p],b=1-a;
+        px[p]=(0xff000000|round((o>>16&255)*b+10*a)<<16|round((o>>8&255)*b+2*a)<<8|round((o&255)*b+5*a))>>>0;
+      }
     }
   }
   g.putImageData(img,0,0);
@@ -97,12 +104,15 @@ function tent(w,h,cam,lights,ambient,crowd,shadows){
 }
 // A stable lantern `k` pixels tall, on or out. It stands at (.4k, 1.04k).
 function tint(c,[r,q,b]){
-  const g=c.getContext('2d'),img=g.getImageData(0,0,c.width,c.height),px=img.data;
+  const g=c.getContext('2d');
+  if(!g)return c;
+  const img=g.getImageData(0,0,c.width,c.height),px=img.data;
   for(let y=0,p=0;y<c.height;y++)for(let x=0;x<c.width;x++,p+=4)if(px[p+3]){const d=.94+grain(x,y)*.12;px[p]*=r*d;px[p+1]*=q*d;px[p+2]*=b*d}
   g.putImageData(img,0,0);
   return c;
 }
 function lantern(k,on){
+  if(!(k>0))return blank(1,1);
   const s=k/150,w=ceil(120*s),h=ceil(170*s),art=A.world(w,h,{elevation:.12}),m=art.at(60*s,156*s,0,4.2*s),M=P.iron;
   m.drum(M,0,1.6,0,3.2,7,7,.8);m.drum(M,0,4,0,1.8,5.6,5.6,.5);
   m.drum(M,0,21.4,0,2.2,5.8,5.8,.6);m.drum(M,0,23.6,0,2.6,4.2,4.2,1);m.drum(M,0,26,0,2.2,2.2,2.2,.6);
@@ -126,7 +136,7 @@ function lantern(k,on){
   g.drawImage(tint(copy(art.draw()),on?[.6,.38,.28]:[.26,.27,.5]),0,0);
   return c;
 }
-function copy(c){const o=blank(c.width,c.height);o.getContext('2d').drawImage(c,0,0);return o}
+function copy(c){const o=blank(c.width,c.height),g=o.getContext('2d');if(g)g.drawImage(c,0,0);return o}
 // What the bird stands on, `v` bright.
 function stage(n,v){
   const g=A.world(n,round(n*.8),{elevation:.2}),s=g.at(n/2,n*.613,.12,n/28.8);

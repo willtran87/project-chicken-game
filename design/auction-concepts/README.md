@@ -1,6 +1,8 @@
 # Auction concepts
 
-Three ideas for the moment an auction ends. Today it is a small cream pop-up with two lines of text. It has no bird or crowd, and it lists the buyer and price while the call is still "Going once…".
+**Built: 1, Last Lantern Lit.** It's now how every auction you take part in ends. [Before and after](../auction-before-after.png). The other two are kept for reference.
+
+Three ideas for the moment an auction ends. It was a small cream pop-up with two lines of text. It had no bird or crowd, and it listed the buyer and price while the call was still "Going once…".
 
 ![All three side by side](./compare.png)
 
@@ -19,12 +21,12 @@ One real lot, played by the game's own rules: Baxter, a white rooster who opens 
 The three moments are the bidding, a win and being outbid. The lantern idea covers the rest like this:
 
 - **You sell a bird.** Yours stands on the bale, and the last farm lit takes them home. The title gives the buyer and what you were paid.
-- **Nobody bids.** No lantern is lit, and your bird hops down and walks back to you.
-- **Two lots in one day.** They play one after the other. Skip goes straight to the results.
+- **Nobody bids.** The tent stays dark. Then you light a lantern, and your bird is back beside you.
+- **Two lots in one day.** They play one after the other, your own bird first. Skip goes straight to the results.
 
-The results screen already lists the top three bids for each bird. Lanterns would also show when the lower bidders dropped out, but only after bidding has closed.
+The results screen already lists the top three bids for each bird. Lanterns also show when the lower bidders dropped out, but only after bidding has closed.
 
-These are still pictures. Nothing in the game has changed.
+Ten farms fit around the ring, and six on a phone held upright. When more than that bid, the ones who went highest get the places. Farm names appear once four or fewer are left.
 
 ## Draw them again
 

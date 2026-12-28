@@ -29,6 +29,7 @@ function badge(g,text,x,y,bg){
 function track(hour){
   const cv=document.createElement('canvas');cv.width=width*2;cv.height=height*2;
   const g=cv.getContext('2d'),rand=A.makeRng(118);
+  if(!g)return cv;
   g.scale(2,2);F.turf(g,width,0,height,(x,y)=>F.lawn(x,y,1.6));
   for(let i=0;i<4;i++){
     const y=lane(i);
@@ -69,14 +70,19 @@ function track(hour){
 }
 const scenery=F.daylit(track);
 function prop(g,id,x,y){
-  if(!props.has(id)){
-    const scene=A.world(48,48,{scale:2});
-    if(id==='hay')A.hay(scene.at(24,36,.18,1.65));
-    else A.barrel(scene.at(24,36,.25,1.32));
-    props.set(id,scene.draw());
+  const hour=C.county?.hour||'noon',key=id+'/'+hour;
+  if(!props.has(key)){
+    if(props.size>=12)props.delete(props.keys().next().value);
+    const build=()=>{
+      const scene=A.world(48,48,{scale:2});
+      if(id==='hay')A.hay(scene.at(24,36,.18,1.65));
+      else A.barrel(scene.at(24,36,.25,1.32));
+      return scene.draw();
+    };
+    props.set(key,C.daylight?C.daylight.within(hour,build):build());
   }
   oval(g,'#743b1f61',x+3,y,14,4);
-  g.drawImage(props.get(id),x-24,y-36,48,48);
+  g.drawImage(props.get(key),x-24,y-36,48,48);
 }
 function pool(g,y,water,left=121,right=363){
   const center=(left+right)/2,w=(right-left)/2;
@@ -249,6 +255,7 @@ function paint(canvas,{field,stage,turn,phase,time,places}){
     return [];
   }
   const g=canvas.getContext('2d');
+  if(!g)return [];
   g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
   const base=scenery();g.drawImage(base,0,0,width,height);
   const elapsed=turn?clamp(phase/runEnd)*max(...turn.splits.map(s=>s.duration)):0;

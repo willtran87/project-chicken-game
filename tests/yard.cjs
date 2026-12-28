@@ -140,7 +140,9 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     const {moves,...flock}=stress,known=['cheer','emote','huff','idle','interact','mope','nap','shake','talk','walk'];
     assert.deepEqual(flock,{collisions:[],seen:15,count:5});
     assert.deepEqual(moves.filter(m=>!known.includes(m)),[]);
-    for(const m of ['idle','interact','walk','talk'])assert.ok(moves.includes(m),'No bird did '+m+': '+moves);
+    for(const m of ['idle','interact','walk'])assert.ok(moves.includes(m),'No bird did '+m+': '+moves);
+    // Two birds that meet either greet or bicker.
+    assert.ok(moves.includes('talk')||moves.includes('huff'),'No two birds met: '+moves);
     await hit('settings');await hit('pref:calm');await hit('close');
     await skip(3000);assert.ok((await game()).yard.actors.every(a=>!a.footsteps&&a.action==='still'));
     assert.ok(await pg.evaluate(()=>window.layersChecked>2000));

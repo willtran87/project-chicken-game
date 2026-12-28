@@ -169,6 +169,7 @@ Players should come back because they care about a bird and want to see what hap
 - **Birds you remember.** Each bird has a favorite spot and habit in the yard, and a story on its page. The bird that beats you most becomes your rival and turns up at the back fence. Every win hangs a pennant between the barn and the windmill.
 - **Fair Night.** A blocked egg is announced days ahead. When one move solves it, the button beside the warning makes it. A season without an egg closes on its result, led by the bird of the season.
 - **The season's ending.** Built from [Hold It to the Light](./design/season-finale-concepts/README.md), the concept you picked. Hold the egg to the light to see the chick's shadow inside, and keep holding to hatch it. The barn lights up, and then your best bird's shadow fills the wall. It wears a crown after a prize, a promotion or a winning season. Every season now ends this way, not only the promoted ones.
+- **How an auction ends.** Built from [Last Lantern Lit](./design/auction-concepts/README.md), the concept you picked. Every farm that bid has a lantern lit in a dark tent. The price climbs, and each lantern goes out at that farm's real limit until one is left. Wins, losses, ties, your own sales and birds nobody wants each have their own ending.
 
 Coasting isn't counted as a call. It's the best choice in 1.5% of situations, because saving Pep mostly pays off later. Old careers load unchanged, keep all their places open, and replay old races with the old odds.
 
@@ -182,6 +183,8 @@ Coasting isn't counted as a call. It's the best choice in 1.5% of situations, be
 ![Before and after comparison of a win, a full coop on day 6 and fair night](./design/the-pull-before-after.png)
 
 ![Before and after comparison of the egg, the hatch and the end of the season](./design/season-finale-before-after.png)
+
+![Before and after comparison of an auction ending](./design/auction-before-after.png)
 
 ### 5 · A richer world
 
@@ -197,6 +200,25 @@ Coasting isn't counted as a call. It's the best choice in 1.5% of situations, be
 - Any random screenshot of the yard, a race or a location looks good enough for the store page.
 - You can name the league, weather and time of day from a race picture with the text hidden.
 - Milestone 1's speed targets still pass.
+
+**Result, 28 December 2026.** Built as **The Long Day**, the one you picked from the [three concepts](./design/richer-world-concepts/README.md). The odds, prices and rewards are unchanged.
+
+- **Light and weather.** A season is one day: misty dawn on days 1 and 2, noon, gold, dusk on day 7 and lamplight on Fair night. The sun drops, shadows stretch, water takes the color of the sky and windows light up. It rains on Mud days, with puddles that mirror the barn, and birds shake off the wet.
+- **Your farm shows your story.** Up to four retired birds stand in copper on the barn, windmill and silo. Cups stand by the barn door, and every upgrade is lit by the hour like the rest of the farm.
+- **Each league looks grander.** Backyard races past a neighbour's fence and washing lines, Market along a street of shops, County beside the long barn with two galleries, and the Crown in a full stadium that is floodlit from dusk. The Big Shadows fall on all four.
+- **Life up close.** Yesterday's winner is cheered. The loser mopes until a friend comes over. Birds greet, bicker and nap.
+- **One look everywhere.** Races and all five minigames share the farm's hour, sky and light. Flight School now looks out over farmland.
+
+SPEED_TABLE
+
+**Different from the concept**
+- The Crown races in daylight on days 1 to 6. Its floodlights come on at dusk, at night and in rain.
+- Days 1 and 2 share the dawn, 3 and 4 noon, and 5 and 6 the gold light, so there are six kinds of light, not eight.
+- The hours are pictures drawn ahead, which makes the download larger: ZIP_SIZE. The first start still loads about 2 MB. Offline, an hour you haven't seen yet shows the noon farm, unless you press **Save the farm for offline play**.
+
+![Before and after comparison of the farm at dawn and on fair night](./design/richer-world-before-after.png)
+
+![Before and after comparison of a Backyard race at dawn and a Crown race at dusk](./design/richer-world-races-before-after.png)
 
 ### 6 · Steam-ready
 
@@ -227,7 +249,7 @@ Online multiplayer, new minigames, new currencies, in-app purchases, phone app s
 
 ## Your decisions
 
-1. **Which look** to build in milestone 5, from the concepts. Milestones 2 and 3 are decided.
+1. ~~Which look to build in milestone 5.~~ Decided: The Long Day. Milestones 2 and 3 are decided too.
 2. ~~Whether to change the odds in milestone 4.~~ Decided: the full package.
 3. **Price, release date and demo.** I recommend a free demo of season 1.
 4. **Who tests it.** Milestones 2, 3, 4 and 6 need real people, a Steam Deck and a controller.

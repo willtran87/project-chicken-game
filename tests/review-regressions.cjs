@@ -1109,7 +1109,7 @@ function readGameFile(rel) {
     const cupSrc = readGameFile('game/cup.js');
     assert.ok(cupSrc.includes('C.racing?.prepare?.(fx.course, 0, 8)') || cupSrc.includes('C.racing?.prepare?.(fx.course,0,8)'),
       'cup.js must warm barn assets on lineup render');
-    assert.ok(cupSrc.includes('Opening the barn…'), 'cup.js startPlayback must wait asynchronously with Opening the barn…');
+    assert.ok(cupSrc.includes('Opening the gates…'), 'cup.js startPlayback must wait asynchronously with Opening the gates…');
     assert.ok(cupSrc.includes('C.leagueMotion.intro + k * C.leagueMotion.heat + t * C.leagueMotion.heat'),
       'cup.js stepAnim must map raceTime to Barn Race timeline for smooth whistle hold veil');
 
@@ -1354,6 +1354,108 @@ function readGameFile(rel) {
     assert.ok(ctyTest.includes('dawn|gold|dusk|rain|night'), 'tests/county.cjs must match hour-lit WebP sheets');
     const grTest = readGameFile('tests/grounds.cjs');
     assert.ok(grTest.includes('dawn|gold|dusk|rain|night'), 'tests/grounds.cjs must match hour-lit isles WebP sheets');
+  });
+
+  // =========================================================================
+  // 9. DEEP CODE REVIEW #3 REGRESSIONS (AUCTION TENT, LIGHTING & NULL-CTX — #122..#126)
+  // =========================================================================
+  await runCase('ui-routing', 'sale.js & ceremony.js: 2-bird !p.home guard, resize st.seated, glad[2]||calm[0] ready-gate, still calm guards, .saleWait !scene hide, myId forwarding', () => {
+    const saleSrc = readGameFile('game/sale.js');
+    assert.ok(saleSrc.includes('p.home=home;') && saleSrc.includes('!p.home&&p.me'),
+      'sale.js must store p.home and gate p.me draw on !p.home&&p.me');
+    assert.ok(!saleSrc.includes('p.close.cast.length<3&&p.me'),
+      'sale.js must not use broken p.close.cast.length<3&&p.me condition');
+    assert.ok(saleSrc.includes('p.lamp&&p.lamp.out>st.t?[myId]:[]'),
+      'sale.js resize must only include myId in st.seated while player lamp is still lit');
+    assert.ok(saleSrc.includes('p.close.cast.map(c=>c.glad[2]||c.calm[0])'),
+      'sale.js st.step ready-gate must match list(p) with c.glad[2]||c.calm[0]');
+    assert.ok(saleSrc.includes('wave=st.still?0:flicker(time)') &&
+      saleSrc.includes('c.glad.length&&!st.still') &&
+      saleSrc.includes('if(!st.still)motes('),
+      'sale.js ending() must freeze flicker, bounce, and motes when st.still is true');
+    assert.ok(saleSrc.includes('function company(s,lot,myId=0)') &&
+      saleSrc.includes('function plan(v,s,lot,cue,cast,myId=0)') &&
+      saleSrc.includes('function open(canvas,{state,lot,myId=0'),
+      'sale.js must accept and forward myId cleanly');
+
+    const cerSrc = readGameFile('game/ceremony.js');
+    assert.ok(cerSrc.includes('wait = find(\'.saleWait\')') &&
+      cerSrc.includes('for (const el of [box, bid, way, wait]) if (el) el.hidden = true;'),
+      'ceremony.js hammer() over() must hide .saleWait on !scene fallback');
+    assert.ok(cerSrc.includes('lights = { s, myId, out: new Set() }') &&
+      cerSrc.includes('state.out.has(state.myId ?? 0)') &&
+      cerSrc.includes('state: s, lot, myId, still'),
+      'ceremony.js must forward myId to lights, nameLights(), and C.sale.open()');
+  });
+
+  await runCase('css-infra', 'ceremony.css reduced-motion .saleWait & portrait clearance, league-motion.css pointer-events:none, studio.js monotonic parts order', () => {
+    const cerCss = readGameFile('game/ceremony.css');
+    assert.ok(cerCss.includes('body.calm .finScene[data-drawn]~.saleWait{transition:none}') &&
+      cerCss.includes('@media (prefers-reduced-motion:reduce){.finScene[data-drawn]~.saleWait{transition:none}}'),
+      'ceremony.css must disable .saleWait transition under body.calm and prefers-reduced-motion');
+    assert.ok(cerCss.includes('#popup .sale .saleBid{inset:clamp(68px,9vh,100px)') &&
+      cerCss.includes('.saleStory{top:max(70px,8.2vh)}'),
+      'ceremony.css portrait media query must keep .saleBid (>=68px) and .saleStory (>=70px) clear of close button');
+
+    const lmCss = readGameFile('game/league-motion.css');
+    assert.ok(/\.arena:has\(>\.raceWorld\[style\*="hidden"\]\)::after\s*\{[^}]*pointer-events\s*:\s*none/.test(lmCss),
+      'league-motion.css hidden-world ::after overlay must set pointer-events:none');
+
+    // Programmatically verify ALL studio.js worker parts appear in exact monotonic index.html load order
+    const stSrc = readGameFile('game/studio.js');
+    const partsMatch = stSrc.match(/const parts=\[([\s\S]*?)\];/);
+    assert.ok(partsMatch, 'studio.js missing parts array');
+    const parts = [...partsMatch[1].matchAll(/'([\w-]+)'/g)].map(m => m[1]);
+    assert.ok(parts.length >= 20, `Expected >=20 studio worker parts, got ${parts.length}`);
+    const idxHtml = readGameFile('index.html');
+    const idxOrder = [...idxHtml.matchAll(/src="\.\/game\/([\w-]+)\.js"/g)].map(m => m[1]);
+    let prevPos = -1;
+    for (const mod of parts) {
+      const pos = idxOrder.indexOf(mod);
+      assert.ok(pos > prevPos, `studio.js part '${mod}' (index.html pos ${pos}) is out of order after pos ${prevPos}`);
+      prevPos = pos;
+    }
+  });
+
+  await runCase('render-world', 'obstacle-field prop daylight cache, relay-field podium F.tone, sale-art guards, ambience & 5 Olympic fields null-ctx guards', () => {
+    // 1. sale-art runtime zero-size/zero-radius/null-ctx checks
+    const makeNullCanvas = () => ({ width: 0, height: 0, getContext: () => null });
+    const sb = loadSandbox(['engine.js', 'art.js', 'birds.js', 'sdf.js', 'world.js', 'daylight.js', 'studio.js', 'models.js', 'landscape.js', 'obstacles.js', 'pixels.js', 'pasture.js', 'barn-art.js', 'finale-art.js', 'sale-art.js'], {
+      document: { createElement: () => makeNullCanvas(), querySelectorAll: () => [], addEventListener() {}, readyState: 'loading' },
+      addEventListener() {},
+    });
+    const kinds = sb.CTL.finaleArt;
+    assert.doesNotThrow(() => kinds.draw(['lantern', 0, true]));
+    assert.doesNotThrow(() => kinds.draw(['lantern', -4, false]));
+    const lan0 = kinds.draw(['lantern', 0, true]);
+    assert.equal(lan0.width, 1);
+    assert.equal(lan0.height, 1);
+    assert.doesNotThrow(() => kinds.draw(['tent', 8, 8, { cx: 4, cy: 4, f: 10, rx: 1, rz: 1, cz: 2 }, [], 0.1, [], [[4, 4, 0, 0.5], [4, 4, -2, 0.5]]]));
+
+    // 2. Source checks for daylight props, podium tone, and null-ctx guards across all 7 modules
+    const obsSrc = readGameFile('game/obstacle-field.js');
+    assert.ok(obsSrc.includes("id+'/'+hour") && obsSrc.includes('C.daylight.within(hour,') && obsSrc.includes('if(!g)return cv;') && obsSrc.includes('if(!g)return [];'),
+      'obstacle-field.js must cache props by id/hour inside daylight.within and guard null 2D ctx');
+
+    const relSrc = readGameFile('game/relay-field.js');
+    assert.ok(relSrc.includes("F.tone?.(g,C.county?.hour||'noon',0,36,width,162)") && relSrc.includes('if(!g)return cv;') && relSrc.includes('if(!g)return [];'),
+      'relay-field.js must call F.tone in podium() and guard null 2D ctx');
+
+    const flSrc = readGameFile('game/flight-field.js');
+    assert.ok(flSrc.includes('if(!g)return cv;') && flSrc.includes('if(!g)return null;'),
+      'flight-field.js must guard null 2D ctx in landscape() and paint()');
+
+    const tugSrc = readGameFile('game/tug-field.js');
+    assert.ok(tugSrc.includes('if(!g)return cv;') && tugSrc.includes('if(!g)return null;'),
+      'tug-field.js must guard null 2D ctx in meadow() and paint()');
+
+    const wgSrc = readGameFile('game/worm-garden.js');
+    assert.ok(wgSrc.includes('if(!ctx)return [];'),
+      'worm-garden.js must guard null 2D ctx in paint()');
+
+    const ambSrc = readGameFile('game/ambience.js');
+    assert.ok(ambSrc.includes('if(!sctx)return false;') && ambSrc.includes('ctx.drawImage(spectators,'),
+      'ambience.js dipCrowd/paintSpectators must guard null sctx with untinted fallback');
   });
 
   console.log(`PASS review-regressions: ${results.length}/${results.length} cases passed across 6 domains`);

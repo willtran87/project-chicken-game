@@ -69,11 +69,11 @@ if(!/^http/.test(url||''))throw Error('Pass a local web address. Background mode
       });
       await p.evaluate(()=>{const f=CTL.matchOf(CTL.ui.s.fixtures);f.course=(f.course+2)%CTL.courses.length;CTL.ui.render()});
       await race(page);
-      assert.equal(await p.locator('#comment').textContent(),'Opening the barn…');
+      assert.equal(await p.locator('#comment').textContent(),'Opening the gates…');
       assert.equal(await p.locator('.raceWorld').evaluate(el=>getComputedStyle(el).visibility),'hidden');
       await p.evaluate(()=>held.splice(0).forEach(run=>run()));
       await laid(p);
-      await p.waitForFunction(()=>document.getElementById('comment').textContent!=='Opening the barn…');
+      await p.waitForFunction(()=>document.getElementById('comment').textContent!=='Opening the gates…');
       assert.deepEqual(page.errors,[]);
       return drift;
     };

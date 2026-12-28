@@ -130,6 +130,10 @@ From season three, open **Desk → Season** to [spend surplus coins](./design/se
 
 A Heritage egg uses the regular fair-night egg slot. Family restrictions, type recipes and space requirements still apply. You can switch back to active parents or skip the egg for free.
 
+### Watch the bidding
+
+When you bid on a bird or sell one, the auction [plays out by lantern light](./design/auction-before-after.png). Every farm that bid has a lantern lit. The price climbs, and each lantern goes out when the price passes that farm's limit. The last one lit takes the bird home. If two farms are tied, the draw decides. Selling and buying on the same day plays one after the other. **Skip** goes straight to the results. Reduced motion shows how it ended as a still picture, and instant results leaves it out.
+
 ### Find a partner at auction
 
 Sort the auction by [**Egg mates**](./design/auction-pairs.png) on days 2, 5 and 8. Pick a target egg to filter the lots. Each match names a compatible active mate in your flock. **New** marks recipes you have yet to hatch. A listed bird may sell, so the suggestions exclude your own listing. Make room for the purchase before bidding and leave a perch or move a bird to pasture at the fair.
@@ -509,7 +513,7 @@ Saves use IndexedDB with a local storage fallback. A warning appears when only t
 - **Shared finish** (`game/finish.css`): one style for tabs, notes, fields, switches, unavailable buttons and empty boards. A new panel gets the look by using the same class names.
 - **Storytelling** (`game/story.js`, `game/story.css`): open **Nest → Family tree** or any bird’s **Family tree** button for a 3-generation pedigree with ownership trail and breed/honor tags. High-stakes fixtures display a pre-match marquee banner (Day-8 Tier Finals, former-owner reunions, grudges, or 3+ win streaks). **The Daily Cluck** tracks Alumni Watch and includes a **Season Almanac** (MVP, biggest upset, record auction sale, top breeder). Use **Save card** on a bird profile to export a 540×760 PNG Champion Trading Card.
 - **Audio and race feedback** use `game/score.js` for music and location tracks (with `hasAmbience()` and smooth `duck()` dips on big moments), `game/soundscape.js` for procedural details and event cues (skipping duplicate procedural ambient beds when recorded MP3 ambience is active), and `game/ambience.js` for a purely cosmetic 4-season weather cycle (Spring blossoms, Summer fireflies, Autumn leaves, Winter snow). Race banners and the yard cheer respect reduced motion.
-- **Ceremonies & rival identity** (`game/ceremony.js`, `game/ceremony.css`): the season’s ending (an egg held to the light, then your best bird’s shadow on the barn wall, drawn by `game/finale.js` and `game/finale-art.js`), Auction Hammer reveal, 6 distinct pixel-art rival archetype badges with grounded banter quotes, and Daily Cluck dynasty headlines.
+- **Ceremonies & rival identity** (`game/ceremony.js`, `game/ceremony.css`): the season’s ending (an egg held to the light, then your best bird’s shadow on the barn wall, drawn by `game/finale.js` and `game/finale-art.js`), the auction by lantern light (drawn by `game/sale.js` and `game/sale-art.js`), 6 distinct pixel-art rival archetype badges with grounded banter quotes, and Daily Cluck dynasty headlines.
 - **Strategic planning** (`game/planner-ui.js`, `game/planner-ui.css`): 3-day look ahead in the calendar, pure What-If Breeding Simulator in the Nest (`0→1→2→0` drill cycle without spending coins), Clubhouse Hall of Records, and contextual attention pips.
 - **Async social, oval replays & hotkeys** (`game/social.js`, `game/social.css`, `game/hotkeys.js`, `game/a11y.js`): checksummed `CLB1` Champion Codes with deterministic zero-stakes Exhibition Spar, `CLR1` single-match replay codes, live 3D isometric **Watch on the oval** playback for both spars and imported replays, shareable `#/?seed=&mode=` challenge links, desktop power hotkeys (`1–5` flock, `b` Farm book, `d` Desk, `?` legend, `h`/`w`/`c` live coaching gates), and modal focus trapping with polite `aria-live` status announcements.
 - **Commentary, Chronicle & Crown AI** (`game/commentary.js`, `game/chronicle.js`, `game/planner.js`): deterministic trait-aware heat commentary (quirks, builds, moods, all 15 breed signatures, dual collisions, Counter/rival signals), style-specific auction outbid banter, **Export Dynasty Book** print-friendly offline HTML keepsake in the Clubhouse, and tier-scaled County/Crown rival signals (`C.aiSignal`: `Focus`, `Sprint`, `Counter`, `Signature`; Backyard/Market stay `0`).
@@ -597,6 +601,7 @@ node tests/recovery-browser.cjs http://127.0.0.1:8563/project-chicken-game/ webk
 node tests/phone-sites.cjs http://127.0.0.1:8563/project-chicken-game/ webkit
 node tests/scorecard-browser.cjs http://127.0.0.1:8563/project-chicken-game/ chromium
 node tests/barn-race.cjs http://127.0.0.1:8563/project-chicken-game/ chromium
+node tests/long-day.cjs http://127.0.0.1:8563/project-chicken-game/ chromium
 node tests/loop.cjs 500
 node tests/transactions.cjs
 node tests/homestead.cjs
@@ -673,6 +678,7 @@ node tests/grounds-sound.cjs http://127.0.0.1:8563/project-chicken-game/ chromiu
 node tests/grounds-sound.cjs http://127.0.0.1:8563/project-chicken-game/ webkit
 node tests/locations.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/season-podium.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/sale.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/league.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/track.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/studio.cjs http://127.0.0.1:8563/project-chicken-game/ chromium

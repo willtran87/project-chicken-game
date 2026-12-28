@@ -25,6 +25,7 @@ function badge(g,text,x,y,bg){
 function stadium(hour){
   const cv=document.createElement('canvas');cv.width=width*2;cv.height=height*2;
   const g=cv.getContext('2d'),rng=A.makeRng(593);
+  if(!g)return cv;
   g.scale(2,2);
   F.horizon(g,width*2,60,.4,hour);F.turf(g,width,15,height,(x,y)=>F.lawn(x,y,1.6));
   for(let i=0;i<4;i++){
@@ -92,6 +93,7 @@ function baton(g,x,y,angle,colour){
 function podium(g,field,places,t){
   box(g,'#42762d',0,36,width,162);
   for(let j=0;j<18;j++)box(g,j%2?'#639838':'#71aa40',0,37+j*9,width,9);
+  F.tone?.(g,C.county?.hour||'noon',0,36,width,162);
   const order=[0,1,2,3].sort((a,b)=>places[a]-places[b]);
   order.forEach((i,j)=>{
     const x=[189,67,311,433][j],place=places[i],h=[0,59,39,24,6][place],y=182-h;
@@ -186,6 +188,7 @@ function raceClock(v,t){
 }
 function paint(canvas,v,phase){
   const g=canvas.getContext('2d'),t=v.elapsed/1000;
+  if(!g)return [];
   g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
   const background=scenery();g.drawImage(background,0,0,width,height);
   if(v.final){podium(g,v.e.field,v.r.places,t);return []}

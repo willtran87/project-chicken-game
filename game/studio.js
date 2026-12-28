@@ -6,8 +6,8 @@
 'use strict';
 const C=CTL;
 // Everything a model needs, in the order the page loads it.
-const parts=['engine','art','birds','league-motion','sdf','world','daylight','models','landscape','obstacles','pixels','pasture','barn-art','venues','finale-art','sale-art',
-  'effect-art','race-effects','race','seaside','grounds-art','county-model','county-life'];
+const parts=['engine','art','birds','league-motion','sdf','world','daylight','models','landscape','obstacles','pixels','pasture','effect-art','race-effects','race',
+  'barn-art','venues','finale-art','sale-art','seaside','grounds-art','county-model','county-life'];
 
 // The whole of a worker's program. It is started from its own source text and
 // cannot see anything outside this function.

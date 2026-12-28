@@ -655,7 +655,7 @@ function play(m,force=false,from=null,partial=false){
     scheduleTick();
   });
   if(anim.waiting){
-    document.getElementById('comment').textContent='Opening the barn…';
+    document.getElementById('comment').textContent='Opening the gates…';
     anim.poses=[];world.style.visibility='hidden';
   }else{
     open();

@@ -68,3 +68,9 @@
   .raceRail{height:19px}
   .raceRail i{top:6px}
 }
+/* While the track is still being drawn, the race waits in the dark. */
+:is(#app,dialog) .arena:has(>.raceWorld[style*="hidden"]){background:var(--ink)}
+:is(#app,dialog) .arena:has(>.raceWorld[style*="hidden"])::after{
+  content:'Opening the gates…';position:absolute;inset:0;display:grid;place-items:center;
+  color:var(--straw);font:400 var(--t3)/1.2 var(--display);pointer-events:none
+}

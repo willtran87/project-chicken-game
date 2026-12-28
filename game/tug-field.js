@@ -31,6 +31,7 @@ function sign(g,text,x,y,c){
 function meadow(hour){
   const cv=document.createElement('canvas');cv.width=width*2;cv.height=height*2;
   const g=cv.getContext('2d');
+  if(!g)return cv;
   g.scale(2,2);
   F.horizon(g,width*2,112,.62,hour);
   F.turf(g,width,46,height,(x,y)=>{
@@ -114,7 +115,9 @@ function ribbon(g,x,y,sway){
   box(g,'#fffab9',x-2+sway/2,y+7,5,6);
 }
 function paint(canvas,v,phase){
-  const g=canvas.getContext('2d'),t=v.elapsed/1000,m=v.match;
+  const g=canvas.getContext('2d');
+  if(!g)return null;
+  const t=v.elapsed/1000,m=v.match;
   g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
   g.drawImage(scenery(),0,0,width,height);
   const push=clamp((phase-.34)/.42);

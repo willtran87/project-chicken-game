@@ -54,23 +54,19 @@ function makeMockDom(prefs = {}) {
   });
   const canvas = makeEl();
   const skipBtn = makeEl();
-  const callEl = makeEl();
-  const outEl = makeEl();
   globalThis.document = {
     body: { classList: { contains: cls => cls === 'calm' && !!prefs.calm } },
     createElement: () => canvas,
     querySelector: sel => {
       if (sel.includes('canvas')) return canvas;
       if (sel.includes('cerSkip')) return skipBtn;
-      if (sel.includes('cerGavelCall')) return callEl;
-      if (sel.includes('cerGavelOutcome')) return outEl;
       return null;
     }
   };
   C.soundscape = { stinger: kind => stingers.push(kind) };
   C.score = { duck: ms => ducks.push(ms) };
   return {
-    ops, stingers, ducks, skipBtn, callEl, outEl,
+    ops, stingers, ducks, skipBtn,
     getDialog: () => ({ title: dialogTitle, body: dialogBody }),
     installUi(s) {
       C.ui = {
@@ -249,28 +245,54 @@ function testHammer(s) {
   assert.equal(noDom.reason, 'no-dom');
   assert.equal(noDom.count, 1);
 
-  const dom = makeMockDom({ calm: false, instant: false });
-  dom.installUi(s);
+  // What the tent says at the end. Without its pictures the words stand alone.
+  const tell = (lot, prefs = {}) => {
+    const dom = makeMockDom(prefs);
+    dom.installUi(s);
+    try {
+      const res = C.ceremony.hammer([lot], 0, { state: s });
+      return { res, stingers: dom.stingers, ...dom.getDialog(), text: dom.getDialog().body.replace(/<canvas[^]*?<\/canvas>/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ') };
+    } finally {
+      dom.cleanup();
+    }
+  };
+  const name = s.birds[bId].name, farm = id => s.owners[id].farm, bid = (owner, max) => ({ owner, max });
+  const sold = tell({ bird: bId, seller: 0, reserve: 100, winner: 5, price: 145, fee: 15, bids: [bid(5, 150), bid(7, 140)] });
+  assert.equal(sold.res.ok, true);
+  assert.equal(sold.res.count, 1);
+  assert.equal(sold.title, `Bidding on ${name}`, 'the window name keeps the secret');
+  assert.ok(sold.text.includes(`${farm(5)} bought ${name}`) && sold.text.includes('130') && sold.text.includes('The price was 145 and the auction took 15'));
+  assert.deepEqual(sold.stingers, ['gavel-sold']);
+  assert.match(sold.body, /data-stage="bidding"/);
+  assert.match(sold.body, /cerSkip/);
+  const story = (seller, winner, price, bids) => tell({ bird: bId, seller, reserve: 100, winner, price, fee: 0, bids }).text;
+  assert.match(story(-1, 0, 155, [bid(0, 200), bid(5, 150), bid(7, 150)]), / is yours .*Two farms stopped at 150/);
+  assert.ok(story(-1, 0, 155, [bid(0, 200), bid(5, 150), bid(7, 140)]).includes(`${farm(5)} stopped at 150`));
+  assert.match(story(-1, 0, 100, [bid(0, 200)]), /Nobody else bid/);
+  assert.ok(story(-1, 0, 150, [bid(0, 150), bid(5, 150)]).includes(`${farm(5)} matched you, and the draw went your way`));
+  assert.ok(story(-1, 5, 140, [bid(5, 150), bid(0, 135)]).includes('You stopped at 135'));
+  assert.match(story(-1, 5, 150, [bid(5, 150), bid(0, 150)]), /You both bid that much, and the draw went their way/);
+  const unsold = tell({ bird: bId, seller: 0, reserve: 100, winner: -1, price: 0, fee: 0, bids: [] });
+  assert.ok(unsold.text.includes(`Nobody bid on ${name}`) && /You asked for 100, so s?he.s coming home with you/.test(unsold.text));
+  assert.deepEqual(unsold.stingers, [], 'no hammer falls on an unsold bird');
+
+  // Two lots: your own bird first, then the one you bid on.
+  const other = s.owners[3].roster[0], pair = makeMockDom({});
+  pair.installUi(s);
   try {
-    const res = C.ceremony.hammer(involved, 0, { state: s });
-    assert.equal(res.ok, true);
-    assert.equal(res.count, 1);
-    assert.match(dom.getDialog().body, /Going once/);
-    if (dom.skipBtn.onclick) dom.skipBtn.onclick();
-    assert.equal(dom.callEl.textContent, 'SOLD!');
-    assert.ok(dom.stingers.includes('gavel-sold'));
+    const res = C.ceremony.hammer([{ bird: other, seller: -1, reserve: 90, winner: 0, price: 90, fee: 0, bids: [bid(0, 120)] }, { ...involved[0], reserve: 100 }], 0, { state: s });
+    assert.deepEqual(res.lots.map(l => l.birdId), [bId, other]);
+    assert.ok(pair.getDialog().body.includes(`Next up: ${s.birds[other].name}`));
   } finally {
-    dom.cleanup();
+    pair.cleanup();
   }
 
-  // Calm mode returns false even with involved lots
-  const calmDom = makeMockDom({ calm: true });
-  calmDom.installUi(s);
-  try {
-    assert.equal(C.ceremony.hammer(involved, 0, { state: s }), false);
-  } finally {
-    calmDom.cleanup();
-  }
+  // Reduced motion shows how it ended at once. Instant results skip it.
+  const calm = tell({ ...involved[0], reserve: 100 }, { calm: true });
+  assert.equal(calm.title, `${farm(5)} bought ${name}`);
+  assert.match(calm.body, /data-stage="over"/);
+  assert.doesNotMatch(calm.body, /cerSkip|saleBid/);
+  assert.equal(tell({ ...involved[0], reserve: 100 }, { instant: true }).res, false);
 }
 
 function testDynastyHeadlines(s) {
@@ -303,8 +325,8 @@ function testDynastyHeadlines(s) {
 }
 
 const css = fs.readFileSync('game/ceremony.css', 'utf8');
-assert.match(css, /body\.calm/);
-assert.match(css, /prefers-reduced-motion:reduce/);
+// The scenes move on their canvas, which has its own still version. The styles never do.
+assert.doesNotMatch(css, /@keyframes|animation:(?!none)/);
 assert.match(css, /44px/);
 
 testImmutability();

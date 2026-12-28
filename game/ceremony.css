@@ -73,24 +73,32 @@
 .sale{--rim:.09em 0 var(--edge),-.09em 0 var(--edge),0 .09em var(--edge),0 -.09em var(--edge),.065em .065em var(--edge),-.065em .065em var(--edge),.065em -.065em var(--edge),-.065em -.065em var(--edge)}
 #popup .sale .coinval{gap:.12em;font:inherit;color:inherit}
 #popup .sale .coin{width:.8em;height:.8em;text-shadow:none}
-#popup .saleBid{position:absolute;z-index:2;inset:clamp(8px,2.4vh,40px) 60px auto;font-size:clamp(44px,14.5vh,220px);line-height:1;color:#ffd45c;text-shadow:var(--rim);font-variant-numeric:tabular-nums;pointer-events:none}
+#popup .sale .saleBid{position:absolute;z-index:2;inset:clamp(8px,2.4vh,40px) 60px auto;font-size:clamp(44px,14.5vh,220px);line-height:1;color:#ffd45c;text-shadow:var(--rim);font-variant-numeric:tabular-nums;pointer-events:none}
 .saleNames{position:absolute;z-index:2;inset:0;pointer-events:none}
+/* A title card while the tent is still dark. */
+#popup .sale .saleWait{position:absolute;z-index:1;inset:0 20px;display:grid;place-content:center;font-size:min(9vh,9vw);line-height:1.05;color:#ffe6a0;text-wrap:balance;pointer-events:none}
+.finScene[data-drawn]~.saleWait{opacity:0;transition:opacity .35s}
+body.calm .finScene[data-drawn]~.saleWait{transition:none}
+@media (prefers-reduced-motion:reduce){.finScene[data-drawn]~.saleWait{transition:none}}
+.sale .finScene:not([data-drawn])~:is(.saleBid,.saleNames){visibility:hidden}
 .saleNames span{position:absolute;left:0;top:0;padding:.05em .1em .2em;font:400 clamp(17px,3.1vh,48px)/1.05 var(--display);color:#ffe6a8;white-space:nowrap;text-shadow:var(--rim)}
 .saleNames .you{font-size:clamp(20px,3.8vh,58px);color:#5ce6d2}
 .saleNames .out{font-size:clamp(20px,3.8vh,58px);color:#b9bfe6}
+#popup .sale h3+.saleLine{margin-top:.6em}
+.saleStory .nb{white-space:nowrap}
 .saleStory{position:absolute;z-index:2;inset:clamp(12px,3.6vh,60px) clamp(12px,2.2vw,40px) auto;display:grid;justify-items:center;text-wrap:balance}
 #popup .saleStory h3{padding:0 52px;font-size:min(13.5vh,128vw/var(--long));line-height:1;color:#ffe6a0;text-shadow:var(--rim)}
-#popup .salePrice{margin-top:.1em;font-size:clamp(28px,7.6vh,120px);line-height:1;color:#ffcf5c;text-shadow:var(--rim)}
-#popup .saleLine{margin-top:.35em;font-size:clamp(18px,3.7vh,58px);line-height:1.15;color:#fff6da;text-shadow:var(--rim)}
+#popup .sale .salePrice{margin-top:.1em;font-size:clamp(28px,7.6vh,120px);line-height:1;color:#ffcf5c;text-shadow:var(--rim)}
+#popup .sale .saleLine{margin-top:.35em;font-size:clamp(18px,3.7vh,58px);line-height:1.15;color:#fff6da;text-shadow:var(--rim)}
 #popup .saleStory .gold{margin-top:clamp(10px,2.6vh,40px);min-width:clamp(200px,23.5vw,620px);min-height:clamp(46px,8.6vh,140px);font-size:clamp(20px,4.3vh,70px)}
 @media(max-aspect-ratio:1/1){
-  #popup .saleBid{inset:clamp(54px,9vh,100px) 12px auto;font-size:min(24vw,13vh)}
+  #popup .sale .saleBid{inset:clamp(68px,9vh,100px) 12px auto;font-size:min(24vw,13vh)}
   .saleNames span{font-size:clamp(16px,2.3vh,30px)}
   .saleNames :is(.you,.out){font-size:clamp(20px,3vh,38px)}
-  .saleStory{top:max(54px,7.4vh)}
+  .saleStory{top:max(70px,8.2vh)}
   #popup .saleStory h3{padding:0;font-size:min(14vw,7.2vh);max-width:9.5em}
-  #popup .salePrice{font-size:min(13vw,6.4vh)}
-  #popup .saleLine{font-size:min(5.2vw,2.8vh);max-width:17em}
+  #popup .sale .salePrice{font-size:min(13vw,6.4vh)}
+  #popup .sale .saleLine{font-size:min(5.2vw,2.8vh);max-width:17em}
   #popup .saleStory .gold{position:fixed;bottom:clamp(12px,3.1vh,40px);min-width:min(420px,84vw);min-height:60px;font-size:min(6.6vw,40px)}
 }
 /* A phone on its side. */
@@ -99,7 +107,7 @@
   .saleNames span{font-size:15px}
   .saleNames :is(.you,.out){font-size:18px}
   #popup .saleStory h3{font-size:min(12vh,110vw/var(--long))}
-  #popup .saleLine{margin-top:.2em;font-size:17px}
+  #popup .sale .saleLine{margin-top:.2em;font-size:17px}
   #popup .saleStory .gold{margin-top:8px;min-height:44px;min-width:190px}
 }
 

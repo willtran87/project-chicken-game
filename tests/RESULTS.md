@@ -1,5 +1,20 @@
 # Release checks
 
+## A richer world: The Long Day
+
+[Before and after](../design/richer-world-before-after.png) · [Races](../design/richer-world-races-before-after.png) · [Goal and measurements](../GOAL.md#5--a-richer-world)
+
+BUILD_LINE
+
+- TESTS_LINE
+- [long-day.cjs](./long-day.cjs) is new. It checks the light of all eight days, that all 18 hour pictures line up with noon, that a lost picture falls back to the noon farm, that the rain stands still with reduced motion, and that ten race views can be told apart.
+- [yard.cjs](./yard.cjs) now accepts birds that cheer, mope, nap and shake off the rain. [pull.cjs](./pull.cjs) checks which retired birds stand in copper. [studio.cjs](./studio.cjs) follows the new waiting screen before a race.
+- The first start was too heavy at first, at up to 2.66 MB. Tidier dithering made the hour pictures a third smaller. Three cold starts on the packaged game now take STARTUP_LINE, inside the 3 second and 2 MiB budget.
+- Drawing without a graphics card showed that the new light made the yard and map slower. The crowd was tinted again for every picture, and birds on the roads redrew most of the view. With both fixed, the yard and map need about 40% less work per picture than before this milestone. Races need the same as before.
+- The audit of 44 screens at 1280 × 800, 1920 × 1080, 2560 × 1440 and 390 × 844 found no text under 16 px on computers or 13 px on phones, and none under 4.5 to 1 contrast. The yard has 35 words, race planning 59 and the win screen 18.
+- A career saved by the version before this work loads unchanged, and played on for two more days without an error. The game also runs when opened straight from the folder.
+- Not tested: a physical controller, a Steam Deck, Firefox or Safari beyond the tests above, or how people judge the pictures.
+
 ## Season finale: Hold It to the Light
 
 [Before and after](../design/season-finale-before-after.png) · [Concepts](../design/season-finale-concepts/README.md)

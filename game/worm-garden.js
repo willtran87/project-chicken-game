@@ -160,6 +160,7 @@ function tag(ctx,x,y,color,text){
 }
 function paint(canvas,field,value,turn,phase,time,places,table){
   const ctx=canvas.getContext('2d');
+  if(!ctx)return [];
   ctx.setTransform(1,0,0,1,0,0);
   ctx.drawImage(garden(),0,0);
   ctx.scale(2,2);ctx.imageSmoothingEnabled=false;

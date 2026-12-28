@@ -30,7 +30,7 @@ function score(lot){
 // ---- Where everyone stands. The camera looks across a ring of sawdust. On a
 // phone held upright the ring is deeper and fewer farms fit around it.
 const wide={f:500,y0:142,eye:1.62,cz:5.05,rx:3.05,rz:2.55,seats:[-.35,1.02,-.6,.55,1.53,1.27,-1.12,.33,-.86,.78]};
-const tall={f:430,y0:236,eye:2.2,cz:5.6,rx:2.05,rz:2.5,seats:[-.72,.72,-1.2,1.2,-1.68,1.68]};
+const tall={f:500,y0:214,eye:2.5,cz:5.5,rx:2.05,rz:2.5,seats:[-.72,.72,-1.2,1.2,-1.68,1.68]};
 function camera({w,h,u,tall:up}){
   const t=up?tall:wide,slack=h-(up?820:450)*u,half=w/2/u;
   return {up,slack,half,seats:t.seats,cam:{cx:round(w/2),y0:round(t.y0*u+slack*.5),f:t.f*u,eye:t.eye,rz:t.rz,cz:t.cz,rx:min(t.rx,(half-18)*t.cz/t.f)}};
@@ -53,20 +53,20 @@ const cheers=(src,yaw,n,look)=>cheer.map(frame=>pic('bird',src,{action:'emote',f
 const single=(src,yaw,n,look,more={})=>[pic('bird',src,{action:'idle',frame:0,yaw,...more},n,look)];
 
 // Who came. Each farm sends one of the birds it already had.
-function company(s,lot){
+function company(s,lot,myId=0){
   const birds=o=>(o?.roster||[]).map(id=>s.birds[id]).filter(b=>b&&b.id!==lot.bird),pick=o=>{const all=birds(o);return all[(o.id>>1)%max(1,all.length)]};
-  const mine=birds(s.owners[0]),bidders=lot.bids.map((b,i)=>({...b,i,bird:b.owner?pick(s.owners[b.owner]):null}));
-  const busy=new Set(lot.bids.map(b=>b.owner)),others=s.owners.filter(o=>o.id&&!busy.has(o.id));
+  const mine=birds(s.owners[myId]),bidders=lot.bids.map((b,i)=>({...b,i,bird:b.owner!==myId?pick(s.owners[b.owner]):null}));
+  const busy=new Set(lot.bids.map(b=>b.owner)),others=s.owners.filter(o=>o.id!==myId&&!busy.has(o.id));
   const crowd=Array.from({length:min(29,others.length)},(_,i)=>pick(others[i*7%others.length])).filter(Boolean);
-  return {mine,crowd,rivals:bidders.filter(b=>b.owner&&b.bird),me:bidders.find(b=>!b.owner)};
+  return {mine,crowd,rivals:bidders.filter(b=>b.owner!==myId&&b.bird),me:bidders.find(b=>b.owner===myId)};
 }
-function plan(v,s,lot,cue,cast){
-  const {w,h,u}=v,{up,slack,half,seats,cam}=camera(v),cx=cam.cx,b=s.birds[lot.bird],mine=lot.winner===0,sold=lot.winner>=0,selling=lot.seller===0;
+function plan(v,s,lot,cue,cast,myId=0){
+  const {w,h,u}=v,{up,slack,half,seats,cam}=camera(v),cx=cam.cx,b=s.birds[lot.bird],mine=lot.winner===myId,sold=lot.winner>=0,selling=lot.seller===myId;
   const p={cam,cue,mine,sold,selling,rivals:[],names:[]};
   // The bird is not wearing its buyer's scarf yet.
-  const was={...likeness(b),owner:selling?0:-1,scarf:selling?s.owners[0].scarf:undefined},now=likeness(b);
+  const was={...likeness(b),owner:selling?myId:-1,scarf:selling?s.owners[myId]?.scarf:undefined},now=likeness(b);
   const X=x=>round(cx+(x<0?-min(-x,half-(up?70:85)):min(x,half-(up?66:100)))*u),Y=y=>round(y*u+slack);
-  const me={x:X(up?-120:-268),y:Y(up?862:480),n:even((up?400:446)*u)},myLamp={x:me.x+round((up?172:158)*u),y:Y(up?792:440),k:round((up?150:160)*u)};
+  const me={x:X(up?-112:-268),y:Y(up?838:480),n:even((up?450:446)*u)},myLamp={x:me.x+round((up?186:158)*u),y:Y(up?728:440),k:round((up?176:160)*u)};
   const partner=cast.mine[0],second=cast.mine[1];
 
   // The ring, furthest first.
@@ -106,20 +106,21 @@ function plan(v,s,lot,cue,cast){
 
   // ---- How it ended.
   const home=mine||!sold;
-  p.close=home?{lamp:{x:cx,y:Y(up?742:440),k:round((up?150:190)*u)},cast:[]}:{lamp:{x:X(up?62:152),y:Y(up?560:360),k:round((up?92:112)*u)},cast:[]};
+  p.home=home;
+  p.close=home?{lamp:{x:cx,y:Y(up?712:440),k:round((up?176:190)*u)},cast:[]}:{lamp:{x:X(up?56:152),y:Y(up?548:360),k:round((up?104:112)*u)},cast:[]};
   const end=p.close,floor=floorAt(cam,end.lamp.x,end.lamp.y);
   end.lamp.on=pic('lantern',end.lamp.k,true);
   end.tent=tent([{...floor,y:.5,p:home?up?1.2:1.7:up?1.1:1.5}],.035);
   const add=(bird,src,x,y,size,yaw,look,glad,front)=>bird&&end.cast.push({x:X(x),y:Y(y),n:even(size*u),front,
     calm:idles(src,yaw,even(size*u),look,front?{}:{elevation:.07}),glad:glad?cheers(src,yaw,even(size*u),look):[]});
   if(home){
-    add(second,second&&likeness(second),up?-20:-146,up?640:396,up?210:262,up?.3:.7,near(1,u,.86),mine);
-    add(partner,partner&&likeness(partner),up?-124:-264,up?836:478,up?390:452,.98,near(1,u),mine,true);
-    add(b,now,up?124:246,up?832:474,up?396:470,-.8,near(-1,u),true,true);
+    add(second,second&&likeness(second),up?-24:-146,up?566:396,up?236:262,up?.3:.7,near(1,u,.86),mine);
+    add(partner,partner&&likeness(partner),up?-124:-264,up?800:478,up?430:452,.98,near(1,u),mine,true);
+    add(b,now,up?126:246,up?796:474,up?436:470,-.8,near(-1,u),true,true);
   }else{
     const buyer=cast.rivals.find(r=>r.owner===lot.winner)?.bird;
-    add(buyer,buyer&&likeness(buyer),up?-10:70,up?552:352,up?196:236,.62,lit(1,u),true);
-    add(b,now,up?134:232,up?556:356,up?202:244,-.62,lit(-1,u),false);
+    add(buyer,buyer&&likeness(buyer),up?-24:70,up?540:352,up?222:236,.62,lit(1,u),true);
+    add(b,now,up?130:232,up?544:356,up?228:244,-.62,lit(-1,u),false);
   }
   p.off=home?null:p.lamp;
   p.first=[p.tents[0].art,p.bale.on,p.lot.calm[0],...p.rivals.flatMap(r=>[r.calm[0],r.on]),p.me?.calm[0],p.lamp?.on].filter(Boolean);
@@ -135,7 +136,7 @@ function list(p){
 
 // Only what the last picture shows.
 const final=p=>[p.close.tent,p.close.lamp.on,p.bale.dim,p.off?.off,...p.rivals.flatMap(r=>[r.off,r.dark[0]]),
-  ...p.close.cast.map(c=>c.glad[1]||c.calm[0]),...(p.close.cast.length<3&&p.me?[p.off?p.me.dark[0]:p.me.calm[0]]:[])].filter(Boolean);
+  ...p.close.cast.map(c=>c.glad[1]||c.calm[0]),...(!p.home&&p.me?[p.off?p.me.dark[0]:p.me.calm[0]]:[])].filter(Boolean);
 
 // ---- Drawing.
 const pose=(set,time,wait)=>{const now=tone(set,time,wait);return at(now)?now:set[0]};
@@ -158,7 +159,7 @@ const hang=(g,l,on,power=1)=>{
   put(g,on?l.on:l.off,l.x-l.k*.4,l.y-l.k*1.04);
   if(on)flare(g,l.x,l.y,l.k,power);
 };
-const wick=(g,l,t,seed,time,rest=0)=>{const age=t-l.out;smoke(g,l.x,l.y-l.k*.62,l.k*1.9*smooth(0,.9,age),seed,max(rest,.95*(1-smooth(1.1,3.2,age))),time)};
+const wick=(g,l,t,seed,time,rest=0,tall=1.9)=>{const age=t-l.out;smoke(g,l.x,l.y-l.k*.62,l.k*tall*smooth(0,.9,age),seed,max(rest,.95*(1-smooth(1.1,3.2,age))),time)};
 function seats(g,p,t,time,end){
   p.rivals.forEach(r=>{
     const l={x:r.lx,y:r.ly,k:r.k,on:r.on,off:r.off,out:r.out},on=!end&&t<r.out,age=t-r.out;
@@ -190,23 +191,23 @@ function bidding(g,v,p,st,time){
   if(p.rivals.length||lamp)motes(g,p.cam.cx,p.bale.y,250*u,120*u,24,time,.8,9);
 }
 function ending(g,v,p,st,time){
-  const {u}=v,{lamp,tent,cast}=p.close,t=st.t;
+  const {u}=v,{lamp,tent,cast}=p.close,t=st.t,wave=st.still?0:flicker(time);
   put(g,tent,0,0);
   seats(g,p,t,time,true);
-  if(!p.mine)put(g,p.bale.dim,p.bale.x,p.bale.y);
-  L.glow(g,lamp.x,lamp.y-90*u,250*u,0xff9430,.5+.03*flicker(time));
+  if(p.sold&&!p.mine)put(g,p.bale.dim,p.bale.x,p.bale.y);
+  L.glow(g,lamp.x,lamp.y-90*u,250*u,0xff9430,.5+.03*wave);
   const draw=(c,i)=>{
-    const beat=(time*1.1+i*.31)%1,up=c.glad.length?abs(sin(PI*beat))**2:0;
-    const now=c.glad.length?[c.glad[up>.6?2:up>.2?1:0],c.glad[2],c.calm[0]].find(at):pose(c.calm,time+i*.4,.5);
+    const beat=(time*1.1+i*.31)%1,up=c.glad.length&&!st.still?abs(sin(PI*beat))**2:0;
+    const now=c.glad.length?[c.glad[up>.6?2:up>.2?1:0],...c.glad,c.calm[0]].find(at):pose(c.calm,time+i*.4,.5);
     stand(g,now||c.calm[0],c.n,c.x,c.y-up*5*u);
   };
   cast.forEach((c,i)=>{if(!c.front)draw(c,i)});
   // Upright, the lantern stands behind the two who are closest to it.
   cast.forEach((c,i)=>{if(c.front)draw(c,i)});
-  hang(g,lamp,true,1.1+.06*flicker(time));
-  if(p.close.cast.length<3&&p.me)stand(g,p.off?at(p.me.dark[0])?p.me.dark[0]:p.me.calm[0]:pose(p.me.calm,time,.6),p.me.n,p.me.x,p.me.y);
-  if(p.off){hang(g,p.off,false);wick(g,p.off,t,5,time,.75)}
-  motes(g,lamp.x,lamp.y-70*u,230*u,110*u,40,time,1,9);
+  hang(g,lamp,true,1.1+.06*wave);
+  if(!p.home&&p.me)stand(g,p.off?at(p.me.dark[0])?p.me.dark[0]:p.me.calm[0]:pose(p.me.calm,time,.6),p.me.n,p.me.x,p.me.y);
+  if(p.off){hang(g,p.off,false);wick(g,p.off,t,5,time,.75,p.up?.95:1.9)}
+  if(!st.still)motes(g,lamp.x,lamp.y-70*u,230*u,110*u,40,time,1,9);
 }
 function draw(g,v,p,st,time){
   const {w,h,u}=v,end=p.cue.end,t=st.t,start=smooth(0,.55,st.age),done=t>=end;
@@ -225,28 +226,33 @@ function draw(g,v,p,st,time){
 }
 
 // Run one lot. `price(n)` is called as the price climbs, `out(bids)` as farms
-// drop out, `place(spots)` when the names over the lights have to move, and
+// drop out, with whether anyone saw it, `place(spots)` when the names over the lights have to move, and
 // `end()` once the last picture is up. `still` is that last picture alone.
-function open(canvas,{state,lot,still=false,price,out,place,end}){
-  const cue=score(lot),cast=company(state,lot),st={t:still?cue.end+9:0,age:still?9:0};
+function open(canvas,{state,lot,myId=0,still=false,price,out,place,end}){
+  const cue=score(lot),cast=company(state,lot,myId),st={still,t:still?cue.end+9:0,age:still?9:0};
   let step=-1,left=0;
   st.step=(dt,p)=>{
     if(!st.open)return;
     st.age+=dt;
     // Wait at the last light until there is somewhere to go.
-    const ready=st.t<cue.end-.4||(st.late=(st.late||0)+dt)>4||[p.close.tent,p.close.lamp.on,...p.close.cast.map(c=>c.calm[0])].every(at);
+    const ready=st.t<cue.end-.4||(st.late=(st.late||0)+dt)>4||[p.close.tent,p.close.lamp.on,...p.close.cast.map(c=>c.glad[2]||c.calm[0])].every(at);
     st.t=ready||st.t>=cue.end?st.t+dt:min(st.t+dt,cue.end-.33);
     tell();
   };
   function tell(){
     while(step+1<cue.times.length&&st.t>=(step<0?0:cue.times[step+1])){step++;price?.(cue.prices[step],step)}
     const n=cue.outs.filter(at=>at<=st.t).length;
-    if(n>left){out?.(lot.bids.filter((_,i)=>cue.outs[i]<=st.t).map(b=>b.owner),n-left);left=n}
+    if(n>left){
+      const gone=lot.bids.filter((_,i)=>cue.outs[i]<=st.t).map(b=>b.owner);
+      out?.(gone,gone.some(o=>st.seated.has(o)));
+      gone.forEach(o=>st.seated.delete(o));left=n;
+    }
     if(st.t>=cue.end&&end){const go=end;end=null;go()}
   }
   return stage(canvas,still,v=>{
-    const p=plan(v,state,lot,cue,cast),k=v.css[0]/v.w;
+    const p=plan(v,state,lot,cue,cast,myId),k=v.css[0]/v.w;
     const clear=p.lot.n*.3;
+    st.seated=new Set([...(p.lamp&&p.lamp.out>st.t?[myId]:[]),...p.rivals.filter(r=>r.out>st.t).map(r=>r.owner)]);
     place?.(p.rivals.map(r=>({owner:r.owner,x:r.x*k,y:(r.y-r.n*.62)*k,...(r.side>0?{to:(p.lot.x-clear)*k}:{from:(p.lot.x+clear)*k})})),p.lamp&&{x:p.lamp.x*k,y:(p.lamp.y-p.lamp.k*1.06)*k});
     return p;
   },still?final:list,draw,st);

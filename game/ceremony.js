@@ -449,7 +449,10 @@
       set.push({ left, top, w, h });
     };
     box.replaceChildren();
-    if (you) label(state.out.has(0) ? 'You’re out' : 'You', you.x, you.y, state.out.has(0) ? 'out' : 'you');
+    if (you) {
+      const out = state.out.has(state.myId ?? 0);
+      label(out ? 'You’re out' : 'You', you.x, you.y, out ? 'out' : 'you');
+    }
     const lit = spots.filter(r => !state.out.has(r.owner));
     // A full ring has no room for names. They come up as it empties.
     if (lit.length <= 4) lit.sort((a, b) => b.y - a.y).forEach(r => label(farmName(state.s, r.owner), r.x, r.y, '', r.from, r.to));
@@ -472,9 +475,9 @@
       const lot = involved[i], tale = tales[i], next = tales[i + 1], sold = lot.winner >= 0;
       ui().dialog(still ? tale.title : `Bidding on ${tale.name}`, `<section class="finale sale cerHammer" data-stage="${still ? 'over' : 'bidding'}">
         <canvas class="finScene" role="img" aria-label="${esc(still ? tale.scene : `${tale.name} stands on a hay bale in a dark tent, inside a ring of lanterns.`)}"></canvas>
-        ${still ? '' : `<div class="saleNames" aria-hidden="true"></div><p class="saleBid" aria-hidden="true">${coin(lot.reserve)}</p>`}
+        ${still ? '' : `<p class="saleWait" aria-hidden="true">Bidding on ${esc(tale.name)}</p><div class="saleNames" aria-hidden="true"></div><p class="saleBid" aria-hidden="true">${coin(lot.reserve)}</p>`}
         <div class="saleStory"${still ? '' : ' hidden'} style="--long:${Math.max(12, tale.title.length)}">
-          <h3>${esc(tale.title)}</h3>
+          <h3>${esc(tale.title).replace(/\S*-\S*/g, '<span class="nb">$&</span>')}</h3>
           ${tale.price == null ? '' : `<p class="salePrice">${coin(tale.price)}</p>`}
           ${tale.line ? `<p class="saleLine">${esc(tale.line)}</p>` : ''}
           ${next ? `<button type="button" class="gold cerDone">Next up: ${esc(next.name)}</button>` : btn('close', 'See all sales', 'gold cerDone')}
@@ -482,7 +485,7 @@
         ${still ? '' : `<div class="finWay">${btn('close', 'Skip', 'finQuiet cerSkip')}</div>`}
       </section>`);
       const find = sel => document.querySelector('#popup .cerHammer ' + sel);
-      const canvas = find('canvas'), box = find('.saleNames'), bid = find('.saleBid'), done = find('.cerDone'), lights = { s, out: new Set() };
+      const canvas = find('canvas'), box = find('.saleNames'), bid = find('.saleBid'), wait = find('.saleWait'), done = find('.cerDone'), lights = { s, myId, out: new Set() };
       let spots = [], you = null, called = false;
       if (done && next) done.onclick = () => show(i + 1);
       const sound = (kind, duck) => { if (!opts.silent) { if (duck) safeDuck(duck); safeStinger(kind); } };
@@ -492,7 +495,7 @@
         called = true;
         const section = canvas?.closest?.('.cerHammer'), story = find('.saleStory'), way = find('.finWay'), title = document.querySelector('#popup #dialog-title');
         if (section) section.dataset.stage = 'over';
-        for (const el of [box, bid, way]) if (el) el.hidden = true;
+        for (const el of [box, bid, way, wait]) if (el) el.hidden = true;
         if (story) story.hidden = false;
         if (title) title.textContent = tale.title;
         canvas?.setAttribute?.('aria-label', tale.scene);
@@ -503,9 +506,9 @@
       let scene = null;
       try {
         scene = canvas && C.sale?.open(canvas, {
-          state: s, lot, still, end: over,
+          state: s, lot, myId, still, end: over,
           price: (n, step) => { if (bid) bid.innerHTML = coin(n); if (step) sound('bid-tick'); },
-          out: owners => { lights.out = new Set(owners); nameLights(box, spots, you, lights); sound('lamp-out'); },
+          out: (owners, seen) => { lights.out = new Set(owners); nameLights(box, spots, you, lights); if (seen) sound('lamp-out'); },
           place: (at, mine) => { spots = at; you = mine; nameLights(box, spots, you, lights); }
         });
       } catch { /* the words and the sound can stand alone */ }

@@ -1275,7 +1275,7 @@
     if (!ready) {
       run.waiting = true;
       const commentEl = document.getElementById('cup-comment');
-      if (commentEl) commentEl.textContent = 'Opening the barn…';
+      if (commentEl) commentEl.textContent = 'Opening the gates…';
       const world = document.getElementById('cup-runner0')?.parentElement;
       if (world) world.style.visibility = 'hidden';
     } else {

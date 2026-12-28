@@ -30,6 +30,7 @@ const F=C.venues.field;
 function landscape(hour){
   const cv=document.createElement('canvas');cv.width=width*2;cv.height=height*2;
   const g=cv.getContext('2d'),rand=A.makeRng(87);
+  if(!g)return cv;
   g.scale(2,2);
   // Open farmland under a wide sky, with the sun over the start of the runway.
   F.horizon(g,width*2,264,1.05,hour,[236,74,30]);
@@ -171,7 +172,9 @@ function gusts(g,t,wind){
   }
 }
 function paint(canvas,{field,weather,shot,plan,phase,time,mode,leader,places,index=0}){
-  const g=canvas.getContext('2d'),b=C.ui.s.birds[field[index].id];
+  const g=canvas.getContext('2d');
+  if(!g)return null;
+  const b=C.ui.s.birds[field[index].id];
   g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
   g.drawImage(scenery(),0,0,width,height);
   if(places){podium(g,field,places,time);return null}

@@ -1,6 +1,8 @@
 # A richer world: three concepts
 
-Milestone 5 of [GOAL.md](../../GOAL.md). Stills only, drawn 28 December 2026 with the game's own farm, birds and Big Shadows. Nothing in the game has changed.
+Milestone 5 of [GOAL.md](../../GOAL.md). Stills only, drawn 28 December 2026 with the game's own farm, birds and Big Shadows.
+
+**Picked: 1 · The Long Day.** It's now in the game. [Before and after](../richer-world-before-after.png). The other two were not built.
 
 | | What sets the light | How the farm remembers | How the leagues grow |
 |---|---|---|---|

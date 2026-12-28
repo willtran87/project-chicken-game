@@ -171,23 +171,34 @@ function onRoads(ctx,list){
   const {width:W,height:H}=ctx.canvas,m=ctx.getTransform();
   if(!W||!H)return;
   if(lane.width!==W||lane.height!==H){lane.width=W;lane.height=H}
-  // Only touch the part of the view that has somebody in it.
-  const px=(x,a,b)=>cap(x*m.a+m.e+a,0,b),py=(y,a,b)=>cap(y*m.d+m.f+a,0,b);
-  const x0=floor(px(min(...list.map(v=>v[1])),-1,W)),x1=Math.ceil(px(max(...list.map(v=>v[1]+v[3])),1,W));
-  const y0=floor(py(min(...list.map(v=>v[2])),-1,H)),y1=Math.ceil(py(max(...list.map(v=>v[2]+v[4])),1,H));
-  if(x1<=x0||y1<=y0)return;
+  // Only touch the parts of the view that have somebody in them. Neighbours
+  // share a patch, so that no shadow is laid down twice.
+  let patches=[];
+  for(const [,x,y,w,h] of list){
+    let p=[max(0,floor(x*m.a+m.e)-1),max(0,floor(y*m.d+m.f)-1),min(W,Math.ceil((x+w)*m.a+m.e)+1),min(H,Math.ceil((y+h)*m.d+m.f)+1)];
+    if(p[2]<=p[0]||p[3]<=p[1])continue;
+    for(let q;q=patches.find(q=>q[0]<p[2]&&p[0]<q[2]&&q[1]<p[3]&&p[1]<q[3]);){
+      patches=patches.filter(r=>r!==q);
+      p=[min(p[0],q[0]),min(p[1],q[1]),max(p[2],q[2]),max(p[3],q[3])];
+    }
+    patches.push(p);
+  }
+  if(!patches.length)return;
   lctx.setTransform(1,0,0,1,0,0);
   lctx.globalCompositeOperation='source-over';
-  lctx.clearRect(x0,y0,x1-x0,y1-y0);
-  lctx.save();
-  lctx.beginPath();lctx.rect(x0,y0,x1-x0,y1-y0);lctx.clip();
+  for(const [x0,y0,x1,y1] of patches)lctx.clearRect(x0,y0,x1-x0,y1-y0);
   lctx.setTransform(m);lctx.imageSmoothingEnabled=false;
   for(const [img,x,y,w,h] of list)lctx.drawImage(img,x,y,w,h);
-  lctx.globalCompositeOperation='destination-out';
-  lctx.drawImage(cover,0,0,width,height,left,top,width,height);
-  lctx.restore();
+  for(const [x0,y0,x1,y1] of patches){
+    lctx.save();
+    lctx.setTransform(1,0,0,1,0,0);
+    lctx.beginPath();lctx.rect(x0,y0,x1-x0,y1-y0);lctx.clip();
+    lctx.setTransform(m);lctx.globalCompositeOperation='destination-out';
+    lctx.drawImage(cover,0,0,width,height,left,top,width,height);
+    lctx.restore();
+  }
   ctx.save();ctx.setTransform(1,0,0,1,0,0);
-  ctx.drawImage(lane,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);
+  for(const [x0,y0,x1,y1] of patches)ctx.drawImage(lane,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);
   ctx.restore();
 }
 const angles=16,yawIndex=(dx,dy)=>wrap(round(atan2(dx,2*dy)*angles/TAU),angles);

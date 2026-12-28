@@ -18,11 +18,12 @@ if(!el||!ctx){
   return;
 }
 
-// A reusable scratch buffer for dipping the crowd in the hour's colour.
+// One frame of the crowd, dipped in the hour's colour.
 const scratch=document.createElement('canvas');
-scratch.width=max(1,max(M.mapSheet.w,...M.crowd.tiles.map(r=>r[2]))*C.countyArt.iso.density);
-scratch.height=max(1,max(M.mapSheet.h,...M.crowd.tiles.map(r=>r[3]))*C.countyArt.iso.density);
+scratch.width=max(1,M.crowd.w*C.countyArt.iso.density);
+scratch.height=max(1,M.crowd.h*C.countyArt.iso.density);
 const sctx=scratch.getContext('2d');
+let dipped='';
 const seabuf=document.createElement('canvas'),octx=seabuf.getContext('2d');
 let spectators=null,landmarks=null,roofed='',cheered=false;
 const mapTiles=Object.values(M.landmarks),hourNow=()=>C.county?.hour||'noon';
@@ -469,9 +470,14 @@ function sampleStrip(src,wx,wy,ww,wh,dx,dy,ix,iy){
   ctx.drawImage(src,sx,sy,sw,sh,snap(wx+dx),snap(wy+dy),ww,wh);
 }
 
-// The crowd is one sheet for every hour. Multiply it, then restore the gaps
-// between the birds so the stand shows through.
-function tintCrop(src,sx,sy,sw,sh,ink){
+// The crowd is one sheet for every hour. Multiply a frame of it, then restore
+// the gaps between the birds so the stand shows through. It changes ten times
+// a second, so the same frame serves several pictures.
+function dipCrowd(src,sx,sy,ink){
+  if(!sctx)return false;
+  const key=[sx,sy,ink].join(),{width:sw,height:sh}=scratch;
+  if(dipped===key)return true;
+  dipped=key;
   sctx.globalCompositeOperation='source-over';
   sctx.clearRect(0,0,sw,sh);
   sctx.drawImage(src,sx,sy,sw,sh,0,0,sw,sh);
@@ -481,6 +487,7 @@ function tintCrop(src,sx,sy,sw,sh,ink){
   sctx.globalCompositeOperation='destination-in';
   sctx.drawImage(src,sx,sy,sw,sh,0,0,sw,sh);
   sctx.globalCompositeOperation='source-over';
+  return true;
 }
 
 function init(){
@@ -740,12 +747,11 @@ function paintSpectators(inView,ink,pixelScale){
     if(!inView(x+sw/2,y+sh/2,max(sw,sh)/2))continue;
     crowds();
     if(!spectators)return;
-    const sx=(ox+u)*d,sy=(oy+v)*d,pw=sw*d,ph=sh*d;
+    const pw=sw*d,ph=sh*d;
     ctx.imageSmoothingEnabled=pixelScale<1.65;
-    if(ink){
-      tintCrop(spectators,sx,sy,pw,ph,ink);
-      ctx.drawImage(scratch,0,0,pw,ph,x,y,sw,sh);
-    }else ctx.drawImage(spectators,sx,sy,pw,ph,x,y,sw,sh);
+    if(ink&&dipCrowd(spectators,ox*d,oy*d,ink)){
+      ctx.drawImage(scratch,u*d,v*d,pw,ph,x,y,sw,sh);
+    }else ctx.drawImage(spectators,(ox+u)*d,(oy+v)*d,pw,ph,x,y,sw,sh);
     ctx.imageSmoothingEnabled=false;
   }
 }
