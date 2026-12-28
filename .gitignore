@@ -6,10 +6,23 @@ Desktop.ini
 
 # Dependencies & caches
 node_modules/
+dist/
+.vite/
 npm-debug.log*
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.venv/
+venv/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Build archives (untracked zips)
+release/*.zip
+*.zip
 
 # Logs & scratch/temp files
 *.log
