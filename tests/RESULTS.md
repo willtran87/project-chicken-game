@@ -21,6 +21,21 @@ Build `1dd62435a65e` contains 130 files, 23,262,098 bytes unpacked and 21,119,38
 - Browsers now draw on the graphics card, which halved the light browser tests. Sixteen tests compare pixels and still draw on the processor. [olympic-playback.cjs](./olympic-playback.cjs) showed why: on the card it failed two times in three, because the browser moves a picture from the card to the processor after a few readings and the two round colors differently.
 - Every wait in a browser test gets three times as long, because a busy PC can stall a page for seconds. The speed tests get no such help.
 
+## First lessons
+
+[Four of the lessons](../design/first-lessons.png)
+
+A new farm now starts with a white rooster who teaches the first season, one new thing a day. Odds, prices and rewards are unchanged, and nothing is added to a career's save.
+
+- [lessons.cjs](./lessons.cjs) is new. It plays 20 first seasons and 6 later starts by the rules alone. It acts on what the rooster says and checks the outcome: the job pays what he said and the worker still rests, the event costs 1 Pep, the skill he names is the bird's best, the training price and the egg it leads to are right, and so are the league place, who moves up, and what stands in the way of an egg. Every lesson comes up, and only the player's own moves change the career.
+- [lessons-browser.cjs](./lessons-browser.cjs) is new. It plays the season at 1280 × 800 and 375 × 812, mostly by pressing whatever the light falls on, in pop-ups as well as on the page. It checks that he never stands on that button. It also skips him on the page and inside a pop-up, starts him again, and checks that a returning player is left alone. It passes in Chromium, Firefox and WebKit. WebKit is slow on this PC and timed out once while Firefox ran beside it.
+- Whole seasons were also played and looked at in pictures at 1920 × 1080 and 844 × 390, and the lessons only some farms get at the first two sizes.
+- Light passed: 39 of 39. [review-regressions.cjs](./review-regressions.cjs) counts the stylesheets, and now expects one more. [startup.cjs](./startup.cjs) passed, and so did 13 tests of the screens he visits. Those 13 and the Firefox run came just before the wording of his league line was corrected. Light, [startup.cjs](./startup.cjs) and the lesson tests in Chromium and WebKit ran after it.
+- With a lesson showing, the farm and a pop-up kept 60 frames per second at 1920 × 1080 on a graphics card. Stepping into a pop-up takes about 20 ms.
+- A pretend controller reaches both the lit button and **Skip lessons** in a pop-up.
+- [turn-performance.cjs](./turn-performance.cjs) missed its 250 ms limit for saving when the lessons covered three days, and was not run again. Taking turns on a busy PC, the last commit took 444 to 596 ms in 95% of tries and this version 489 to 763 ms, three runs each.
+- Not tested: a full run, a physical controller, or a new player learning from it.
+
 ## Mini games that start, build, end and are won
 
 [Before and after](../design/mini-weight-before-after.png)

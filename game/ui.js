@@ -189,7 +189,8 @@ function roster(){
   // Name a best fit only when one bird is clearly ahead on today's course.
   const totals=free&&birds.length>1?birds.map(b=>sum(todaySkills(b))):[],top=Math.max(...totals);
   const clear=totals.filter(n=>n===top).length===1;
-  const coach=yardNote(s)||(C.guide?.milestoneBanner?.(s)||'')+(C.guide?.banner?.(s)||'');
+  // The first lessons say it better, while they last.
+  const coach=yardNote(s)||(C.guide?.milestoneBanner?.(s)||'')+(C.lessons?.active(s)?'':C.guide?.banner?.(s)||'');
   return `<section class="roster" aria-label="Your flock">
     ${coach||free?'<div class="yardCoach">'+(free?'<h2 class="ask cap">Who races today?</h2>':'')+coach+'</div>':''}
     <div class="flockStrip">${birds.map((b,i)=>flockRow(b,clear&&totals[i]===top)).join('')}</div>

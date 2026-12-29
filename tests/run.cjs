@@ -22,7 +22,7 @@ const LIGHT_BROWSER=['controller-tour','persistence','pull-browser'];
 // Rules checks without a browser. Each takes a second or two.
 const LIGHT_RULES=['map-roads','record-keeping','review-regressions','save-recovery','transactions','coaching','championship','traits','story','scouting','scorecard','rival-tactics',
   'planner-ui','market-star','investments','homestead','homecoming','journey','juice','ceremony','circuit','duel','carnival','medals','modes-guide',
-  'alumni-history','commentary-chronicle','social-hotkeys','social-replay-a11y','olympic-mix','flight','obstacles','relay-race','tug-of-war','worms'];
+  'alumni-history','commentary-chronicle','lessons','social-hotkeys','social-replay-a11y','olympic-mix','flight','obstacles','relay-race','tug-of-war','worms'];
 // The slowest first, so a full run does not end on one of them.
 const SLOW=['art','browser','carnival-realtime','dynasty','olympic-playback','locations','sale','start-line','medals-realtime','repro','front-door','county'];
 const HEAVY=['opening','balance','farm-strategies','balance-crown'];     // these start a worker on every core, so they run last, one at a time
