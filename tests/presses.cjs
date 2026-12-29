@@ -65,14 +65,23 @@ const [url,engine='chromium']=process.argv.slice(2);
         await p.locator(free?'[data-cv="free:tug"]':'[data-cv="start"]').first().click();await p.locator('[data-cv="ready"]').click();
         await p.waitForFunction(()=>CTL.ui.carnival.describe().stage==='play');
         // The clock is not wound by hand here: that is for tests, and shows results at once.
-        const round=await p.evaluate(()=>CTL.ui.carnival.describe().round);
+        const round=await p.evaluate(()=>{
+          const look=()=>CTL.carried.open()||['result','final'].includes(CTL.ui.carnival.describe()?.stage)?window.landed=performance.now():requestAnimationFrame(look);look();
+          return CTL.ui.carnival.describe().round;
+        });
         await p.keyboard.down('Space');
         for(let i=0;i<400&&await p.evaluate(()=>CTL.ui.carnival.describe().stage==='play');i++){await p.keyboard.up('Space');await p.waitForTimeout(50);await p.keyboard.down('Space')}
-        for(let i=0;i<3;i++){await p.keyboard.down('Space');await p.waitForTimeout(40)}
-        await p.keyboard.up('Space');await p.keyboard.press('Enter');await p.waitForTimeout(150);
-        const seen=await p.evaluate(()=>({win:CTL.carried.open(),stage:CTL.ui.carnival.describe().stage,round:CTL.ui.carnival.describe().round}));
-        assert.equal(seen.round,round);if(free)assert.ok(seen.win,'the win is still there');else assert.equal(seen.stage,'result','so are the standings');
-        await p.waitForTimeout(650);
+        const kept=async why=>{
+          const seen=await p.evaluate(()=>({win:CTL.carried.open(),stage:CTL.ui.carnival.describe().stage,round:CTL.ui.carnival.describe().round}));
+          assert.equal(seen.round,round,why);if(free)assert.ok(seen.win,'the win is still there '+why);else assert.equal(seen.stage,'result','so are the standings '+why);
+        };
+        // A quick tap, as quick as the page itself can make one.
+        const quick=await p.evaluate(()=>{const b=document.activeElement;if(performance.now()-window.landed>450||!b?.matches('button'))return false;for(const type of ['keydown','keyup'])b.dispatchEvent(new KeyboardEvent(type,{key:' ',code:'Space',bubbles:true,cancelable:true}));if(b.closest('#carried'))b.click();return true});
+        await kept('after a quick tap'+(quick?'':' (too late to try)'));
+        // Whoever holds the key for a second, and then lets go.
+        for(let i=0;i<14;i++){await p.keyboard.down('Space');await p.waitForTimeout(60)}
+        await p.keyboard.up('Space');await p.waitForTimeout(150);await kept('after letting go');
+        await p.waitForTimeout(300);
         if(free){await p.keyboard.press('Enter');await p.waitForFunction(()=>!CTL.carried.open())}
         else{await p.locator('[data-cv="next"]').focus();await p.keyboard.press('Enter');await p.waitForFunction(()=>CTL.ui.carnival.describe().stage==='brief')}
       }));

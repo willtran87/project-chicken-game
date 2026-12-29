@@ -428,7 +428,7 @@ const names=ps=>ps.map(p=>p.name).join(' & ');
 // Who has won a game between two teams.
 const side=leaders=>leaders.length>2?'A draw':s.humans>1?names(leaders)+' win':leaders.includes(s.players[0])?'Your team wins':'Their team wins';
 // When a result came up by itself. Somebody may still be tapping.
-let shown=-9999;
+let shown=-9999,began='';
 const early=()=>['result','final'].includes(stage)&&now()-shown<600;
 function results(){
   stop();release();stage=s.phase;age=0;
@@ -640,7 +640,13 @@ function keypress(e){
     return;
   }
   if(stage==='tally'&&e.type==='keydown'&&!e.repeat){e.preventDefault();return B.enough()}
-  if(e.type==='keydown'&&['Space','Enter'].includes(e.code)&&['result','final'].includes(stage)&&(e.repeat||early()))return e.preventDefault();
+  if(['Space','Enter'].includes(e.code)&&['result','final'].includes(stage)){
+    // Only a press that begins here counts, not the end of one from the game.
+    if(e.type==='keydown'&&!e.repeat&&!early())began=e.code;
+    else if(e.type==='keydown'||began!==e.code)e.preventDefault();
+    if(e.type==='keyup')began='';
+    return;
+  }
   if((stage!=='play'&&stage!=='count')||paused||e.metaKey||e.altKey||e.ctrlKey)return;
   if(stage==='count'&&remaining>COUNT){
     if(e.type==='keydown'&&!e.repeat&&['Space','Enter'].includes(e.code)){e.preventDefault();hurry()}

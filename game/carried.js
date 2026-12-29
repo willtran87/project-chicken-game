@@ -335,10 +335,14 @@ function show(spec){
   if(spec.more)box.querySelector('.chMore').onclick=calmly(()=>close(spec.more[1]));
   const leave=()=>live.spoken?close(spec.more?.[1]):skip();
   box.addEventListener('cancel',e=>{e.preventDefault();calmly(leave)(e)});
+  // Firefox presses a button when Space comes up, wherever it went down.
+  let began='';
+  box.addEventListener('keyup',e=>{if(e.code!==began)e.preventDefault();began=''});
   box.addEventListener('keydown',e=>{
     if(e.key!=='Tab')e.stopPropagation();
     // A key held since the game was played has not been pressed here.
     if(e.repeat&&e.key!=='Tab')e.preventDefault();
+    if(!e.repeat)began=e.code;
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!e.repeat)calmly(leave)(e)}
   });
   box.showModal();fit();

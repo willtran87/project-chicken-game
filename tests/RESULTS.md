@@ -34,6 +34,21 @@ A mini game used to open on a small number, play under the map's music in the sa
 - [mini-endings.cjs](./mini-endings.cjs) expected a chime for every win. A win now has its own tune, and the chime is for playing without music.
 - The 12 pieces take 3.0 MB. They load when a game is near, never at the start.
 
+## Lamplit rooms, a clear map and presses that mean one thing
+
+[Rooms before and after](../design/lamplit-rooms-before-after.png) · [Map before and after](../design/map-paths-before-after.png)
+
+Training is a doorpost with a notch for every point, today's race is seen from the starters' tent, and the Harvest Cup shows its draw. Bushes and trees no longer stand on the map's paths. Three reviews reported 32 faults in the season, the mini games and the screens. They are fixed, apart from two small parts: reloading the page still forgets the plan for the day, and the trophy cabinet still has places that only say when they open. Odds, prices, rewards and who wins are unchanged.
+
+- [lamplit.cjs](./lamplit.cjs) is new. It checks that each post has as many notches as the bird has points, that a post says why it can't be used, that the tent names no racer before lineups lock, and that nothing spills over at six sizes of screen, down to 320 × 568.
+- [presses.cjs](./presses.cjs) is new. Every part of it fails on the game as it was. The key that skipped an event's name also made its first call, and saved it. A tap did too. After taking your bird back from Watch, the next Space gave it away again. With reduced motion, whoever was still tapping when time ran out never saw the result. **Escape** on the farm wiped the day's plan.
+- A medal match in Rope Riot that ended level showed two winners, then a loss. The rule was always that more grip left wins. Now the finish says so. A free match was always "Shared win", whoever won.
+- [controller-tour.cjs](./controller-tour.cjs) now fails when text has the colour of what is behind it. The wins in a scouting report were green on green, twice.
+- [map-roads.cjs](./map-roads.cjs) now fails if a bush or tree grows on a path or hides the middle of one. Plants hid about 6,900 map pixels of path before, and hide about 500 now.
+- [journey.cjs](./journey.cjs), [modes-guide.cjs](./modes-guide.cjs) and [commentary-chronicle.cjs](./commentary-chronicle.cjs) check ten sentences that told the player something untrue, such as an Olympic event being open after it had closed.
+- RESULTS_LINE
+- Not tested: a physical controller or a real phone.
+
 ## A family at roost, nesting boxes, a winning photograph and phones put right
 
 [Family tree before and after](../design/family-tree-before-after.png) · [Nest boxes before and after](../design/nest-boxes-before-after.png) · [Winning photograph before and after](../design/winning-photograph-before-after.png) · [Phones before and after](../design/phone-buttons-before-after.png)
