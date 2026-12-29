@@ -1,6 +1,6 @@
-/* Chicken League offline service worker (build 5dc2735e6a3d) */
+/* Chicken League offline service worker (build de8dbafb82e7) */
 'use strict';
-const CACHE = 'ctl-pages-5dc2735e6a3d';
+const CACHE = 'ctl-pages-de8dbafb82e7';
 const SCOPE = new URL(self.registration.scope);
 const STORE = SCOPE.pathname + ':' + CACHE;
 const SCENE_STORE = STORE + ':scenes';
@@ -9,34 +9,34 @@ const CORE_ASSETS = [
   "./assets/coop-bold.woff2",
   "./assets/coop-text.woff2",
   "./assets/coop.woff2",
-  "./assets/county.webp?v=5dc2735e6a3d",
-  "./assets/cover.png?v=5dc2735e6a3d",
-  "./assets/isles.png?v=5dc2735e6a3d",
-  "./assets/landmarks.png?v=5dc2735e6a3d",
+  "./assets/county.webp?v=de8dbafb82e7",
+  "./assets/cover.png?v=de8dbafb82e7",
+  "./assets/isles.png?v=de8dbafb82e7",
+  "./assets/landmarks.png?v=de8dbafb82e7",
   "./assets/mark.svg",
-  "./assets/spectators.png?v=5dc2735e6a3d",
-  "./game/league.css?v=5dc2735e6a3d",
-  "./game/league.js?v=5dc2735e6a3d",
-  "./game/olympic-foley.js?v=5dc2735e6a3d",
+  "./assets/spectators.png?v=de8dbafb82e7",
+  "./game/league.css?v=de8dbafb82e7",
+  "./game/league.js?v=de8dbafb82e7",
+  "./game/olympic-foley.js?v=de8dbafb82e7",
   "./index.html",
   "./manifest.webmanifest"
 ];
 const SCENE_ASSETS = [
-  "./assets/county-dawn.webp?v=5dc2735e6a3d",
-  "./assets/county-dusk.webp?v=5dc2735e6a3d",
-  "./assets/county-gold.webp?v=5dc2735e6a3d",
-  "./assets/county-night.webp?v=5dc2735e6a3d",
-  "./assets/county-rain.webp?v=5dc2735e6a3d",
-  "./assets/isles-dawn.webp?v=5dc2735e6a3d",
-  "./assets/isles-dusk.webp?v=5dc2735e6a3d",
-  "./assets/isles-gold.webp?v=5dc2735e6a3d",
-  "./assets/isles-night.webp?v=5dc2735e6a3d",
-  "./assets/isles-rain.webp?v=5dc2735e6a3d",
-  "./assets/landmarks-dawn.webp?v=5dc2735e6a3d",
-  "./assets/landmarks-dusk.webp?v=5dc2735e6a3d",
-  "./assets/landmarks-gold.webp?v=5dc2735e6a3d",
-  "./assets/landmarks-night.webp?v=5dc2735e6a3d",
-  "./assets/landmarks-rain.webp?v=5dc2735e6a3d"
+  "./assets/county-dawn.webp?v=de8dbafb82e7",
+  "./assets/county-dusk.webp?v=de8dbafb82e7",
+  "./assets/county-gold.webp?v=de8dbafb82e7",
+  "./assets/county-night.webp?v=de8dbafb82e7",
+  "./assets/county-rain.webp?v=de8dbafb82e7",
+  "./assets/isles-dawn.webp?v=de8dbafb82e7",
+  "./assets/isles-dusk.webp?v=de8dbafb82e7",
+  "./assets/isles-gold.webp?v=de8dbafb82e7",
+  "./assets/isles-night.webp?v=de8dbafb82e7",
+  "./assets/isles-rain.webp?v=de8dbafb82e7",
+  "./assets/landmarks-dawn.webp?v=de8dbafb82e7",
+  "./assets/landmarks-dusk.webp?v=de8dbafb82e7",
+  "./assets/landmarks-gold.webp?v=de8dbafb82e7",
+  "./assets/landmarks-night.webp?v=de8dbafb82e7",
+  "./assets/landmarks-rain.webp?v=de8dbafb82e7"
 ];
 const AUDIO_ASSETS = [
   "./assets/ambience-club.mp3",
