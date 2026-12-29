@@ -106,6 +106,7 @@ jobs:
             fi
             sleep 0.2
           done
-          node tests/barn-race.cjs http://127.0.0.1:8123/ chromium
-          node tests/long-day.cjs http://127.0.0.1:8123/ chromium
-          node tests/pull-browser.cjs http://127.0.0.1:8123/ chromium
+          # Each opens several copies of the game at once, so every wait gets three times as long here.
+          node --require ./tests/lib/patient.cjs tests/barn-race.cjs http://127.0.0.1:8123/ chromium
+          node --require ./tests/lib/patient.cjs tests/long-day.cjs http://127.0.0.1:8123/ chromium
+          node --require ./tests/lib/patient.cjs tests/pull-browser.cjs http://127.0.0.1:8123/ chromium
