@@ -77,7 +77,7 @@ function menu(){
   const line=(act,glyph,name)=>btn(act,icon(glyph,20)+'<span>'+name+'</span>','outline');
   return `<div class="farmLine">${crest(0)}<strong>${esc(o.farm)}</strong>${ib('rename:0','pencil-line','Rename '+o.farm)}
       ${btn('tab:league',icon('trophy',16)+C.division(o.div)+(o.wins||o.heats?' · '+ordinal(rank):''),'link')}
-      ${btn('tab:club',icon('star',16)+o.prestige+' prestige','link')}${C.modes?.modeBadge?.(s)||''}</div>
+      ${isOpen('club')?btn('tab:club',icon('star',16)+o.prestige+' prestige','link'):'<span class="link">'+icon('star',16)+o.prestige+' prestige</span>'}${C.modes?.modeBadge?.(s)||''}</div>
     <div class="menuTiles">
       ${isOpen('grounds')?btn('olympics',C.itemIcon('olympics')+'<b>'+(news.games?'Resume Olympics':'Olympics')+'</b>'+(news.games?'<i class="pendingCount">'+news.games+'</i>':''),'menuTile')+tile('daily','daily','Daily Cup'):''}
       ${tile('quick','match','Quick play')}${tile('news','news','News')}
@@ -181,7 +181,7 @@ const isOpen=key=>U.prefs.openAll||C.pull.isOpen(U.s,key);
 function shut(act,key){
   const at=act==='desk'||act==='book'?'club':act==='simBreed'?'nest':['olympics','venue','circuit','daily'].includes(act)?'grounds':['fly','tab','visit'].includes(act)?key:'';
   if(!at||!C.pull.places[at]||isOpen(at)||U.where()===at)return '';
-  const name=act==='book'?'The Farm Book':act==='desk'?'The Farm Desk':act==='circuit'?'Legends Circuit':act==='daily'?'Daily Cup':at==='club'?'The Clubhouse':C.pull.places[at][1];
+  const name=act==='book'?'The Farm book':act==='desk'?'The Farm desk':act==='circuit'?'Legends Circuit':act==='daily'?'Daily Cup':at==='club'?'The Clubhouse':C.pull.places[at][1];
   return name+(name.endsWith('Grounds')?' open':' opens')+' on day '+C.pull.places[at][0]+'.';
 }
 function roster(){
@@ -243,7 +243,7 @@ U.yardHeats=yardHeats;U.groundIcon=groundIcon;
 // Why this one matters, when it does.
 U.stakes=()=>{
   const s=U.s,f=fixture(),them=rival(),{last}=C.series(s,them.id),grudge=them.rivalry?.[0]||0;
-  return s.day===8?f.rank===1?'Tier final':'County fair':last&&!last.won?'Revenge':grudge>=60?'Grudge match':grudge>=30?'Rivals':'';
+  return s.day===8?f.rank===1?'Tier final':'County fair':last&&!last.won&&['yard','lineup'].includes(s.phase)?'Revenge':grudge>=60?'Grudge match':grudge>=30?'Rivals':'';
 };
 // The matchday pennant: today's course on the cap, one answer below it.
 function ticket(){

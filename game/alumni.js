@@ -107,9 +107,9 @@ function list(s){
     if(hb){const h=(s.archive||[]).find(r=>r?.chick===b.id);addE(h?1:0,h?h.season:0,h?8:0,0,3,'origin','Hatched on your farm',h?'Fair · Season '+h.season:'Homebred')}
     for(const t of tr){
       const post=after(t,fs)||t.seq>fs.seq;
-      if(t.from===0)addE(1,t.season,t.day,2,t===fs?9:6,'sale',`Sold to ${t.coop?'County Co-op':farm(s,t.to)} · ${t.price}¢`,t.bidders>1?`${t.bidders} bidders${t.fee!=null?' · fee '+t.fee+'¢':''}`:t.coop?'Co-op sale':'');
-      else if(t.to===0)addE(1,t.season,t.day,2,post?6:2,'transfer',`${post?'Returned to':'Joined'} flock · ${t.price}¢`,'From '+farm(s,t.from,'Hatchery'));
-      else if(post)addE(1,t.season,t.day,2,5,'transfer',`Moved to ${farm(s,t.to)} · ${t.price}¢`,'From '+farm(s,t.from,'Hatchery'));
+      if(t.from===0)addE(1,t.season,t.day,2,t===fs?9:6,'sale',`Sold to ${t.coop?'County Co-op':farm(s,t.to)} · ${t.price} coins`,t.bidders>1?`${t.bidders} bidders${t.fee!=null?' · fee '+t.fee+'¢':''}`:t.coop?'Co-op sale':'');
+      else if(t.to===0)addE(1,t.season,t.day,2,post?6:2,'transfer',`${post?'Returned to':'Joined'} flock · ${t.price} coins`,'From '+farm(s,t.from,'Hatchery'));
+      else if(post)addE(1,t.season,t.day,2,5,'transfer',`Moved to ${farm(s,t.to)} · ${t.price} coins`,'From '+farm(s,t.from,'Hatchery'));
     }
     for(const h of hon){addA('honor','Raised Here · Season '+h.season);if(h.match?.id)hIds.add(h.match.id);addE(1,h.season,8,1,8,'honor','Raised Here · Cup for '+farm(s,h.farm),'Final · Season '+h.season,watchOk(s,h.match?.id)?{id:h.match.id,watchable:true}:null)}
     for(const m of exT)addA('title',(m.tier?m.tier+' Cup':'Tier Cup')+' · Season '+m.season);
@@ -139,7 +139,7 @@ function list(s){
       reu.length?`Met your farm ${reu.length} time${reu.length===1?'':'s'} since leaving.`:
       b.status==='active'&&b.owner>0?(b.run>=2?`Hot for ${of} on a ${b.run}-win streak.`:`Racing${od!=null?' in '+div(od):''} for ${of}${hb?' — homebred.':'.'}`):
       b.status==='retired'?`Retired after ${many(b.starts||0,'start')}${b.wins?' and '+many(b.wins,'win')+'.':'.'}`:
-      ls.coop?`Sold to Co-op in ${tag(ls.season,ls.day)} for ${ls.price}¢.`:`Later rehomed after ${tag(fs.season,fs.day)}.`;
+      ls.coop?`Sold to Co-op in ${tag(ls.season,ls.day)} for ${ls.price} coins.`:`Later rehomed after ${tag(fs.season,fs.day)}.`;
 
     out.push({
       id:b.id,bird:b,name:b.name,group:g.key,groupId:g.id,groupLabel:g.label,status:b.status,owner:b.owner,ownerFarm:of,ownerDiv:od,
@@ -166,7 +166,7 @@ function profileHtml(s,a,idx,total){
   const facts=`<div class="alFacts">${st('Sold '+tag(a.firstSale.season,a.firstSale.day),coin(a.firstSale.price)+(a.sales.length>1?' ×'+a.sales.length:''))}${st('Career',`${b.wins||0}W / ${b.starts||0}`)}${st(a.postRecord.logged?'Logged away':'Reunions',a.postRecord.logged?`${a.postRecord.wins}W–${a.postRecord.losses}L`:a.reunionRecord.count?`${a.reunionRecord.wins}W–${a.reunionRecord.losses}L`:'None yet')}</div>`;
   const ach=a.achievements.length?`<div class="alBadges">${a.achievements.map(x=>`<span${x.postSale?' class="post"':''}>${ico(x.kind==='honor'||x.kind==='title'?'trophy':x.kind==='rosette'?'award':x.kind==='streak'?'flame':'star',13)}${esc(x.label)}</span>`).join('')}</div>`:'';
   const feed=`<div class="alTime"><h4>Timeline${a.totalEvents>a.timeline.length?` <small>${a.timeline.length}/${a.totalEvents}</small>`:''}</h4><ol class="alFeed">${a.timeline.map(e=>{const w=e.era===1?tag(e.season,e.day):e.era===0?'Origin':e.kind==='family'?'Lineage':'Now';return `<li class="al-${e.kind}"><span>${w}</span><div><b>${esc(e.text)}</b>${e.detail?`<small>${esc(e.detail)}</small>`:''}</div>${e.watchable?btn('watch:'+e.matchId,ico('circle-play',14)+' Watch','outline alMini',false,'Watch '+w):''}</li>`}).join('')}</ol>${a.archived?'<small class="alNote">Match logs older than last season are archived unless pinned or honored.</small>':''}</div>`;
-  const acts=`<div class="alActs">${btn('bird:'+b.id,ico('info',15)+' Profile','outline')}${riv?btn('owner:'+b.owner,ico('warehouse',15)+' '+esc(a.ownerFarm),'outline'):''}${!b.loan&&b.status!=='lot'?btn('watchlist:'+b.id,ico('eye',15)+(a.following?' Following':' Watchlist'),a.following?'gold':'outline'):''}</div>`;
+  const acts=`<div class="alActs">${btn('bird:'+b.id,ico('info',15)+' Profile','outline')}${riv?btn('owner:'+b.owner,ico('warehouse',15)+' '+esc(a.ownerFarm),'outline'):''}${!b.loan&&b.status!=='lot'?btn('watchlist:'+b.id,ico('eye',15)+(a.following?' Unfollow':' Follow'),a.following?'gold':'outline'):''}</div>`;
   const sks=C.skills||['Dash','Forage','Flair'],qks=C.quirks||['Mudlark','Roadrunner','Rooter','Crumb Counter','Splash Queen','Sunbather'],tot=(i)=>C.total?C.total(b,i):(b.base?.[i]||0)+(b.drill?.[i]||0);
   const step=total>1?`<div class="alStep">${btn('alumStep:-1',ico('chevron-left',16),'outline',false,'Previous alum')}<small aria-live="polite">${idx}/${total}</small>${btn('alumStep:1',ico('chevron-right',16),'outline',false,'Next alum')}</div>`:'';
   return `<article class="alCard" aria-label="${esc(b.name)} alumni profile"><div class="alHero"><div class="alArt">${art(b)}<small>B${String(b.id).padStart(3,'0')} · ${b.sex==='H'?'Hen':'Rooster'} · Age ${b.age||1}</small></div><div class="alInfo"><div class="alTop"><h3>${esc(b.name)}</h3>${a.homebred?'<span class="alHB">Homebred</span>':''}${step}</div><small class="alSub">${esc(C.breeds?.[b.breed||0]?.[0]||'Classic')} · ${esc(qks[b.quirk]||'Classic')}</small>${home}<div class="alMet"><div class="alSkills">${sks.map((n,i)=>`<span>${sIco(i)}<b>${tot(i)}</b><small>${n}</small></span>`).join('')}</div>${b.status==='active'?`<span class="pips" aria-label="${b.pep||0} of 4 Pep">${[0,1,2,3].map(i=>`<i class="${i<(b.pep||0)?'lit':''}"></i>`).join('')}</span>`:''}</div></div></div><p class="alBond">${esc(a.bond)}</p>${spot}${facts}${ach}${feed}${acts}</article>`;
@@ -182,7 +182,7 @@ function render(s,o=view){
   const items=list(s);
   if(!items.length){
     const d=s?.day||1,ph=s?.phase||'yard',nx=[2,5,8].find(x=>x>d||(x===d&&['yard','lineup','results'].includes(ph)));
-    return `<section class="alWrap alEmpty"><div class="alRoom" data-bird="${s?.owners?.[0]?.roster?.[0]??''}"><canvas class="alScene" aria-hidden="true"></canvas></div><h3>No flock alumni yet</h3><p>Chickens you sell at auction or to the County Co-op stay here to track their farms, trophies, replays and rematches.</p><small class="alWhen">${esc(ph==='sell'?'The sell desk is open now.':nx?`Next auction opens after Day ${nx}.`:'Next auction opens next season.')}</small>${btn('tab:market',ico('gavel',16)+' Visit Market','gold wide')}</section>`;
+    return `<section class="alWrap alEmpty"><div class="alRoom" data-bird="${s?.owners?.[0]?.roster?.[0]??''}"><canvas class="alScene" aria-hidden="true"></canvas></div><h3>No flock alumni yet</h3><p>Chickens you sell at auction or to the County Co-op stay here to track their farms, trophies, replays and rematches.</p><small class="alWhen">${esc(ph==='sell'?'The sell desk is open now.':nx?`Next auction opens after Day ${nx}.`:'Next auction opens next season.')}</small>${U.isOpen('market')?btn('tab:market',ico('gavel',16)+' Visit the market','gold wide'):''}</section>`;
   }
   const {g,fl,cur}=resolve(items,o),nonEmpty=GROUPS.map(x=>({...x,n:items.filter(a=>a.groupId===x.id).length})).filter(x=>x.n),vis=nonEmpty.filter(x=>!g||x.id===g);
   const idx=Math.max(0,fl.findIndex(a=>a.id===cur?.id))+1;

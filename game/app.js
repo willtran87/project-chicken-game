@@ -77,7 +77,7 @@ function resetPlan(){
   const rested=me().roster.slice().sort((a,b)=>U.s.birds[b].pep-U.s.birds[a].pep);
   U.plan={bird:rested[0],bank:[],drill:null};U.tactic=-1;
   U.egg=U.s.eggPlan?.breed||0;U.retire=[];U.dam=U.s.eggPlan?.hen??null;U.sire=U.s.eggPlan?.roo??null;U.bidId=U.listId=null;
-  U.div=me().div;U.round=null;U.history=null;U.lotSort='fit';U.pairBreed=null;U.simDrills=null;
+  U.div=me().div;U.round=null;U.history=null;U.lotSort='fit';U.pairBreed=null;U.simDrills=null;U.simBreed=null;
   if(U.s.phase==='receipt'&&U.s.eggPlan&&U.s.sales.some(t=>!t.winner&&[U.dam,U.sire].includes(t.bird)))U.pairBreed=U.egg;
 }
 const route=()=>Object.keys(C.countyModel.towns).find(t=>location.hash==='#/'+t);
@@ -119,9 +119,16 @@ function render(){
   if(U.ending)C.carried.show(U.ending);
   C.supper.mount();C.cabinet.mount();C.press.mount();C.roost.mount();
   if(inside){const cb=app.querySelector('.counterBody');if(cb)cb.scrollTop=inside;}
-  if(focus&&!popup.open)Array.from(app.querySelectorAll('[data-do]')).find(b=>b.dataset.do===focus)?.focus({preventScroll:true});
+  if(focus&&!popup.open){
+    // When the button that was pressed has gone, Tab goes on from the new screen.
+    const same=Array.from(app.querySelectorAll('[data-do]')).find(b=>b.dataset.do===focus&&!b.disabled),main=app.querySelector('main');
+    if(!same)main.tabIndex=-1;
+    (same||main).focus({preventScroll:true});
+  }
   syncScene();
 }
+// The keyboard is on nothing in particular.
+U.adrift=()=>!document.activeElement||document.activeElement===document.body||document.activeElement.matches('main');
 function syncScene(){
   if(!U.s)return C.score.sync();
   // Held heats wait for the player at the gate without restarting the music.
@@ -378,7 +385,7 @@ async function medalStart(act,key,ids){
 function help(){
   dialog('How to play',`<p>Manage a flock against 63 farms run by the computer. Take a homebred chicken from Backyard to the Crown final and win the Golden Egg. The league only moves when you do.</p>
   ${btn('journey',icon('trophy')+'Road to the Golden Egg','green wide item')}
-  ${btn('circuit',icon('flag')+'Legends Circuit · Practice your calls','gold wide item')}
+  ${U.isOpen('grounds')?btn('circuit',icon('flag')+'Legends Circuit · Practice your calls','gold wide item'):''}
   <div class="guide"><h3>Explore the county</h3><p class="byPad">${C.pad?.glyph('view')} opens the whole island. Look around with ${C.pad?.glyph('rs')} and zoom with ${C.pad?.glyph('lt')} ${C.pad?.glyph('rt')}. ${C.pad?.glyph('b')} returns to the last place. Open a building to use it or choose the racetrack to plan a race.</p><p class="byHand">Drag the landscape or use the arrow keys to pan. Pinch, scroll or use + and − to zoom. Use Map or M to see the island and choose a destination. Home returns to the last place. You can also travel using the miniature map. Open a building to use it or tap the racetrack to plan a race.</p>
   <h3>Pick for the course</h3><p>Choose a chicken in the pasture to select it. Choose it again to inspect it. Scatter grain on the grass to call the flock over for free. The barn opens the Nest and the windmill opens the Market. In the village, choose a building or its sign to visit a counter. In League Square, open the clock tower for standings or the scoreboard for fixtures. The scoreboard counts wins and losses from the seven regular matches. Choose a visiting bird to inspect it. Close the counter with × to explore. Choose a bird whose skills match today’s three heats. Win two heats to win the fixture. Choose a name to see how its quirk handles mud or dry ground. To train one reserve for ${C.drillCost(me())} coins, open it from the i on its card and choose Train.</p>
   <h3>Time your whistle</h3><p>Normally, coasting costs 2 Pep and whistling costs 3 to boost one heat by 6 skill points. A miss costs 4 Pep. Bold and Patient birds can save 1 Pep. Below 2 Pep, skills lose a point unless the chicken is a Phoenix or Eclipse Phoenix. Rest normally restores 2 Pep, and Tide restores an extra +1 Pep on rest.</p>
@@ -403,7 +410,7 @@ function wallet(){
   const line=(name,value,tone='')=>'<div><span>'+name+'</span><b class="'+tone+'">'+value+'</b></div>';
   dialog('Farm ledger',`<div class="purse"><div><small>Wallet</small><b>${coin(o.coins)}</b></div><div><small>Spendable</small><b>${coin(C.spendable(o))}</b></div></div>
     <div class="ledgerLines">${line('Held for two days of feed',o.coins-C.spendable(o))}${line('Today’s feed','−'+bill,'rust')}${line('Race win / loss','+54 / +30','positive')}${line('Fair night dues','20% above 500')}</div>
-    <p>Daily upkeep is 30 for two racers, 4 per extra racer and 1 per group of three in pasture. A feed mill saves 2.</p>${btn('desk:5','Season investments','green wide')}
+    <p>Daily upkeep is 30 for two racers, 4 per extra racer and 1 per group of three in pasture. A feed mill saves 2.</p>${U.isOpen('club')?btn('desk:5','Season investments','green wide'):''}
     <div class="cashList">${U.s.ledger.map(t=>'<div class="row item"><span>'+esc(t.reason)+'<small>Season '+t.season+' · Day '+t.day+' · Balance '+t.balance+'</small></span><b class="'+(t.delta>0?'positive':'rust')+'">'+(t.delta>0?'+':'')+t.delta+'</b></div>').join('')||'<p class="notice">Starting grant · '+o.coins+' coins</p>'}</div>`);
 }
 function rename(id){
@@ -1129,7 +1136,7 @@ document.onkeydown=e=>{
   if(!(exploring&&(k==='b'||k==='d'))&&C.hotkeys?.handle?.(e))return;
   if(e.target.matches('input,select,textarea')||e.altKey||e.ctrlKey||e.metaKey||popup.open)return;
   if(k==='f')guard(fullscreen);
-  if(e.key==='Escape'){if(U.busy)return;if(U.playing())U.freeze();else if(U.s){U.bidId=U.listId=null;U.tactic=-1;if(U.s.phase==='yard')resetPlan()}if(U.s)render()}
+  if(e.key==='Escape'){if(U.busy)return;if(U.playing())U.freeze();else if(U.s)U.bidId=U.listId=null;if(U.s)render()}
 };
 window.render_game_to_text=()=>{
   if(U.carnival.active())return JSON.stringify(U.carnival.describe());

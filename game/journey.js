@@ -120,7 +120,7 @@
 
   function safePhaseLabel(s) {
     const map = {
-      yard: 'Go to Yard',
+      yard: 'Go to the farm',
       lineup: s?.held ? 'Resume Heat ' + (s.held + 1) : 'Call Tactic',
       results: 'View Results',
       sell: 'Open Market',
@@ -748,7 +748,7 @@
         desc: 'Complete a 5-win streak gold medal.',
         earned: hasFiveWinGold,
         progress: hasFiveWinGold ? (goldStreaks ? `${goldStreaks} gold ${goldStreaks === 1 ? 'medal' : 'medals'}` : '5W gold') : `Best ${Math.min(5, bestStreak)} / 5`,
-        action: { do: 'tab:yard', label: 'Yard' }
+        action: { do: 'tab:yard', label: 'Farm' }
       },
       {
         id: 'giant-killer',
@@ -785,7 +785,7 @@
       {
         id: 'county-builder',
         name: 'Working Homestead',
-        desc: 'Build 3 farm improvements in Farm Book → Projects.',
+        desc: 'Build 3 projects in Farm book → Projects.',
         earned: projectsBuilt >= 3,
         progress: `${Math.min(projectsBuilt, totalProjects)} / ${projectsBuilt >= 3 ? totalProjects : 3} built`,
         action: { do: 'book:3', label: 'Projects' }
@@ -827,7 +827,7 @@
         name: 'Wealth Leader',
         desc: 'Hold #1 on the 64-farm county Wealth table.',
         done: wealthLead,
-        progress: `#${wealthRank} of ${s.owners.length} · ${fmtNum(myWorth)}¢`,
+        progress: `#${wealthRank} of ${s.owners.length} · ${fmtNum(myWorth)} coins`,
         action: { do: 'league:wealth', label: 'Wealth' }
       },
       {
@@ -1006,7 +1006,7 @@
         pushStep({
           tag: 'Breed Recipe',
           title: `Train ${trainable.name} for a special egg`,
-          detail: `One drill (${safeDrillCost(o)}¢) equips a Racing Build and unlocks Dragon, Bloom or Frost eggs.`,
+          detail: `One drill (${safeDrillCost(o)} coins) equips a Racing Build and unlocks Dragon, Bloom or Frost eggs.`,
           do: 'train:' + trainable.id,
           label: 'Train Reserve',
           tone: 'green'
@@ -1024,7 +1024,7 @@
         if (ok && spendable >= proj[1]) {
           pushStep({
             tag: 'Homestead',
-            title: `Build ${proj[0]} (${proj[1]}¢)`,
+            title: `Build ${proj[0]} (${proj[1]} coins)`,
             detail: proj[3],
             do: 'book:3',
             label: 'Projects',
@@ -1042,7 +1042,7 @@
       pushStep({
         tag: 'Hot Streak',
         title: `${hotRunner.name} has ${hotRunner.run} straight wins`,
-        detail: `Bank ${pot}¢ before lock or risk the run for ${nextPot}¢ and a 5W gold medal.`,
+        detail: `Bank ${pot} coins before lock or risk the run for ${nextPot} and a 5W gold medal.`,
         do: 'bird:' + hotRunner.id,
         label: 'Inspect Bird',
         tone: 'outline'
@@ -1066,7 +1066,7 @@
       pushStep({
         tag: 'Season 3+',
         title: 'Relay Shield open through Day 2',
-        detail: 'Win with 3 birds and all 3 skills for +8 prestige and a breeding stamp (55¢).',
+        detail: 'Win with 3 birds and all 3 skills for +8 prestige and a breeding stamp (55 coins).',
         do: 'desk:5',
         label: 'Season Desk',
         tone: 'outline'

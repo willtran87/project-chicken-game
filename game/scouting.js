@@ -692,8 +692,8 @@
       seenReunion.add(bird.id);
       const detail = transfer
         ? (side === 'rival'
-          ? `Left your farm for ${transfer.price}¢ in season ${transfer.season}, day ${transfer.day}`
-          : `Joined from ${rival.farm} for ${transfer.price}¢ in season ${transfer.season}, day ${transfer.day}`)
+          ? `Left your farm for ${transfer.price} coins in season ${transfer.season}, day ${transfer.day}`
+          : `Joined from ${rival.farm} for ${transfer.price} coins in season ${transfer.season}, day ${transfer.day}`)
         : (side === 'rival'
           ? `Bred on your farm — now races for ${rival.farm}`
           : `Bred at ${rival.farm} — now on your farm`);
@@ -1217,7 +1217,7 @@
 
     // Your flock comparison cards
     const pickHelp = r.canPickForToday
-      ? 'Compare your flock on today’s course and pick your entrant for the yard.'
+      ? 'Compare your flock on today’s course and pick your entrant.'
       : r.phase === 'lineup' && r.isTodayOpponent
         ? 'Lineup locked — comparing against their revealed starter before you call tactics.'
         : r.daysUntil > 0
@@ -1233,7 +1233,7 @@
                 mc.isPicked ? `${icon('check', 14)} Picked for today` : `Pick ${esc(mc.name)}`,
                 mc.isPicked ? 'gold scPickBtn is-picked' : 'green scPickBtn',
                 false,
-                (mc.isPicked ? 'Currently selected: ' : 'Select for today’s yard lineup: ') + mc.name,
+                (mc.isPicked ? 'Currently selected: ' : 'Select for today’s race: ') + mc.name,
                 ` aria-pressed="${mc.isPicked ? 'true' : 'false'}" data-scout-pick="${mc.id}"`
               )
             : btn('bird:' + mc.id, 'Inspect', 'outline scPickBtn', false, 'Inspect ' + mc.name);
@@ -1254,7 +1254,7 @@
             </div>
             ${(tags || mc.run >= 2 || mc.isDrilling) ? `<div class="scTagLine">
               ${mc.isDrilling ? '<span class="scMiniTag is-gold" data-scout-drill>Drilling (picking cancels)</span>' : ''}
-              ${mc.run >= 2 ? `<span class="scMiniTag is-gold">${icon('flame', 12)}${mc.run}W · ${mc.pot}¢${mc.banking ? ' (banking)' : ''}</span>` : ''}
+              ${mc.run >= 2 ? `<span class="scMiniTag is-gold">${icon('flame', 12)}${mc.run}W · ${mc.pot} coins${mc.banking ? ' (banking)' : ''}</span>` : ''}
               ${tags}
             </div>` : ''}
             <div class="scVsList">${mc.vsRivals.length
@@ -1266,7 +1266,7 @@
             </div>
           </article>`;
         }).join('')}</div>`
-      : '<p class="scMuted">No active birds on your yard roster.</p>';
+      : '<p class="scMuted">You have no birds that can race.</p>';
 
     // Rival active flock threat cards
     const rivalCardsHtml = r.rivalCards.length
@@ -1289,7 +1289,7 @@
             </div>
             <div class="scRivalMeta">
               <span class="scPepInline">${pepPips(rc.pep)} <small>${rc.pep}/4${rc.canWhistle ? ' · Whistle' : ' · Coast'}</small></span>
-              ${rc.run >= 2 ? `<span class="scMiniTag is-gold">${icon('flame', 12)}${rc.run}W (${rc.pot}¢)</span>` : ''}
+              ${rc.run >= 2 ? `<span class="scMiniTag is-gold">${icon('flame', 12)}${rc.run}W · ${rc.pot} coins</span>` : ''}
               ${rc.tired ? '<span class="scMiniTag is-neg">Tired −1</span>' : ''}
               <span class="scMiniTag">${esc(rc.quirk)}</span>
               ${rc.build !== 'Natural' ? `<span class="scMiniTag">${esc(rc.build)}</span>` : ''}
@@ -1588,8 +1588,8 @@
 
     const styleVars = `--team-pri:${p.pri};--team-sec:${p.sec};--team-acc:${p.acc};--team-lit:${p.lit};--me-pri:${mp.pri};--me-sec:${mp.sec}`;
     const goYardBtn = (report.canPickForToday && ui().tab && ui().tab !== 'yard')
-      ? btn('tab:yard', 'Open Yard ' + icon('arrow-right', 15), 'gold')
-      : btn('close', report.canPickForToday ? 'Back to Yard' : 'Done', 'gold');
+      ? btn('tab:yard', 'Open the farm ' + icon('arrow-right', 15), 'gold')
+      : btn('close', report.canPickForToday ? 'Back to farm' : 'Done', 'gold');
 
     return `<section class="scoutReport" style="${styleVars}" data-scout-owner="${r.id}" aria-label="Scouting report for ${esc(r.farm)}">
       <header class="scMasthead">
@@ -1674,14 +1674,14 @@
           pickBtn.setAttribute('aria-pressed', String(isPicked));
           const birdObj = state?.birds?.[cid];
           const bName = birdObj ? birdObj.name : '';
-          const tip = (isPicked ? 'Currently selected: ' : 'Select for today’s yard lineup: ') + bName;
+          const tip = (isPicked ? 'Currently selected: ' : 'Select for today’s race: ') + bName;
           pickBtn.title = tip;
           pickBtn.setAttribute('aria-label', tip);
           pickBtn.innerHTML = isPicked ? `${icon('check', 14)} Picked for today` : `Pick ${esc(bName)}`;
         }
       }
       const pickedBird = state?.birds?.[pickedId];
-      if (pickedBird) C.a11y?.announce?.(`Selected ${pickedBird.name} for today’s yard lineup`);
+      if (pickedBird) C.a11y?.announce?.(`Selected ${pickedBird.name} for today’s race`);
     }
 
     // The delegated game handler owns the pick. A microtask from this

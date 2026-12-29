@@ -3,7 +3,7 @@
 // many drawn pixels make one unit.
 (() => {
 'use strict';
-const C=CTL,{hash,noise}=C.countyArt,{clamp,smooth}=C.barnArt,{hex,ink,etch}=C.finaleArt,{oak,blue,straw,lantern}=C.roostArt;
+const C=CTL,{hash,noise}=C.countyArt,{clamp}=C.barnArt,{hex,ink,etch}=C.finaleArt,{oak,blue,straw,lantern}=C.roostArt;
 const {PI,abs,exp,floor,hypot,max,min,round,sin}=Math;
 const pine=hex('2a1420 4a2628 74412f 9c6338 c08a4a dcae66 f0cf8c ffeab8'),chalk=[0xf6ecd2,0xd8c8a8],gold=hex('7a3d12 c8781c ffcb47 fff0a0'),
   cloth=hex('3a1a24 6a3028 9c5230 cc7f3a eaa94c fccb68 ffe292 fff4c4'),earth=hex('150c18 28161f 43242a 633530 8a4d36 b06c40');

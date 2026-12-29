@@ -222,7 +222,7 @@ function testMultiSeasonAuthenticIntelAndReunion() {
   // Render all tabs & assert key UI, charts, actions, and NO exact odds
   const matchupHtml = C.scouting.render(rep, s, { tab: 'matchup' });
   assert.ok(matchupHtml.includes('Reunion watch:'));
-  assert.ok(matchupHtml.includes('145¢'));
+  assert.ok(matchupHtml.includes('145 coins'));
   assert.ok(matchupHtml.includes(`data-do="choose:${me.roster[0]}"`), 'Must expose existing yard choose action');
   assert.ok(matchupHtml.includes('scDivergeTrack'), 'Must include diverging matchup chart');
   assert.ok(matchupHtml.includes('scSkillBars'), 'Must include rival skill bar chart');

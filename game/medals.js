@@ -49,6 +49,7 @@ function game(s,key,auto){
   check(e?.live&&!result(s,key)&&s.phase==='yard','This medal event is not open.');
   return match(s,key,e.live.heats.length,auto);
 }
+// Level on points, whoever has more grip left takes it.
 function won(g){
   const a=D.teamScore(g,0),b=D.teamScore(g,1);
   if(a!==b)return a>b;
@@ -133,5 +134,5 @@ function validate(s){
       s.birds[x.id].podium?.xp[skill]>=x.after));
   }
 }
-C.medals={action,game,result,validate,event,members,payout,labels};
+C.medals={action,game,won,result,validate,event,members,payout,labels};
 })();

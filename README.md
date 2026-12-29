@@ -71,7 +71,7 @@ Press **Esc** or **Pause** for a break. Switching windows also pauses the action
 
 Every mini game and coached Olympic event is an afternoon in one field, with music of its own from the first cut to the ride home.
 
-- **It starts in standing wheat.** Two birds mow the event's name into the field, then the whole flock runs through and the course is behind them. Press **Space**, **Enter** or the field to go straight to the countdown.
+- **It starts in standing wheat.** Two birds mow the event's name into the field, then the whole flock runs through and the course is behind them. Press **Space**, **Enter**, **A** on a controller or the field to go straight to the countdown.
 - **It builds.** The light turns from afternoon to sunset and the shadows grow as the time or the calls run out. In the games, whoever leads wears a gold score card, and the last three seconds are counted out. In the coached events, the band fills out as the last call comes nearer.
 - **It ends with the scores being mown.** Time is called, and each bird cuts a strip as long as its score. One of them does not stop. It runs on into the sun, and that light opens on the winner. Close scores are drawn further apart than they were. The numbers beside them are exact. Press any key or the field to go straight to the winner.
 
@@ -366,7 +366,7 @@ The active counter opens automatically at auction time, fair night and the seaso
 
 ## Your first match
 
-**A new farm opens up a little each day.** Day 1 is one race on a course that suits one of your two birds. The market opens on day 2, the Farm Desk on day 3, the Olympic Grounds on day 4 and the Nest on day 5. **Menu → Show it all now** opens everything at once. From season 2 everything is open, and farms you already have aren't affected.
+**A new farm opens up a little each day.** Day 1 is one race on a course that suits one of your two birds. The market opens on day 2, the Farm desk on day 3, the Olympic Grounds on day 4 and the Nest on day 5. **Menu → Show it all now** opens everything at once. From season 2 everything is open, and farms you already have aren't affected.
 
 **After every race** the win screen names one thing within reach: a rosette, a skill, a rematch with your rival, or a pair for an egg.
 
@@ -410,7 +410,7 @@ Each event has **one medal entry per season** across all formats. Entry costs **
 
 - **Play** with Space, the on-screen pad or the first face button on your controller. See the [minigame controls and skill effects](#coop-carnival).
 - **Watch** lets your chickens compete automatically for the same prizes. You can speed up the action to 2× or finish the round immediately. Tap your score during a round to take over or hand control back.
-- **2 players** in Rope Riot lets you and a teammate pull together with A and L. In solo play your partner pulls automatically. Win the semifinal to play for gold. Lose it and you still have a match for bronze.
+- **2 players** in Rope Riot lets you and a teammate pull together with A and L. In solo play your partner pulls automatically. Win the semifinal to play for gold. Lose it and you still have a match for bronze. If both teams finish level, the one with more grip left wins.
 - **Resume** restarts an interrupted round with the same birds and draw at no extra Pep cost. A completed Rope Riot semifinal stays saved. The medal match decides the payout.
 
 The [live scoreboard](./design/olympic-live.png) shows your place and how many points separate you from the lead. In [two-player Rope Riot](./design/olympic-team.png), it compares team totals instead. Release to refill your grip and pull on gold for double points. You can hold Pull through the countdown. Even if both players switch to Watch in the semifinal, either player can tap their own score to take over in the medal match.
@@ -747,6 +747,7 @@ node tests/yard.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/hud.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/county.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/map-roads.cjs
+node tests/presses.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/grounds.cjs http://127.0.0.1:8563/project-chicken-game/ chromium
 node tests/grounds.cjs http://127.0.0.1:8563/project-chicken-game/ webkit
 node tests/grounds-sound.cjs http://127.0.0.1:8563/project-chicken-game/ chromium

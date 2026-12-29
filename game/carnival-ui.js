@@ -213,7 +213,7 @@ function brief(focus){
   }).join('');
   const at=focus?dialog.scrollTop:0;
   wrap(header(title(),'leave','Leave')+'<div class="cvBody">'+
-    (s.free?'':map('Festival Trail',s.round+1===s.order.length?'Final round · Gold +2':'Gold +2 · Purple +1 feather')+'<small class="cvHint">Place 1st to 4th to move 4, 3, 2 or 1 spaces. Farthest wins.</small>')+
+    (s.free?'':map('Festival Trail',s.round+1===s.order.length?'Final round · Gold +2':'Gold +2 · Purple +1 feather')+'<small class="cvHint">'+(s.key==='tug'?'Winners move 4 spaces and losers 2. A draw moves everyone 4.':'Place 1st to 4th to move 4, 3, 2 or 1 spaces.')+' Farthest wins.</small>')+
     briefing()+'<div class="cvGrid">'+grid+'</div>'+
     (!s.free&&s.players.some(p=>p.key&&p.feathers)?'<small class="cvHint">Optional · Choose your card to spend a feather for +2 spaces this round.</small>':'')+
     btn('ready',(watching()?'Watch':'Ready')+' · '+e.title+' '+icon('arrow-right',18),'green wide primary')+'</div>',focus||'ready',at);
@@ -411,24 +411,32 @@ function resume(){
 }
 // Time. Everybody runs out their score, unless the clock is being wound by hand.
 function result(quick){
-  release();
+  release();shown=quick?-9999:now();
   if(quick||!B.moves())return s.official?submit():results();
   const tug=s.key==='tug',sides=tug?[0,1].map(t=>s.players.filter(p=>p.team===t)):s.players.map(p=>[p]);
-  const points=sides.map((ps,i)=>tug?D.teamScore(s,i):ps[0].score),top=Math.max(...points),game=s,field=cv;
+  const points=sides.map((ps,i)=>tug?D.teamScore(s,i):ps[0].score),top=Math.max(...points),level=tug&&s.official&&points[0]===points[1],game=s,field=cv;
+  // With people on both sides, neither of them is "us".
+  const both=s.players.some(p=>p.key&&p.team),wins=i=>level?C.medals.won(s)===!i:points[i]===top;
   cancelAnimationFrame(raf);stage='tally';dialog.dataset.screen=stage;prompt.hidden=true;dialog.classList.remove('closing');
-  const rows=sides.map((ps,i)=>({birds:tug?ps.map(p=>p.bird):ps[0].partner?[ps[0].bird,ps[0].partner]:[ps[0].bird],name:tug?i?'Them':'Us':ps[0].name,
-    won:points[i]===top,share:top?points[i]/top:0,text:f=>String(Math.round(points[i]*f))}));
+  const rows=sides.map((ps,i)=>({birds:tug?ps.map(p=>p.bird):ps[0].partner?[ps[0].bird,ps[0].partner]:[ps[0].bird],name:tug?both?names(ps):(i?'Them':'Us')+(level&&wins(i)?' · more grip left':''):ps[0].name,
+    won:wins(i),share:top?points[i]/top:0,text:f=>String(Math.round(points[i]*f))}));
   const tally=then=>B.finish(field,{rows,root:find('.cvBody'),wash:lastRound()},then);
   if(s.official)submit(new Promise(tally));
-  else tally(()=>{if(game===s)results()});
+  else tally(()=>{if(game===s){shown=now();results()}});
 }
+const names=ps=>ps.map(p=>p.name).join(' & ');
+// Who has won a game between two teams.
+const side=leaders=>leaders.length>2?'A draw':s.humans>1?names(leaders)+' win':leaders.includes(s.players[0])?'Your team wins':'Their team wins';
+// When a result came up by itself. Somebody may still be tapping.
+let shown=-9999;
+const early=()=>['result','final'].includes(stage)&&now()-shown<600;
 function results(){
   stop();release();stage=s.phase;age=0;
   // The last notes of the finish ring on into whatever comes out of the light.
   if(!B.lit())C.score.stage();
   const final=stage==='final',rows=s.history.at(-1).rows,top=Math.max(...s.players.map(p=>p.total));
   const leaders=s.players.filter(p=>p.total===top);
-  const heading=leaders.length===1?esc(leaders[0].name)+(final?' wins!':' leads'):(final?'Shared win!':'Tied lead');
+  const heading=final&&s.free&&s.key==='tug'?side(leaders)+(leaders.length>2?'':'!'):leaders.length===1?esc(leaders[0].name)+(final?' wins!':' leads'):(final?'Shared win!':'Tied lead');
   const caption=final?(s.free?event(s.key).title:leaders.length===1?'Carnival champion':'Carnival champions'):'Round '+(s.round+1)+' complete';
   const standings=s.players.slice().sort((a,b)=>b.total-a.total||a.id-b.id);
   const scores=standings.map(p=>{
@@ -462,9 +470,9 @@ function rideHome(standings,leaders){
   if(solo)losers.sort((a,b)=>(b===me)-(a===me));
   const next=losers[0],gap=next&&leaders[0].total-next.total,unit=s.free?'point':'space';
   C.carried.show({win:leaders.flatMap(birds).slice(0,4),beaten:losers.flatMap(birds),medals:false,
-    place:!solo?1:teams?2:standings.indexOf(me)+1,plain:true,title:leaders.length>1?'Shared win':leaders[0].name+' wins',
-    line:solo&&teams?leaders.map(p=>p.name).join(' & ')+' beat your team in '+what:solo?'You come '+['2nd','3rd','4th'][standings.indexOf(me)-1]+' in '+what:leaders.length>1?leaders.map(p=>p.name).join(' & ')+' in '+what:leaders[0].bird.name===leaders[0].name?'First in '+what:'With '+birds(leaders[0]).map(b=>b.name).join(' & ')+' in '+what,
-    note:next?(solo?'You':next.name)+(teams?' lost by ':solo?' were ':' was ')+gap+' '+unit+(gap===1?'':'s')+(teams?'.':' behind.'):'',
+    place:!solo?1:teams?2:standings.indexOf(me)+1,plain:true,title:teams?side(leaders):leaders.length>1?'Shared win':leaders[0].name+' wins',
+    line:teams&&leaders.length>2?'Both teams pulled '+leaders[0].total+' points in '+what:solo&&teams?names(leaders)+' beat your team in '+what:teams&&s.humans>1?'Against '+names(losers)+' in '+what:solo?'You come '+['2nd','3rd','4th'][standings.indexOf(me)-1]+' in '+what:leaders.length>1?names(leaders)+' in '+what:leaders[0].bird.name===leaders[0].name?'First in '+what:'With '+birds(leaders[0]).map(b=>b.name).join(' & ')+' in '+what,
+    note:next?(teams?solo?'You lost by ':s.humans>1?'They won by ':'You won by ':solo?'You were ':next.name+' was ')+gap+' '+unit+(gap===1?'':'s')+(teams?'.':' behind.'):'',
     next:['Rematch',()=>find('[data-cv="again"]')?.click()],more:['See the scores']});
 }
 function gamepads(){
@@ -594,7 +602,10 @@ function click(act,key){
     if(stage==='setup')return setup('auto:'+i);
     sources[i].clear();D.control(s,i,cfg.auto[i]);
     if(stage==='brief')return brief('auto:'+i);
-    syncControls();return paint();
+    syncControls();
+    // Space would press the score card again and hand the bird straight back.
+    if(!cfg.auto[i])pads[i]?.button.focus({preventScroll:true});
+    return paint();
   }
   if(['humans','level','length'].includes(act)){cfg[act]=Number(key);return setup(act+':'+key)}
   if(act==='start')return start();
@@ -607,7 +618,7 @@ function click(act,key){
 dialog.addEventListener('input',e=>{if(e.target.matches('[data-seat]'))cfg.names[e.target.dataset.seat]=e.target.value});
 dialog.addEventListener('click',e=>{
   const b=e.target.closest('[data-cv]');
-  if(b){e.stopPropagation();click(...b.dataset.cv.split(':'))}
+  if(b){e.stopPropagation();if(!(e.isTrusted&&early()))click(...b.dataset.cv.split(':'))}
 });
 function escape(){
   if(stage==='saving')return;
@@ -629,6 +640,7 @@ function keypress(e){
     return;
   }
   if(stage==='tally'&&e.type==='keydown'&&!e.repeat){e.preventDefault();return B.enough()}
+  if(e.type==='keydown'&&['Space','Enter'].includes(e.code)&&['result','final'].includes(stage)&&(e.repeat||early()))return e.preventDefault();
   if((stage!=='play'&&stage!=='count')||paused||e.metaKey||e.altKey||e.ctrlKey)return;
   if(stage==='count'&&remaining>COUNT){
     if(e.type==='keydown'&&!e.repeat&&['Space','Enter'].includes(e.code)){e.preventDefault();hurry()}
@@ -647,7 +659,7 @@ function keypress(e){
 for(const e of ['keydown','keyup'])window.addEventListener(e,keypress,true);
 dialog.addEventListener('cancel',e=>{e.preventDefault();escape()});
 dialog.addEventListener('pointerdown',e=>{
-  if(stage==='count'&&remaining>COUNT&&!e.target.closest('[data-cv],[data-do]'))return hurry();
+  if(stage==='count'&&remaining>COUNT&&!e.target.closest('[data-cv],[data-do]')){B.hush();return hurry()}
   const b=e.target.closest('[data-pad]');
   if(!b||e.button!==0)return;
   e.preventDefault();b.setPointerCapture(e.pointerId);initPress(+b.dataset.pad,e.pointerId,true);

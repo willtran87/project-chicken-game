@@ -912,7 +912,7 @@ function scorecard(m) {
   const odds=m.p.map(p=>view?100-p:p);
   const roll=m.rolls.map(r=>view?101-r:r);
   const oppFarm = humanSideIdx ? farmA : farmB;
-  const gameNext = [2, 5, 8].includes(s.day) ? 'Open market' : 'Next matchday';
+  const gameNext = [2, 5, 8].includes(s.day) ? 'Open market' : 'Next day';
 
   const orderText = w => w < 0 ? 'Coast' : `Whistle · Heat ${w + 1}`;
   const pepDelta = (idx) => {
@@ -1262,7 +1262,7 @@ function scoutingView() {
         <div class="scout-grid">${oppCards}</div>
 
         <div class="row foot">
-          <small>${tomCourse ? `Tomorrow (Day ${tom.day}): ${esc(tomCourse.name)} (${tomCourse.ground}) · ${tomCourse.heats.map(k => C.skills[k]).join(' / ')}.` : 'Fair night follows Day 8.'} Lock your lineup from the Yard to reveal both starters.</small>
+          <small>${tomCourse ? `Tomorrow (Day ${tom.day}): ${esc(tomCourse.name)} (${tomCourse.ground}) · ${tomCourse.heats.map(k => C.skills[k]).join(' / ')}.` : 'Fair night follows Day 8.'} Lock your lineup from the farm to reveal both starters.</small>
           ${backToDay()}
         </div>
       ` : ''}

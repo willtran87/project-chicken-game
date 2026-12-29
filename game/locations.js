@@ -6,7 +6,7 @@ const C=CTL,U=C.ui,V=C.village,{btn,ib,esc,icon}=U;
 const {density,footX,footY}=C.farmArt;
 const stops={
   league:[['Standings','trophy','division'],['Rivals','shield-check','rivals'],['Daily Cluck','scroll-text','paper'],['Races','calendar-days','schedule']],
-  market:[['Auction','gavel'],['Coop','wheat'],['Watching','eye']],
+  market:[['Auction','gavel'],['Coop','wheat'],['Following','eye']],
   nest:[['Breeding pair','egg'],['Retirement porch','warehouse'],['Family tree','feather']],
   club:[['Trophy cabinet','trophy'],['Hall of Fame','star'],['Replays','circle-play']]
 };

@@ -185,13 +185,13 @@ function scorecard(key,celebrate=false){
   const reward=r?'<div class="olyReward">'+(prize.coins?'<span>'+U.coin(prize.coins)+' coins</span><span>+'+prize.prestige+' prestige</span>':'+'+prize.xp+' '+C.skills[prize.skill]+' XP')+'</div>':'';
   const rows=key==='tug'?heats.map((h,i)=>{
     const foe=e.field[i?heats[0].next:1];
-    const tied=h.scores[0]===h.scores[2]?' · Tiebreak':'';
+    const tied=h.scores[0]===h.scores[2]?' · Level, so grip decides':'';
     return '<div>'+U.crest(foe.owner)+'<span><small>'+(i?heats[0].won?'Gold match':'Bronze match':'Semifinal')+tied+'</small>'+esc(s.owners[foe.owner].farm)+'</span><b>'+esc(h.detail)+'</b><em class="'+(h.won?'won':'lost')+'">'+(h.won?'Win':'Loss')+'</em></div>';
   }).join(''):!r?'':e.field.map((team,i)=>({team,i,n:last.scores[i]})).sort((a,b)=>b.n-a.n).map(({team,i,n})=>
     '<div class="'+(i?'':'olyHome')+'"><b>#'+(1+last.scores.filter(x=>x>n).length)+'</b>'+U.crest(team.owner)+'<span>'+
     esc(C.medals.members(team).map(b=>s.birds[b.id].name).join(' & '))+'<small>'+esc(s.owners[team.owner].farm)+'</small></span><b>'+n+' pts</b></div>').join('');
   const block=U.stale?'Reload the latest save to continue.':U.readonly?'Read-only · Resume in the active tab.':
-    s.phase==='yard'?'':s.day===8?'This season’s medal entries have closed.':'Resume in the yard before the last lineup lock.';
+    s.phase==='yard'?'':s.day===8?'This season’s medal entries have closed.':'Resume on the farm before the last lineup lock.';
   const opponent=key==='tug'&&!r?'<strong>Against '+esc(s.owners[e.field[heats[0]?.next??1].owner].farm)+'</strong>':'';
   const away=athletes.filter(b=>!U.me().roster.includes(b.id)).map(b=>esc(b.name));
   const note=away.length?'Medals and XP stay with the original entrants, including '+away.join(' & ')+'.':'Entry saved. Resume without spending more Pep.';
@@ -314,7 +314,7 @@ function warnBeforeLock(){
   ).join('');
   U.dialog('Last day of the Olympics','<section class="olyDeadline">'+
     '<p>Locking today’s lineup closes these medal entries for the season. You can still finish them now.</p>'+
-    rows+'<div class="row foot">'+btn('close','Back to yard','outline')+btn('lockAnyway','Lock anyway','gold')+'</div></section>');
+    rows+'<div class="row foot">'+btn('close','Back to farm','outline')+btn('lockAnyway','Lock anyway','gold')+'</div></section>');
   popup.querySelector('.olyDeadline button').focus({preventScroll:true});
   return true;
 }
@@ -451,7 +451,18 @@ function stop(){
 }
 popup.addEventListener('close',()=>{if(!popup.open){stop();if(!U.carnival?.active()&&!C.carried.open())leaveField()}});
 // Pressing anywhere on a field that is still being mown gets straight to it.
-popup.addEventListener('pointerdown',e=>{if(e.target.closest?.('.mown.opening'))B.skip()});
+popup.addEventListener('pointerdown',e=>{if(e.target.closest?.('.mown.opening')){B.hush();B.skip()}});
+// The calls are already there behind the wheat, and one of them has the keyboard.
+// Until they can be seen, a key only skips.
+let skipped='';
+for(const type of ['keydown','keyup'])popup.addEventListener(type,e=>{
+  if(['Tab','Escape'].includes(e.key)||e.ctrlKey||e.metaKey||e.altKey)return;
+  const open=popup.querySelector('.mown.opening');
+  if(!open&&(skipped!==e.code||type==='keydown'&&!e.repeat))return void(skipped='');
+  e.preventDefault();e.stopPropagation();
+  if(type==='keyup')skipped='';
+  else if(open&&!e.repeat&&['Enter',' '].includes(e.key)){skipped=e.code;B.skip()}
+},true);
 document.addEventListener('visibilitychange',()=>{
   if(!film)return;
   if(document.hidden){

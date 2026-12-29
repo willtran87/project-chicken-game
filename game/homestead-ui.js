@@ -12,7 +12,7 @@ function work(){
   const s=U.s,r=C.board(s),locked=s.phase!=='yard',p=locked?s.lineups?.[0]:U.plan;
   const order=C.contracts[r.contract];
   return '<div class="row"><h3>Day '+s.day+' · Reserve shift</h3>'+btn('book:3','Projects '+icon('chevron-right',14),'link')+'</div>'+
-    btn('olympics',icon('medal',20)+' Chicken Olympics · '+U.olympicEvents.length+' events','gold wide item')+
+    (U.isOpen('grounds')?btn('olympics',icon('medal',20)+' Chicken Olympics · '+U.olympicEvents.length+' events','gold wide item'):'')+
     '<p>'+(locked?'Change shifts before the next lock.':'One free reserve works and rests each race. Training takes priority.')+'</p>'+
     '<div class="shiftGrid">'+C.jobs.map((name,i)=>{
       const t=C.shift(s,p?.bird,p?.drill?.bird||p?.drill,i),selected=r.job===i;
@@ -54,7 +54,7 @@ function investments(){
     (clinic&&!r.vet?'<div class="servicePick">'+select('patient',ready.map(b=>'<option value="'+b.id+'">'+esc(b.name)+' · '+b.pep+' → '+(b.pep+2)+' Pep</option>').join('')||'<option>No tired racers</option>')+btn('vet','Treat '+coin(vet),'gold',locked||cash<vet||!ready.length)+'</div>':'')+'</div>'+
     '<div class="service"><h3>'+icon('egg',18)+' Heritage egg</h3><small>'+(!lab?'Build the breeding lab first.':s.season<C.heritageOpens(s)?'Returns in season '+C.heritageOpens(s)+'. Try Egg mates at auction for an active partner.':!elders.length?'Retire a bird with 2 wins or a rosette. The lab rests two fairs after a Heritage hatch.':'One pairing per retiree with 2 wins or a rosette. +'+legacy+' on hatch, then two fairs off.')+'</small>'+
     (elders.length?'<div class="servicePick">'+select('elder','<option value="0">Active parents only</option>'+elders.map(b=>'<option '+(r.legacy===b.id?'selected ':'')+'value="'+b.id+'">'+title(b)+' · '+sex(b)+' · '+U.band(b)+'</option>').join(''))+btn('legacy','Plan egg','green',s.phase==='recap')+'</div>':'')+'</div>'+
-    '<div class="twinActions">'+btn('book:3','Projects','outline')+btn('visit:nest:0','Visit Nest','green')+'</div>';
+    '<div class="twinActions">'+btn('book:3','Projects','outline')+(U.isOpen('nest')?btn('visit:nest:0','Visit the Nest','green'):'')+'</div>';
 }
 function pasture(pick){
   const s=U.s,o=me(),p=o.pasture||[],open=['yard','sell','fair'].includes(s.phase);
@@ -95,7 +95,7 @@ function lineage(pick){
   return panel('Breeding plan · '+U.many(o.stamps||0,'stamp'),'Stamps carry over and are spent only at hatch.')+
     '<div class="deskChoices">'+['','H','R'].map((v,i)=>btn('genes:'+v+':'+r.focus,['Random sex','Hen · 1 stamp','Rooster · 1 stamp'][i],v===r.sex?'green':'outline',!active||!!v&&!o.stamps)).join('')+'</div>'+
     (lab?'<p>Lab focus keeps only legal offspring with the highest possible value in that skill. Total base points stay at 15.</p><div class="deskChoices">'+['Random',...C.skills].map((name,i)=>btn('genes:'+r.sex+':'+(i-1),name,r.focus===i-1?'green':'outline',!active)).join('')+'</div>':'<p>Hatch a special bird to unlock the breeding lab.</p>')+
-    '<div class="twinActions">'+btn('visit:nest:0','Nest & odds','green')+btn('desk:5','Heritage egg','outline')+'</div>'+
+    '<div class="twinActions">'+(U.isOpen('nest')?btn('visit:nest:0','Nest & odds','green'):'')+btn('desk:5','Heritage egg','outline')+'</div>'+
     '<h3>Legendary crosses</h3>'+[[14,1,12],[15,5,10]].map(([n,a,c])=>{
       const have=k=>ids.some(id=>s.birds[id].breed===k);
       return row('<b>'+C.breeds[n][0]+'</b><small>'+[a,c].map(k=>(have(k)?'✓ ':'○ ')+C.breeds[k][0]).join(' · ')+'</small><small>'+C.breeds[n][2]+'</small>',btn('book:1','Recipes','outline'),!!s.discoveries?.[n]);

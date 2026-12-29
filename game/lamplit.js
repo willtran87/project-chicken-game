@@ -125,7 +125,7 @@ kinds.push({room:'.tnRoom',scene:'.tnScene',
     // At the start line a bigger shadow is a better score. Nothing is scored
     // here, so these are all one size.
     const size=even(min(sheet.h*1.1,...names.map(r=>r.w*1.5))),rivals=names.map((r,i)=>({...r,x:round(r.x),n:size,beat:i*2.1,yaw:-1.42+(i%3)*.14}));
-    return {w,h,q,u,b,n,x:round(mine.x+mine.w/2),base:round(mine.y+mine.h-4*u),sheet,rivals,floor,hem:s.owners[+room.dataset.rival]?.scarf??null};
+    return {w,h,q,u,b,n,x:round(mine.x+mine.w/2),base:round(mine.y+mine.h-4*u),sheet,rivals,floor};
   },
   gather({w,h,u,b,n,sheet,rivals,floor},get){
     const wall=get('lamplit',['tent',w,h,u,{sheet,floor,lamps:rivals.map(r=>r.x)}]),who=b?get('finale',['bird',S.likeness(b),{elevation:.04,pivot:.8,action:'idle',frame:0,yaw:.62},n,birdLook(u,1)]):true;

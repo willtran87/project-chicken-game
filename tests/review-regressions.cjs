@@ -1049,8 +1049,8 @@ function readGameFile(rel) {
     assert.ok(headHtml.includes('O&#39;Malley &amp; Sons'), 'Farm name should be single-escaped');
 
     // 2. shut() gates circuit & daily under grounds and distinguishes book / desk / club / circuit / daily
-    assert.equal(U2.shut('book', '0'), 'The Farm Book opens on day 3.');
-    assert.equal(U2.shut('desk', '0'), 'The Farm Desk opens on day 3.');
+    assert.equal(U2.shut('book', '0'), 'The Farm book opens on day 3.');
+    assert.equal(U2.shut('desk', '0'), 'The Farm desk opens on day 3.');
     assert.equal(U2.shut('tab', 'club'), 'The Clubhouse opens on day 3.');
     assert.equal(U2.shut('circuit'), 'Legends Circuit opens on day 4.');
     assert.equal(U2.shut('daily'), 'Daily Cup opens on day 4.');

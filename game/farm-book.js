@@ -121,7 +121,7 @@ function effects(i,id){
 }
 function typesPage(){
   const found=U.s.discoveries||{},pinned=C.guide?.tracked?.();
-  return `<div class="row item"><h3>Hatched · ${Object.keys(found).length}/${C.breeds.length-1}</h3>${btn('visit:nest:0','Plan a pair '+icon('arrow-right',15),'green')}</div>
+  return `<div class="row item"><h3>Hatched · ${Object.keys(found).length}/${C.breeds.length-1}</h3>${U.isOpen('nest')?btn('visit:nest:0','Plan a pair '+icon('arrow-right',15),'green'):''}</div>
     <small>Open a box for its recipe. Hatch one to fill it.${pinned?' · Pinned: <b>'+esc(C.breeds[pinned][0])+'</b>':''}</small>
     ${pinned?`<div class="row item compact">${C.guide.trackControl(pinned)}<small>${C.guide.neededSkills(U.s,pinned).length?C.guide.drillText(pinned,C.guide.neededSkills(U.s,pinned)):'Recipe ready or needs parent/rosette'}</small></div>`:''}
     ${C.nests.page()}`;
@@ -201,7 +201,7 @@ function duelResult(onTrack=false){
 function projectsPage(group){
   group=[0,1,2].includes(group)?group:0;
   const s=U.s,o=me(),open=['yard','sell'].includes(s.phase);
-  return `<h3>Farm improvements · ${o.projects?.length||0}/${C.projects.length}</h3>
+  return `<h3>Projects · ${o.projects?.length||0}/${C.projects.length}</h3>
     <small>${coin(C.spendable(o))} after feed · Build before lock or while listing</small>
     <div class="miniTabs">${['Essentials','Farm','Advanced'].map((label,k)=>btn('book:3:'+k,label,k===group?'green':'outline')).join('')}</div>
     ${C.projects.map(([name,price,goal,benefit,eligible],i)=>{
@@ -221,12 +221,14 @@ function book(i=0,id){
   if(idx===1)C.nests.mount();
 }
 function progressLine(m,b){
+  // It all leads to the Farm book or the Farm desk, once they are open.
+  if(!U.isOpen('club'))return '';
   const r=C.series(U.s,C.opponent(m)),first=me().played===1;
   if(m.rewards?.length)return btn('desk:0',icon('award',16)+m.rewards.map(esc).join(' · ')+icon('chevron-right',14),'progressLine');
   const detail=m.pennant?'Pennant won · +3 prestige':m.personality?esc(b.name)+' · '+esc(m.personality)+' · '+manner(b)[1]:
-    first?'Practice run unlocked · Build for cheaper drills':m.winner&&U.s.runback?.season!==U.s.season?'Rematch available from the yard':'Head to head · '+r.wins+'–'+r.losses;
+    first?'Practice run unlocked · Build for cheaper drills':m.winner&&U.s.runback?.season!==U.s.season?'Rematch available from the farm':'Head to head · '+r.wins+'–'+r.losses;
   const page=m.pennant?2:m.personality?0:first?3:2;
-  return btn('book:'+page+':'+b.id,icon(m.pennant?'flag':'award',16)+detail+icon('chevron-right',14),'progressLine');
+  return btn('book:'+page+(page===3?'':':'+b.id),icon(m.pennant?'flag':'award',16)+detail+icon('chevron-right',14),'progressLine');
 }
 Object.assign(U,{traits,traitsCard,effects,colorsButton,book,eggPicker,hatchCard,seriesRow,showChallenge,duelResult,progressLine});
 })();

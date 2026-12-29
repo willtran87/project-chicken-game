@@ -226,7 +226,7 @@ function describe(){
 popup.addEventListener('close',()=>{
   if(popup.open||!view)return;
   // Committing entry or prestige redraws the yard, replacing the opener.
-  if(view.canvas.isConnected&&document.activeElement===document.body){
+  if(view.canvas.isConnected&&C.ui.adrift()){
     document.querySelector('#app [data-do="olympics"]')?.focus({preventScroll:true});
   }
   view=null;

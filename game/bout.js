@@ -63,11 +63,17 @@ function ready(cv,name,birds=[]){
   return M.have(cv,plain,spell(v.tall,name).scene);
 }
 const mower=(v,s)=>round(min(v.tall?96:128,s.size*.92));
+// A field is painted for one size, so a phone that is turned needs another.
+function turned(o,cv){
+  const size=cv.width+'x'+cv.height,was=o.size;
+  o.size=size;return was!==size;
+}
 // Time passes, unless the field is still being painted.
 function tick(cv,ms){
   if(!opening(cv))return;
   const o=start;
-  if(!o.t&&o.late<900&&!M.have(cv,plain,spell(M.view(cv).tall,o.name).scene)){o.late+=ms;return}
+  if(turned(o,cv))o.late=0;
+  if(o.late<900&&!M.have(cv,plain,spell(M.view(cv).tall,o.name).scene)){o.late+=ms;return}
   const was=o.t;
   o.t+=ms/1000;
   C.score.stage('open',o.t);
@@ -153,13 +159,15 @@ function finish(cv,{rows,shout='Time!',root,wash=true},then){
   // and each arrives at its own score where it stops.
   const marks=[[0,0],...rows.filter(r=>r.share).map(r=>[r.share,r.real]).sort((a,b)=>a[0]-b[0])];
   const worth=far=>{const i=marks.findIndex(m=>m[0]>=far),[x1,y1]=marks[i],[x0,y0]=marks[i-1]||[0,0];return x1>x0?mix(y0,y1,(far-x0)/(x1-x0)):y1};
-  end={cv,rows,worth,shout,root,wash,then,last,t:0,from:performance.now(),now:performance.now(),told:new Set()};
+  end={cv,rows,worth,shout,root,wash,then,last,t:0,late:900,size:cv.width+'x'+cv.height,from:performance.now(),now:performance.now(),told:new Set()};
   root?.classList.add('tallying');
   C.score.stage('tally');U.sfx('bell');shake(cv,10);
   // Whoever was still tapping when time was called does not skip this by mistake.
   const press=e=>{
     if(e.type==='keydown'&&(e.key==='Tab'||e.repeat))return;
-    e.stopPropagation();e.preventDefault();enough();
+    e.stopPropagation();e.preventDefault();
+    if(e.type==='pointerdown')hush();
+    enough();
   };
   // On the document, because the button that had the keyboard may just have gone.
   for(const name of ['pointerdown','keydown'])document.addEventListener(name,press,true);
@@ -171,7 +179,10 @@ function frame(now){
   raf=0;
   if(!end)return;
   if(!end.cv.isConnected)return stop();
-  end.t+=min(.1,max(0,now-end.now)/1000);end.now=now;
+  const gone=min(100,max(0,now-end.now));end.now=now;
+  if(turned(end,end.cv))end.late=0;
+  if(end.late<900&&!M.have(end.cv,plain,lanes(M.view(end.cv).tall,end.rows.length).scene))end.late+=gone;
+  else end.t+=gone/1000;
   if(end.t>=HOME)return skip();
   C.score.stage('tally',end.t);
   tally();raf=requestAnimationFrame(frame);
@@ -182,6 +193,13 @@ function stop(){
   end=null;cancelAnimationFrame(raf);raf=0;e.quiet();e.root?.classList.remove('tallying');
 }
 const enough=()=>{if(performance.now()-end?.from>700)skip()};
+// A press that skips is over once it has. The click it goes on to make would land
+// on whatever the skip has just uncovered.
+function hush(){
+  const done=()=>{window.removeEventListener('click',eat,true);window.removeEventListener('pointerdown',done,true)};
+  const eat=e=>{done();if(e.isTrusted&&e.detail){e.stopPropagation();e.preventDefault()}};
+  window.addEventListener('click',eat,true);window.addEventListener('pointerdown',done,true);
+}
 function skip(){
   if(start)return done();
   if(!end)return;
@@ -232,7 +250,7 @@ function tally(){
   }
 }
 
-C.bout={LEAD,begin,opening,standing:cv=>M.have(cv,plain),ready,tick,over,finish,soon,stop,skip,enough,shake,moves,
+C.bout={LEAD,hush,begin,opening,standing:cv=>M.have(cv,plain),ready,tick,over,finish,soon,stop,skip,enough,shake,moves,
   ending:()=>!!end,
   // Whether whoever comes next is being run into out of the light.
   lit:()=>glow,dim(){glow=false},
