@@ -32,6 +32,16 @@ const shapes={
     const dx=x1-x0,dy=y1-y0,l=hypot(dx,dy)||1;
     return (x,y)=>{const t=((x-x0)*dx+(y-y0)*dy)/l;return min(r-abs((x-x0)*dy-(y-y0)*dx)/l,t,l-t)};
   },
+  // Letters. The page has the typeface and the workers do not, so it sends how
+  // far inside the outline every second unit is, a character for each.
+  glyphs(x0,y0,cell,cols,data){
+    const at=(i,j)=>i<0||i>=cols?-7:(data.charCodeAt(j*cols+i)||36)/4-16;
+    return (x,y)=>{
+      const p=(x-x0)/cell,q=(y-y0)/cell,i=floor(p),j=floor(q);
+      if(i<-1||j<-1||i>cols||j*cols>data.length)return -7;
+      return mix(mix(at(i,j),at(i+1,j),p-i),mix(at(i,j+1),at(i+1,j+1),p-i),q-j);
+    };
+  },
   // Half a ring, opening to one side. `q` is how much the camera flattens it.
   bend(cx,cy,bend,r,side,q,gap){
     return (x,y)=>min(r-abs(hypot(x-cx,(y-cy)/q)-bend),(x-cx)*side-gap);
@@ -151,7 +161,7 @@ function land(w,h,u,ox,oy,scene){
   if(!g)return c;
   const cut=cutter(scene.cut||[]),D=new Float32Array(w*h),img=g.createImageData(w,h),px=new Uint32Array(img.data.buffer);
   for(let j=0,p=0;j<h;j++)for(let i=0;i<w;i++,p++)D[p]=cut((i-ox)/u,(j-oy)/u);
-  const wall=max(4,round(CROP*u)),near=round(8*u)*w,far=round(17*u)*w,ears=crop.map(flip),straw=stub.map(flip);
+  const wall=max(3,round(CROP*u*(scene.stand||1))),near=round(8*u)*w,far=round(17*u)*w,ears=crop.map(flip),straw=stub.map(flip);
   const inside=(q,edge)=>q<0||q>=D.length||D[q]+edge>0;
   for(let j=0,p=0;j<h;j++)for(let i=0;i<w;i++,p++){
     const e=wob[p];

@@ -105,7 +105,8 @@ function show(e,{select=false,pick,play,replay=false}={}){
   v.canvas=U.mownDialog({cls:'tugWar',mode:select?'pick':final?'done':turn?'play':'coach',key:'tug',headline,
     label:'Tug of War · '+headline+' · Your team pulls left',
     field:select||final?'':teams(v)+(turn?playback(v):coach(v)),sheet:select?selection(v):final?scorecard(v):'',
-    more:turn?'':'<div class="twDetails">'+log(v)+guide()+'</div>'});
+    more:turn?'':'<div class="twDetails">'+log(v)+guide()+'</div>',entry:e,at:match.pull-1,of:5,match:match.title,replay});
+  if(turn&&!replay&&r.places)v.ending=()=>U.tallyRows(e,r.places,i=>[[1,.78,.56,.36][r.places[i]-1],medals[r.places[i]-1]]);
   if(turn){
     v.ticker=popup.querySelector('.wwSkip span');
   }
@@ -134,7 +135,6 @@ function paint(v){
 // The last call ends the event, whether or not anybody watched it happen.
 function ride(v){
   if(v.replay||!v.r.places)return;
-  if(v.r.places[0]===1)C.soundscape?.stinger('milestone-chime');
   const m=v.r.matches.find(m=>m.title==='Gold match');
   U.coachHome('tug',v.e,v.r.places,null,[m.winner,m.loser].map(i=>U.s.owners[v.e.field[i].owner].farm).join(' beat ')+' in the gold match.');
 }

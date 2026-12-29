@@ -79,10 +79,10 @@ function people({win,beaten,crowd,help=0},geo){
 // ---- Movement, in units. The bale has weight: it sinks when somebody lands on
 // it, and the bearers dip before they throw.
 const beats=t=>{
-  const s=t-LAND-.95;
+  const s=t-LAND-.8;
   if(s<0)return null;
-  // Three cheers, then one every so often.
-  const i=s<2.7?floor(s/.9):3+floor((s-2.7)/3.8),from=i<3?i*.9:2.7+(i-3)*3.8;
+  // Three cheers, a second apart like the music, then one every other bar.
+  const i=s<3?floor(s):3+floor((s-3)/4),from=i<3?i:3+(i-3)*4;
   return {i,s:s-from};
 };
 function heave(t){
@@ -231,8 +231,12 @@ function paint(now){
   if(waiting&&(!L.start||calm))return false;
   if(!L.start){L.start=now;box.classList.add('lit')}
   const t=calm?DONE:(now-L.start)/1000+(L.settled?LAND+3.6:0);
+  // The tune is written to this: down on the bale at LAND, up again with each cheer.
+  if(!L.settled&&t<LAND+4)C.score.stage(tune(L),t);
   draw(L,t,still);
-  if(!L.told&&t>LAND){L.told=true;if(!L.settled){U.sfx?.('thud');if(L.won)U.sfx?.('cheer')}}
+  if(!L.told&&t>LAND){L.told=true;if(!L.settled){U.sfx?.('thud');if(L.won)U.sfx?.('cheer');C.bout.shake(box.querySelector('canvas'),L.won?11:4)}}
+  const cheer=L.settled||still?null:beats(t);
+  if(cheer&&cheer.i<3&&cheer.s>.18&&L.cheered!==cheer.i){L.cheered=cheer.i;if(L.won)U.sfx?.('cheer')}
   if(t>WORDS)speak();
   return calm;
 }
@@ -247,6 +251,7 @@ function tick(now){
 }
 
 // ---- The words, which wait for the landing.
+const tune=L=>L.won?'win':'carry';
 function speak(){
   if(!live||live.spoken)return;
   live.spoken=performance.now();
@@ -257,13 +262,13 @@ function speak(){
 }
 function skip(){
   if(!live||live.spoken)return;
-  live.settled=true;live.start=0;live.told=true;speak();wake();
+  live.settled=true;live.start=0;live.told=true;C.score.stage(tune(live),LAND);speak();wake();
 }
 function close(run){
   if(!live)return;
   live=null;cancelAnimationFrame(raf);clearTimeout(rest);clearTimeout(box.late);raf=0;
   if(box.open)box.close();
-  box.remove();box=null;forget();
+  box.remove();box=null;forget();C.score.stage();
   if(typeof run==='function')run();
   if(document.activeElement===document.body)document.querySelector('main :is(button.primary,button.gold)')?.focus({preventScroll:true});
 }
@@ -306,9 +311,12 @@ function show(spec){
   if(spec.crowd.length<4)spec={...spec,crowd:spec.crowd.concat(spec.beaten,spec.win)};
   const place=spec.place||1,won=place===1||!!spec.metal&&spec.metal===place-1,rider=S.likeness(spec.win[0]),scarf=(rider.scarf??(rider.owner||0))&7,hex=C.modes?.scarfColors?.[scarf]?.hex||'#c22a3c';
   box=document.createElement('dialog');box.id='carried';
-  box.className=won?'won':'lost';box.style.setProperty('--metal',colors[spec.plain?0:min(3,place-1)]);
+  // Whoever won has just run into the light, and this is what is in it.
+  const lit=C.bout.lit();
+  C.bout.dim();
+  box.className=(won?'won':'lost')+(lit?' dawn':'');box.style.setProperty('--metal',colors[spec.plain?0:min(3,place-1)]);
   box.setAttribute('aria-label',spec.title+'. '+spec.line);
-  box.innerHTML='<canvas class="chScene" aria-hidden="true"></canvas><p class="chBell">The bell goes, and everyone runs on.</p>'+
+  box.innerHTML='<canvas class="chScene" aria-hidden="true"></canvas>'+(lit?'':'<p class="chBell">The bell goes, and everyone runs on.</p>')+
     '<div class="chWords"><h1 class="'+(spec.title.length>9?'long':'')+'">'+esc(spec.title)+'</h1><h2>'+esc(spec.line)+'</h2>'+
     (spec.got?'<p class="chGot">'+spec.got+'</p>':'')+(spec.note?'<p class="chNote">'+esc(spec.note)+'</p>':'')+
     '<div class="chDo"><button type="button" class="gold primary">'+esc(spec.next[0])+'</button>'+
@@ -332,7 +340,7 @@ function show(spec){
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!e.repeat)calmly(leave)(e)}
   });
   box.showModal();fit();
-  if(still){box.classList.add('quiet');speak()}else{U.sfx?.('bell');box.querySelector('.chSkip').focus({preventScroll:true})}
+  if(still){box.classList.add('quiet');C.score.stage(tune(live),LAND);speak()}else{if(!lit)U.sfx?.('bell');box.querySelector('.chSkip').focus({preventScroll:true})}
   from=performance.now();
   C.a11y?.announce?.(spec.title+'. '+spec.line+'. '+(spec.said||'')+(spec.note?' '+spec.note:''));
   // Slow pictures never hold up the result.

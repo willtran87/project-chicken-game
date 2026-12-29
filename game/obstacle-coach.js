@@ -106,7 +106,8 @@ function show(e,{select=false,play,replay=false,scout}={}){
   const headline=select?'Four farms':final?'Podium':(replay?'Replay · ':e.practice?'Practice · ':'')+O.stages[scout??n].name+' · '+((scout??n)+1)+' / '+O.rounds;
   v.canvas=U.mownDialog({cls:'obstacleCourse',mode:select?'pick':final?'done':turn?'play':'coach',key:'obstacles',headline,
     label:'Obstacle Course · '+headline+' · Your chicken takes the nearest path',
-    field:select||final?'':coaching(v),sheet:select?selection(e):final?result(v):'',more:turn?'':(select?'':log(v))+guide()});
+    field:select||final?'':coaching(v),sheet:select?selection(e):final?result(v):'',more:turn?'':(select?'':log(v))+guide(),entry:e,at:n,of:O.rounds,replay});
+  if(turn&&!replay&&r.done)v.ending=()=>U.tallyRows(e,r.places,i=>[U.clockShare(r.times,i),seconds(r.times[i])]);
   if(turn){
     v.ticker=popup.querySelector('.wwSkip span');
     v.limit=Math.max(...turn.splits.map(p=>p.duration));
@@ -129,7 +130,6 @@ function paint(v){
 // The last call ends the event, whether or not anybody watched it happen.
 function ride(v){
   if(v.replay||!v.r.done)return;
-  if(v.r.places[0]===1)C.soundscape?.stinger('milestone-chime');
   U.coachHome('obstacles',v.e,v.r.places,i=>seconds(Math.abs(v.r.times[i]-v.r.times[0])));
 }
 function finish(v){

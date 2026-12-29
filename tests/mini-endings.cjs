@@ -35,11 +35,13 @@ const [url,engine='chromium']=process.argv.slice(2);
       await p.evaluate(key=>{chimes=0;press(key)},key);await idle(p);
       await p.evaluate(()=>[...document.querySelectorAll('#popup [data-do]')].find(b=>/Practice/.test(b.dataset.do)&&!b.disabled).click());await idle(p);
       await play(p);
-      const end=await p.evaluate(()=>({open:CTL.carried.open(),scenes:document.querySelectorAll('#carried').length,place:CTL.carried.describe()?.place,chimes}));
+      const end=await p.evaluate(()=>({open:CTL.carried.open(),scenes:document.querySelectorAll('#carried').length,place:CTL.carried.describe()?.place,music:CTL.score.audible(),chimes}));
       assert.deepEqual([end.open,end.scenes],[true,1],label+' '+key);
-      assert.equal(end.chimes,end.place===1?1:0,label+' '+key+' chime');
+      // The chime is only for playing without music. With it, winning has a tune.
+      assert.equal(end.chimes,end.place===1&&!end.music?1:0,label+' '+key+' chime');
       // The next thing takes the keyboard, and the scene is not shown twice.
       await p.waitForFunction(()=>CTL.carried.describe().said);await p.waitForTimeout(450);
+      assert.equal(await p.evaluate(()=>CTL.score.describe().piece),end.place===1?'win':'carry',label+' '+key+' tune');
       await p.locator('#carried .primary').click();await p.waitForFunction(()=>!CTL.carried.open());await idle(p);
       assert.equal(await p.evaluate(()=>document.activeElement.matches('dialog[open] *')&&!document.activeElement.matches('[data-do="close"]')),true,label+' '+key+' focus: '+await p.evaluate(()=>document.activeElement.outerHTML.slice(0,90)));
       await p.evaluate(()=>document.querySelector('#popup').close());

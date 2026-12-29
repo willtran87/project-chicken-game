@@ -135,8 +135,12 @@ function show(entry,lobbyOpen=false,animate=false,round){
   v.choices=state.plan&&!lobbyOpen&&!playing?choices(v):null;
   v.canvas=U.mownDialog({cls:'ww',mode:lobbyOpen?'pick':final?'done':playing?'play':'coach',key:'wormWars',headline,
     label:'Worm Wars · '+headline+' · Your chicken starts at the bottom left. Dotted trails show the rivals’ plans',
-    field:lobbyOpen||final?'':coaching(v),sheet:lobbyOpen?lobby(event):final?result(v):'',more:playing?'':(lobbyOpen?'':log(v))+rules()});
+    field:lobbyOpen||final?'':coaching(v),sheet:lobbyOpen?lobby(event):final?result(v):'',more:playing?'':(lobbyOpen?'':log(v))+rules(),entry:event,at:n-1,of:W.rounds,replay});
   v.value=value;
+  if(playing&&!replay&&state.done){
+    const most=Math.max(1,...state.table.map(row=>row.bank));
+    v.ending=()=>U.tallyRows(event,state.places,i=>[state.table[i].bank/most,f=>String(Math.round(state.table[i].bank*f))]);
+  }
   // Thinking about a call shows where it would take her.
   for(const b of popup.querySelectorAll('.wwOrders button:enabled')){
     b.onfocus=b.onpointerenter=()=>{v.peek=b.dataset.do.split(':')[1];U.olympics.refresh?.()};
@@ -173,7 +177,6 @@ function paint(v){
 // The last call ends the event, whether or not anybody watched it happen.
 function ride(v){
   if(v.replay||!v.state.done)return;
-  if(v.state.places[0]===1)C.soundscape?.stinger('milestone-chime');
   U.coachHome('worms',v.event,v.state.places,i=>{const n=Math.abs(v.state.table[i].bank-v.state.table[0].bank);return n+(n===1?' point':' points')});
 }
 function finish(v){

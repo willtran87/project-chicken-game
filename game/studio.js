@@ -170,7 +170,7 @@ function order(key,kind,args,done,rank='ahead',light=null){
   if(rank==='next')queue.unshift(job);else queue.push(job);
   // A long queue forgets its oldest picture, which is asked for again if it is
   // still needed. Scenery stays, because a scene is waiting to open on it.
-  const last=urgent.length>64?urgent.findIndex(job=>job.kind!=='barn'):-1;
+  const last=urgent.length>64?urgent.findIndex(job=>job.kind!=='barn'&&job.args[0]!=='land'):-1;
   if(last>=0){
     const [old]=urgent.splice(last,1);
     jobs.delete(old.id);pending.delete(old.key);

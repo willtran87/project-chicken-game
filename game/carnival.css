@@ -207,7 +207,7 @@ body.calm #carnival .cvPad.pressed{translate:none}
 
 /* ---- The games themselves fill the window with the Olympic wheat field. Caps
    hold the clock and the scores, and the controls stand along the near edge. ---- */
-#carnival:is([data-screen=play],[data-screen=count],[data-screen=confirm]:has(.cvScene)){width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;box-shadow:none;background:#c98a2c;color:var(--linen);overflow:hidden}
+#carnival:is([data-screen=play],[data-screen=count],[data-screen=tally],[data-screen=confirm]:has(.cvScene)){width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;box-shadow:none;background:#c98a2c;color:var(--linen);overflow:hidden}
 #carnival:has(.cvScene)::backdrop{background:#c98a2c}
 #carnival:has(.cvScene) .cvBody{position:absolute;inset:0;display:block;padding:0}
 #carnival .cvScene{position:absolute;inset:0;z-index:0;isolation:isolate;overflow:hidden;touch-action:none}
@@ -242,8 +242,30 @@ body.calm #carnival .cvPad.pressed{translate:none}
 #carnival .cvScene~.cvPads .cvPad.pressed{box-shadow:inset 0 0 0 4px var(--gold)}
 #carnival .cvScene~.cvWatch button{flex:0 1 220px;min-height:52px;font:400 var(--t2)/1.1 var(--display)}
 #carnival .cvScene~.cvWatch button.outline{border:2px solid var(--ink);background:var(--linen);color:var(--ink)}
-#carnival .cvScene .cvCall{z-index:2;background:#24121f59}
-#carnival .cvCountdown b{width:1.5em;height:1.5em;padding:0;border:0;outline:0;border-radius:50%;background:var(--gold);color:#33140f;box-shadow:none;text-shadow:none}
+#carnival .cvScene .cvCall{z-index:2;background:none}
+#carnival .cvScene .cvCall:has(button){background:#24121f8c}
+/* Three, two, one: each lands with the drums and leaves the field lighter. */
+#carnival .cvCall[data-beat]:not(:has(button)):before{content:'';position:absolute;inset:0;z-index:-1;background:#24121f;opacity:.42}
+#carnival .cvCall[data-beat="2"]:before{opacity:.26!important}
+#carnival .cvCall[data-beat="1"]:before{opacity:.1!important}
+.cvGo{position:absolute;inset:0;z-index:2;display:grid;place-items:center;pointer-events:none;color:#ffe24a;font:400 clamp(96px,min(24vw,38vh),620px)/1 var(--display);paint-order:stroke;-webkit-text-stroke:.13em #24121f;animation:cvGo .62s ease-out forwards}
+@keyframes cvGo{0%{opacity:0;transform:scale(.5)}18%{opacity:1;transform:scale(1.08)}55%{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.5)}}
+@keyframes cvBeat{0%{opacity:0;transform:scale(2.1)}16%{opacity:1;transform:scale(.94)}26%{transform:scale(1)}to{transform:scale(.97)}}
+@keyframes cvIn{from{opacity:0}}
+/* In front: a card of its own colour. */
+#carnival .cvScene~.cvGrid .cvScore.ahead{background:var(--grain),var(--gold);box-shadow:0 2px var(--ink);color:var(--ink)}
+#carnival .cvScene~.cvGrid .cvScore.ahead :is(b,span,strong){color:var(--ink)}
+#carnival .cvScene~.cvGrid .cvScore.ahead .cvGrip{background:var(--ink)}
+/* The last three seconds. */
+#carnival.closing .cvScene:after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,#ff5a2c00 56%,#ff5a2ca6);animation:cvPulse 1s ease-out infinite}
+#carnival.closing .cvReadout{animation:cvThump 1s ease-out infinite}
+@keyframes cvPulse{0%{opacity:1}to{opacity:.25}}
+@keyframes cvThump{0%{scale:1.1}30%,to{scale:1}}
+#carnival .cvCountdown{gap:clamp(12px,3vh,40px);margin-top:-4vh}
+#carnival .cvCountdown span{position:relative;z-index:1}
+#carnival:has(.opening) .cvTop h2,#carnival:has(.tallying) .cvTop{opacity:0}
+#carnival:has(.tallying) .cvTop *{pointer-events:none}
+#carnival .cvCountdown b{padding:0;border:0;outline:0;background:none;box-shadow:none;color:#ffe24a;font-size:clamp(140px,min(34vw,46vh),760px);line-height:.92;text-shadow:none;paint-order:stroke;-webkit-text-stroke:.11em #24121f;animation:cvBeat 1s ease-out both}
 #carnival .cvCountdown span{border:0;background:var(--grain),var(--ink);box-shadow:0 2px var(--gold);color:var(--linen);padding:8px 14px 10px}
 /* What the game calls out, over the field. */
 .mwCue{color:#fff3c4;font-size:clamp(24px,calc(var(--u)*26),104px);-webkit-text-stroke-width:max(5px,calc(var(--u)*5))}
@@ -284,3 +306,8 @@ body.calm #carnival .cvPad.pressed{translate:none}
 }
 @media(min-width:1750px) and (min-height:950px){#carnival:has(.cvScene) :is(.cvTop,.cvReadout,.cvGrid,.cvInstructions,.cvPads,.cvWatch,.cvCall>*){zoom:1.25}}
 @media(min-width:2300px) and (min-height:1300px){#carnival:has(.cvScene) :is(.cvTop,.cvReadout,.cvGrid,.cvInstructions,.cvPads,.cvWatch,.cvCall>*){zoom:1.6}}
+/* Out of the last field and into the scores. */
+#carnival:is([data-screen=count]):has(.cvScene) .cvScene{animation:cvIn .3s ease-out}
+#carnival:is([data-screen=result],[data-screen=final]) .cvBody{animation:cvUp .32s cubic-bezier(.2,.8,.3,1)}
+@keyframes cvUp{from{opacity:0;transform:translateY(26px)}}
+@media(prefers-reduced-motion:reduce){#carnival.closing .cvScene:after,#carnival.closing .cvReadout,#carnival .cvCountdown b,#carnival .cvScene,#carnival .cvBody,.cvGo{animation:none!important}}

@@ -49,7 +49,7 @@ const idOf=(v,scene)=>{
   if(!named.has(scene))named.set(scene,JSON.stringify(scene));
   return v.size.join()+named.get(scene);
 };
-function land(v,scene,early){
+function land(v,scene,early,rank='urgent'){
   const id=idOf(v,scene),known=lands.get(id);
   if(known){lands.delete(id);lands.set(id,known);return known}
   if(asked.has(id)&&!S.strict())return null;
@@ -60,7 +60,7 @@ function land(v,scene,early){
       asked.delete(id);
       if(image)keep(id,image);else if(image===null&&!early)keep(id,A.draw(args));
       (v.again||again)();
-    },early?'ahead':'urgent'))return null;
+    },early?'ahead':rank))return null;
     asked.delete(id);
   }
   if(early)return null;
@@ -77,6 +77,7 @@ function mask(v,scene){
   const c=blank(v.w,v.h),g=c.getContext('2d');
   g.setTransform(v.u,0,0,v.u,v.ox,v.oy);g.lineCap='round';
   for(const [kind,...a] of scene.cut){
+    if(kind==='glyphs')continue;
     g.beginPath();
     if(kind==='spot'){g.ellipse(a[0],a[1],a[2],a[2]*.9,0,0,2*PI);g.fill()}
     else if(kind==='strip'){g.moveTo(a[0],a[1]);g.lineTo(a[2]+.01,a[3]);g.lineWidth=2*a[4];g.stroke()}
@@ -129,9 +130,31 @@ function sheet(name,v){
   return g;
 }
 
+// How far the sun has gone down, from 0 to 1. An event runs from a bright
+// afternoon to its last light, so the shadows are how you tell the time.
+let sun=0,lower=false;
+const dusk=v=>{sun=clamp(v)};
+// The color of the hour, darkest up the field. It is painted once for each step
+// the sun takes, because blending it afresh on every frame is slow without a
+// graphics card.
+const hour=document.createElement('canvas');
+function evening(g,v,late){
+  const step=round(late*40)/40,key=[v.w,v.h,step].join(),tint=(r,gr,b)=>'rgb('+[r,gr,b].map(n=>round(255-n*step)).join()+')';
+  if(hour.key!==key){
+    hour.key=key;hour.width=v.w;hour.height=v.h;
+    const h=hour.getContext('2d'),from=h.createLinearGradient(0,v.h,v.w*.25,0);
+    from.addColorStop(0,tint(0,22,82));from.addColorStop(.6,tint(0,42,104));from.addColorStop(1,tint(26,84,112));
+    h.fillStyle=from;h.fillRect(0,0,v.w,v.h);
+  }
+  g.globalCompositeOperation='multiply';g.drawImage(hour,0,0);g.globalCompositeOperation='source-over';
+}
+// Run a scene that something else is about to be painted over.
+// `hidden`: nothing of it will show, so it is not what the next field grows out of.
+function under(run,hidden=false){const was=before;lower=true;try{return run()}finally{lower=false;if(hidden)before=was}}
+
 // ---- One picture. Tell it who and what, then `show` puts it all down.
 function begin(canvas,scene,time=0){
-  const v=view(canvas),g=canvas.getContext('2d'),{u,X,Y}=v,flock=[],above=[],words=[];
+  const v=view(canvas),g=canvas.getContext('2d'),{u,X,Y}=v,flock=[],above=[],words=[],late=v.card?0:sun,far=1+.5*late;
   let missing=false,shade=null;
   if(!g)return null;
   // All the shadows go on one sheet, so two that cross are no darker than one.
@@ -140,6 +163,7 @@ function begin(canvas,scene,time=0){
   // Feet at x, y. `up` lifts a bird off the ground, and its shadow falls
   // `away` up the field. `shade` is what differs in the pose the sun sees.
   function bird(b,x,y,{size=128,pose={},flip=false,side='mine',slant=0,slot,scarf,up=0,away=0,long=1,drift=0,shade:lit,ghost=false}={}){
+    long*=far;
     const src=coat(b,scarf),p={action:'idle',frame:0,frames:8,yaw:1.36,pivot:PIVOT,...pose},n=even(size*u);
     const who=likeOf(src);
     const id=who+JSON.stringify(p),q=lit?{...p,...lit}:p,laid=lit?who+JSON.stringify(q):id;
@@ -189,16 +213,29 @@ function begin(canvas,scene,time=0){
   const over=draw=>above.push(draw);
   // Words follow what they are about: `kind` styles them.
   const say=(id,text,x,y,kind='')=>words.push([id,String(text),x,y,kind]);
-  function show({cheer=0,calm=false}={}){
-    const now=land(v,scene),still=calm||S.strict();
+  // `layers` is for a field that is being cut: [scene, where, how strongly], one
+  // over another. Without `where` it is all of it.
+  function show({cheer=0,calm=false,layers}={}){
+    const now=layers?null:land(v,scene),still=calm||S.strict();
     g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.imageSmoothingEnabled=false;
+    // What was there before shows through until the first of them has come up.
+    const past=layers?.[0]?.[2]<1&&before?.width===v.w&&before.height===v.h;
+    if(layers?.length&&!layers[0][1]){g.fillStyle='#c98a2c';g.fillRect(0,0,v.w,v.h);if(past)g.drawImage(before,0,0)}
+    for(const [what,where,strength=1] of layers||[]){
+      const im=land(v,what);
+      if(!im||where&&!where.length)continue;
+      g.save();g.globalAlpha=past?strength:1;
+      if(where){g.beginPath();for(const [x,y,w,h] of where)g.rect(X(x),Y(y),round(w*u),ceil(h*u)+1);g.clip()}
+      g.drawImage(im,0,0);g.restore();
+    }
     const old=!v.card&&before&&before!==now&&before.width===v.w&&before.height===v.h?before:null;
     if(now&&now!==v.seen){v.seen=now;v.since=performance.now()}
     const part=!now?0:still||!old||v.card?1:clamp((performance.now()-v.since)/260);
     // The words in the circles come up with the circles they stand in.
     const calls=canvas.parentElement?.querySelector('.mwWords')&&canvas.parentElement.style;
     if(calls&&v.shown!==part)calls.setProperty('--cut',v.shown=part);
-    if(part<1){
+    if(layers);
+    else if(part<1){
       if(old)g.drawImage(old,0,0);else{g.fillStyle='#c98a2c';g.fillRect(0,0,v.w,v.h)}
       if(now){g.globalAlpha=part;g.drawImage(now,0,0);g.globalAlpha=1;requestAnimationFrame(again)}
     }else{g.drawImage(now,0,0);if(!v.card)before=now}
@@ -219,11 +256,14 @@ function begin(canvas,scene,time=0){
     }
     flock.sort((a,b)=>a.y-b.y).forEach(f=>f.draw());
     above.forEach(draw=>draw(g,v));
-    L.vignette(g,v.w,v.h,.34);
-    write(canvas,v,words);
+    if(!lower){
+      if(late)evening(g,v,late);
+      L.vignette(g,v.w,v.h,.34);
+      write(canvas,v,words);
+    }
     // Somebody is still being painted, and a paused scene would not ask again.
-    if(missing&&now)requestAnimationFrame(v.again||again);
-    return !!now&&!missing;
+    if(missing&&now&&!lower)requestAnimationFrame(v.again||again);
+    return !!(now||layers)&&!missing;
   }
   return {v,g,box,bird,wings,ring,stand,roll,fall,put,over,say,show,X,Y,u};
 }
@@ -329,7 +369,11 @@ function flock(y,x0,x1,n,{rows=1,size=50,step=46}={}){
   }
   return all;
 }
-C.mown={flock,view,card,warm,begin,podium,waiting,kept,pin,rope,strand,chaff,clamp,mix,smooth,LONG,
+C.mown={dusk,under,
+  // Whether these fields have been painted, asking for any that have not. They go
+  // ahead of the birds, whose poses come by the hundred.
+  have:(canvas,...scenes)=>{const v=view(canvas);return scenes.map(s=>!!land(v,s,false,'next')).every(Boolean)},
+  flock,view,card,warm,begin,podium,waiting,kept,pin,rope,strand,chaff,clamp,mix,smooth,LONG,
   // Ask for a field that will be wanted soon.
   soon(canvas,scene){if(!C.ui.prefs.calm)land(view(canvas),scene,true)}};
 let late=0;
