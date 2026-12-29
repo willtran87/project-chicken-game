@@ -10976,8 +10976,8 @@ const of=s=>!s?clock[1]:hourOf(s.phase==='fair'?8:s.day,course(s.fixtures));
 
 const after=s=>s.day>=8?clock[1]:hourOf(s.day+1,s.day<7?course(s.schedule?.[s.day]):null);
 
-const stamp='?v=8ac987227eb5';
-const sheet=(name,hour)=>'./assets/'+name+(hour==='noon'?'.png':'-'+hour+'.webp')+stamp;
+const stamp='?v=5dc2735e6a3d';
+const sheet=(name,hour)=>'./assets/'+name+(hour==='noon'?(name==='county'?'.webp':'.png'):'-'+hour+'.webp')+stamp;
 
 
 let now=null;
@@ -23386,7 +23386,7 @@ let cover=null,covered=false,called=false;
 function prepare(SA){
   if(called)return;
   called=true;
-  C.studio.sheet('./assets/cover.png?v=8ac987227eb5',()=>false,source=>{cover=source;covered=!!source});
+  C.studio.sheet('./assets/cover.png?v=5dc2735e6a3d',()=>false,source=>{cover=source;covered=!!source});
 
 
   const blank=document.createElement('canvas').getContext('2d'),all=()=>true;
@@ -24157,7 +24157,7 @@ function roofs(fallback=false){
 function crowds(){
   if(cheered)return;
   cheered=true;
-  C.studio.sheet('./assets/spectators.png?v=8ac987227eb5',()=>false,source=>{spectators=source;render()});
+  C.studio.sheet('./assets/spectators.png?v=5dc2735e6a3d',()=>false,source=>{spectators=source;render()});
 }
 
 let time=0,raf=0,last=0,getView=null,worldData=null,cache=null,waterAssets=null,softAssets=null;

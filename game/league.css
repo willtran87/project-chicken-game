@@ -2117,8 +2117,8 @@ text-align:center;font:400 var(--t1)/1.25 var(--display);color:var(--linen)}
 .mapPrompt .gold{font:400 var(--t2) var(--display);gap:8px;padding:9px 13px}
 body.quickGuest #county{display:none}
 body.quickGuest{background:var(--ink) linear-gradient(rgb(35 28 46/0.22),rgb(35 28 46/0.50)) fixed}
-body.quickGuest #app{background:linear-gradient(rgb(35 28 46/0.26),rgb(35 28 46/0.58)),url(../assets/county.png?v=8ac987227eb5) center 70%/cover}
-#carnival .cvMap{background:linear-gradient(rgb(35 28 46/0.22),rgb(35 28 46/0.44)),url(../assets/county.png?v=8ac987227eb5) center/cover}
+body.quickGuest #app{background:linear-gradient(rgb(35 28 46/0.26),rgb(35 28 46/0.58)),url(../assets/county.webp?v=5dc2735e6a3d) center 70%/cover}
+#carnival .cvMap{background:linear-gradient(rgb(35 28 46/0.22),rgb(35 28 46/0.44)),url(../assets/county.webp?v=5dc2735e6a3d) center/cover}
 @media(max-width:919px),(max-height:540px){
 .mapPrompt{bottom:calc(min(var(--dock),70px) + 15px + env(safe-area-inset-bottom));right:10px}
 .mapPrompt .gold{font-size:var(--t1);padding:6px 10px;min-height:44px}
