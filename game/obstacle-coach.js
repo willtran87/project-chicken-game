@@ -129,6 +129,7 @@ function paint(v){
 function finish(v){
   if(!v.replay&&v.r.done&&v.r.places[0]===1)C.soundscape?.stinger('milestone-chime');
   show(v.e);
+  if(!v.replay&&v.r.done)U.coachHome('obstacles',v.e,v.r.places,i=>seconds(Math.abs(v.r.times[i]-v.r.times[0])));
   if(v.replay){
     const panel=popup.querySelector('.ocLog');
     panel.open=true;panel.querySelector('[data-do="obstacleReplay:'+v.n+'"]').focus();

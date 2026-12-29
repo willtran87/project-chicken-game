@@ -67,6 +67,14 @@ For a first try, pick Sorrel for Worm Rush or Rope Riot, Garnet for Hay Hop, Vel
 
 Press **Esc** or **Pause** for a break. Switching windows also pauses the action. Review the standings between rounds or choose **Rematch** after the finish. Leaving the party clears its scores. Your career keeps its Pep, coins and calendar day.
 
+### Carried home
+
+Every mini game ends the same way. The bell goes, everyone runs on, and the birds the winner beat carry them home on a bale at sunset. **Come second and you do the carrying.** Second and third still get their medal, and a winning pair rides together. The place, the prize and the button for what's next come up as the winner lands. The full scores are underneath. Press **Skip** or **Esc** to go straight to the result. With reduced motion, the scene is a still picture.
+
+It ends the Olympic events, Coop Carnival, Pass & Play, Mabel's Return, the Daily Cup and the first win of each Circuit stage. League races keep their own finish.
+
+![Mabel on a bale at sunset with a gold medal, carried by the birds she beat](./design/carried-home.png)
+
 ## Pick your next challenge
 
 Press the sign with your farm's name and the day, at the top left, to open the calendar. It shows when the next auction and breeding fair take place. **Menu**, at the top right, holds everything that isn't today's decision: the Olympics, the Daily Cup, quick play, the Farm book, the Farm desk, news and settings.
@@ -146,7 +154,7 @@ For example, a Heritage hatch in season 3 means seasons 4 and 5 use active paren
 
 Select a chicken in the yard to see its starting skill in each of the three heats. The numbers include terrain and fatigue, and a tick marks a heat where it's the best of your flock. Conditional bonuses against a particular rival appear after the lineup reveal. The green button names the bird it will race, and says **Coast only** when that bird has less than the 3 Pep needed to whistle.
 
-After locking in, [the two birds wait at the start line](./design/start-line.png), under three sheets hung out for the three heats. Each sheet has both birds' shadows on it, and **the bigger shadow has the higher score**. The scores and your odds are along the hem, and a cap says in words who's ahead. Press a sheet, or **1**, **2** or **3**, to try a whistle there. Press it again to return to Coast. The bar at the bottom says how the race looks and how much Pep will be left. **Details** has the exact odds, the traits in play and your last meeting. Trying a call spends nothing. Choose **Start race**, or **Coach live** to decide at the gates. The race sets off from the same spot, and the shadows leave the sheets to run it.
+After locking in, [all eight birds wait at the start line](./design/start-line.png) with yours and your rival's named, under three sheets hung out for the three heats. Each sheet has both birds' shadows on it, and **the bigger shadow has the higher score**. The scores and your odds are along the hem, and a cap says in words who's ahead. Press a sheet, or **1**, **2** or **3**, to try a whistle there. Press it again to return to Coast. The bar at the bottom says how the race looks and how much Pep will be left. **Details** has the exact odds, the traits in play and your last meeting. Trying a call spends nothing. Choose **Start race**, or **Coach live** to decide at the gates. The race sets off from the same spot, and the shadows leave the sheets to run it.
 
 ![Two birds at the start line under three sheets, with the whistle on heat 2](./design/start-line.png)
 
@@ -169,11 +177,13 @@ No heat is ever safer than 90% or worse than 10%. Races recorded before these nu
 
 ### Watching a league race
 
+**All eight farms race at once.** Your race is still the two named birds, best of three heats. The other three pairs are the league's other races that day. Their scores run under yours, and they finish as the standings say they did. A bird from another race can cross the line before yours without costing you anything. The Daily Cup, Pass & Play and other races with only two farms have neighbours' birds running along for company.
+
+![Eight birds racing past the Market shops, with the scores of all four races](./design/whole-league.png)
+
 Each league has its own track. Backyard races past a neighbour's fence and washing lines, Market along a street of shops, County beside the long red barn, and the Crown in a stadium that lights up after dark. The light follows [the day of the season](#the-long-day), and on Mud days it rains.
 
-Each bird's shadow on the wall is what it thinks it is: a racehorse in Dash, a fox in Forage and a peacock in Flair. **The bigger shadow is winning.** On a whistle the yard holds its breath, that shadow grows wings and the rival's shrinks to a plain rooster. [See it](./design/race-day.png).
-
-![Big Shadows league race past the red barn with Mabel's winged whistle shadow](./design/race-day.png)
+Each bird's shadow on the wall is what it thinks it is: a racehorse in Dash, a fox in Forage and a peacock in Flair. **The bigger shadow is winning.** On a whistle the yard holds its breath, that shadow grows wings and the rival's shrinks to a plain rooster. [See it](./design/race-day.png), photographed when two birds raced alone.
 
 **Skip** is always on the screen. Move the pointer, or press Tab, to bring up the timeline: use **½×** to study the footwork or drag it to pause on a moment. Each white mark starts a new heat or the final result. Holding your whistle only plays the heat you just committed.
 
@@ -404,7 +414,7 @@ Baton Blitz uses both runners’ average ratings for each exchange. In both pair
 
 At **6 XP in a skill**, a chicken earns a permanent **+1** in that skill. Each chicken can earn this bonus once per skill, alongside training. Progress carries into the next season. For example, [gold in Worm Rush](./design/olympic-gold.png) and [silver in Rope Riot](./design/olympic-silver.png) give Mabel 7 Forage XP, raising her Forage from 5 to 6. Open [her profile](./design/olympic-progress.png) to see medals and progress. The [season board](./design/olympic-season.png) records the farm’s results.
 
-On the [podium](./design/olympic-podium.png), green segments show the XP you brought into the event. Gold segments show what you just earned toward the bonus. The scorecard lists both Rope Riot matches and marks [tiebreaks](./design/olympic-tiebreak.png). **Next** opens the next event so you can choose your birds before spending Pep. Once all five are complete, **Season results** shows your farm’s medal tally, earnings and XP.
+After the [ride home](#carried-home), **Scores and training** opens the scorecard. On its [medal card](./design/olympic-podium.png), green segments show the XP you brought into the event. Gold segments show what you just earned toward the bonus. The scorecard lists both Rope Riot matches and marks [tiebreaks](./design/olympic-tiebreak.png). **Next** opens the next event so you can choose your birds before spending Pep. Once all five are complete, **Season results** shows your farm’s medal tally, earnings and XP.
 
 | Entering a career minigame | Medal podium and skill XP progress |
 | --- | --- |
@@ -724,6 +734,8 @@ node tests/sale.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/start-line.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/egg-rise.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/long-table.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/carried.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/whole-league.cjs
 node tests/controller.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/controller-tour.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/desktop.cjs

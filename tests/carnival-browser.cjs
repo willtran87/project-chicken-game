@@ -1,7 +1,7 @@
 // Real keyboard and touch input, plus a simulated standard gamepad on Chromium.
 'use strict';
 const assert=require('node:assert/strict');
-const reach=require('./lib/open-menu.cjs');
+const reach=require('./lib/open-menu.cjs');const rideHome=require('./lib/ride-home.cjs');
 const [url,engine='chromium',w='1366',h='900',speed='motion']=process.argv.slice(2);
 const width=+w,height=+h,touch=width<900;
 (async()=>{
@@ -14,6 +14,7 @@ const width=+w,height=+h,touch=width<900;
   const state=()=>p.evaluate(()=>JSON.parse(render_game_to_text()));
   const saved=()=>p.evaluate(async()=>Promise.all([1,2,3].map(i=>CTL.storage.read(i))));
   const action=async(s,attr='data-cv')=>{
+    await rideHome(p);
       if(attr==='data-do')s=await reach(p,s);
     const el=p.locator('['+attr+'="'+s+'"]:visible').last();
     if(touch)await el.tap();else await el.click();

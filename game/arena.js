@@ -375,10 +375,17 @@ function paintPlan(){
     cards.forEach((el,i)=>{
       el.style.cssText='left:'+px(at.xs[i])+';top:'+px(at.top)+';width:'+px(at.wide)+';height:'+px(at.tall)+';--cap:'+px(at.cap)+';--hem:'+px(at.hem)+';--deep:'+px(at.deep);
     });
-    racers.forEach((el,j)=>{
-      const {x,y}=at.runners[j],k=at.unit,[w,h]=size[j],most=floor-h/2-8;
-      el.style.cssText=at.upright?'':'top:'+px(Math.min(most,y-(j?46:37)*k))+';'+(j?'left:'+px(Math.min(x+66*k,innerWidth-w-8)):'right:'+px(Math.min(innerWidth-x+76*k,innerWidth-w-8)));
-    });
+    // Each name stands on the open ground in front of its bird. On a low screen
+    // there is only one row for both, so the rival's goes further along it.
+    const spots=racers.map((el,j)=>{
+      const {x,y}=at.runners[j],k=at.unit,[w,h]=size[j];
+      return {w,h,x:Math.min(x+60*k,innerWidth-w-8),y:Math.min(floor-h/2-8,y-(j?48:20)*k)};
+    }),[mine,theirs]=spots;
+    if(theirs.y+theirs.h/2+6>mine.y-mine.h/2){
+      theirs.x=Math.min(Math.max(theirs.x,mine.x+mine.w+10),innerWidth-theirs.w-8);
+      mine.x=Math.min(mine.x,theirs.x-mine.w-10);
+    }
+    racers.forEach((el,j)=>{el.style.cssText=at.upright?'':'top:'+px(spots[j].y)+';left:'+px(spots[j].x)});
   };
   hang();
   const over=el=>{const r=rect(el);return el.scrollWidth>el.clientWidth||r.right>innerWidth-4||r.left<4};
@@ -451,6 +458,14 @@ U.planDetails=()=>{
     <div class="row foot">${btn('help','How racing works','outline')}${btn('close','Back to the plan','gold')}</div></div>`;
 };
 
+// The other three races on the track, and how they stand after `done` heats.
+const standing=(m,done)=>{const n=m.heats.slice(0,done).filter(id=>id===m.a).length;return [n,done-n]};
+function fieldScores(m){
+  const races=C.alongside(U.s,m);
+  if(!races.length)return '';
+  return '<div class="fieldScores" role="group" aria-label="Other races on the track">'+races.map(o=>{const [x,y]=standing(o,anim?0:o.heats.length);return '<span><i>'+esc(o.names[0])+'</i> <b>'+x+'</b><em> – </em><b>'+y+'</b> <i>'+esc(o.names[1])+'</i></span>'}).join('')+'</div>';
+}
+
 // --- Live Playback View & Animation Step ---
 function playback(m,gate=false) {
   const c = C.courses[m.course];
@@ -458,6 +473,7 @@ function playback(m,gate=false) {
   const farmA = matchFarm(m, 0), farmB = matchFarm(m, 1);
   const tierIdx = matchTier(m);
   const isFair = m.day === 8, scarves=C.racing.scarves(m,[sideA.bird,sideB.bird]);
+  const tags=[sideA,sideB].map((side,j)=>({name:side.name,hex:C.modes.scarfColors[scarves[j]].hex}));
 
   return `<section class="panel arena-shell ${m.duel?'dualTeams':''} ${gate?'coached atGate':anim.coached?'coached':''}" aria-label="${gate?'Live coaching':'Race'}">
     <div class="livebar">
@@ -468,10 +484,11 @@ function playback(m,gate=false) {
         <div id="score" aria-label="Current heat score">0 – 0</div>
         <div class="heat-pips" aria-hidden="true">${[0,1,2].map(i=>'<span class="heat-pip" id="heatpip'+i+'"></span>').join('')}</div>
       </div>`)}
+      ${fieldScores(m)}
     </div>
     <div class="arena ${groundClass(c.ground)} tier-${tierIdx} ${isFair ? 'is-fair' : ''}">
 
-      ${C.racing.markup()}
+      ${C.racing.markup(false,tags)}
       <span class="${gate?'heatlabel':'visuallyHidden'}" id="heatlabel">${esc(c.name)} · ${c.ground}</span>
       ${gate?btn('exitGate',icon('chevron-left',16)+(U.s.held?'Farm':'Tactics'),'leaveGate timber'):''}
     </div>
@@ -611,6 +628,7 @@ function step(ms,seek=false){
     const done=intro?0:final?3:k+Number(finished);
     const sc=m.heats.slice(0,done).filter(id=>id===m.a).length;
     $('score').textContent=sc+' – '+(done-sc);
+    document.querySelectorAll('main .fieldScores b').forEach((el,i)=>{el.textContent=standing(anim.field[i>>1],done)[i&1]});
     for(let i=0;i<3;i++){
       const cls=i<done?(m.heats[i]===m.a?'win-a':'win-b'):heat&&i===k?'active':'';
       $('heatpip'+i).className='heat-pip '+cls;
@@ -705,7 +723,7 @@ function play(m,force=false,from=null,partial=false){
   const powers=m.heats.map((_,k)=>birds.map((b,j)=>C.raceFX.active(m,b,j,k)?b.breed:0));
   const impact=partial?null:C.callImpact(m);
   const clock=C.leagueMotion.clock(m,orders,start,end);
-  anim={m,birds,clock,names:sides.map(s=>s.name),orders,powers,impact,carry:C.leagueMotion.carryImpact(m,orders,impact),
+  anim={m,birds,clock,field:C.alongside(U.s,m),names:sides.map(s=>s.name),orders,powers,impact,carry:C.leagueMotion.carryImpact(m,orders,impact),
     start,end,t:start,partial,coached:from!==null,paused:false,half:false};
   U.render();
   const world=document.querySelector('main .raceWorld');

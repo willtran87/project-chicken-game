@@ -1310,6 +1310,16 @@
     }
   }
 
+  // Two wins or more and your bird rides home. Otherwise a bird who beat you does.
+  function rideHome() {
+    const { score: { wins, heats }, matches, date } = session.summary, up = wins > 1;
+    const last = matches.filter(m => !!m.won === up).at(-1), birds = own => [...new Map(matches.filter(m => !!m.won === up).reverse().map(m => own ? m.birdSnap : m.oppSnap).map(b => [b.name, b])).values()];
+    C.carried.show({ win: [up ? last.birdSnap : last.oppSnap], beaten: birds(!up), medals: false, place: up ? 1 : 2,
+      title: wins === 3 ? 'Clean sweep' : wins + (wins === 1 ? ' win' : ' wins') + ' of 3', line: 'Daily Cup, ' + date, got: '<span>' + heats + ' of 9 heats</span>',
+      note: session.isNewBest && wins ? 'That’s your best today.' : up ? last.birdSnap.name + ' won race ' + (last.round + 1) + ' over ' + last.oppSnap.name + '.' : last.oppSnap.name + ' beat ' + last.birdSnap.name + ' in race ' + (last.round + 1) + '.',
+      next: ['See the scorecard'] });
+  }
+
   function finalizeSession() {
     const score = {
       wins: session.results.filter(m => m.won).length,
@@ -1420,6 +1430,9 @@
           session.stage = 'pick';
         } else {
           finalizeSession();
+          draw(false);
+          rideHome();
+          return;
         }
         draw(false);
         return;

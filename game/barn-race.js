@@ -1,22 +1,25 @@
-// Race day, seen from the rail. Two chickens run past washing, shops, a barn or
-// a stadium, and each one's shadow is what it thinks it is: a racehorse, a fox,
-// a peacock. The bigger shadow is winning. Everything here follows from the
-// recorded race and the playhead, so a replay, a seek and a still all agree.
+// Race day, seen from the rail. Eight chickens run past washing, shops, a barn or
+// a stadium. Two of them are your race, and each one's shadow is what it thinks
+// it is: a racehorse, a fox, a peacock. The bigger shadow is winning. The other
+// six are the rest of the league. Everything here follows from the recorded
+// races and the playhead, so a replay, a seek and a still all agree.
 (() => {
 'use strict';
 const C=CTL,B=C.barnArt,V=C.venues,{hash,clamp,mix,smooth,blank,WALL}=B;
 const {sin,cos,PI,abs,floor,ceil,min,max,round,sqrt,tanh}=Math;
 const {intro:INTRO,heat:HEAT,launch,run,finish,travel}=C.leagueMotion;
-const near={y:108,size:250},far={y:70,size:232};
+const near={y:98,size:176},far={y:63,size:156};
+// Where the rest of the field runs: four behind your race and two in front of it.
+const rows=[8,20,33,46,123,146],HERO=250;
 // How far a heat runs, and how far they coast after it. Distances in this file
 // are for a view 450 tall, and are scaled to the one on screen.
-const RUN=1400,COAST=300,TIE=92,BOOK=78;
+const RUN=1400,COAST=300,TIE=80,BOOK=78;
 const kinds=['horse','fox','peacock'],strides=[196,128,140],gallop=[330,250,190];
 // Smallest, level and largest. Level shadows are small enough to stand apart.
 const scale={horse:[1.4,1.6,2.42],fox:[1.45,1.66,2.5],peacock:[1.2,1.34,2.04]};
 const shoulder={horse:[2,72],fox:[2,53]};
 const mod=(a,n)=>(a%n+n)%n,ease=r=>1-(1-r)*(1-r);
-const racers=C.studio.shelf('barn',260,(...args)=>B.draw(args));
+const racers=C.studio.shelf('barn',260,(...args)=>B.draw(args)),others=C.studio.shelf('barn',460,(...args)=>B.draw(args));
 
 // ---- The start line, where the race is planned. A sheet hangs over it for each
 // heat, with both shadows on it. The better runner's is the bigger, and as much
@@ -103,7 +106,7 @@ function measure(width,height,ratio=1,foot=0){
   const lift=max(0,round(foot*ratio/k-14*u)),low=min(round(h*.5),round(154*u)+lift);
   const tall=min(1.5,sqrt((h-low)/(296*u)));
   // What stands behind the track grows with the shadows on a tall screen.
-  return {w,h,k,u,ratio,base:h-low,low,tall,stand:round(u*max(1,tall)*200)/200};
+  return {w,h,k,u,ratio,base:h-low,low,tall,trim:w<560*u?.82:1,stand:round(u*max(1,tall)*200)/200};
 }
 const views=new WeakMap();
 // The least that the controls take up on an upright screen, and what they last did.
@@ -163,7 +166,7 @@ function needs(v,course,tier,day,cup){
 }
 // Each heat has its own display against the wall, and a Dash heat has a hurdle
 // in either lane.
-const display=name=>({name,s:1.15,yaw:-.35,scale:1.5}),hurdle=key=>({name:key==='crate'?'crate':'jump',s:1,yaw:PI/2-.62,scale:1.9});
+const display=name=>({name,s:1.15,yaw:-.35,scale:1.5}),hurdle=key=>({name:key==='crate'?'crate':'jump',s:1,yaw:PI/2-.62,scale:1.4});
 const zoom=(u,p)=>round(p.scale*u*20)/10,propAt=(u,mood,p)=>item('prop',p.name,p.yaw,mood,p.s,zoom(u,p));
 // Make the barn while the player is still planning. Returns false if it is on
 // its way, and then calls back when it is there.
@@ -252,6 +255,88 @@ function lead(m,heat,lane,leader,orders,t,apart){
   return {level:mix(level,won,home)*(1-back),gap:mix(mix(gap,apart(won),home),apart(0),back)};
 }
 function homeLane(m){return m.b===0&&m.a!==0?1:0}
+
+// ---- The rest of the field. The other three races of the day run beside yours,
+// each from its own record. A race with only two farms in it has the neighbours'
+// birds for company, and they never get to the line first.
+const fields=new WeakMap();
+const visitor=(m,i)=>{
+  const h=n=>hash(i*7+n,(m.course||0)*5+(m.stage||m.round||0),61);
+  return {id:-70-i,owner:-1,sex:h(1)<.5?'H':'R',breed:0,plume:0,color:floor(h(2)*4),comb:floor(h(3)*3),tail:floor(h(4)*3),scarf:(i*3+floor(h(5)*8))%8};
+};
+function fieldOf(m){
+  const s=C.ui?.s,known=fields.get(m);
+  if(known&&known.lineups===s?.lineups)return known.list;
+  const races=C.alongside(s,m).sort((a,b)=>a.a-b.a),list=[];
+  if(races.length===3){
+    // A different race takes the front two lanes each day.
+    const front=mod((m.season||0)+(m.day||0),3);
+    races.push(...races.splice(0,front));
+    for(const o of races)for(const j of [0,1]){
+      const id=j?o.y:o.x,farm=j?o.b:o.a,b=s.birds[id];
+      if(!b)continue;
+      list.push({m:o,j,bird:{...b,owner:farm,plume:o.plumes?.[j]??0,scarf:s.owners[farm]?.scarf??mod(farm,8)}});
+    }
+  }
+  const whole=list.length===6;
+  if(!whole){list.length=0;for(let i=0;i<6;i++)list.push({m:null,j:i%2,bird:visitor(m,i)})}
+  fields.set(m,{list,lineups:s?.lineups});
+  return list;
+}
+// How fast a race is run: the skill both birds bring to a heat.
+const paceOf=(m,k,birds)=>[0,1].reduce((sum,j)=>sum+(m.ratings?.[j]?.[k]??(birds[j]?C.skill(birds[j],C.courses[m.course].heats[k],C.courses[m.course].ground):6)),0)/2;
+// Everybody level stands on one slanted line across the track.
+const slant=(v,y)=>(near.y-y)/(near.y-far.y)*TIE*v.u;
+// How far up on level each of the six is once a heat has opened out. A faster
+// race runs further up the track, and its winner leads its loser.
+function strung(q){
+  const {v:{u,w},field,m,birds,heat}=q,mine=paceOf(m,heat,birds),wide=min(230*u,w*.28),end=q.ahead(launch+run).gap;
+  const first=q.place(q.leader??0,end)-q.place(q.leader??0);
+  return field.map((r,i)=>{
+    if(!r.m)return first-(36+hash(i,heat,m.course+9)*190)*min(u,w/620);
+    const pair=field.filter(o=>o.m===r.m).map(o=>o.bird);
+    return tanh((paceOf(r.m,heat,pair)-mine+(hash(r.m.a,heat,5)-.5)*3)/3)*wide;
+  });
+}
+function spread(q,t,x){
+  const {v:{u,w},near:n,far:f,heat,field}=q,pct=clamp((t-launch)/run),open=q.stage!=='heat'?0:smooth(.02,.34,pct)*(1-smooth(.3,1,(t-finish)/(1-finish)));
+  const level=q.place(n),split=min(56*u,w*.09),k=min(1,w/(700*u)),lo=20*u,hi=w-20*u;
+  if(open)q.strung??=strung(q);
+  return field.map((r,i)=>{
+    const Y=rows[i],from=level+slant(q.v,Y);
+    if(!open)return from;
+    const o=r.m,won=o?.heats[heat]!=null&&(o.heats[heat]===o.a?0:1)===r.j;
+    r.calls??=[];
+    if(o&&!r.calls[heat])r.calls[heat]=[0,1].map(j=>C.leagueMotion.call(o,j,heat));
+    const own=o&&o.heats[heat]!=null?lead(o,heat,r.j,o.heats[heat]===o.a?0:1,r.calls[heat],t,T=>T).level*split:0;
+    let X=from+q.strung[i]+own;
+    if(Y>near.y){
+      // The two in front stay clear of your race, on whichever side they belong.
+      const gap=q.ahead(launch+run).gap,a=max(q.place(n,gap)+96*u*k,q.place(f,gap)+64*u*k),b=min(q.place(n,gap)-96*u*k,q.place(f,gap)-64*u*k);
+      const ahead=!!o&&(q.strung[i]>=0?a<w-40*u||b<24*u:b<24*u&&a<w-40*u);
+      const A=max(x[n]+96*u*k,x[f]+64*u*k),Z=min(x[n]-96*u*k,x[f]-64*u*k);
+      X=ahead?A+(won||!o&&i%2?78*u*k:0):Z-(won||!o&&i%2?0:78*u*k);
+      return mix(from,clamp(X,-14*u,w+6*u),open);
+    }
+    const mid=w/2,half=mid-lo;
+    return mix(from,clamp(mid+half*tanh((X-mid)/half*1.12),lo,hi),open);
+  });
+}
+// When the first of the eight gets to the line, as a part of the heat.
+const firsts=new WeakMap();
+function firstOver(q){
+  const known=firsts.get(q.m)||{},key=[q.heat,q.v.w,q.v.u].join();
+  firsts.set(q.m,known);
+  if(known[key]!=null)return known[key];
+  const over=launch+run;
+  let at=over;
+  for(let i=24;i>0;i--){
+    const t=over-i*.008*run/.64,pct=(t-launch)/run,P=max(...[0,1].map(j=>travel(q.m,q.heat,j,q.leader===j,pct,0,q.orders?.[j])));
+    const gap=q.ahead(t).gap,x=[0,1].map(j=>q.place(j,gap)),line=q.cross+(1-P)*RUN*q.v.u;
+    if(spread(q,t,x).some((X,i)=>X+34*q.v.u>=line+slant(q.v,rows[i]))){at=t;break}
+  }
+  return known[key]=at;
+}
 const HOP=90; // one hop is eight pictures, this many milliseconds each
 function state(v,m,birds,tier,day,heat,leader,pct,reaction,time,stage,orders){
   tier=clampTier(tier);
@@ -261,7 +346,7 @@ function state(v,m,birds,tier,day,heat,leader,pct,reaction,time,stage,orders){
   const n=homeLane(m),f=1-n,P=intro?0:final?1:max(poses[0].progress,poses[1].progress);
   const now=pct<1?launch+pct*run:reaction>0?finish+clamp(reaction)*(1-finish):launch+run;
   // 1 is well clear, 0 is level and -1 is well behind.
-  const wide=min(300*u,w*.5),tie=TIE*u,cx=w*(w<480*u*1.05?.47:.445);
+  const wide=min(300*u,w*.5),tie=TIE*u,field=fieldOf(m),cx=w*(w<480*u*1.05?.47:.445);
   // Neck and neck on a slanted line, the far runner stands a little further on.
   const apart=T=>mix(-tie,tie*1.1,smooth(.02,.3,T))+max(0,T)*(wide-tie*1.1)-max(0,-T)*(wide-tie);
   const place=(j,gap=apart(0))=>cx+(j===n?.5:-.5)*gap,ahead=t=>lead(m,heat,n,leader,orders,t,apart);
@@ -271,7 +356,7 @@ function state(v,m,birds,tier,day,heat,leader,pct,reaction,time,stage,orders){
   const hold=stage==='heat'&&pct===0?clamp(mod(time-INTRO,HEAT)/110):0;
   const card=v.name||v.cup?null:cardOf(m),mine=card&&card===hung?.card;
   const calls=[0,1].map(j=>surge(orders?.[j],pct,hold));
-  return {v,m,birds,tier,course,skill,mood:B.lightFor(course.ground,day),day,heat,leader,pct,reaction:clamp(reaction),time,stage,final,intro,
+  return {v,m,birds,field,now,tier,course,skill,mood:B.lightFor(course.ground,day),day,heat,leader,pct,reaction:clamp(reaction),time,stage,final,intro,
     orders,poses,near:n,far:f,P,T,gap,ahead,scarf:scarves(m,birds),place,world,coast,hold,calls,tie,
     // The air and the crowd carry on from planning into the race.
     card,breeze:time+(mine&&!v.plan?hung.time:0),cheer:mine&&v.plan&&card.lit>=0&&hung.at>0&&time-hung.at<HOP*8,
@@ -330,7 +415,29 @@ function lookOf(b,scarf){
   if(!looks.has(key))looks.set(key,like);
   return key;
 }
-const size=(q,j)=>round((j===q.near?near:far).size*q.v.u*(q.final&&j!==q.leader?1-.1*floor(q.away*3.99):1)/2)*2;
+// The winner comes up to the rail at the end, a step at a time.
+function size(q,j){
+  const {u,trim}=q.v;
+  if(j>1)return round((near.size+(rows[j-2]-near.y)*.58)*trim*u/2)*2;
+  const n=(j===q.near?near:far).size*trim;
+  return round((q.final?mix(n,j===q.leader?HERO:178,floor(q.glory*4)/4):n)*u/2)*2;
+}
+// The field asks for its pictures after your race has all of its own.
+function extra(q,i,[name,frame],turn=0,wait=true){
+  const {bird}=q.field[i],id=lookOf(bird),like=looks.get(id),n=size(q,i+2),args=()=>['racer',like,name,frame,n,q.mood,turn],key=[id,name,frame,n,q.mood,turn].join('/');
+  return wait?others.get(key,args,'field'+(q.v.name||'')+i,true,'ahead'):others.soon(key,args,wait===0?'large':'ahead');
+}
+// Which picture of the six others, by the same rules as your two.
+function stance(q,i){
+  const {time,pct,reaction,skill,heat,v:{u}}=q,r=q.field[i],j=i+2,four=n=>2*mod(floor(n+i*1.7),4),won=r.m&&r.m.heats[heat]===(r.j?r.m.b:r.m.a);
+  if(q.intro)return ['idle',four(q.breeze/300)];
+  if(pct===0)return ['ready',four(time/240)];
+  if(pct>=1){
+    if(won&&reaction>.3)return ['hop',mod(floor(time/82)+i*3,8)];
+    if(!won&&reaction>.5)return [r.m?'sit':'idle',four(time/300)];
+  }else if(q.leaps[i]!=null)return ['leap',clamp(round((q.leaps[i]+.16)/.32*7),0,7)];
+  return [C_GAITS[skill],mod(floor((q.world+q.x[j])/(strides[skill]*u)*8+i*3),8)];
+}
 function sprite(b,[name,frame],n,mood,slot,turn=0,scarf,wait){
   const id=lookOf(b,scarf),like=looks.get(id);
   return racers.get([id,name,frame,n,mood,turn].join('/'),()=>['racer',like,name,frame,n,mood,turn],slot,wait);
@@ -345,6 +452,8 @@ function foresee(m,birds,tier,day,heat,leader,pct,reaction,time,stage,orders){
   const q=state(view(world),m,birds,tier,day,heat,leader,pct,reaction,time,stage,orders);
   settle(q);
   for(const j of [0,1])soon(birds[j],pose(q,j),size(q,j),q.mood,0,q.scarf[j]);
+  if(q.final)flock(q).forEach((p,i)=>extra(q,i,p.pose,p.turn,false));
+  else for(let i=0;i<6;i++)extra(q,i,stance(q,i),0,false);
 }
 // The first picture of a race has nothing before it to hold on the screen, so
 // have the two runners standing ready while the player picks a plan.
@@ -354,6 +463,10 @@ function warm(m,birds,tier,day){
   for(const name of ['idle','ready'])for(let i=0;i<8;i++)for(const j of [0,1])soon(birds[j],[name,i],size(q,j),q.mood,0,q.scarf[j],'large');
   // Your own bird hops when you whistle, so have that ready too.
   if(!C.ui?.prefs?.calm)for(let i=0;i<8;i++)soon(birds[q.near],['hop',i],size(q,q.near),q.mood,0,q.scarf[q.near],'large');
+  // The rest of the field comes last, in the order it will be needed.
+  const {heats}=C.courses[m.course],four=[0,2,4,6],eight=[0,1,2,3,4,5,6,7];
+  const turns=[['idle',four],['ready',four],...[...new Set(heats)].flatMap(k=>[[C_GAITS[k],eight],...k?[]:[['leap',eight]]]),['sit',four],['hop',eight]];
+  for(const [name,frames] of turns)for(const n of frames)for(let i=0;i<6;i++)extra(q,i,[name,n],0,0);
   rehearse(v,m,birds,tier,day);
 }
 // Dust, light and glitter are each made once and kept. Make them a little at a
@@ -379,6 +492,14 @@ function settle(q){
   q.glory=q.final?smooth(.02,.42,t):0;
   q.x=[0,1].map(j=>q.place(j,q.gap));
   q.y=[0,1].map(j=>(j===q.near?near:far).y*u);
+  q.cross=(q.final||q.intro?0:q.place(q.leader,q.ahead(launch+run).gap))+34*u-(q.leader===q.near?0:q.tie);
+  const six=spread(q,q.now,q.x),beat=C.beatKeys[q.m.course][q.heat],high=beat==='plank'?3:15;
+  q.x.push(...six);q.y.push(...rows.map(y=>y*u));
+  // Their hurdles stand in one line with yours.
+  const n=q.near,at=j=>q.x[j]+(.5-q.poses[j].progress)*RUN*u;
+  q.mid=(at(n)+at(1-n)-q.tie)/2;
+  q.leaps=six.map((X,i)=>{const d=(X-q.mid-slant(q.v,rows[i]))/(RUN*u);return q.stage==='heat'&&q.pct>0&&q.pct<1&&q.skill===0&&high>3&&abs(d)<.16?d:null});
+  q.hops=six.map((X,i)=>{const d=q.leaps[i];return d==null?0:max(0,high*(1-(d/.112)**2))});
   if(q.final){
     const a=q.leader,b=1-a,go=smooth(0,.4,t),left=w<480*u*1.05;
     q.x[a]=mix(q.x[a],w*(left?.5:.655),go);q.y[a]=mix(q.y[a],(left?84:98)*u,go);
@@ -580,13 +701,20 @@ function fallen(g,q){
   const lay=(X,Y,to,r,feet=15*u)=>{g.moveTo(X-feet,base+Y);g.lineTo(to-r,base);g.lineTo(to+r,base);g.lineTo(X+feet,base+Y);g.quadraticCurveTo(X,base+Y+9*u,X-feet,base+Y)};
   for(const j of [0,1])lay(x[j],y[j]-lift[j]*.12,thrown[j].x,max(16,thrown[j].wide)*u);
   for(const p of q.pals||[])lay(p.x,p.y,p.x+8*u,18*u,9*u);
-  g.fill('nonzero');g.restore();
+  g.fill('nonzero');
+  // The others only darken the ground under them, so the two that count stand out.
+  if(!q.final){
+    g.beginPath();
+    for(let j=2;j<8;j++){const r=size(q,j)*(.2-.05*min(1,lift[j]/(30*u))),X=x[j]+r*.35,Y=base+y[j]+2*u;g.moveTo(X+r,Y);g.ellipse(X,Y,r,r*.24,0,0,2*PI)}
+    g.fill();
+  }
+  g.restore();
 }
 // A chalk line across both lanes, slanted the way the runners are.
 function chalk(g,q,X,checks){
-  const {v:{u,base},tie}=q,a=52,b=132;
+  const {v:{u,base}}=q,a=6,b=160;
   for(let j=round(a*u);j<b*u;j++){
-    const y=j/u,x=X+(near.y-y)/(near.y-far.y)*tie,r=(checks?16:7)*u*(.6+.4*y/108);
+    const y=j/u,x=X+slant(q.v,y),r=(checks?16:7)*u*(.6+.4*y/108);
     if(!checks)rect(g,'#fff6dc',x,base+j,r,1);
     else for(let i=0;i<4;i++)rect(g,(i+floor((y-a)/5))%2?'#fff6dc':'#3a1a2c',x+i*r/2,base+j,ceil(r/2),1);
   }
@@ -600,19 +728,21 @@ function post(g,q,X,Y,tall){
   for(let i=0;i<24*u;i++)rect(g,'#ffc83c',X-i,base+(Y-tall)*u+2+wave*sin(i/(6*u))*2*u+i*.2,1,(15-.55*i/u)*u);
 }
 // The ribbon is across the line until somebody goes through it.
+const ends=[[4,64],[158,92]];
 function ribbon(g,q,X){
-  const {v:{u,base},tie,pct,reaction,time}=q,torn=pct>=1?.15+reaction*2.2:0,a=[X+tie*1.42,54*u-52*u],b=[X-tie*.62,132*u-66*u];
+  const {v:{u,base},now,time}=q,over=q.stage==='heat'&&q.pct>.7?firstOver(q):2,torn=now>=over?.15+(now-over)/(1-finish)*2.2:0;
+  const [a,b]=ends.map(([y,tall])=>[X+slant(q.v,y),(y-tall+12)*u]);
   for(const e of torn?[0,1]:[0]){
     const from=e?b:a,to=e?a:b,part=torn?.5:1;
-    for(let i=0;i<=60;i++){
-      const t=i/60*part,fly=torn*(i/60),x=mix(from[0],to[0],t)-fly*70*u,y=mix(from[1],to[1],t)+sin(PI*t)*(torn?0:7*u)+sin(time/45+i*.3)*fly*10*u+fly*fly*26*u;
+    for(let i=0,n=ceil(abs(b[0]-a[0])/(2.5*u));i<=n;i++){
+      const t=i/n*part,fly=torn*(i/n),x=mix(from[0],to[0],t)-fly*70*u,y=mix(from[1],to[1],t)+sin(PI*t)*(torn?0:7*u)+sin(time/45+i/n*18)*fly*10*u+fly*fly*26*u;
       rect(g,'#d8412f',x,base+y,4*u,7*u);rect(g,'#ff8a5e',x,base+y,4*u,2*u);
     }
   }
 }
 // ---- Straw, dust, water and light.
 function kick(g,q,j,power){
-  const {v:{u,base},x,y,skill,time,world}=q,L=C.openingLight,X=x[j],Y=base+y[j],tone=B.lights[q.mood],wet=tone.wet,n=round(5+3*power);
+  const {v:{base},x,y,skill,time,world}=q,u=q.v.u*size(q,j)/215,L=C.openingLight,X=x[j],Y=base+y[j],tone=B.lights[q.mood],wet=tone.wet,n=round(5+3*power);
   if(!wet)for(let i=n;i>=0;i--){
     const t=mod(world/(150*u)+i/n+j*.3,1),r=hash(i,j,floor(world/(150*u)+i/n+j*.3));
     L.dust(g,tone.dust,X-(24+t*(90+40*power))*u,Y+(1-(4+r*20)*t*power-4*t)*u,(25+t*46+r*13)*u*(.62+.42*power),.08+t*.9,i);
@@ -630,7 +760,7 @@ function kick(g,q,j,power){
     if(r>0){rect(g,i%2?'#fff6cf':'#ffd75e',X2-r,Y2,r*2+1,1);rect(g,i%2?'#fff6cf':'#ffd75e',X2,Y2-r,1,r*2+1)}
   }
 }
-const heart=(q,j)=>[q.x[j]+4*q.v.u,q.v.base+q.y[j]-q.lift[j]-56*q.v.u];
+const heart=(q,j)=>[q.x[j]+4*q.v.u,q.v.base+q.y[j]-q.lift[j]-.224*size(q,j)];
 function burst(g,q,j){
   const c=q.calls[j],{u,w}=q.v,L=C.openingLight,[x,y]=heart(q,j);
   if(c.burst<=0)return;
@@ -678,10 +808,10 @@ function station(g,q,front){
     if(X>-150*u&&X<w+150*u)prop(display(key),X,26);
     return;
   }
-  const j=front,X=at(j),Y=(j===n?near:far).y;
+  const j=front,Y=q.y[j]/u,X=j>1?q.mid+slant(q.v,Y):at(j);
   if(X<-90*u||X>w+90*u||pct>=1)return;
   if(skill===0)prop(hurdle(key),X,Y+7);
-  else if(skill===1)for(let i=0;i<34;i++){
+  else if(skill===1)for(let i=0;i<(j>1?16:34);i++){
     const d=(i*7+hash(i,j,2)*8-110)*u,gone=X+d<q.x[j]+26*u;
     if(!gone)rect(g,'#5e3141',X+d,base+(Y-4+hash(i,j,3)*16)*u+1,4*u,2*u);
     if(!gone)rect(g,i%3?'#ffd23f':'#fff0a0',X+d,base+(Y-4+hash(i,j,3)*16)*u-1,3*u,3*u);
@@ -695,14 +825,14 @@ function flash(g,q){
   const {u,w,base}=q.v,L=C.openingLight;
   for(let i=0;i<5;i++){const t=mod(q.time/210+i*.23,1);if(t<.35)L.glow(g,w*(.1+.2*i),base+(120+8*i%20)*u,(60+90*t)*u,0xfff6dc,(1-t/.35)*.9*(1-near/.12))}
 }
-// The flock runs in to mob the winner.
-function flock(q,b){
+// Everyone they ran with comes in to mob the winner.
+function flock(q){
   const {v:{u,w},x,leader,time,reaction}=q;
   if(!q.final)return [];
-  const X=x[leader],small=w<480*u*1.05?.72:1;
-  return [[-98,84,168,.24,0],[104,86,174,.3,-1.9],[-62,118,150,.36,.1],[66,124,112,.44,-1.9]].map(([dx,y,n,late,turn],i)=>{
-    const come=smooth(late-.18,late+.16,reaction),from=turn<0?w+90*u:-90*u,wait=come<1;
-    return {scarf:q.scarf[leader],x:mix(from,X+dx*u*small,come),y:y*u,n:round(n*u*(small<1?.86:1)/2)*2,turn,bird:{...hens[(i+(b.color||0))%4],id:-20-i,owner:b.owner??-1},
+  const X=x[leader],small=w<480*u*1.05?.66:1;
+  return [[-168,56,.3,0],[-106,78,.22,0],[112,74,.28,-1.9],[178,52,.36,-1.9],[-74,130,.34,0],[84,138,.42,-1.9]].map(([dx,y,late,turn],i)=>{
+    const come=smooth(late-.2,late+.16,reaction),to=X+dx*u*small,wait=come<1;
+    return {i,x:mix(x[i+2],to,come),y:mix(rows[i],y,come)*u,turn:wait?to<x[i+2]?-1.9:0:turn,
       pose:wait?['dash',mod(floor(time/52)+i*2,8)]:['hop',mod(floor(time/84)+i*3,8)]};
   });
 }
@@ -783,7 +913,7 @@ function shine(g,q,mask){
 function render(g,q){
   const {v:{u,w,h,base},birds,near:n,far:f,mood,stage,pct,time,m}=q,L=C.openingLight,tone=B.lights[mood],heatOn=stage==='heat';
   q.rest=q.final?q.reaction+max(0,time-q.since)/1000:0;
-  q.lift=q.poses.map((p,j)=>p.lift/15*40*u+q.calls[j].burst*8*u);
+  q.lift=[...q.poses.map((p,j)=>p.lift/15*30*u+q.calls[j].burst*8*u),...q.hops.map(n=>n/15*30*u)];
   const kept=k=>'barn'+(q.v.name||'')+k,sprites=[0,1].map(j=>sprite(birds[j],pose(q,j),size(q,j),mood,kept(j+'/'+birds[j].id),0,q.scarf[j],q.v.plan));
   // The dream belongs to this heat, then to the next.
   const next=q.reaction>.66&&q.heat<2&&heatOn&&pct>=1;
@@ -791,7 +921,7 @@ function render(g,q){
   q.grown=q.v.gate?1:q.intro?smooth(.2,.85,q.reaction):q.final?0:pct<1?1:next?smooth(.7,.98,q.reaction):smooth(.52,.26,q.reaction);
   const calling=max(...q.calls.map(c=>max(c.burst,c.wings*.8)));
   q.hype=q.final?1:clamp(max(calling,pct>=1?1-.5*q.reaction:0,q.cheer?.7:heatOn?.18+.5*smooth(.72,1,pct):.12)-.9*max(...q.calls.map(c=>c.hold)));
-  q.pals=flock(q,birds[q.leader]);
+  q.pals=flock(q);
   // The wall, then every shadow on it at once.
   g.imageSmoothingEnabled=false;g.globalAlpha=1;g.globalCompositeOperation='source-over';
   const mask=behind(g,q,shadows(q,sprites));
@@ -805,17 +935,17 @@ function render(g,q){
   ground(g,q);
   shine(g,q,mask);
   // Lines come up out of the ground ahead and go by with it.
-  const start=q.place(n)+38*u,cross=(q.final||q.intro?0:q.place(q.leader,q.ahead(launch+run).gap))+34*u-(q.leader===n?0:q.tie);
+  const start=q.place(n)+34*u,{cross}=q;
   const lines=[];
   if(!q.final){lines.push([start-q.P*RUN*u-q.coast*COAST*u,0]);if(q.heat<2&&heatOn&&pct>=1)lines.push([start+COAST*u*(1-q.coast),0])}
-  const finish=cross+(1-q.P)*RUN*u-q.coast*COAST*u,seen=!q.intro&&finish>-160*u&&finish<w+160*u;
-  for(const [x,c] of lines)if(x>-160*u&&x<w+160*u)chalk(g,q,x,c);
+  const finish=cross+(1-q.P)*RUN*u-q.coast*COAST*u,seen=!q.intro&&finish>-260*u&&finish<w+180*u;
+  for(const [x,c] of lines)if(x>-260*u&&x<w+180*u)chalk(g,q,x,c);
   if(seen)chalk(g,q,finish,1);
   fallen(g,q);
   repeat(g,verge(u,mood,q.tier),q.world*WALL,base-9*u,w);
   if(mood.startsWith('dawn')||tone.wet){g.globalAlpha=tone.wet?.3:.6;repeat(g,take(...hazes(q.v).args),q.world*.6+q.breeze*.01*u,round(base-76*u),w);g.globalAlpha=1}
   station(g,q);
-  if(seen)post(g,q,finish+q.tie*1.42,54,86);
+  if(seen)post(g,q,finish+slant(q.v,ends[0][0]),...ends[0]);
   const stand=(j)=>{
     // On the start line a runner may still be on its way from the workers.
     if(!sprites[j])return;
@@ -827,7 +957,15 @@ function render(g,q){
     station(g,q,j);
     g.drawImage(im,round(q.x[j]-k/2),round(base+q.y[j]-q.lift[j]-k*B.pivot));
   };
-  const pal=p=>{const im=sprite(p.bird,p.pose,p.n,mood,kept('pal'+p.bird.id),p.turn,p.scarf,true);if(im)g.drawImage(im,round(p.x-im.width/2),round(base+p.y-im.width*B.pivot))};
+  // One of the other six. It is left out until its picture has been made.
+  const other=i=>{
+    const im=extra(q,i,stance(q,i)),j=i+2,k=im?.width;
+    if(!im)return;
+    if(heatOn&&pct>0&&(pct<1||q.reaction<.4))kick(g,q,j,(pct>=1?1-2.4*q.reaction:.6)*(q.skill===0?1:.74));
+    station(g,q,j);
+    g.drawImage(im,round(q.x[j]-k/2),round(base+q.y[j]-q.lift[j]-k*B.pivot));
+  };
+  const pal=p=>{const im=p.i==null?sprite(p.bird,p.pose,p.n,mood,kept('pal'+p.bird.id),p.turn,p.scarf,true):extra(q,p.i,p.pose,p.turn);if(im)g.drawImage(im,round(p.x-im.width/2),round(base+p.y-im.width*B.pivot))};
   if(q.final){
     stand(1-q.leader);
     for(const p of q.pals)if(p.y<q.y[q.leader])pal(p);
@@ -836,9 +974,11 @@ function render(g,q){
     if(q.away>=1&&q.leader!==n)friend(g,q,pal);
     straw(g,q,q.x[q.leader],base+30*u,q.glory,5);
   }else{
+    for(let i=0;i<4;i++)other(i);
     stand(f);stand(n);
+    other(4);other(5);
   }
-  if(seen){ribbon(g,q,finish);post(g,q,finish-q.tie*.62,132,104)}
+  if(seen){ribbon(g,q,finish);post(g,q,finish+slant(q.v,ends[1][0]),...ends[1])}
   if(heatOn&&pct>=1)straw(g,q,q.x[q.leader],base+30*u,smooth(0,.08,q.reaction)*smooth(1,.7,q.reaction),q.heat);
   flash(g,q);
   air(g,q);
@@ -857,9 +997,12 @@ function friend(g,q,pal){
   const b=q.birds[1-q.leader],{u}=q.v,j=1-q.leader,come=smooth(1,1.5,q.rest);
   pal({x:q.x[j]+mix(120,-40,come)*u,y:q.y[j]+30*u,n:round(118*u/2)*2,turn:come<1?-1.9:.2,bird:{...hens[(2+(b.color||0))%4],id:-30,owner:b.owner??-1},scarf:q.scarf[j],pose:come<1?['dash',mod(floor(q.time/60),8)]:['idle',mod(floor(q.time/170),8)]});
 }
-function markup(cup=false){
+// `tags` is a name and a colour for each of the two birds the race is about, to
+// find them by among the eight.
+function markup(cup=false,tags){
   const id=cup?'cup-runner':'runner';
-  return '<div class="raceWorld barnWorld" aria-hidden="true"><canvas class="trackAction"></canvas>'+[0,1].map(j=>'<i id="'+id+j+'" hidden></i>').join('')+'</div>';
+  return '<div class="raceWorld barnWorld" aria-hidden="true"><canvas class="trackAction"></canvas>'+[0,1].map(j=>'<i id="'+id+j+'"'+
+    (tags?' style="--team:'+tags[j].hex+'"><b class="runnerTag">'+C.ui.esc(tags[j].name)+'</b>':' hidden>')+'</i>').join('')+'</div>';
 }
 function paint(el,m,birds,tier,day,heat,leader,pct,reaction,time,stage,orders,since=time){
   const canvas=el?.querySelector('.trackAction');
@@ -879,7 +1022,11 @@ function paint(el,m,birds,tier,day,heat,leader,pct,reaction,time,stage,orders,si
   // A runner fills about half the height of its own picture.
   return q.poses.map((p,j)=>{
     const x=q.x[j],y=v.base+q.y[j],tag=el.children[1+j];
-    if(tag){tag.style.left=x/v.w*100+'%';tag.style.top=y/v.h*100+'%'}
+    if(tag){
+      tag.style.left=x/v.w*100+'%';tag.style.top=y/v.h*100+'%';
+      // Its name hangs over its head, and the far one a little higher.
+      if(!tag.hidden){tag.style.setProperty('--up',round(((size(q,j)*.6+(j===q.near?0:9*v.u))+(q.lift?.[j]||0))*v.k/v.ratio)+'px');tag.classList.toggle('home',q.final)}
+    }
     return {...p,x,y,tall:size(q,j)*.5*v.k/v.ratio};
   });
 }

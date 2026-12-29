@@ -115,6 +115,7 @@ function edit(act,id){
   }
   update();
 }
+const rode=new WeakSet();
 function result(m){
   const s=U.s,n=count(s),mask=s.circuit?.[m.stage]||0,clear=!m.winner;
   const all=D.complete(s);
@@ -123,6 +124,11 @@ function result(m){
   const reward=clear?(m.unlocked?esc(m.names[1])+' joined your Circuit team. ':'')+
     (m.newFeathers?'+'+m.newFeathers+' '+(m.newFeathers===1?'feather':'feathers')+' · ':'')+D.feathers(s.circuit)+' / 42 feathers':
     'Move your call or try another bird. The targets stay the same.';
+  if(clear&&m.unlocked&&!rode.has(m)){
+    rode.add(m);
+    U.ending={win:[m.guestBirds[0]],beaten:D.stages.slice(Math.max(0,m.stage-2),m.stage+1).reverse().map(x=>x.ghost),medals:false,title,
+      line:m.names[0]+' beats '+m.names[1]+' '+m.score+' – '+(3-m.score),note:m.names[1]+' joins your Circuit team.',next:['See the result']};
+  }
   return '<section class="lcResult">'+
     '<div class="lcWin">'+(all&&clear?C.crest(64):icon(clear?'trophy':'flag',32))+'<h2>'+title+'</h2></div>'+
     banner(m,true)+'<p class="center">'+reward+'</p>'+heats(m,true)+awards(m,mask)+

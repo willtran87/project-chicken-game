@@ -1,7 +1,7 @@
 // Two normal-speed medal entries. Never call the clock hook or skip a round.
 'use strict';
 const assert=require('node:assert/strict');
-const reach=require('./lib/open-menu.cjs');
+const reach=require('./lib/open-menu.cjs');const rideHome=require('./lib/ride-home.cjs');
 (async()=>{
   const browser=await require('playwright').chromium.launch();
   const p=await browser.newPage({viewport:{width:1366,height:900}});
@@ -10,6 +10,7 @@ const reach=require('./lib/open-menu.cjs');
   const state=()=>p.evaluate(()=>JSON.parse(render_game_to_text()));
   const idle=()=>p.waitForFunction(()=>window.CTL?.ui?.s&&!CTL.ui.busy);
   const hit=async key=>{
+    await rideHome(p);
       key=await reach(p,key);
     await p.locator('[data-do="'+key+'"]:visible').first().click();
     await idle();

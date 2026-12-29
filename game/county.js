@@ -398,7 +398,7 @@ function arrive(){
 }
 // The start line and the league table fill the window, so nothing of the map
 // shows behind them.
-const covered=()=>!!document.querySelector('main :is(.racePlan.hung,.supper)');
+const covered=()=>!!C.carried?.open()||!!document.querySelector('main :is(.racePlan.hung,.supper)');
 function move(to,animate=true){
   stop();
   if(!cam||!animate||U.prefs.calm||document.hidden){

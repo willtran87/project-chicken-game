@@ -7,7 +7,7 @@
 const C=CTL;
 // Everything a model needs, in the order the page loads it.
 const parts=['engine','art','birds','league-motion','sdf','world','daylight','models','landscape','obstacles','pixels','pasture','effect-art','race-effects','race',
-  'barn-art','venues','finale-art','sale-art','mown-art','rise-art','supper-art','seaside','grounds-art','county-model','county-life'];
+  'barn-art','venues','finale-art','sale-art','mown-art','rise-art','supper-art','carried-art','seaside','grounds-art','county-model','county-life'];
 
 // The whole of a worker's program. It is started from its own source text and
 // cannot see anything outside this function.
@@ -34,6 +34,7 @@ function program(){
     mown:args=>CTL.mownArt.draw(args),
     rise:args=>CTL.riseArt.draw(args),
     supper:args=>CTL.supperArt.draw(args),
+    carried:args=>CTL.carriedArt.draw(args),
     portrait([bird,options,fast]){
       CTL.ui={prefs:{fastGfx:fast}};
       return CTL.sprite(bird,options);
@@ -234,12 +235,12 @@ function shelf(kind,limit,make,lit=false){
     },rank,lit?hour():null);
   }
   return {
-    get(key,args,slot,wait=false){
+    get(key,args,slot,wait=false,rank='urgent'){
       key=dated(key);
       let image=store.get(key);
       if(!image){
         if(moving()&&slot!==undefined&&(wait||worn.has(slot))&&
-          (!refused.has(key)&&ask(key,args,'urgent')||!afford()))return worn.get(slot);
+          (!refused.has(key)&&ask(key,args,rank)||!afford()))return worn.get(slot);
         const from=performance.now();
         image=lit?C.daylight.within(hour(),()=>make(...args())):make(...args());
         spent+=performance.now()-from;

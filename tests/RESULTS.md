@@ -21,6 +21,21 @@ Build `1dd62435a65e` contains 130 files, 23,262,098 bytes unpacked and 21,119,38
 - Browsers now draw on the graphics card, which halved the light browser tests. Sixteen tests compare pixels and still draw on the processor. [olympic-playback.cjs](./olympic-playback.cjs) showed why: on the card it failed two times in three, because the browser moves a picture from the card to the processor after a few readings and the two round colors differently.
 - Every wait in a browser test gets three times as long, because a busy PC can stall a page for seconds. The speed tests get no such help.
 
+## Mini game wins: Carried Home, and fuller races: The Whole League
+
+[Wins before and after](../design/mini-game-wins-before-after.png) · [Races before and after](../design/fuller-races-before-after.png) · [Concepts](../design/bigger-wins-concepts/README.md)
+
+Every mini game now ends with the winner carried home by the birds they beat, over the results page it had before. League races have all eight farms' birds on the track instead of two. Rules, odds, prizes, replays and saves are the same.
+
+- [carried.cjs](./carried.cjs) is new. It checks who rides, who carries and what the words say for first to fourth place, alone and in pairs. It covers Skip, Esc, a controller, turning a phone, reduced motion and instant races, and that the press that ended the game can't skip its ending. If the pictures never arrive, the result still shows within 4 seconds. On ten window sizes from 320 × 568 to 2560 × 1080, six of them with larger text, nothing spills, overlaps, covers the winners or is too small to read or press. It passes in Chromium, Firefox and WebKit.
+- [whole-league.cjs](./whole-league.cjs) is new and needs no browser. Over 224 race days, 28 of them at the fair, the other three races match the league's records heat by heat, never run ahead of yours and change nothing in the save.
+- The five coached events and the played or watched ones now check that the scene names the same place as the scorecard. Fourteen older tests see the win through before they press on, using [ride-home.cjs](./lib/ride-home.cjs).
+- All 37 light tests pass with these two added. So do the race, start line, coaching, Olympic, Carnival, Circuit, Daily Cup, Pass & Play, Mabel's Return, sound and controller tests in Chromium. The Circuit, quick play and career minigame tests also pass in Firefox and WebKit. The full set of tests was not run. [olympic-audio.cjs](./olympic-audio.cjs) failed once on a busy PC, at a check that allows about 6 ms, then passed five times out of five.
+- The farm behind the win scene used to keep moving, unseen, and it held up the drawing. It now rests. With the processor slowed four times, the scene is ready in 465 ms instead of 2,316, and runs at 74 frames a second instead of 20. On this PC at full speed it is ready in about 200 ms.
+- Racing eight birds instead of two didn't slow the race on a processor slowed four times: 9 frames a second before and after, with a middle paint time of 36 ms both times and a slow one of 55 ms against 50.
+- Three cold starts from a package built on a private copy took a middle time of 2,429 ms, inside the 3 second budget. The most downloaded was 2,081,635 bytes, 15,517 under the limit.
+- Not tested: a real phone, a physical controller or Safari itself. The ZIP and Windows version in the project were built before this change.
+
 ## Feeding, roads and the beach
 
 Fixes after a play session. None of them is in the packed build above yet.

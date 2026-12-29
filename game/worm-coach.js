@@ -173,6 +173,7 @@ function paint(v){
 function finish(v){
   if(!v.replay&&v.state.done&&v.state.places[0]===1)C.soundscape?.stinger('milestone-chime');
   show(v.entry);
+  if(!v.replay&&v.state.done)U.coachHome('worms',v.event,v.state.places,i=>{const n=Math.abs(v.state.table[i].bank-v.state.table[0].bank);return n+(n===1?' point':' points')});
   if(v.replay){
     const log=popup.querySelector('.wwLog');
     log.open=true;

@@ -169,7 +169,6 @@ async function submit(){
     return;
   }
   quit();U.olympics.scorecard(key,true);
-  if(C[key].result(U.s))U.sfx(C[key].result(U.s).place<4?'cheer':'bell');
 }
 function start(free=null){
   s=D.create(cfg.humans,cfg.length,cfg.level,(Date.now()+7919*(++serial))>>>0,free,
@@ -222,6 +221,7 @@ function countIn(){
   prompt.innerHTML='<div class="cvCountdown"><b>'+n+'</b><span>'+context+hint+'</span></div>';
 }
 function begin(){
+  if(s.official||s.free||s.round===s.order.length-1)C.carried.warm();
   stop();autoNext=false;
   stage='count';remaining=3*D.TICKS;paused=false;age=0;fraction=0;release();
   const e=event(s.key);
@@ -376,9 +376,22 @@ function result(){
     '<div class="cvStand">'+scores+'</div>'+log+'<div class="cvChoice">'+
     (final?btn('setup','Change game','outline')+btn('again','Rematch','gold primary'):btn('next','Next · '+event(s.order[s.round+1]).title+' '+icon('arrow-right',16),'green primary'))+
     '</div></div>',final?'again':'next');
-  U.sfx(final?'cheer':'bell');C.a11y?.announce?.(caption+'. '+leaders.map(p=>p.name).join(' and '));
+  if(!final){U.sfx('bell');C.a11y?.announce?.(caption+'. '+leaders.map(p=>p.name).join(' and '))}
   const board=find('.cvMap canvas');
   if(board){A.board(board,s,0);if(!U.prefs.calm||autoNext){last=now();raf=requestAnimationFrame(tick)}}
+  if(final)rideHome(standings,leaders);
+}
+// The party's winner is carried home by everyone they beat.
+function rideHome(standings,leaders){
+  const birds=p=>p.partner?[p.bird,p.partner]:[p.bird],losers=standings.filter(p=>!leaders.includes(p)),what=s.free?event(s.key).title:'the board race';
+  const me=s.players[0],solo=s.humans===1&&!leaders.includes(me);
+  if(solo)losers.sort((a,b)=>(b===me)-(a===me));
+  const next=losers[0],gap=next&&leaders[0].total-next.total,unit=s.free?'point':'space';
+  C.carried.show({win:leaders.flatMap(birds).slice(0,4),beaten:losers.flatMap(birds),medals:false,
+    place:solo?standings.indexOf(me)+1:1,plain:true,title:leaders.length>1?'Shared win':leaders[0].name+' wins',
+    line:solo?'You come '+['2nd','3rd','4th'][standings.indexOf(me)-1]+' in '+what:leaders.length>1?leaders.map(p=>p.name).join(' & ')+' in '+what:leaders[0].bird.name===leaders[0].name?'First in '+what:'With '+birds(leaders[0]).map(b=>b.name).join(' & ')+' in '+what,
+    note:next?(solo?'You':next.name)+(s.key==='tug'&&s.free?' lost by ':solo?' were ':' was ')+gap+' '+unit+(gap===1?'':'s')+(s.key==='tug'&&s.free?'.':' behind.'):'',
+    next:['Rematch',()=>find('[data-cv="again"]')?.click()],more:['See the scores']});
 }
 function gamepads(){
   for(let i=0;i<s.humans;i++)initPress(i,'pad',!!C.pad?.seat(i));
@@ -515,7 +528,7 @@ function escape(){
   else leave();
 }
 function keypress(e){
-  if(!active()||e.key==='Tab')return;
+  if(!active()||C.carried.open()||e.key==='Tab')return;
   e.stopImmediatePropagation();
   if(e.code==='Escape'){
     e.preventDefault();

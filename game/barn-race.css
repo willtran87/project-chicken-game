@@ -28,6 +28,20 @@ body:not(.atFarm) #app .panel.arena-shell{max-height:none;border-radius:0;backgr
 }
 #app .arena-shell .livebar-side.right .runner-cue{left:auto;right:0}
 #app .arena-shell .livebar-side .runner-cue.oops{background:#f3d9cf;color:#8c2a1f}
+/* Three small plates for the other races. */
+#app .arena-shell .fieldScores{position:absolute;top:calc(100% + 11px);left:50%;transform:translateX(-50%);display:flex;gap:8px;color:#ecdcc8;font:400 clamp(16px,1.35vw,20px)/1.1 var(--display);white-space:nowrap}
+.fieldScores span{display:flex;align-items:baseline;padding:6px 12px 8px;background:#2a1230d9}
+.fieldScores :is(i,b,em){font-style:normal;font-weight:400}
+.fieldScores i:first-child{margin-right:.5em}
+.fieldScores i:last-child{margin-left:.5em}
+.fieldScores :is(b,em){color:#ffd75e;white-space:pre}
+#app .arena-shell .livebar:has(.fieldScores) .runner-cue{top:calc(100% + 54px)}
+/* The two birds the race is about carry their names. */
+.runnerTag{
+  position:absolute;left:0;bottom:var(--up,90px);transform:translateX(-50%);padding:4px 10px 6px;
+  border-left:6px solid var(--team);background:#2a1230e6;color:#fff6da;font:400 clamp(16px,1.6vw,26px)/1.1 var(--display);font-style:normal;white-space:nowrap
+}
+.home>.runnerTag{display:none}
 #app .raceSkip{
   position:absolute;z-index:8;right:clamp(12px,2.2vw,32px);bottom:clamp(12px,3.1vh,28px);
   min-width:112px;min-height:52px;padding:8px 22px;border:0;border-radius:0;box-shadow:none;
@@ -45,6 +59,10 @@ body:not(.atFarm) #app .panel.arena-shell{max-height:none;border-radius:0;backgr
 .atGate .livebar{align-self:start}
 @media(max-width:1000px) and (min-height:501px){
   #app .atGate .arena .heatlabel,#app .leaveGate{top:calc(clamp(8px,2.6vh,28px) + 70px);max-width:60%}
+}
+
+@media(max-width:720px) and (min-height:501px){
+  #app .atGate:has(.fieldScores) .arena .heatlabel,#app .atGate:has(.fieldScores) .leaveGate{top:calc(clamp(8px,2.6vh,28px) + 124px)}
 }
 
 /* The win first. */
@@ -78,6 +96,15 @@ body:not(.atFarm) #app .panel.arena-shell{max-height:none;border-radius:0;backgr
   .winStills{order:-1;width:100%;max-width:560px;margin:0 0 3vh}
   #app .arena-shell .livebar{width:calc(100% - 20px)}
   #app .arena-shell .livebar-side{padding:0 9px}
+  /* On a narrow screen each plate has a line for each bird. */
+  #app .arena-shell .fieldScores{width:100%;gap:5px;font-size:clamp(13px,3.6vw,20px)}
+  .fieldScores span{flex:1 1 0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:5px 8px 7px}
+  .fieldScores i{grid-column:1;overflow:hidden;text-overflow:ellipsis}
+  .fieldScores i:is(:first-child,:last-child){margin:0}
+  .fieldScores i:last-child{grid-row:2}
+  .fieldScores b{grid-column:2}
+  .fieldScores em{display:none}
+  #app .arena-shell .livebar:has(.fieldScores) .runner-cue{top:calc(100% + 66px)}
   #app .arena-shell .raceFilm{left:10px;right:10px;width:auto;height:auto;transform:none;bottom:78px}
 }
 @media(max-height:560px){
