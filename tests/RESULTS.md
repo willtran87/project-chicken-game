@@ -38,7 +38,7 @@ A mini game used to open on a small number, play under the map's music in the sa
 
 [Rooms before and after](../design/lamplit-rooms-before-after.png) · [Map before and after](../design/map-paths-before-after.png)
 
-Training is a doorpost with a notch for every point, today's race is seen from the starters' tent, and the Harvest Cup shows its draw. Bushes and trees no longer stand on the map's paths. Three reviews reported 32 faults in the season, the mini games and the screens. They are fixed, apart from two small parts: reloading the page still forgets the plan for the day, and the trophy cabinet still has places that only say when they open. Odds, prices, rewards and who wins are unchanged.
+Training is a doorpost with a notch for every point, today's race is seen from the starters' tent, and the Harvest Cup shows its draw beside the choices, or behind **View draw** on a phone. Bushes and trees no longer stand on the map's paths. Three reviews reported 32 faults in the season, the mini games and the screens. They are fixed, apart from two small parts: reloading the page still forgets the plan for the day, and the trophy cabinet still has places that only say when they open. Odds, prices, rewards and who wins are unchanged.
 
 - [lamplit.cjs](./lamplit.cjs) is new. It checks that each post has as many notches as the bird has points, that a post says why it can't be used, that the tent names no racer before lineups lock, and that nothing spills over at six sizes of screen, down to 320 × 568.
 - [presses.cjs](./presses.cjs) is new. Every part of it fails on the game as it was. The key that skipped an event's name also made its first call, and saved it. A tap did too. After taking your bird back from Watch, the next Space gave it away again. With reduced motion, whoever was still tapping when time ran out never saw the result. **Escape** on the farm wiped the day's plan.
@@ -46,7 +46,10 @@ Training is a doorpost with a notch for every point, today's race is seen from t
 - [controller-tour.cjs](./controller-tour.cjs) now fails when text has the colour of what is behind it. The wins in a scouting report were green on green, twice.
 - [map-roads.cjs](./map-roads.cjs) now fails if a bush or tree grows on a path or hides the middle of one. Plants hid about 6,900 map pixels of path before, and hide about 500 now.
 - [journey.cjs](./journey.cjs), [modes-guide.cjs](./modes-guide.cjs) and [commentary-chronicle.cjs](./commentary-chronicle.cjs) check ten sentences that told the player something untrue, such as an Olympic event being open after it had closed.
-- RESULTS_LINE
+- The full run passed 112 of 121 in Chromium. Eight of the others failed because of this work: six pressed a button before the new pause was over, the Harvest Cup no longer fitted a phone, and a longer button pushed a notice under the top bar. All eight are fixed and pass. Every other test near the last changes was run again: 26 passed, one of them on its second try.
+- [turn-performance.cjs](./turn-performance.cjs) missed its limit of 250 ms for saving, on a PC that was half busy. Run in turns there, 95% of saves took up to 306–320 ms on this version and 322–390 ms on the one before. How a farm is saved has not changed.
+- [startup.cjs](./startup.cjs) passed: 2.4 seconds and 2,037,931 bytes, of the 3 seconds and 2,097,152 bytes allowed.
+- The new rooms, the family tree and the presses also pass in Firefox and WebKit.
 - Not tested: a physical controller or a real phone.
 
 ## A family at roost, nesting boxes, a winning photograph and phones put right
