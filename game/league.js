@@ -10959,7 +10959,7 @@ const of=s=>!s?clock[1]:hourOf(s.phase==='fair'?8:s.day,course(s.fixtures));
 
 const after=s=>s.day>=8?clock[1]:hourOf(s.day+1,s.day<7?course(s.schedule?.[s.day]):null);
 
-const stamp='?v=0fcfea87629c';
+const stamp='?v=84dda2afa5d3';
 const sheet=(name,hour)=>'./assets/'+name+(hour==='noon'?(name==='county'?'.webp':'.png'):'-'+hour+'.webp')+stamp;
 
 
@@ -23229,7 +23229,7 @@ let cover=null,covered=false,called=false;
 function prepare(SA){
   if(called)return;
   called=true;
-  C.studio.sheet('./assets/cover.png?v=0fcfea87629c',()=>false,source=>{cover=source;covered=!!source});
+  C.studio.sheet('./assets/cover.png?v=84dda2afa5d3',()=>false,source=>{cover=source;covered=!!source});
 
 
   const blank=document.createElement('canvas').getContext('2d'),all=()=>true;
@@ -24000,7 +24000,7 @@ function roofs(fallback=false){
 function crowds(){
   if(cheered)return;
   cheered=true;
-  C.studio.sheet('./assets/spectators.png?v=0fcfea87629c',()=>false,source=>{spectators=source;render()});
+  C.studio.sheet('./assets/spectators.png?v=84dda2afa5d3',()=>false,source=>{spectators=source;render()});
 }
 
 let time=0,raf=0,last=0,getView=null,worldData=null,cache=null,waterAssets=null,softAssets=null;
@@ -49933,7 +49933,8 @@ function results(){
   const caption=final?(s.free?event(s.key).title:leaders.length===1?'Carnival champion':'Carnival champions'):'Round '+(s.round+1)+' complete';
   const standings=s.players.slice().sort((a,b)=>b.total-a.total||a.id-b.id);
   const scores=standings.map(p=>{
-    const r=rows[p.id],place=['1st','2nd','3rd','4th'][r.rank-1];
+
+    const r=rows[p.id],drawn=rows.every(x=>x.rank===1),place=s.key==='tug'?drawn?'Drew':r.rank===1?'Won':'Lost':['1st','2nd','3rd','4th'][r.rank-1];
     const delta='+'+(5-r.rank)+(r.boost?' · Boost +2':'')+(r.bounce?' · Spring +2':r.pickup?' · +1 feather':'');
     return '<div class="cvRow'+(p.total===top?' leading':'')+'" '+tint(p.id)+'>'+face(p)+avatar(p.bird)+
       '<div><b>'+esc(p.name)+'</b><small>'+place+' · '+r.score+' pts'+(s.key==='tug'?' team':'')+'</small><small>'+r.detail+'</small></div>'+
@@ -49958,13 +49959,13 @@ function results(){
 
 function rideHome(standings,leaders){
   const birds=p=>p.partner?[p.bird,p.partner]:[p.bird],losers=standings.filter(p=>!leaders.includes(p)),what=s.free?event(s.key).title:'the board race';
-  const me=s.players[0],solo=s.humans===1&&!leaders.includes(me);
+  const me=s.players[0],solo=s.humans===1&&!leaders.includes(me),teams=s.key==='tug'&&s.free;
   if(solo)losers.sort((a,b)=>(b===me)-(a===me));
   const next=losers[0],gap=next&&leaders[0].total-next.total,unit=s.free?'point':'space';
   C.carried.show({win:leaders.flatMap(birds).slice(0,4),beaten:losers.flatMap(birds),medals:false,
-    place:solo?standings.indexOf(me)+1:1,plain:true,title:leaders.length>1?'Shared win':leaders[0].name+' wins',
-    line:solo?'You come '+['2nd','3rd','4th'][standings.indexOf(me)-1]+' in '+what:leaders.length>1?leaders.map(p=>p.name).join(' & ')+' in '+what:leaders[0].bird.name===leaders[0].name?'First in '+what:'With '+birds(leaders[0]).map(b=>b.name).join(' & ')+' in '+what,
-    note:next?(solo?'You':next.name)+(s.key==='tug'&&s.free?' lost by ':solo?' were ':' was ')+gap+' '+unit+(gap===1?'':'s')+(s.key==='tug'&&s.free?'.':' behind.'):'',
+    place:!solo?1:teams?2:standings.indexOf(me)+1,plain:true,title:leaders.length>1?'Shared win':leaders[0].name+' wins',
+    line:solo&&teams?leaders.map(p=>p.name).join(' & ')+' beat your team in '+what:solo?'You come '+['2nd','3rd','4th'][standings.indexOf(me)-1]+' in '+what:leaders.length>1?leaders.map(p=>p.name).join(' & ')+' in '+what:leaders[0].bird.name===leaders[0].name?'First in '+what:'With '+birds(leaders[0]).map(b=>b.name).join(' & ')+' in '+what,
+    note:next?(solo?'You':next.name)+(teams?' lost by ':solo?' were ':' was ')+gap+' '+unit+(gap===1?'':'s')+(teams?'.':' behind.'):'',
     next:['Rematch',()=>find('[data-cv="again"]')?.click()],more:['See the scores']});
 }
 function gamepads(){
