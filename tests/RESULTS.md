@@ -21,6 +21,22 @@ Build `1dd62435a65e` contains 130 files, 23,262,098 bytes unpacked and 21,119,38
 - Browsers now draw on the graphics card, which halved the light browser tests. Sixteen tests compare pixels and still draw on the processor. [olympic-playback.cjs](./olympic-playback.cjs) showed why: on the card it failed two times in three, because the browser moves a picture from the card to the processor after a few readings and the two round colors differently.
 - Every wait in a browser test gets three times as long, because a busy PC can stall a page for seconds. The speed tests get no such help.
 
+## A fair first day for every start
+
+A new farm is promised a first race on a course that suits one of its two starters. Struggling and Crown starts broke that in about a third of careers, because they move the farm to another division after the first day is arranged. That division now trades its first day for its first later one that suits a starter. All eight farms still race the same seven courses, in another order.
+
+- [modes-guide.cjs](./modes-guide.cjs) now checks 90 careers in all four starts: the course suits a starter, the paper names the right course, and no other division changes. It fails on the old code.
+- The same 600 careers for each start, always racing the better suited bird:
+
+| Start | Suits neither, before | After | First race won, before | After | Wins in the season, before | After |
+| --- | --- | --- | --- | --- | --- | --- |
+| Struggling | 37.0% | 0% | 39.8% | 39.5% | 2.86 | 2.86 |
+| Crown | 32.5% | 0% | 46.0% | 49.2% | 3.22 | 3.21 |
+
+- The usual start and Ironman are the same as before, to the byte. Careers already begun keep their courses.
+- The light suite passes, 37 of 37. First load to a playable yard on a limited connection: 2,760 ms and 2,091,551 bytes, inside the limits of 3 seconds and 2,097,152 bytes.
+- The full suite was not run. The ZIP and Windows version in the project were built before this change.
+
 ## A lamplit trophy cabinet, a printed Daily Cluck and a round of fixes
 
 [Cabinet before and after](../design/trophy-cabinet-before-after.png) · [Daily Cluck before and after](../design/front-page-before-after.png)
@@ -52,7 +68,7 @@ Two screens were redrawn, and three reviews of the rules, the screens and the la
 - The same 100 scripted careers were played on the old and new code, 400 seasons and 3,200 days across all four starts. Every save matched, apart from the two records that now keep more and retired birds nobody owns.
 - First load to a playable yard on a limited connection: 2,508 ms and 2,091,173 bytes. The limits are 3 seconds and 2,097,152 bytes, so 5,979 bytes are left.
 - 26 KB of styles for an older line-up panel were removed. A browser read the stylesheets before and after, and all 5,298 rules that can still apply are the same, in the same order.
-- Not changed, because it would shift the odds of an opening win: a Struggling or Crown start opens on a course that suits neither starter in about three careers of ten. The usual start always suits one.
+- Not changed here, and fixed afterward in the section above: a Struggling or Crown start opens on a course that suits neither starter in about three careers of ten. The usual start always suits one.
 - Not tested: a real phone, a physical controller or Safari itself. The ZIP and Windows version in the project were built before this change.
 
 ## Mini game wins: Carried Home, and fuller races: The Whole League

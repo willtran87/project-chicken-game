@@ -101,7 +101,20 @@ function swapOwnerDiv(s, targetDiv) {
   if (s.fixtures !== s.schedule[0]) {
     for (let i = 0; i < s.fixtures.length; i++) swapPair(s.fixtures[i]);
   }
+  suitOpening(s);
   refreshOpeningNews(s);
+}
+
+// The division you were moved to may open on a day that suits neither starter.
+// Trade that day's course for the first later one that does, for all eight farms.
+function suitOpening(s) {
+  const div = s.owners[0].div, mine = f => s.owners[f.a].div === div;
+  const from = s.schedule.findIndex(day => C.suitsStarter(day.find(mine).course));
+  if (from < 1) return;
+  const days = [[...s.schedule[0], ...s.fixtures], s.schedule[from]].map(day => day.filter(mine));
+  const [opening, later] = days.map(day => day[0].course);
+  days[0].forEach(f => { f.course = later; });
+  days[1].forEach(f => { f.course = opening; });
 }
 
 function refreshOpeningNews(s) {
