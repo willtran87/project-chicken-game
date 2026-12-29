@@ -1,0 +1,33 @@
+/* The nesting boxes in the Farm book. The wall behind is drawn to fit these
+   cards, so sizes set here decide how big the boxes and the eggs come out. */
+#popup[open]:has(.nbWall){width:min(900px,96vw);max-width:96vw}
+/* The boxes share whatever height the dialog has left. */
+.farmBook:has(.nbWall .pinned){--used:367px;--phone:340px}
+@media(min-width:1750px) and (min-height:1024px){.farmBook{--tall:75dvh}}
+@media(min-width:2300px) and (min-height:1350px){.farmBook{--tall:62dvh}}
+.nbWall{position:relative;isolation:isolate;margin-top:8px;padding:clamp(8px,1.4vh,14px) clamp(8px,1.4vw,14px);box-sizing:border-box;background:#4a2029;overflow:hidden}
+.nbScene{position:absolute;z-index:-1;left:0;top:0;image-rendering:pixelated;opacity:0}
+.set .nbScene{opacity:1}
+#popup .nbWall .typeGrid{position:static;gap:6px 4px;margin:0}
+#popup .nbWall .typePick{
+  position:static;display:grid;grid-template:minmax(52px,1fr) auto/minmax(0,1fr);place-content:stretch;gap:0;min-height:clamp(calc(30px + 82px*var(--type,1)),(var(--tall,94dvh) - var(--used,317px))/3,230px);padding:0 0 4px;border:0;border-radius:0;background:none;box-shadow:none;transform:none;color:var(--ink)
+}
+#popup .nbCard{
+  grid-row:2;display:grid;align-content:center;justify-self:center;width:calc(100% - 10px);max-width:170px;min-height:36px;padding:2px 3px 4px;box-sizing:border-box;border:2px solid var(--ink);background:#3a1c26;color:var(--linen);
+  font:400 var(--t1)/1 var(--display);text-align:center;text-wrap:balance
+}
+#popup .nbCard b{position:static;padding:0;background:none;color:inherit;font-weight:400}
+#popup .nbCard small{font:400 var(--t0)/1.05 var(--display);color:#ffd878;overflow-wrap:anywhere}
+#popup .won .nbCard{background:var(--gold);color:var(--ink);box-shadow:inset 0 2px #ffe9a0,inset 0 -2px #c4852a}
+#popup .won .nbCard small{color:inherit}
+#popup .pinned .nbCard{border-color:var(--gold)}
+#popup .nbWall .typePick:is(:hover,:focus-visible){box-shadow:none}
+#popup .nbWall .typePick:focus-visible{outline:3px solid var(--gold);outline-offset:-2px}
+@media(hover:hover){#popup .typePick:hover .nbCard{background:#5a2c33}#popup .won:hover .nbCard{background:var(--straw)}}
+@media(max-width:700px){
+  #popup .nbWall .typePick{min-height:clamp(calc(16px + 76px*var(--type,1)),(94dvh - var(--phone,318px))/5,150px)}
+  .nbWall{padding-block:6px}
+  #popup .nbWall .typeGrid{row-gap:2px}
+  #popup .nbCard{width:calc(100% - 4px);min-height:34px;padding-inline:1px;font-size:min(var(--t1),5vw)}
+}
+@media(max-height:540px) and (min-width:500px){#popup .nbWall .typePick{min-height:118px}}

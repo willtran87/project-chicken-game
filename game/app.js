@@ -55,17 +55,19 @@ function dialog(name,body,controls=''){
   C.signatureAudio.stop('preview');
   C.signatureAudio.stop('yard');
   if(popup.contains($('toast')))document.body.append($('toast'));
-  const wasOpen=popup.open;
+  const wasOpen=popup.open,held=popup.contains(document.activeElement)?document.activeElement.dataset.do:'';
   popup.innerHTML='<div class="row dialogHead"><h2 id="dialog-title" tabindex="-1">'+esc(name)+'</h2>'+controls+ib('close','x','Close')+'</div>'+body;
   U.polish(popup);
   C.bindViewer(popup);
   C.a11y?.bind?.(popup);
   if(!wasOpen)popup.showModal();
   else if(!popup.contains(document.activeElement)){
-    const target=C.a11y?.getFocusable?.(popup)?.[0]||$('dialog-title')||popup;
+    // Redrawn with the same button on it, a page keeps you on that button.
+    const same=held&&held!=='close'&&[...popup.querySelectorAll('[data-do]')].find(b=>b.dataset.do===held&&!b.disabled);
+    const target=same||C.a11y?.getFocusable?.(popup)?.[0]||$('dialog-title')||popup;
     target?.focus?.({preventScroll:true});
   }
-  popup.scrollTop=0;C.press.mount();
+  popup.scrollTop=0;C.press.mount();C.roost.mount();
 }
 function confirmAction(name,description,label,fn){
   pending=fn;dialog(name,'<p>'+esc(description)+'</p><div class="row foot">'+btn('close','Cancel','outline')+btn('confirm',label,'gold')+'</div>');
@@ -115,7 +117,7 @@ function render(){
   if(app.querySelector('.winFirst'))U.paintWin();
   if(app.querySelector('.racePlan'))U.paintPlan();
   if(U.ending)C.carried.show(U.ending);
-  C.supper.mount();C.cabinet.mount();C.press.mount();
+  C.supper.mount();C.cabinet.mount();C.press.mount();C.roost.mount();
   if(inside){const cb=app.querySelector('.counterBody');if(cb)cb.scrollTop=inside;}
   if(focus&&!popup.open)Array.from(app.querySelectorAll('[data-do]')).find(b=>b.dataset.do===focus)?.focus({preventScroll:true});
   syncScene();
@@ -146,6 +148,12 @@ let pendingHash=false;
 function handleHashChange(){
   if(U.busy){pendingHash=true;return}
   pendingHash=false;
+  // A challenge link pasted into a game that is already open.
+  const link=C.social.parseChallengeUrl(location.hash);
+  if(link&&!U.quickGuest){
+    try{history.replaceState(null,'',C.opening.active()?'#/title':'#/'+(route()||U.where()))}catch{}
+    return guard(()=>challenge(link));
+  }
   if(U.quickGuest)return toTitle();
   if(location.hash==='#/title'&&!C.opening.active()&&U.s)return toTitle();
   if(C.opening.active()){
@@ -196,17 +204,19 @@ function migrated(s){
   s.news.forEach((n,i)=>{n.id??=['past',n.season,n.day,i].join('/')});
   return s;
 }
+// Every farm has its own first day, so what you read is kept per farm.
+const readKey=n=>U.slot+'/'+U.s.seed+'/'+n.id;
 function welcome(last){
   if(!last||Math.max(0,Date.now()-last)<14400000)return;
   const marker='ctl:welcome:'+U.slot;
   try{if(localStorage.getItem(marker)===String(last))return;localStorage.setItem(marker,String(last))}catch{}
   const s=U.s,c=C.courses[U.fixture().course],tip=s.phase==='yard'?'Look for '+C.skills[c.heats[0]]+' against '+U.rival().farm+' in the '+c.name+'.':U.phaseText()+'.';
-  const stories=s.news.filter(n=>!(U.prefs.read||[]).includes(n.id)).slice(0,3);
+  const stories=s.news.filter(n=>!(U.prefs.read||[]).includes(readKey(n))).slice(0,3);
   const previous=s.matches.slice().reverse().find(m=>m.a===0||m.b===0);
   dialog('Welcome back', '<p>Season '+s.season+' · Day '+s.day+'. No fixtures advanced while you were away.</p><p class="notice">'+esc(tip)+'</p>'+
     (stories.length?stories.map(U.story).join(''):previous?btn('watch:'+previous.id,'Last match · '+U.oname(previous.winner)+' won','outline'):'')+
     '<div class="foot">'+btn('continue',U.phaseText(),'gold wide')+'</div>');
-  U.prefs.read=[...stories.map(n=>n.id),...(U.prefs.read||[])].slice(0,32);savePrefs();
+  U.prefs.read=[...stories.map(readKey),...(U.prefs.read||[])].slice(0,96);savePrefs();
 }
 // The browser version exports a farm to Downloads. Listing those here means a
 // controller never has to work a file window.
@@ -449,7 +459,7 @@ async function settings(){
   const pref=(key,t)=>btn('pref:'+key,'<span>'+t+'</span><i class="switch">'+(U.prefs[key]?'On':'Off')+'</i>','prefTile'+(U.prefs[key]?' lit':''));
   const slot=(s,i)=>'<div class="row item saveSlot'+(i+1===U.slot?' playing':s?'':' vacant')+'"><span class="crest">'+(s?C.crest(s.owners[0].crest||0):'<b>'+(i+1)+'</b>')+'</span><div><b>'+(i+1)+' · '+(s?esc(s.owners[0].farm):'Empty')+'</b>'+(s?'<small>'+description(s)+'</small>':'')+'</div>'+
     (i+1===U.slot?'<b class="positive">Playing</b>':s?btn('load:'+(i+1),'Play','outline'):'')+btn('new:'+(i+1),s?'Reset':'New','outline')+'</div>';
-  dialog('Settings & saves',`<div class="prefGrid">${pref('big','Larger text')}${pref('calm','Reduced motion')}${pref('mute','Mute')}${pref('music','Music')}${pref('ambience','Ambience')}${pref('fastGfx','Fast graphics')}${pref('instant','Instant results')}${btn('speed','<span>Race speed</span><i class="switch dial">'+U.prefs.speed+'×</i>','prefTile')}</div>
+  dialog('Settings & saves',`<div class="prefGrid">${pref('big','Larger text')}${pref('calm','Reduced motion')}${pref('mute','Mute')}${pref('music','Music')}${pref('ambience','Ambience')}${pref('fastGfx','Fast graphics')}${pref('instant','Instant results')}${btn('coachNotes','<span>Season 1 coach</span><i class="switch">'+(U.prefs.guideOff?'Off':'On')+'</i>','prefTile'+(U.prefs.guideOff?'':' lit'))}${btn('speed','<span>Race speed</span><i class="switch dial">'+U.prefs.speed+'×</i>','prefTile')}</div>
     <details><summary>Sound levels</summary>${mixControls()}${[['volume','Interface'],['birds','Chickens'],['crowd','Crowd']].map(([k,name])=>soundLevel(k,name)).join('')}</details>
     <h3>Careers</h3><p>${savedWhere()||'Saved in this browser. Export a copy before you clear browser data or change devices.'}</p>
     ${profiles.map((s,i)=>repairSlots.has(i+1)?btn('safeSlot:'+(i+1),'Recover slot '+(i+1),'outline wide item'):slot(s,i)).join('')}
@@ -464,7 +474,7 @@ function newFarm(id,prefill=null){
   const modeVal=prefill?.mode||'standard';
   const modesHtml=C.modes?.starts?`<fieldset class="ctl-scarf-picker" aria-label="Career mode"><legend>Career start</legend>${C.modes.starts.map(m=>`<label class="row item" style="cursor:pointer;justify-content:flex-start;gap:10px"><input type="radio" name="mode" value="${esc(m.id)}" ${m.id===modeVal?'checked':''}><span><b>${esc(m.label)}</b><small>${esc(m.tier)} · ${m.coins}¢ · ${esc(m.summary)}</small></span></label>`).join('')}</fieldset>`:'';
   dialog('Start a career',`<form id="new"><label class="field">Farm name<input required id="name" value="Clover Farm" maxlength="26"></label><label class="field">League seed<input id="seed" required maxlength="40" value="${esc(seedVal)}"></label>${modesHtml}
-  ${prefill?'<p class="notice">Challenge link loaded! Choose an empty slot or confirm replacing this one.</p>':''}
+  ${prefill?'<p class="notice">The challenge link filled in the seed and the start.</p>':''}
   <p>Same seeds give the same initial schedule and rolls.</p>${profiles[id-1]?'<p class="notice">Starting over replaces '+esc(profiles[id-1].owners[0].farm)+' in slot '+id+'.</p>':''}<button class="gold wide primary">${profiles[id-1]?'Replace slot '+id:'Start in slot '+id}</button></form>`);
 }
 async function copyText(text,label){
@@ -495,7 +505,7 @@ async function fullscreen(){
 function toggle(arr,id){return arr.includes(id)?arr.filter(v=>v!==id):arr.concat(id)}
 async function action(el){
   const [act,key,other]=el.dataset.do.split(':'),id=+key,s=U.s,p=U.plan,o=s?me():null;
-  if(act==='league'&&key==='paper'){U.prefs.read=s.news.map(n=>n.id);savePrefs()}
+  if(act==='league'&&key==='paper'){U.prefs.read=[...new Set([...s.news.map(readKey),...(U.prefs.read||[])])].slice(0,96);savePrefs()}
   const fieldAction=['wormCall','flightRun','flightCue','obstacleCall','relayRaceCall','tugCall'].includes(act);
   const filmControl=['racePause','raceSlow','skip','olySlow','olyPause','wormSkip','flightSkip','obstacleSkip','relaySkip','tugSkip'].includes(act)||act==='speed'&&U.playing();
   const venue=act==='venue'&&key!=='pavilion'?key:U.tab==='grounds'&&el.closest('.olyEvent')?
@@ -588,8 +598,10 @@ async function action(el){
       if(U.prefs.calm||U.prefs.instant)U.freeze();
       if(!U.playing())render();
       return settings();
+    case 'coachNotes':U.prefs.guideOff=!U.prefs.guideOff;savePrefs();if(!U.playing())render();return settings();
     case 'fullscreen':return fullscreen();
     case 'new':return newFarm(id);
+    case 'challengeSlot':return challenged?newFarm(id,challenged):null;
     case 'load':{
       const st=await C.storage.read(id);
       if(!st)throw Error('Slot '+id+' is empty.');
@@ -645,7 +657,7 @@ async function action(el){
     case 'trade':if(!s.birds[id])return;return confirmAction('Sell '+s.birds[id].name+'?', 'The co-op will take this bird permanently for '+C.tradePrice(s,id)+' coins and bank its run.','Sell',()=>commit('trade',{bird:id}));
     case 'recruit':{
       const {b,price}=C.shopBird(s,id);
-      return confirmAction('Recruit '+b.name+'?',price+' coins for a '+C.breeds[b.breed||0][0]+' '+U.sex(b)+'. Replaces a loan if present. Choose your lineup again.','Recruit',async()=>{
+      return confirmAction('Recruit '+b.name+'?',price+' coins for '+U.a(C.breeds[b.breed||0][0])+' '+U.sex(b)+'. Replaces a loan if present. Choose your lineup again.','Recruit',async()=>{
         await commit('recruit',{index:id});toast(b.name+' joined your flock.');
       });
     }
@@ -1002,9 +1014,9 @@ async function action(el){
     case 'fairEgg':case 'fairPass':{
       const pair=act==='fairEgg'?[U.dam,U.sire]:null;
       if(pair&&!U.prefs.calm)C.finale?.prepare(s,pair);
-      confirmAction('Finish season '+s.season+'?',(pair?'Hatch a '+C.breeds[U.egg][0]+' chicken for '+C.eggPrice(s,o,...pair)+' coins.'+(C.board(s).sex?' Spend one stamp for a '+(C.board(s).sex==='H'?'hen.':'rooster.'):'')+(C.board(s).focus>=0?' Favor '+C.skills[C.board(s).focus]+'.':''):'Skip this year’s egg.')+' '+(U.retire.length?'Retire '+U.retire.map(k=>s.birds[k].name).join(', ')+'. ':'')+'Birds aged five retire automatically.', 'Finish season',()=>commit('hatch',{plan:{pair,breed:pair?U.egg:undefined,retire:U.retire}}));return;
+      confirmAction('Finish season '+s.season+'?',(pair?'Hatch '+U.a(C.breeds[U.egg][0])+' chicken for '+C.eggPrice(s,o,...pair)+' coins.'+(C.board(s).sex?' Spend one stamp for a '+(C.board(s).sex==='H'?'hen.':'rooster.'):'')+(C.board(s).focus>=0?' Favor '+C.skills[C.board(s).focus]+'.':''):'Skip this year’s egg.')+' '+(U.retire.length?'Retire '+U.retire.map(k=>s.birds[k].name).join(', ')+'. ':'')+'Birds aged five retire automatically.', 'Finish season',()=>commit('hatch',{plan:{pair,breed:pair?U.egg:undefined,retire:U.retire}}));return;
     }
-    case 'credits':return dialog('The Golden Egg',U.credits());
+    case 'credits':return C.photo.open();
     case 'prepare':return commit('next',{pick:id});
     case 'next':case 'leave':case 'season':return commit(act);
     default:return;
@@ -1038,7 +1050,8 @@ document.onchange=e=>guard(async()=>{
   if(id==='importer'){
     const f=e.target.files[0];e.target.value='';if(!f)return;
     if(f.size>8388608)throw Error('Save files must be under 8 MiB.');
-    const s=JSON.parse(await f.text());C.storage.validate(s);C.checkImport(s);return chooseImport(s);
+    let s;try{s=JSON.parse(await f.text())}catch{throw Error('That file is not a Chicken League save.')}
+    C.storage.validate(s);C.checkImport(s);return chooseImport(s);
   }
   if(id==='pairBreed'){
     U.pairBreed=value===''?null:Number(value);
@@ -1158,16 +1171,27 @@ if(navigator.serviceWorker?.addEventListener){
     }
   });
 }
+// A challenge link starts in an empty slot. With none left, you say which farm
+// makes room. Returns false when no slot can be used.
+let challenged=null;
+async function challenge(link){
+  await listCareers();
+  const empty=profiles.findIndex((s,i)=>!s&&!repairSlots.has(i+1));
+  if(empty>=0){newFarm(empty+1,link);return true}
+  if(!profiles.some(Boolean))return false;
+  challenged=link;
+  dialog('Start a challenge','<p>This link starts a new farm with the seed '+esc(link.seed)+'. All your slots are in use, so choose the farm to replace. You can still back out on the next page.</p>'+
+    profiles.map((s,i)=>s?'<div class="row item saveSlot"><span class="crest">'+C.crest(s.owners[0].crest||0)+'</span><div><b>'+(i+1)+' · '+esc(s.owners[0].farm)+'</b><small>'+description(s)+'</small></div>'+btn('challengeSlot:'+(i+1),'Replace','outline')+'</div>':'').join('')+
+    '<div class="row foot">'+btn('close','Keep all my farms','gold')+'</div>');
+  return true;
+}
 async function boot(){
   const ch=C.social?.parseChallengeUrl?.(location.hash)||C.social?.parseChallengeUrl?.(location.search);
   if(ch&&ch.seed){
     await listCareers();
-    const empty=profiles.findIndex((st,i)=>!st&&!repairSlots.has(i+1));
-    const slotIdx=empty>=0?empty+1:profiles.findIndex(Boolean)+1;
-    if(!slotIdx)return enterCareer(true);
-    const active=profiles[U.slot-1]||null;
-    C.opening.show(active,false);
-    newFarm(slotIdx,ch);
+    if(!profiles.some(Boolean)&&repairSlots.size===3)return enterCareer(true);
+    C.opening.show(profiles[U.slot-1]||null,false);
+    await challenge(ch);
     return;
   }
   if(route()||location.hash==='#/play')return enterCareer(true);

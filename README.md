@@ -79,7 +79,7 @@ It ends the Olympic events, Coop Carnival, Pass & Play, Mabel's Return, the Dail
 
 Press the sign with your farm's name and the day, at the top left, to open the calendar. It shows when the next auction and breeding fair take place. **Menu**, at the top right, holds everything that isn't today's decision: the Olympics, the Daily Cup, quick play, the Farm book, the Farm desk, news and settings.
 
-- [Road to the Golden Egg](./design/career-road.png) shows how far your farm has come. The Golden Egg is the sun over your fields. Each step you finish opens a sunflower and lifts the egg, until it clears the fields when you win. Click a flower to see what that step takes. Your twelve badges and six more goals are at the top.
+- [Road to the Golden Egg](./design/career-road.png) shows how far your farm has come. The Golden Egg is the sun over your fields. Each step you finish opens a sunflower and lifts the egg, until it clears the fields when you win. Click a flower to see what that step takes. Win it, and the champion’s family lines up in front of your barn for the [winning photograph](./design/winning-photograph.png): parents behind, grandparents at the back, and nobody holding still until the flash. The trophy cabinet and the season’s ending keep a way back to it. Your twelve badges and six more goals are at the top.
 - [Scout your opponent](./design/rival-scout.png) compares the day's heats with your flock. Check recent results, call habits and head-to-head form. Select a bird to bring that choice back to your yard. You can still change your mind before locking the lineup.
 - [Legends Circuit](./design/legends-circuit.png) puts a fixed target on each of three heats. Pick a guest or a farm bird, move your call and watch the numbers change. Match or beat two targets to recruit the rival. You can practice without spending coins, Pep or a day of the season.
 
@@ -89,7 +89,7 @@ Beat seven Sunrise opponents to open Moonlight. Each race has three feathers for
 
 ## Recover a career
 
-Each slot keeps up to two rolling backups. If a save is missing or damaged, **Career recovery** shows verified copies with their season, day, phase and revision. Choose the copy you want and confirm. If neither copy is usable, import an exported career or use another slot. A save from a newer version stays protected. Keep a JSON export before changing browsers, switching hosts or clearing site data.
+Each slot keeps up to two rolling backups. If a save is missing or damaged, **Career recovery** shows verified copies with their season, day and phase. Choose the copy you want and confirm. If neither copy is usable, import an exported career or use another slot. A save from a newer version stays protected. Keep a JSON export before changing browsers, switching hosts or clearing site data.
 
 ## Music around the county
 
@@ -201,7 +201,7 @@ Open [Compare calls](./design/compare-calls.png) to try a different plan from th
 
 ## Build your flock
 
-Open **Menu → Farm book**. It opens the racing builds, [chicken types](./design/type-grid.png), [rivals](./design/rival-preview.png) and [farm projects](./design/upgraded-farm.png).
+Open **Menu → Farm book**. It opens the racing builds, [chicken types](./design/nest-boxes.png), [rivals](./design/rival-preview.png) and [farm projects](./design/upgraded-farm.png).
 
 ### Hatch your first Dragon
 
@@ -210,7 +210,9 @@ Open **Menu → Farm book**. It opens the racing builds, [chicken types](./desig
 3. Tap **Dragon** to save that pair and egg type. The choice carries through reloads and ordinary day changes. Selling or releasing a parent clears the plan.
 4. Leave a free perch. After day eight’s auction, confirm the [egg](./design/dragon-egg.png). The chosen type is guaranteed. The [hatchling](./design/dragon-hatch.png) can [race next season](./design/dragon-race.png).
 
-All [15 special chickens](./design/special-motion.gif) share Classic’s scale. Open **Farm book → Types** to browse recipes, see the [ten new breeds in four color sets](./design/new-breeds.png), and preview a race or a farm walk. You can try any type before hatching it.
+All [15 special chickens](./design/special-motion.gif) share Classic’s scale. **Farm book → Types** is a wall of nesting boxes. Each type’s egg has a shell of its own and waits in the straw, and turns over now and then. Hatch one and your chick moves in, with its lamp lit and its name on the card. Open a box to read its recipe, see the [ten new breeds in four color sets](./design/new-breeds.png), and preview a race or a farm walk. You can try any type before hatching it.
+
+![A timber wall of fifteen nesting boxes, five with chickens in lamplight and ten with patterned eggs in straw](./design/nest-boxes.png)
 
 ![The original chicken and five special types, shown from four directions](./design/chicken-types.png)
 
@@ -523,9 +525,9 @@ Saves use IndexedDB with a local storage fallback. A warning appears when only t
 
 - **One set of sizes and colors** (`game/pennants.css`): every screen takes its text size from `--t0` to `--t5` and its colors and spacing from the same list. No text is under 16 px on a computer. **Larger text** in Settings raises them all by a fifth through `--type`. This file also holds the yard, top bar, race planning and auction layouts.
 - **Shared finish** (`game/finish.css`): one style for tabs, notes, fields, switches, unavailable buttons and empty boards. A new panel gets the look by using the same class names.
-- **Storytelling** (`game/story.js`, `game/story.css`): open **Nest → Family tree** or any bird’s **Family tree** button for a 3-generation pedigree with ownership trail and breed/honor tags. High-stakes fixtures display a pre-match marquee banner (Day-8 Tier Finals, former-owner reunions, grudges, or 3+ win streaks). **The Daily Cluck** is printed as a front page by `game/press.js`: a photograph of the two birds in the lead story, your league's results with each race a press away, and your next race. It tracks Alumni Watch and includes a **Season Almanac** (MVP, biggest upset, record auction sale, top breeder). Use **Save card** on a bird profile to export a 540×760 PNG Champion Trading Card.
+- **Storytelling** (`game/story.js`, `game/story.css`): open **Nest → Family tree** or any bird’s **Family tree** button. [The Roost](./design/family-tree.png) (`game/roost.js`, `game/roost.css`, `game/roost-art.js`) shows the family at night in the coop: grandparents on the top perch, parents below, your bird by the lamp and its chicks in the straw. Whoever has retired is asleep. Press a relative to see its own family. High-stakes fixtures display a pre-match marquee banner (Day-8 Tier Finals, former-owner reunions, grudges, or 3+ win streaks). **The Daily Cluck** is printed as a front page by `game/press.js`: a photograph of the two birds in the lead story, your league's results with each race a press away, and your next race. It tracks Alumni Watch and includes a **Season Almanac** (MVP, biggest upset, record auction sale, top breeder). Use **Save card** on a bird profile to export a 540×760 PNG Champion Trading Card.
 - **Audio and race feedback** use `game/score.js` for music and location tracks (with `hasAmbience()` and smooth `duck()` dips on big moments), `game/soundscape.js` for procedural details and event cues (skipping duplicate procedural ambient beds when recorded MP3 ambience is active), and `game/ambience.js` for a purely cosmetic 4-season weather cycle (Spring blossoms, Summer fireflies, Autumn leaves, Winter snow). Race banners and the yard cheer respect reduced motion.
-- **Ceremonies & rival identity** (`game/ceremony.js`, `game/ceremony.css`): the season’s ending (an egg held to the light, then your best bird’s shadow on the barn wall, drawn by `game/finale.js` and `game/finale-art.js`), the auction by lantern light (drawn by `game/sale.js` and `game/sale-art.js`), 6 distinct pixel-art rival archetype badges with grounded banter quotes, and Daily Cluck dynasty headlines.
+- **Ceremonies & rival identity** (`game/ceremony.js`, `game/ceremony.css`): the season’s ending (an egg held to the light, then your best bird’s shadow on the barn wall, drawn by `game/finale.js` and `game/finale-art.js`), the Golden Egg family’s photograph (`game/photo.js` and `game/photo-art.js`), the auction by lantern light (drawn by `game/sale.js` and `game/sale-art.js`), 6 distinct pixel-art rival archetype badges with grounded banter quotes, and Daily Cluck dynasty headlines.
 - **Strategic planning** (`game/planner-ui.js`, `game/planner-ui.css`): 3-day look ahead in the calendar, pure What-If Breeding Simulator in the Nest (`0→1→2→0` drill cycle without spending coins), Clubhouse Hall of Records, and contextual attention pips.
 - **Async social, oval replays & hotkeys** (`game/social.js`, `game/social.css`, `game/hotkeys.js`, `game/a11y.js`): checksummed `CLB1` Champion Codes with deterministic zero-stakes Exhibition Spar, `CLR1` single-match replay codes, live 3D isometric **Watch on the oval** playback for both spars and imported replays, shareable `#/?seed=&mode=` challenge links, desktop power hotkeys (`1–5` flock, `b` Farm book, `d` Desk, `?` legend, `h`/`w`/`c` live coaching gates), and modal focus trapping with polite `aria-live` status announcements.
 - **Commentary, Chronicle & Crown AI** (`game/commentary.js`, `game/chronicle.js`, `game/planner.js`): deterministic trait-aware heat commentary (quirks, builds, moods, all 15 breed signatures, dual collisions, Counter/rival signals), style-specific auction outbid banter, **Export Dynasty Book** print-friendly offline HTML keepsake in the Clubhouse, and tier-scaled County/Crown rival signals (`C.aiSignal`: `Focus`, `Sprint`, `Counter`, `Signature`; Backyard/Market stay `0`).
@@ -701,6 +703,8 @@ node tests/balance-crown.cjs 20 20
 node tests/compaction.cjs
 node tests/pwa-offline.cjs
 node tests/review-regressions.cjs
+node tests/record-keeping.cjs
+node tests/later-seasons.cjs
 node tests/auction-pairs.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 390
 node tests/farm-desk.cjs http://127.0.0.1:8563/project-chicken-game/ chromium 1280
 node tests/season.cjs 250
@@ -738,6 +742,11 @@ node tests/carried.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/mini-endings.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/trophy-cabinet.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/front-page.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/family-photo.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/nest-boxes.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/roost.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/side-modes.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/small-screens.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/whole-league.cjs
 node tests/controller.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/controller-tour.cjs http://127.0.0.1:8563/project-chicken-game/

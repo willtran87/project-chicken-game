@@ -1,7 +1,7 @@
 // node tests/grounds.cjs <static URL> [chromium|webkit]
 'use strict';
 const assert=require('node:assert/strict');
-const reach=require('./lib/open-menu.cjs');
+const reach=require('./lib/open-menu.cjs'),rideHome=require('./lib/ride-home.cjs');
 const [url,engine='chromium']=process.argv.slice(2);
 (async()=>{
   const browser=await require('playwright')[engine].launch();
@@ -21,6 +21,8 @@ const [url,engine='chromium']=process.argv.slice(2);
       const el=p.locator(selector+':visible').first();
       if(mobile)await el.tap();else await el.click();
       await ready();
+      // The winner is carried home on top of the results, once an event is over.
+      if(await rideHome(p))await ready();
     };
     const hit=async key=>{key=await reach(p,key);return click('[data-do="'+key+'"]')};
     const venue=key=>click('[data-do="venue:'+key+'"] .venueSign');

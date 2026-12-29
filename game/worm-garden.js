@@ -14,10 +14,10 @@ const upright={cx:200,cy:342,hub:40,home:[[86,410],[100,282],[300,282],[314,410]
   calls:{bank:[100,512],dig:[300,512],tug:[100,634],steal:[300,634]},paths:{},
   props:[['oak',398,770,1.5],['oak',2,776,1.7]],few:[],many:M.flock(470,24,376,9,{rows:2,size:44})};
 const tall=make(upright,46,46);
-const squat=make({...upright,cy:396,hub:33,home:[[86,452],[100,344],[300,344],[314,452]],lawn:19,size:62,most:50,calls:{bank:[100,546],dig:[300,546],tug:[100,642],steal:[300,642]}},46,46);
+const squat=make({...upright,cy:396,hub:33,home:[[86,452],[100,344],[300,344],[314,452]],lawn:19,size:62,most:58,least:.9,calls:{bank:[100,540],dig:[300,540],tug:[100,646],steal:[300,646]}},46,46);
 const order=['bank','dig','tug','steal'];
 // More to gain is a wider circle.
-const reach=(l,options)=>order.map(k=>options[k].legal?round(l.most*(.74+.26*clamp(options[k].worth/5))):0);
+const reach=(l,options)=>order.map(k=>options[k].legal?round(l.most*Math.max(l.least||0,.74+.26*clamp(options[k].worth/5))):0);
 const scenes=new Map();
 function sceneOf(l,options){
   const radii=options?reach(l,options):[],key=[l.size,options?radii:'play'].join();

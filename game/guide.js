@@ -25,17 +25,26 @@ function skillName(i) {
 function breedInfo(id) {
   return C.breeds && C.breeds[id] ? C.breeds[id] : null;
 }
+// A note is news to every farm once.
+function forFarm(key) {
+  const farm = thisFarm();
+  return farm ? farm + ':' + key : key;
+}
 function isDismissed(key) {
   const p = getPrefs();
   if (!p || !p.milestoneOff) return false;
-  if (Array.isArray(p.milestoneOff)) return p.milestoneOff.includes(key);
-  if (typeof p.milestoneOff === 'object') return !!p.milestoneOff[key];
+  // Notes put away before farms were told apart stay away everywhere.
+  const names = [key, forFarm(key)];
+  if (Array.isArray(p.milestoneOff)) return names.some(k => p.milestoneOff.includes(k));
+  if (typeof p.milestoneOff === 'object') return names.some(k => p.milestoneOff[k]);
   return false;
 }
 function dismissMilestone(key) {
   const p = getPrefs();
   if (!p || !key) return false;
+  key = forFarm(key);
   if (Array.isArray(p.milestoneOff)) {
+    p.milestoneOff = p.milestoneOff.slice(-90);
     if (!p.milestoneOff.includes(key)) p.milestoneOff.push(key);
   } else if (p.milestoneOff && typeof p.milestoneOff === 'object') {
     p.milestoneOff[key] = true;
@@ -53,9 +62,15 @@ function dismissGuide() {
   return true;
 }
 
+// A pin belongs to the farm it was made on. Preferences are shared by every slot.
+function thisFarm() {
+  const U = ui();
+  return U && U.s ? U.slot + '/' + U.s.seed : null;
+}
 function tracked() {
-  const p = getPrefs();
-  const id = p ? p.trackedBreed : null;
+  const p = getPrefs(), farm = thisFarm();
+  if (!p || (farm && p.trackedFor && p.trackedFor !== farm)) return null;
+  const id = p.trackedBreed;
   const max = C.breeds ? C.breeds.length - 1 : 15;
   return Number.isInteger(id) && id >= 1 && id <= max ? id : null;
 }
@@ -65,6 +80,7 @@ function setTracked(breedId) {
   const p = getPrefs();
   if (p) {
     p.trackedBreed = val;
+    p.trackedFor = val && thisFarm();
     savePrefs();
   }
   return val;
@@ -249,17 +265,12 @@ function eligiblePairs(s) {
 function advancedUnlockedBreed(s) {
   if (!s || typeof C.eggTypes !== 'function') return null;
   const found = new Set();
-  if (s.discoveries && typeof s.discoveries === 'object') {
-    for (const k of Object.keys(s.discoveries)) {
-      const id = Number(k);
-      if (Number.isInteger(id) && id >= 4 && breedInfo(id)) found.add(id);
-    }
-  }
   const pairs = eligiblePairs(s);
   for (let i = 0; i < pairs.length; i++) {
     const types = C.eggTypes(pairs[i][0], pairs[i][1]);
     for (let j = 0; j < types.length; j++) {
-      if (types[j] >= 4 && breedInfo(types[j])) found.add(types[j]);
+      // What you have hatched before is no news.
+      if (types[j] >= 4 && breedInfo(types[j]) && !s.discoveries?.[types[j]]) found.add(types[j]);
     }
   }
   const sorted = [...found].sort((a, b) => a - b);
@@ -272,11 +283,11 @@ function advancedUnlockedBreed(s) {
 
 function milestoneBanner(s) {
   if (!s) return '';
-  if (s.season >= 3 && !isDismissed('season3-desk')) {
+  if (s.season >= 3 && s.season <= 4 && !isDismissed('season3-desk')) {
     return `<aside class="ctl-milestone" role="status" aria-label="Season 3 unlocked">
       <div class="ctl-milestone-copy">
         <span class="ctl-milestone-tag">Season 3 Unlocked</span>
-        <strong>Desk → Season investments are now open</strong>
+        <strong>Season investments are open at the Farm desk</strong>
         <p>${s.season === 3 && s.day <= 2 ? 'Enter the <b>Relay Shield</b> by Day 2, heal' : 'Enter the <b>Relay Shield</b> on Day 1 or 2 of a season, heal'} tired racers at the <b>Sports clinic</b>, or breed a retiree with a <b>Heritage egg</b>.</p>
       </div>
       <div class="ctl-milestone-actions">

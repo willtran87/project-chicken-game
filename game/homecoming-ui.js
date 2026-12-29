@@ -68,7 +68,7 @@ function select(){
     '<h3>Pick your runner</h3><small>Numbers show skill in heat order. You need 3 Pep to whistle.</small>'+
     s.owners[0].roster.map(id=>{
       const b=s.birds[id];
-      return action('hcPick:'+id,C.chicken(b,{resolution:80})+'<span>'+esc(b.name)+'<small>'+b.pep+'/4 Pep'+(b.run?' · '+b.run+' wins':'')+'</small></span>'+
+      return action('hcPick:'+id,C.chicken(b,{resolution:80})+'<span>'+esc(b.name)+'<small>'+b.pep+'/4 Pep'+(b.run?' · '+U.many(b.run,'win'):'')+'</small></span>'+
         c.heats.map((k,h)=>'<b>'+C.skill(b,k,c.ground,h,-1,-1)+'</b>').join(''),'outline hmBird');
     }).join('')+'<small>'+esc(nell.farm)+' · Simulated opponent</small>');
 }

@@ -27,20 +27,37 @@ for breed in range(1, 16):
     entries.extend(root / 'assets' / f'{kind}-{breed}.mp3' for kind in ('power', 'footstep', 'hatch'))
 payload = {p.relative_to(root).as_posix(): p.read_bytes() for p in entries}
 
-# Strip standalone developer notes only where a line starting with // is
-# unambiguous. Skip entire scripts with templates, block comments, continued
-# strings, Unicode line separators or attribution notices. Keep line numbers,
-# inline comments and directives intact. No third-party JS parser is required.
+# Strip developer notes that have a line to themselves, and the indentation of
+# styles. Line numbers in scripts, inline notes and directives stay as they are,
+# and a script with an attribution notice is left whole. A note inside a template
+# would be text for the player, so nothing is taken between two backticks.
 def compact_script(source):
-    if any(marker in source for marker in (b'`', b'/*', b'\\\n', b'\\\r', b'\xe2\x80\xa8', b'\xe2\x80\xa9')):
+    if any(marker in source for marker in (b'\\\n', b'\\\r', b'\xe2\x80\xa8', b'\xe2\x80\xa9')):
         return source
     if re.search(rb'copyright|licen[cs]e|@preserve', source, re.I):
         return source
-    return re.sub(rb'(?m)^[ \t]*//[ \t]+[A-Za-z][^\r\n]*', b'', source)
+    lines, quoted = [], False
+    for line in source.split(b'\n'):
+        if not quoted and re.match(rb'[ \t]*//(?![#@])', line):
+            lines.append(b'')
+            continue
+        if len(re.findall(rb'(?<!\\)`', line)) % 2:
+            quoted = not quoted
+        lines.append(line)
+    # Backticks that don't pair up mean the count can't be trusted.
+    return source if quoted else b'\n'.join(lines)
+
+def compact_style(source):
+    if re.search(rb'copyright|licen[cs]e|@preserve', source, re.I):
+        return source
+    bare = re.sub(rb'/\*.*?\*/', b'', source, flags=re.S)
+    return re.sub(rb'\s*\n\s*', b'\n', bare).strip() + b'\n'
 
 for name in payload:
     if name.endswith('.js'):
         payload[name] = compact_script(payload[name])
+    elif name.endswith('.css'):
+        payload[name] = compact_style(payload[name])
 
 manifest = {
     'name': 'Chicken League',

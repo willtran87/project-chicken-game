@@ -30,7 +30,7 @@ function raceLine(s){
   for(const m of s.matches){
     if(m.season!==s.season||m.a&&m.b)continue;
     const heats=C.courses[m.course].heats,own=m.heats.map((w,i)=>w===0?i:-1).filter(i=>i>=0);
-    line[m.day-1]=m.winner===0?heats[own.at(-1)]:-1;
+    line[m.day-1]=m.winner===0?heats[own[1]]:-1;
   }
   return Array.from(line,v=>v??-1);
 }
@@ -99,7 +99,9 @@ function hall(s){
 function tale(s,b){
   const lines=[],own=b.owner===0,gone=b.status==='retired',r=rivalBird(s),games=played(s);
   const origin=()=>{
-    if(b.loan)return 'On loan from the co-op.';
+    if(b.loan)return own?'On loan from the co-op.':'Was on loan from the co-op.';
+    if(b.status==='lot')return 'For sale from the Hatchery.';
+    if(b.status==='rehomed')return 'Left for the co-op.';
     if(b.parents?.length){
       const names=b.parents.map(id=>name(s,id)).filter(Boolean);
       return names.length===2?'Chick of '+names.join(' and ')+'.':'Hatched at '+farm(s,b.breeder)+'.';
@@ -186,7 +188,11 @@ function eggCheck(s,retire=[]){
       fix:room?{type:'move',bird:spare.id,label:'Rest '+spare.name+' in the pasture',ready:canMove}:null};
   }
   if(best?.kind==='coins'){
-    return poor(best.pair,missing(s,best.pair,ret));
+    const need=poor(best.pair,missing(s,best.pair,ret)),spare=s.phase==='fair'&&birds.length>2&&(o.pasture||[]).length<15&&spareFor(best.pair);
+    // A bird at pasture needs no feed, and that can be all that was missing.
+    if(spare&&missing(moved(s,spare.id),best.pair,ret)<=0)return {...need,text:need.text+' A bird at pasture needs no feed.',
+      fix:{type:'move',bird:spare.id,label:'Rest '+spare.name+' in the pasture',ready:canMove}};
+    return need;
   }
   // Nobody on the roster can pair. A bird resting in the pasture might.
   for(const id of o.pasture||[]){

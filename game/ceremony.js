@@ -362,7 +362,8 @@
     const me = s.owners?.[0] || { farm: 'Your farm', div: report.div ?? 0, roster: [] };
     const moved = Number.isInteger(report.div) && Number.isInteger(report.to) ? report.div - report.to : 0;
     const promoted = moved > 0;
-    const isGolden = Boolean(me.golden && ((report.title && (report.div ?? me.div) < 2) || (s.goldenMatch && s.goldenMatch.season === report.season)));
+    // The Golden Egg is won once. A later Crown title is a title like any other.
+    const isGolden = Boolean(me.golden && (s.goldenMatch?.season ?? s.milestones?.golden?.season) === report.season);
     const kind = isGolden ? 'golden' : report.title ? 'title' : promoted ? 'promotion' : report.ribbon ? 'ribbon' : 'season';
     const stinger = kind === 'golden' ? 'golden-egg' : (kind === 'title' || kind === 'promotion') ? 'promotion-chime' : 'milestone-chime';
     const instant = Boolean(opts.instant ?? isInstant());
@@ -420,7 +421,7 @@
         <p class="finRecord">${count(wins, 'win')}, ${count(losses, 'loss', 'losses')}</p>
         ${star ? `<p>${esc(star)}</p>` : ''}${next ? `<p>${esc(next)}</p>` : ''}
         <div class="finGo">
-          ${fresh ? btn('season', `Start season ${report.season + 1}`, 'gold primary cerDone') + btn('close', 'See the full recap', 'finQuiet') : btn('close', 'Done', 'gold primary cerDone')}
+          ${fresh ? btn('season', `Start season ${report.season + 1}`, 'gold primary cerDone') + (isGolden ? btn('credits', 'Winning photograph', 'finQuiet') : '') + btn('close', 'See the full recap', 'finQuiet') : btn('close', 'Done', 'gold primary cerDone')}
         </div>
       </div>
     </section>`;
@@ -642,7 +643,7 @@
 
     // 1. Legendary cross hatched by simulated farm (breed >= 14)
     for (const b of Object.values(s.birds || {})) {
-      if (!b || b.loan || b.status !== 'active' || !(b.owner > 0) || (b.breed || 0) < 14) continue;
+      if (!b || b.loan || b.status !== 'active' || !(b.owner > 0) || b.breeder !== b.owner || (b.breed || 0) < 14) continue;
       const o = s.owners[b.owner];
       if (!o) continue;
       push(1, {
@@ -650,7 +651,7 @@
         kind: 'legendary-hatch',
         owner: o.id,
         bird: b.id,
-        title: `${o.farm} unveils a ${breedName(b)}`,
+        title: `${o.farm} unveils ${/^[AEIOU]/.test(breedName(b)) ? 'an' : 'a'} ${breedName(b)}`,
         text: `${b.name} (${band(b)}) brings a rare ${breedName(b)} bloodline to ${divName(o.div)}.`
       });
     }
@@ -673,8 +674,8 @@
           });
         }
       }
-      // 4. Multi-title milestone
-      if ((o.titles || 0) >= 2) {
+      // 4. Multi-title milestone, while the last final is still news
+      if ((o.titles || 0) >= 2 && (s.matches || []).some(m => m && m.rank === 1 && m.winner === o.id && m.season >= s.season - 1)) {
         push(4, {
           id: `dyn-title-${s.season}-${o.id}-${o.titles}`,
           kind: 'title-milestone',

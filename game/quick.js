@@ -15,7 +15,7 @@ function menu(){
     tile('homecoming','Mabel’s Return','Solo story · '+U.homecoming.count()+'/6','Sell your star hen or keep her streak.',U.quickGuest?U.s.birds[1]:{...arc[0],breed:0,color:0,sex:'H'},arc[3],2,false)+
     tile('playDuel','Pass & Play','2 players · 1 device','Pick in secret. First to two wins takes the cup.',{...arc[1],scarf:1},{...arc[2],scarf:5},1,true)+
     (U.quickGuest?'<small>Play without a farm. Only story postcards stay on this device.</small>':
-    '<div class="qpMore">'+btn('daily','Daily Cup','outline')+btn('circuit','Legends Circuit','outline')+btn('alumni','Flock alumni','outline')+'</div>')+'</div>';
+    '<div class="qpMore">'+(U.isOpen('grounds')?btn('daily','Daily Cup','outline')+btn('circuit','Legends Circuit','outline'):'')+btn('alumni','Flock alumni','outline')+'</div>')+'</div>';
 }
 function frame(){
   const home=!U.watch;

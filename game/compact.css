@@ -75,7 +75,14 @@
   #popup .dialogHead h2{font-size:var(--t2)}
   #popup .farmBook .bookNav{gap:4px;margin:0 0 10px}
   #popup .deskNav{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #popup .deskNav:not(:has(>:nth-child(5))){grid-template-columns:repeat(4,minmax(0,1fr))}
   #popup .farmBook .bookNav button{min-height:33px;padding:6px 1px;font-size:var(--t1)}
+  #popup .farmBook .deskNav button{min-height:42px}
+  /* A finger needs 44 pixels. These reach past their edges to get them. */
+  #popup :is(.bookNav,.miniTabs,.bookRow,.projectRow,.service,.twinActions,.cupPicks,.deskChoices,.hatchCard) button{position:relative}
+  #popup :is(.bookNav,.miniTabs,.bookRow,.projectRow,.service,.twinActions,.cupPicks,.deskChoices,.hatchCard) button:after{content:"";position:absolute;inset:-6px 0}
+  #popup :is(.miniTabs,.twinActions,.cupPicks,.deskChoices) button:after{inset:-4px 0}
+  #popup .deskNav button:after{inset:-1px 0}
   #popup .typeGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   #popup .typePick .portrait{width:56px}
   #popup .typePick{min-height:74px;padding:1px 1px 6px;font-size:var(--t1)}

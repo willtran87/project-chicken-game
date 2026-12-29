@@ -288,10 +288,11 @@ const esc=v=>U.esc(v);
 // win: the birds on the bale. beaten: the birds under it, best first, and yours
 // first of all if you were beaten. team: how many of them are yours. place: where
 // you came, from 1. Next is the
-// button that moves on, and more is the one that shows the results.
+// button that moves on, and more is the one that shows the results. away: birds
+// who cannot be here.
 function show(spec){
   if(live)close();
-  const s=spec.from||U.s,seen=new Set([...spec.win,...spec.beaten].map(b=>b.id)),me=s?.owners?.[0];
+  const s=spec.from||U.s,seen=new Set([...spec.win,...spec.beaten,...spec.away||[]].map(b=>b.id)),me=s?.owners?.[0];
   if(!spec.crowd){
     const mine=me?.roster||[],theirs=(s?.owners||[]).filter(o=>o.id&&o.div===me?.div).flatMap(o=>o.roster.slice(0,2));
     const pick=ids=>ids.map(id=>s.birds[id]).filter(b=>b&&!seen.has(b.id));

@@ -124,6 +124,17 @@
 @media(min-width:1750px) and (min-height:950px){:is(#popup:has(.mown) .dialogHead,.mown .wwTitle,.mwSides,.mwFoot,.mwSheet,.mown .olyControls,.mown .olySeek,.mown[data-mode=coach] .mwMore){zoom:1.25}}
 @media(min-width:2300px) and (min-height:1300px){:is(#popup:has(.mown) .dialogHead,.mown .wwTitle,.mwSides,.mwFoot,.mwSheet,.mown .olyControls,.mown .olySeek,.mown[data-mode=coach] .mwMore){zoom:1.6}}
 
+/* The words along the bottom keep clear of the two folded caps beside them. */
+.mown[data-mode=coach]{--more:400px}
+.bigText .mown[data-mode=coach]{--more:476px}
+@media(min-aspect-ratio:1/1) and (min-height:521px){#popup .mown[data-mode=coach] .mwFoot{max-width:min(52vw,760px,calc(100vw - 2*var(--more)))}}
+@media(min-aspect-ratio:1/1) and (max-width:1400px) and (min-height:521px){.bigText .mown[data-mode=coach] .mwFoot small{display:none!important}}
+@media(min-aspect-ratio:1/1) and (max-width:1100px) and (min-height:521px){
+  .mown[data-mode=coach],.bigText .mown[data-mode=coach]{--more:calc(216px*var(--type,1))}
+  .mown[data-mode=coach] :is(.mwMore,.mwMore>div){flex-direction:column;align-items:stretch;gap:6px}
+  .mown[data-mode=coach] .mwMore details::details-content{left:calc(100% + 10px);bottom:0;width:min(560px,calc(100vw - 40px - var(--more)))}
+}
+
 /* ---- Held upright: the field is above, and what you read is below ---- */
 @media(max-aspect-ratio:1/1){
   #popup#popup:has(.mown) .dialogHead{inset:10px 10px auto auto;gap:8px}
@@ -138,11 +149,10 @@
   .mwRoute{grid-column:1/-1;order:-1;flex-wrap:nowrap}
   #popup .mown .mwRoute>*{flex:1 1 auto;justify-content:center;padding:4px 5px 6px;font-size:var(--t0)}
   .mwCorners{gap:6px 8px}
-  .mwCorners .mwSide{grid-template-columns:minmax(0,1fr) auto;width:auto;min-width:0;gap:2px 8px;padding:5px 9px 6px}
+  .mwCorners .mwSide{grid-template-columns:minmax(0,1fr);width:auto;min-width:0;gap:2px 8px;padding:5px 9px 6px}
   .mwCorners .mwSide>div:first-child{font-size:var(--t1)}
-  .mwCorners .wwPoints{grid-row:2;font-size:var(--t0)}
+  .mwCorners .wwPoints{font-size:var(--t0)}
   .mwCorners .mwSide>div:first-child{grid-column:1}
-  .mwCorners .mwSide>small{grid-area:1/2;justify-self:end;white-space:nowrap}
   .mwCorners .mwSide:nth-child(even){border-right-width:6px}
   .mwCorners .mwSide:nth-child(odd){border-left-width:6px}
   #popup .mown .mwFoot{bottom:78px;width:auto;max-width:none;margin:0 14px;font-size:20px}
@@ -163,6 +173,7 @@
 @media(max-width:350px){
   .mwDry,.mwLong{display:none}
   .mwSide b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .twTeams .mwSide b{white-space:normal;text-wrap:balance}
   .twTeams .mwSide>span{font-size:0}
   #popup .mown .mwFoot{font-size:var(--t2)}
   .mown[data-mode=coach] .mwFoot small{display:none!important}
@@ -179,7 +190,9 @@
   .mwSide em{width:16px;height:9px}
   #popup .mown .mwRoute>*{min-height:28px;padding:2px 4px 4px}
   .mwCorners .mwSide{padding:3px 8px 5px;gap:0 6px}
-  #popup .mown .mwFoot{font-size:var(--t1)}
+  #popup .mown .mwFoot{font-size:var(--t1);bottom:70px}
+  .bigText #popup .mown .mwFoot{bottom:78px}
+  .mown[data-mode=coach] .mwFoot small{display:none!important}
 }
 /* ---- A phone on its side: one thin row of caps, and the corners ---- */
 @media(max-height:520px) and (min-aspect-ratio:1/1){

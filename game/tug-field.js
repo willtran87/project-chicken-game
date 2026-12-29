@@ -17,11 +17,11 @@ const tall={mid:200,mark:14,row:290,lead:57,anchor:121,back:6,size:90,strip:[34,
   props:[['bales',350,170,1.1,0,1],['oak',398,716,1.5],['oak',2,734,1.7]],
   few:[[26,344,0,40],[134,338,1,40],[266,338,2,40],[376,344,3,40]],
   many:M.flock(350,24,376,9,{rows:3,size:44})};
-const squat={...tall,row:318,strip:[34,294,366,294,38],calls:[[94,464],[200,582],[306,464]],most:72,few:tall.few.map(([x,y,...a])=>[x,y+30,...a])};
+const squat={...tall,row:318,strip:[34,294,366,294,38],calls:[[84,468],[200,588],[316,468]],most:84,least:.7,few:tall.few.map(([x,y,...a])=>[x,y+30,...a])};
 const lines=l=>[-3,-2,-1,0,1,2,3].map(i=>['line',i===0?'fffbea':i===-3?'1389b0':i===3?'d8362c':'fff3cf',i%3?1:4,l.mid+i*l.mark,l.strip[1]-l.strip[4],l.mid+i*l.mark,l.strip[1]+l.strip[4]]);
 const scenes=new Map();
 function scene(l,mode,options){
-  const radii=mode==='coach'?options.map(o=>o.legal?round(clamp(o.chance/62)*l.most*.45+l.most*.55):0):[],key=[l.size,l.row,mode,radii].join();
+  const radii=mode==='coach'?options.map(o=>o.legal?round(l.most*max(l.least||.55,.55+.45*clamp(o.chance/62))):0):[],key=[l.size,l.row,mode,radii].join();
   if(!scenes.has(key)){
     if(scenes.size>24)scenes.clear();
     const cut=[['strip',...l.strip.slice(0,4),l.strip[4]+(mode==='play'?6:0)]];

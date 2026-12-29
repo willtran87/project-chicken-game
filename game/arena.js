@@ -388,7 +388,9 @@ function paintPlan(){
     racers.forEach((el,j)=>{el.style.cssText=at.upright?'':'top:'+px(spots[j].y)+';left:'+px(spots[j].x)});
   };
   hang();
-  const over=el=>{const r=rect(el);return el.scrollWidth>el.clientWidth||r.right>innerWidth-4||r.left<4};
+  // A name can be cut by less than the whole pixel those two sizes are rounded to.
+  const words=document.createRange(),cut=el=>el.matches('.racer b')&&(words.selectNodeContents(el),words.getBoundingClientRect().width>rect(el).width+.05);
+  const over=el=>{const r=rect(el);return el.scrollWidth>el.clientWidth||cut(el)||r.right>innerWidth-4||r.left<4};
   let less=false;
   for(const [part,names] of Object.entries(steps))for(const name of names)if(all(part).some(over)){plan.classList.add(name);less=true}
   // A cap can fold on to a second line once it knows how wide it is.
@@ -1163,7 +1165,7 @@ function scoutingView() {
           </div>
           <p class="center">Finish the current phase to enter Day ${tom.day}.</p>
         </section>`
-      : `<section class="panel pad center"><p>Season ${s.season} fixtures are complete. Finish fair night to open Season ${s.season + 1}.</p>${backToDay()}</section>`;
+      : `<section class="panel pad center"><p>Season ${s.season} fixtures are complete. ${s.phase === 'recap' ? `Open the season recap to start Season ${s.season + 1}.` : `Finish fair night to open Season ${s.season + 1}.`}</p>${backToDay()}</section>`;
     return title(C.division(o.div) + ' · Day ' + s.day + ' of 8', latest ? 'Matchday ' + latest.day + ' replay' : 'Matchday', backToDay()) +
       latestHtml + previewHtml + U.schedule();
   }

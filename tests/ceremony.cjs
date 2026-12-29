@@ -194,8 +194,14 @@ function testHatchAndPodium(s) {
   const podDom = makeMockDom({ instant: true });
   s.owners[0].golden = true;
   s.owners[0].goldenBird = s.owners[0].roster[0];
+  s.milestones = { ...s.milestones, golden: { season: 3, day: 8, bird: s.owners[0].goldenBird } };
   podDom.installUi(s);
   try {
+    // The Golden Egg is won once. A Crown title years later is another bird's.
+    const later = C.ceremony.podium(s, { season: 9, div: 0, to: 0, rank: 1, wins: 6, title: true });
+    assert.equal(later.kind, 'title');
+    assert.match(podDom.getDialog().body, /Crown champions/);
+    assert.doesNotMatch(podDom.getDialog().body, /Golden Egg/);
     const g = C.ceremony.podium(s, { season: 3, div: 0, to: 0, rank: 1, wins: 7, title: true });
     assert.equal(g.kind, 'golden');
     assert.equal(g.stinger, 'golden-egg');
@@ -307,6 +313,7 @@ function testDynastyHeadlines(s) {
   });
   const legBird = copy.birds[rival.roster[0]];
   legBird.breed = 14;
+  legBird.breeder = rival.id;
   legBird.status = 'active';
   legBird.loan = false;
   legBird.run = 4;

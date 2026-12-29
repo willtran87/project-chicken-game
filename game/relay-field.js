@@ -44,18 +44,18 @@ const make=l=>{
   chalk.push(['check','33140f',4.2,l.cx+l.half-l.gap-8,l.cy+l.q*mid,l.q*edge]);
   return {...l,size,spot,cut,chalk,bird:l.size};
 };
-const open={cx:360,cy:196,half:158,lanes:[116,97,78,59],q:.84,r:12,gap:15,size:58,most:50,calls:[[186,376],[360,380],[534,376]],whistle:[360,196,33],
+const open={cx:360,cy:196,half:158,lanes:[116,97,78,59],q:.84,r:12,gap:15,size:58,most:50,calls:[[186,366],[360,368],[534,366]],whistle:[360,196,33],
   props:[['oak',24,352,1.9],['oak',716,430,1.9],['oak',704,84,1.7]],few:[[86,372,2],[272,374,0],[448,374,3],[630,366,1]],many:M.flock(350,54,684,15),field:[['bales',288,204,1.2,0,1],['bales',428,204,1.2,0,2]]};
 const upright={cx:200,cy:330,half:66,lanes:[116,97,78,59],q:.94,r:12,gap:14,size:52,most:72,calls:[[94,536],[200,648],[306,536]],whistle:[200,330,37],
   props:[['oak',398,770,1.5],['oak',2,776,1.7]],few:[],many:M.flock(478,24,376,9,{rows:2,size:44}),field:[['bales',200,338,1.2,0,2]]};
 const wide=make(open),tall=make(upright);
 // Wider circles hold the same words on a sideways phone, and a short one has
 // more caps than field.
-const near=make({...open,most:60}),squat=make({...upright,cy:374,lanes:[102,85,68,51],r:11,size:46,most:58,calls:[[94,544],[200,626],[306,544]],whistle:[200,374,32],field:[]});
+const near=make({...open,most:60,least:.93}),squat=make({...upright,cy:374,lanes:[102,85,68,51],r:11,size:46,most:72,least:.93,calls:[[84,540],[200,630],[316,540]],whistle:[200,374,32],field:[]});
 const layout=v=>v.tall?v.small?squat:tall:v.small?near:wide;
 const reach=(l,options)=>{
   const cost=options.map(p=>p.time+p.risk*R.penalty/100),best=min(...cost);
-  return cost.map(c=>round(l.most*(1-.014*min(13,c-best))));
+  return cost.map(c=>round(l.most*max(l.least||0,1-.014*min(13,c-best))));
 };
 const scenes=new Map();
 function sceneOf(l,options,whistle){

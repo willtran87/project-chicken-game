@@ -70,10 +70,10 @@ function testPedigree() {
   const founderHtml = C.story.pedigree(founderId, s);
   assert.match(founderHtml, /data-do="bird:\d+"/);
   assert.match(founderHtml, /Founder/);
-  assert.match(founderHtml, /No recorded offspring yet/);
+  assert.match(founderHtml, /No chicks yet/);
 
   // Missing bird
-  assert.match(C.story.pedigree(99999, s), /Pedigree unavailable/);
+  assert.match(C.story.pedigree(99999, s), /Family tree unavailable/);
 
   // Build a 3-generation ancestor tree + direct offspring + all tags + compacted ancestor
   const base = s.birds[founderId];
@@ -102,15 +102,20 @@ function testPedigree() {
   assert.match(html, /Grandma Gem/);
   assert.match(html, /Anc-G3-Compacted-Live/);
   assert.match(html, /B99988/);
-  assert.match(html, /Archived ancestor/);
+  assert.match(html, /B99988 \(page lost\)/);
   assert.match(html, /Chick Pip/);
   assert.match(html, /Golden Egg/);
-  assert.match(html, /Heritage/);
-  assert.match(html, /Market Star/);
   assert.match(html, /Crown/);
-  assert.match(html, /Raised Here/);
-  assert.match(html, /Lavender Barred/);
-  assert.match(html, /→/);
+  // Each relative's own page says the rest about it.
+  const mom = C.story.pedigree(9004, s), gran = C.story.pedigree(9002, s);
+  assert.match(mom, /Raised Here/);
+  assert.match(mom, /Heritage/);
+  assert.match(mom, /→/);
+  assert.match(gran, /Market Star/);
+  assert.match(C.story.pedigree(9001, s), /Lavender Barred/);
+  // Mothers sit on the left with their own parents above them.
+  const names = [...html.matchAll(/class="rsName[^"]*"[^>]*data-bird="(\d+)"/g)].map(m => +m[1]);
+  assert.deepEqual(names, [9002, 9003, 9004, 9005, 9006, 9007]);
 
   // Cycle guard
   s.birds[9010] = mkBird(9010, 'LoopA', 'H', { parents: [9011] });

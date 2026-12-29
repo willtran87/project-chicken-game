@@ -92,7 +92,7 @@ function coaching(v){
       if(scout)return '<div class="mwCall" data-call="'+p.call+'">'+body+'</div>';
       return btn('obstacleCall:'+p.call,body,'mwCall',!p.legal,p.label+' · about '+seconds(p.time)+' · '+skill+' · '+risk+' · '+cost).replace('<button','<button data-call="'+p.call+'"');
     }).join('')+'</div>'+
-    '<div class="wwFoot mwFoot" role="status">'+(scout?'Scouting '+stage.name.toLowerCase()+btn('obstacleScout:'+n,'Back to '+O.stages[n].name,'green ocBack'):
+    '<div class="wwFoot mwFoot" role="status">'+(scout?'Scouting '+stage.name.toLowerCase()+', arriving with '+(v.arrival[0]===v.arrival[1]?'':v.arrival[0]+'–')+v.arrival[1]+' stamina'+btn('obstacleScout:'+n,'Back to '+O.stages[n].name,'green ocBack'):
       (last?recap(last):'A slip costs 2 seconds.')+'<small>'+(last?'Stage '+n:'Pick a later stage above to scout it')+' · '+(e.practice?'Practice':'Saved')+'</small>')+'</div>';
 }
 function show(e,{select=false,play,replay=false,scout}={}){

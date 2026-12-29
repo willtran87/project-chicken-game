@@ -133,7 +133,7 @@ function finishDay(s,m){
   const transfer=marketEntry(s,b);
   if(transfer&&!transfer.won&&m.winner===0){
     transfer.won=s.season;
-    notes.push('Market Star · Use an active partner by season '+(transfer.season+1)+' for −'+prices.star+' coins and +5 prestige');
+    notes.push('Market Star · Use an active partner '+(Math.min(transfer.season+1,s.season+4-b.age)>s.season?'by season '+(s.season+1):'by this fair')+' for −'+prices.star+' coins and +5 prestige');
   }
   if(w){
     o.shifts=(o.shifts||0)+1;
@@ -295,6 +295,7 @@ function homeAction(s,c){
       const b=C.rehome(s,o,c.bird);b.playerOwned=true;
       b.transfers.push({from:0,to:-1,price,season:s.season,day:s.day});
       C.money(s,o,price,'Co-op sale · '+b.name);
+      (s.milestones??={}).sale??={season:s.season,day:s.day,bird:b.id};
       r.tradeDay=s.day;s.board=r;break;
     }
     case 'move':move(s,c.bird,c.swap);break;

@@ -259,10 +259,12 @@ C.guide.dismissMilestone('breed-6');
 assert.equal(C.ui.prefs.milestoneOff['breed-6'], true);
 assert.equal(C.guide.milestoneBanner(ms), '');
 
-// Also test discovery-based advanced breed milestone (breed 4 Storm)
+// A type you have hatched is no news, and neither is one nobody here can lay.
+C.ui.prefs = {};
+ms.discoveries = { 6: { season: 1, bird: hId } };
+assert.equal(C.guide.milestoneBanner(ms), '');
 ms.discoveries = { 4: { season: 1, bird: hId } };
-const stormBanner = C.guide.milestoneBanner(ms);
-assert.ok(stormBanner.includes('Storm'));
+assert.ok(C.guide.milestoneBanner(ms).includes('Ghost'));
 
 // Confirm guide never mutated gs unexpectedly (restore test mutations before comparing with a fresh read-only run)
 const roState = C.create('GuideSeed');

@@ -30,10 +30,11 @@ function orderProgress(r,[,k,n]){
   return k<=3?r.progress+'/'+n+' shifts · '+r.heats+'/3 '+C.skills[k%3]+' heats':r.progress+'/'+n+' '+C.skills[k-4]+' heats';
 }
 function orders(){
-  const s=U.s,r=C.board(s),signed=r.contract!==-1;
-  return panel(signed?'Your contract':'Choose one contract',signed?'Payment is automatic when complete.':'Only new shifts and league heats count. Finish by fair night.')+
+  // From day 7 there are too few races left for any of them.
+  const s=U.s,r=C.board(s),signed=r.contract!==-1,late=s.day>6;
+  return panel(signed?'Your contract':late?'Too late for a contract':'Choose one contract',signed?'Payment is automatic when complete.':late?'Two race days are too few to finish one. Sign the next at the start of the season.':'Only new shifts and league heats count. Finish by fair night.')+
     '<div class="orderGrid">'+C.contracts.map(([name,k,n,pay],i)=>signed&&i!==r.contract?'':row('<b>'+name+' · '+coin(pay)+'</b><small>'+(k<=3?C.jobs[k]+' × '+n+' · 3 '+C.skills[k%3]+' heat wins':n+' '+C.skills[k-4]+' heat wins')+'</small>',
-      signed?orderProgress(r,C.contracts[i]):btn('signOrder:'+i,'Sign','gold',s.phase!=='yard'),r.paid)).join('')+'</div>'+btn('desk:0','Back to shifts','outline wide');
+      signed?orderProgress(r,C.contracts[i]):btn('signOrder:'+i,'Sign','gold',s.phase!=='yard'||late),r.paid)).join('')+'</div>'+btn('desk:0','Back to shifts','outline wide');
 }
 function investments(){
   const s=U.s,o=me(),r=C.board(s),cash=C.spendable(o),{vet,relay,legacy}=C.prices;
@@ -62,7 +63,7 @@ function pasture(pick){
   const room=o.roster.length<o.slots||o.roster.some(id=>s.birds[id].loan);
   const options=o.roster.map(id=>s.birds[id]).filter(b=>!b.loan);
   return panel('Pasture · '+p.length+' / 15','Keep two racers. Groups of three cost 1 coin daily. Moving out banks the streak. Return to race or breed.')+
-    (x?'<div class="pastureView"><canvas data-preview="'+x.id+'" width="392" height="224"></canvas><div><h3>'+title(x)+'</h3>'+serial(x)+'<small>'+x.wins+' wins · Best run '+x.best+'</small>'+
+    (x?'<div class="pastureView"><canvas data-preview="'+x.id+'" width="392" height="224"></canvas><div><h3>'+title(x)+'</h3>'+serial(x)+'<small>'+U.many(x.wins,'win')+' · Best run '+x.best+'</small>'+
       (x.status==='pasture'?btn('move:'+x.id,'Return to flock','green item',!open||!room):'<b>Retired</b>')+'</div></div>':'')+
     (p.length?'<b>At pasture</b><div class="bookFlock">'+p.map(id=>btn('desk:1:'+id,birdPic(s.birds[id])+esc(s.birds[id].name),x.id===id?'gold':'outline')).join('')+'</div>':'')+
     '<h3>Active flock · '+o.roster.length+' / '+o.slots+'</h3>'+

@@ -537,7 +537,8 @@
       ...(s.watchlist||[]),...(s.savedNews||[]).flatMap(n=>n.replay?[n.replay.x,n.replay.y]:[n.bird]),
       ...s.honors.flatMap(h=>h.match?[h.match.x,h.match.y]:[h.bird]),
       ...(s.goldenMatch?[s.goldenMatch.x,s.goldenMatch.y]:[]),...s.sales.map(t=>t.bird), ...s.marketLog.map(t=>t.bird), ...s.lots.map(t=>t.bird)]);
-    for(const b of Object.values(s.birds))if(b.owner===0||b.breeder===0||b.playerOwned||b.transfers?.some(t=>!t.from||!t.to))keep.add(b.id);
+    // A loan bird that won for you keeps its page: the record books and the cabinet count from it.
+    for(const b of Object.values(s.birds))if(b.owner===0||b.breeder===0||b.playerOwned||b.loan&&b.wins||b.transfers?.some(t=>!t.from||!t.to))keep.add(b.id);
     for(const id of keep)for(const p of s.birds[id]?.parents||[])keep.add(p);
     for(const b of Object.values(s.birds)){
       if(!keep.has(b.id)&&b.status!=='active'){delete s.birds[b.id];continue}

@@ -16,7 +16,7 @@ function shelves(s){
   const thing=(kind,name,won,have,how,go,extra)=>({kind,name,won:!!won,words:won?have:how,go,extra});
   return [
     [thing('title','Tier title',o.titles,many(o.titles,'title'),'Win the day 8 trophy race','league:division'),
-     thing('egg','Golden Egg',o.golden,champ?'Won by '+champ.name:'Won','Win the Crown Final with a chicken you bred','journey'),
+     thing('egg','Golden Egg',o.golden,champ?'Won by '+champ.name:'Won','Win the Crown Final with a chicken you bred',champ?'credits':'journey'),
      thing('raised','Raised Here',o.raised,many(o.raised,'champion'),'A bird you bred wins a title for another farm','alumni')],
     [thing('first','First win',o.career,many(o.career,'win'),'Win any league race','league:results'),
      thing('harvest','Harvest Cup',o.cups,many(o.cups||0,'cup'),'Win 3 cup rounds in a season','desk:4'),

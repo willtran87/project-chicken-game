@@ -86,13 +86,13 @@ function runner(id,i,split,elapsed,time){
 
 // ---- The course, cut through the wheat. `lanes` start with yours, nearest.
 const M=C.mown;
-const wide={x0:92,x1:632,lanes:[290,245,200,155],turns:1.62,r:16.5,amp:12,size:72,most:52,calls:[[186,374],[360,378],[534,374]],
+const wide={x0:92,x1:632,lanes:[290,245,200,155],turns:1.62,r:16.5,amp:12,size:72,most:52,calls:[[186,366],[360,366],[534,366]],
   props:[['oak',712,96,2.1],['oak',2,150,1.9],['oak',718,430,1.8]],few:[[84,366,1],[272,372,3],[448,372,0],[640,362,4]],many:M.flock(344,54,684,15)};
 const tall={x0:40,x1:346,lanes:[404,360,316,272],turns:1.62,r:15,amp:9,size:58,most:74,calls:[[94,520],[200,634],[306,520]],
   props:[['oak',398,770,1.5],['oak',2,776,1.7]],few:[],many:M.flock(462,24,376,9,{rows:2,size:44})};
 // Wider circles hold the same words on a sideways phone, and a short one has
 // more caps than field.
-const near={...wide,most:61},squat={...tall,lanes:[410,372,334,296],r:14,amp:7,size:54,most:66,calls:[[94,508],[200,608],[306,508]]};
+const near={...wide,most:64,least:.93},squat={...tall,lanes:[410,372,334,296],r:14,amp:7,size:54,most:78,least:.93,calls:[[84,518],[200,618],[316,518]]};
 const layout=v=>v.tall?v.small?squat:tall:v.small?near:wide;
 for(const l of [wide,tall,near,squat]){
   l.k=(l.x1-l.x0)/(finish-start);l.len=2*PI*l.turns/(l.x1-l.x0);
@@ -104,7 +104,7 @@ for(const l of [wide,tall,near,squat]){
 // Sooner, or safer, is a wider circle.
 const reach=(l,options)=>{
   const cost=options.map(p=>p.time+p.risk*O.penalty/100),best=min(...cost);
-  return options.map((p,k)=>p.legal===false?0:round(l.most*(1-.014*min(13,cost[k]-best))));
+  return options.map((p,k)=>p.legal===false?0:round(l.most*max(l.least||0,1-.014*min(13,cost[k]-best))));
 };
 const scenes=new Map();
 function sceneOf(l,stage,options){

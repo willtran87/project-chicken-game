@@ -21,6 +21,64 @@ Build `1dd62435a65e` contains 130 files, 23,262,098 bytes unpacked and 21,119,38
 - Browsers now draw on the graphics card, which halved the light browser tests. Sixteen tests compare pixels and still draw on the processor. [olympic-playback.cjs](./olympic-playback.cjs) showed why: on the card it failed two times in three, because the browser moves a picture from the card to the processor after a few readings and the two round colors differently.
 - Every wait in a browser test gets three times as long, because a busy PC can stall a page for seconds. The speed tests get no such help.
 
+## A family at roost, nesting boxes, a winning photograph and phones put right
+
+[Family tree before and after](../design/family-tree-before-after.png) · [Nest boxes before and after](../design/nest-boxes-before-after.png) · [Winning photograph before and after](../design/winning-photograph-before-after.png) · [Phones before and after](../design/phone-buttons-before-after.png)
+
+The three plainest screens left were redrawn. Five reviews, of the events, the league, every screen, the other modes and careers of up to 18 seasons, turned up the faults below. Odds, prices, rewards and rules are the same. Old saves open as before.
+
+**The new screens**
+
+- [roost.cjs](./roost.cjs) is new. The family tree is now The Roost, the coop at night. Every bird sits above its own name, one grandmother can sit on both sides, a lost page and a loop are told apart, and 18 chicks fit. Names stay whole on seven window sizes, with normal and larger text. It passes in Chromium, Firefox and WebKit.
+- [nest-boxes.cjs](./nest-boxes.cjs) is new. The wall shows which types you have hatched and who hatched first, every box opens its type, each egg looks like no other and looking changes nothing. No name spills on eight window sizes, with normal and larger text. It passes in Chromium, Firefox and WebKit.
+- [family-photo.cjs](./family-photo.cjs) is new. The photograph shows the champion that won the Golden Egg with its own parents and grandparents, says the year it was taken, and leads back to where you came from. It passes in all three browsers.
+
+**Phones**
+
+- On the map, the zoom keys were stretched across the whole width and lay over the main button. Pressing **Pick your entrant** zoomed in instead.
+- On the smallest phones, notes in the yard slid under the top bar, and with larger text one note put each word on its own line.
+- In the coached Olympic events, what a call says ran past the ground mown for it, rivals' names were cut, and on windows up to 1180 pixels wide the words along the bottom ran under the buttons beside them.
+- On the start line a name could lose its last letters to a fraction of a pixel, with room to spare.
+- The info button on a bird's card was 28 pixels wide, inside a card that does something else. It and the other small buttons now take a press from further out.
+- [small-screens.cjs](./small-screens.cjs) is new and checks all of these, the coached events at nine window sizes with both text sizes. It fails on the old code and passes in Chromium, Firefox and WebKit.
+
+**Records and wording**
+
+- When a season opened, a loan bird that had won for you was forgotten, and its wins, rosettes and longest run went with it. It now stays on record.
+- A chick could get the name of a bird you keep in the pasture.
+- The pennant for a sweep, the biggest upset, the rosettes in the Dynasty Book and the money spent on feed were each counted one way on one screen and another way elsewhere. A pinned type followed you to your other farms.
+- A Daily Cup opened from a friend's code showed today's date, theme and best score. Its tips could suggest a type or build the cup never gives you.
+- In the bronze match of a pair event, all four birds carried the winner. Now the beaten pair does.
+- Between seasons, two screens still asked for work on a Fair night that was over. A bird in the auction was described with the word the code uses for it.
+- [record-keeping.cjs](./record-keeping.cjs) is new. It plays whole careers and compares the books with the matches. It fails on the old code.
+
+**Later seasons**
+
+- A second Crown title was announced as winning the Golden Egg again, with the bird that won it years before.
+- A farm that was going down was told to stay in Crown.
+- "You are 2 coins short of an egg" came without a button, although resting one bird would have paid for it.
+- A founding bird let go for free lost its record two seasons later. A co-op sale was not counted as your first sale.
+- The menu pointed to contracts that could no longer be finished, the breeding page drilled retired birds, and a type hatched years ago was announced as new.
+- [later-seasons.cjs](./later-seasons.cjs) is new. It plays the seasons and fails on the old code.
+
+**Around the career**
+
+- A challenge link did nothing in a game that was already open. With three farms it could only replace the first. Now it asks which one.
+- A switch in Settings pressed with the keyboard moved the focus to Close, so a second press shut the page.
+- A finished Daily Cup was lost if the page was reloaded on its last result.
+- A Champion Code left out a bird's natural gift and its Olympic points. Codes now carry both, and older codes still work. A replay code names the call that was made. An older copy of the game cannot read a new code that has these extras.
+- Notes and news you had read on one farm were hidden on the others. The coach, once hidden, can come back in Settings.
+- Quick play offered two modes before they open, Breeder's Ironman sent you to a closed Hatchery, and some Daily Cup tips were not true of the day.
+- [side-modes.cjs](./side-modes.cjs) is new and checks all of these. It fails on the old code and passes in all three browsers.
+- [grounds.cjs](./grounds.cjs) and [postcards-browser.cjs](./postcards-browser.cjs) had not learned about the winners' ride home and pressed buttons underneath it. They now move on from it first.
+
+**Runs**
+
+- All 118 tests that run without the Windows version were run on this change, and every one passes except the speed test below. Six of them first caught a new switch in Settings that had taken the name of a button on race day. It has its own name now, and [review-regressions.cjs](./review-regressions.cjs) fails if two buttons ever share one. The light version passed again at the end, with the new tests, 44 of 44.
+- [turn-performance.cjs](./turn-performance.cjs) missed its limit: 95% of saves must take less than 250 ms. The PC was 88% busy with other programs. Run in turns on the same busy PC, that figure was 234–508 ms for the code from before this change and 304–580 ms for this one, depending more on the processor than on the code. How a farm is saved has not changed. It needs a quiet PC to settle.
+- First load to a playable yard on a limited connection: a middle time of 2,346 ms and up to 2,036,842 bytes over three cold starts. The limits are 3 seconds and 2,097,152 bytes.
+- Not tested: a real phone. The ZIP and Windows version in the project were built before this change.
+
 ## A fair first day for every start
 
 A new farm is promised a first race on a course that suits one of its two starters. Struggling and Crown starts broke that in about a third of careers, because they move the farm to another division after the first day is arranged. That division now trades its first day for its first later one that suits a starter. All eight farms still race the same seven courses, in another order.

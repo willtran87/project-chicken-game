@@ -125,10 +125,10 @@
   }
 
   function validateBirdSpec(raw) {
-    if (!Array.isArray(raw) || raw.length !== 12) {
+    if (!Array.isArray(raw) || raw.length !== 12 && raw.length !== 13) {
       throw new Error('CLB1 payload has invalid field count.');
     }
-    const [nameRaw, farmRaw, sex, base, drill, quirk, breed, plume, build, look, wins, titles] = raw;
+    const [nameRaw, farmRaw, sex, base, drill, quirk, breed, plume, build, look, wins, titles, extra] = raw;
     const name = cleanText(nameRaw, 26, false, 'Bird name');
     const farm = cleanText(farmRaw, 26, true, 'Farm name');
     if (sex !== 'H' && sex !== 'R') throw new Error('Invalid sex (expected H or R).');
@@ -171,6 +171,11 @@
     if (!isIntIn(wins, 0, 999999)) throw new Error('Wins must be a non-negative integer.');
     if (!isIntIn(titles, 0, 999999)) throw new Error('Titles must be a non-negative integer.');
     if (titles > wins) throw new Error('Titles cannot exceed wins.');
+    // Older codes stop there. Newer ones add a natural gift (or -1) and which
+    // skills have an Olympic point.
+    if (raw.length === 13 && (!Array.isArray(extra) || extra.length !== 4 || !isIntIn(extra[0], -1, 2) || !extra.slice(1).every(v => isIntIn(v, 0, 1)))) {
+      throw new Error('Bonus points must be a gift from -1 to 2 and three flags.');
+    }
 
     return {
       name,
@@ -188,7 +193,9 @@
       comb,
       tail,
       wins,
-      titles
+      titles,
+      ...(extra && extra[0] >= 0 ? { knack: extra[0] } : {}),
+      ...(extra && extra.slice(1).some(Boolean) ? { podium: { xp: extra.slice(1).map(v => v * 6), medals: [0, 0, 0] } } : {})
     };
   }
 
@@ -211,6 +218,8 @@
       bird.wins ?? 0,
       bird.titles ?? 0
     ];
+    const extra = [isIntIn(bird.knack, 0, 2) ? bird.knack : -1, ...[0, 1, 2].map(i => Number((bird.podium?.xp?.[i] || 0) >= 6))];
+    if (extra[0] >= 0 || extra.slice(1).some(Boolean)) spec.push(extra);
     // Validate before encoding so export never emits an invalid code.
     validateBirdSpec(spec);
     return encodeJson(BIRD_PREFIX, spec, MAX_BIRD_CODE_LEN);
@@ -433,6 +442,10 @@
     const score = heats.filter(h => h === 0).length;
     const winner = score >= 2 ? 0 : 1;
 
+    // A record keeps your call and the rival's. A code keeps lane A's and lane B's.
+    const home = [match.signal, match.rivalSignal], lanes = bId === 0 && aId !== 0 ? home.reverse() : home;
+    const signals = lanes.map((v, i) => (i ? match.wb : match.wa) >= 0 && isIntIn(v, 1, C.signals.length - 1) ? v : 0);
+
     const season = isIntIn(match.season, 1, 999999) ? match.season : 1;
     const day = isIntIn(match.day, 1, 8) ? match.day : 1;
 
@@ -450,7 +463,9 @@
       [farmA, farmB],
       [compactLook(birdA), compactLook(birdB)],
       // Older codes stop here and replay under the first rule set.
-      ...(match.rules > 1 ? [match.rules] : [])
+      ...(match.rules > 1 || signals.some(Boolean) ? [match.rules || 1] : []),
+      // Which call each lane used, unless both were whistles.
+      ...(signals.some(Boolean) ? [signals] : [])
     ];
     return encodeJson(REPLAY_PREFIX, spec, MAX_REPLAY_CODE_LEN);
   }
@@ -493,15 +508,18 @@
 
   function importReplay(code) {
     const raw = decodeJson(REPLAY_PREFIX, code, MAX_REPLAY_CODE_LEN);
-    if (!Array.isArray(raw) || raw.length !== 12 && !(raw.length === 13 && raw[12] === C.RULES)) {
+    if (!Array.isArray(raw) || raw.length !== 12 && !(raw.length === 13 && raw[12] === C.RULES) && !(raw.length === 14 && isIntIn(raw[12], 1, C.RULES))) {
       throw new Error('CLR1 payload has invalid field count.');
     }
-    const [course, season, day, tactics, p, rolls, heats, score, winner, names, farms, looks, rules = 1] = raw;
+    const [course, season, day, tactics, p, rolls, heats, score, winner, names, farms, looks, rules = 1, signals = [0, 0]] = raw;
     const courseMax = (C.courses?.length || 7) - 1;
     if (!isIntIn(course, 0, courseMax)) throw new Error('Invalid course in CLR1 replay.');
     if (!isIntIn(season, 1, 999999) || !isIntIn(day, 1, 8)) throw new Error('Invalid season/day in CLR1 replay.');
     if (!Array.isArray(tactics) || tactics.length !== 2 || !isIntIn(tactics[0], -1, 2) || !isIntIn(tactics[1], -1, 2)) {
       throw new Error('Invalid tactics in CLR1 replay.');
+    }
+    if (!Array.isArray(signals) || signals.length !== 2 || !signals.every((v, i) => isIntIn(v, 0, tactics[i] < 0 ? 0 : C.signals.length - 1))) {
+      throw new Error('Invalid calls in CLR1 replay.');
     }
     if (!Array.isArray(p) || p.length !== 3 || !p.every(v => isIntIn(v, C.callRules[rules].low, C.callRules[rules].high))) {
       throw new Error('Invalid heat odds in CLR1 replay.');
@@ -546,6 +564,8 @@
       y: 2,
       wa: tactics[0],
       wb: tactics[1],
+      ...(signals[0] ? { signal: signals[0] } : {}),
+      ...(signals[1] ? { rivalSignal: signals[1] } : {}),
       p: [p[0], p[1], p[2]],
       rolls: [rolls[0], rolls[1], rolls[2]],
       heats: [heats[0], heats[1], heats[2]],
@@ -597,7 +617,7 @@
   function renderReplaySummary(match) {
     const course = C.courses[match.course];
     const skills = C.skills || ['Dash', 'Forage', 'Flair'];
-    const tactName = t => (t < 0 ? 'Coast' : 'Whistle ' + skills[course.heats[t]] + ' · Heat ' + (t+1));
+    const tactName = (t, call = 0) => (t < 0 ? 'Coast' : C.signals[call][0] + ' ' + skills[course.heats[t]] + ' · Heat ' + (t+1));
     const won = match.winner === 0;
     const rows = course.heats.map((sk, i) => {
       const winnerName = match.names[match.heats[i]];
@@ -613,8 +633,8 @@
         <span>${esc(course.name)} (${esc(course.ground)}) · Season ${match.season}, day ${match.day}</span>
       </div>
       <div class="social-meta">
-        <span>${esc(match.names[0])} (${esc(match.farms[0])}): <b>${esc(tactName(match.wa))}</b></span>
-        <span>${esc(match.names[1])} (${esc(match.farms[1])}): <b>${esc(tactName(match.wb))}</b></span>
+        <span>${esc(match.names[0])} (${esc(match.farms[0])}): <b>${esc(tactName(match.wa, match.signal))}</b></span>
+        <span>${esc(match.names[1])} (${esc(match.farms[1])}): <b>${esc(tactName(match.wb, match.rivalSignal))}</b></span>
       </div>
       <div class="social-heats">${rows}</div>
       <div class="social-actions">

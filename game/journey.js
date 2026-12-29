@@ -683,7 +683,7 @@
             ? `Finish #1 in ${divName(curDiv)} and win Day 8 with ${activeHomebred[0].name} (homebred).`
             : 'Win the Day 8 Crown Final with a chicken bred on your farm.',
         action: hasGoldenEgg
-          ? { do: 'credits', label: 'View Honors' }
+          ? { do: 'credits', label: 'See Photo' }
           : { do: inCrownNow && !activeHomebred.length ? 'visit:nest:0' : 'league:division', label: inCrownNow && !activeHomebred.length ? 'Breed Heir' : 'Title Race' }
       }
     ];
@@ -730,7 +730,7 @@
         name: 'Fair Trader',
         desc: 'Win an auction bid or sell a bird at Market.',
         earned: hasSale || hasPurchase,
-        progress: hasSale && hasPurchase ? 'Bought & sold' : hasSale ? 'Sold at auction' : hasPurchase ? 'Won auction' : 'Open days 2, 5, 8',
+        progress: hasSale && hasPurchase ? 'Bought & sold' : hasSale ? 'Sold a bird' : hasPurchase ? 'Won auction' : 'Open days 2, 5, 8',
         action: { do: 'visit:market:0', label: 'Market' }
       },
       {
@@ -795,7 +795,7 @@
         desc: 'Win the Crown Final with a chicken bred on your farm.',
         earned: hasGoldenEgg,
         progress: hasGoldenEgg ? (goldenBird ? goldenBird.name : 'Earned!') : `Now in ${tierName(curDiv)}`,
-        action: hasGoldenEgg ? { do: 'credits', label: 'Honors' } : { do: 'league:division', label: 'Crown' }
+        action: hasGoldenEgg ? { do: 'credits', label: 'Photo' } : { do: 'league:division', label: 'Crown' }
       }
     ];
 
@@ -857,6 +857,10 @@
 
     // --- Plain-Text Next Objective for summary(s) ---
 
+    // The bottom two leave every tier but the last. The table is final after day 7.
+    const goingDown = day === 8 && curRank >= 7 && curTierIdx < TIERS.length - 1;
+    const droppedTo = phase === 'recap' && s.seasonReport?.to > s.seasonReport?.div && Math.floor(s.seasonReport.to / 2) > Math.floor(s.seasonReport.div / 2) ? divName(s.seasonReport.to) : '';
+
     let objTitle = '';
     let objDetail = '';
     let primaryAction = { do: 'continue', label: safePhaseLabel(s) };
@@ -870,14 +874,14 @@
       } else {
         objTitle = 'Golden Egg Dynasty Complete';
         objDetail = `All ${postWin.length} dynasty goals complete. ${earnedCount} of ${totalCount} career badges earned.`;
-        primaryAction = { do: 'credits', label: 'View Honors' };
+        primaryAction = { do: 'credits', label: 'See Photo' };
       }
     } else if (inCrownNow) {
       const todayFixture = Array.isArray(s.fixtures) && typeof C.matchOf === 'function' ? C.matchOf(s.fixtures, 0) : null;
       const inCrownFinal = day === 8 && todayFixture && todayFixture.rank === 1;
       if (phase === 'recap') {
-        objTitle = `Start Season ${season + 1}`;
-        objDetail = 'Review the season recap and return to Crown for the Golden Egg.';
+        objTitle = droppedTo ? `Start Season ${season + 1} in ${droppedTo}` : `Start Season ${season + 1}`;
+        objDetail = droppedTo ? 'Your farm goes down this time. Finish in the top 2 to climb back up.' : 'Review the season recap and return to Crown for the Golden Egg.';
         primaryAction = { do: 'continue', label: 'Open Recap' };
       } else if (activeHomebred.length === 0 && pastureHomebred.length > 0) {
         objTitle = 'Bring your homebred racer back';
@@ -906,7 +910,7 @@
         primaryAction = { do: 'continue', label: safePhaseLabel(s) };
       } else {
         objTitle = 'Close out Crown Fair Day';
-        objDetail = `Placed #${curRank} in ${divName(curDiv)}. Stay in Crown and target #1 next season.`;
+        objDetail = `Placed #${curRank} in ${divName(curDiv)}. ` + (goingDown ? `Your farm goes down to ${TIERS[curTierIdx + 1]}. Climb back for another try.` : 'Stay in Crown and target #1 next season.');
         primaryAction = { do: 'continue', label: safePhaseLabel(s) };
       }
     } else if (phase === 'fair') {
@@ -918,8 +922,8 @@
     } else if (phase === 'recap') {
       const rep = s.seasonReport;
       const promotedNow = rep && Number.isInteger(rep.div) && Number.isInteger(rep.to) && rep.to < rep.div;
-      objTitle = promotedNow ? `Start Season ${season + 1} in ${divName(rep.to)}` : `Start Season ${season + 1}`;
-      objDetail = promotedNow ? 'Promotion earned! Open the recap to begin the next tier.' : 'Review your season recap and keep climbing toward Crown.';
+      objTitle = promotedNow || droppedTo ? `Start Season ${season + 1} in ${divName(rep.to)}` : `Start Season ${season + 1}`;
+      objDetail = promotedNow ? 'Promotion earned! Open the recap to begin the next tier.' : droppedTo ? 'Your farm goes down this time. Finish in the top 2 to climb back up.' : 'Review your season recap and keep climbing toward Crown.';
       primaryAction = { do: 'continue', label: 'Open Recap' };
     } else {
       const nextTier = TIERS[Math.max(0, curTierIdx - 1)];
@@ -930,6 +934,7 @@
         objTitle = curRank <= 2 ? `Seal promotion to ${nextTier}` : `Finish Fair Day in ${divName(curDiv)}`;
         objDetail = curRank <= 2
           ? `Ranked #${curRank} — promotion locked. ${phase === 'yard' || phase === 'lineup' ? 'Race the fair and plan' : 'Plan'} tonight's egg.`
+          : goingDown ? `Ranked #${curRank} in ${divName(curDiv)}. Your farm goes down to ${TIERS[curTierIdx + 1]}. Strengthen your flock and climb back in Season ${season + 1}.`
           : `Ranked #${curRank} in ${divName(curDiv)}. Finish Day 8 and strengthen your flock for Season ${season + 1}.`;
       } else if (curRank <= 2) {
         objTitle = `Hold top 2 for ${nextTier}`;
@@ -972,7 +977,8 @@
       ? rosterBirds.find(b => Array.isArray(b.drill) && (b.drill[0] + b.drill[1] + b.drill[2]) < 3)
       : null;
 
-    if (!hasGoldenEgg && homebredCount === 0 && primaryAction.do !== 'visit:nest:0') {
+    // Nothing can be arranged between seasons, so the recap leads on by itself.
+    if (phase !== 'recap' && !hasGoldenEgg && homebredCount === 0 && primaryAction.do !== 'visit:nest:0') {
       if (!pair) {
         pushStep({
           tag: 'Breeding',
@@ -1084,10 +1090,10 @@
       pushStep(hasGoldenEgg
         ? {
             tag: 'Dynasty',
-            title: 'Review Golden Egg Honors',
-            detail: 'Inspect your champion lineage or start a challenge mode in another slot.',
+            title: 'The Winning Photograph',
+            detail: 'See your champion with its family, or start a challenge mode in another slot.',
             do: 'credits',
-            label: 'Honors',
+            label: 'Photo',
             tone: 'outline'
           }
         : {
@@ -1315,7 +1321,7 @@
 
     const footerActions = data.stats.hasGoldenEgg
       ? `<div class="jrnBeyondFoot">
-          <button type="button" class="gold" data-do="credits">Golden Egg Honors</button>
+          <button type="button" class="gold" data-do="credits">Winning Photograph</button>
           <button type="button" class="outline" data-do="podium">View Podium</button>
           <button type="button" class="outline" data-do="settings">New Career Mode</button>
         </div>`

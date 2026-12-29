@@ -48,7 +48,7 @@
 .cvSkills b,.cvRatings span{gap:3px}
 .cvRatings{background:#fae8b9;border-top:1px solid #d9ae62;gap:clamp(3px,1vw,11px);font-size:var(--t1);font-weight:800;padding:4px 0;width:100%;color:#49271a}
 #carnival .cvRatings .ico{display:block}
-#carnival .cvMode{display:flex;min-height:38px;font-size:var(--t1);width:100%;padding:4px 0;box-shadow:inset 0 2px #ffffff52,inset 0 -3px #2d15173a}
+#carnival .cvMode{display:flex;min-height:44px;font-size:var(--t1);width:100%;padding:4px 0;box-shadow:inset 0 2px #ffffff52,inset 0 -3px #2d15173a}
 #carnival .cvRunner+.cvMode{margin-top:4px}
 .cvRoster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #carnival .cvCandidate{display:grid;grid-template-columns:38% minmax(0,1fr);gap:2px;padding:5px 3px;text-align:left}

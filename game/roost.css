@@ -1,0 +1,50 @@
+/* The Roost: a family tree by lamplight. The coop behind is drawn to fit these
+   cards, so sizes set here decide how big everybody comes out. */
+#popup[open]:has(.roost){width:min(820px,96vw);max-width:96vw}
+.roost{container-type:inline-size;display:grid;gap:10px;min-width:0}
+.rsRoom{position:relative;isolation:isolate;display:grid;padding:6px 7% 10px;background:#1a1428;box-shadow:0 0 0 3px var(--ink);overflow:hidden}
+.rsScene{position:absolute;z-index:-1;left:0;top:0;image-rendering:pixelated;opacity:0}
+.set .rsScene{opacity:1}
+.rsRow{position:static;display:flex;justify-content:center;margin:0;padding:0;list-style:none}
+.rsRow li{position:static;display:grid;grid-template:var(--air) auto/minmax(0,1fr);justify-items:center;box-sizing:border-box;min-width:0;padding:0 2px 4px}
+.rsRow[data-row=elders]{--air:clamp(56px,9vh,112px)}
+.rsRow[data-row=elders] li{width:25%}
+.rsRow[data-row=parents]{--air:clamp(60px,9.5vh,124px)}
+.rsRow[data-row=parents] li{width:50%}
+.rsRow[data-row=star]{--air:clamp(96px,14.4vh,200px)}
+.rsRow[data-row=star] li{width:min(74%,300px)}
+.rsRow[data-row=kids]{--air:clamp(46px,7vh,84px);flex-wrap:wrap;margin-inline:-5%}
+.rsRow[data-row=kids] li{width:clamp(78px,20%,132px)}
+.rsAlone{padding-top:clamp(84px,16vh,150px)}
+.rsName{grid-row:2;position:static;display:grid;gap:1px;align-content:center;box-sizing:border-box;min-width:min(100%,92px);max-width:100%;min-height:44px;padding:3px 8px 5px;border:2px solid var(--ink);background:#e9dcc0;color:var(--ink);font:400 var(--t1)/1.04 var(--display);text-align:center;overflow-wrap:anywhere}
+:is(#app,#popup) button.rsName{min-height:44px;padding:3px 8px 5px;border-radius:0;box-shadow:none;white-space:normal;letter-spacing:0}
+.rsName b{font-weight:400}
+.rsName small{font:400 var(--t0)/1.1 var(--display);color:#5b4453}
+.rsName.gone{border-style:dashed;border-color:#8d86a8;background:#241f3a;color:#e6e2f4}
+.rsName.gone small{color:#c3bddb}
+.rsName.star{background:var(--gold)}
+.rsName.star small{color:var(--ink)}
+:is(#app,#popup) button.rsName:focus-visible{outline:3px solid #fff6da;outline-offset:1px}
+:is(#app,#popup) button.rsName:active{transform:none}
+@media(hover:hover){:is(#app,#popup) button.rsName:hover{background:#fff8e4}:is(#app,#popup) button.rsName.star:hover{background:var(--straw)}}
+:is(#app,#popup) .rsNote{position:absolute;left:10px;right:10px;top:10px;margin:0 auto;width:fit-content;max-width:calc(100% - 32px);padding:5px 12px 7px;box-sizing:border-box;background:#1a1428e0;color:#fff0c4;font:400 var(--t1)/1.15 var(--display);text-align:center;text-wrap:balance}
+:is(#app,#popup) .rsEmpty{justify-self:center;margin:14px 0 2px;padding:4px 12px 6px;background:#1a1428;color:#fff0c4;font:400 var(--t1)/1.15 var(--display)}
+/* What the book says about the bird by the lamp. */
+.rsBook{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 16px}
+.rsBook .ctlBadgeRow,.rsBook .ctlTagRow{margin:0}
+.rsBook>*{grid-column:1}
+.rsMarks{display:flex;flex-wrap:wrap;gap:4px}
+.rsFacts{display:flex;flex-wrap:wrap;gap:3px 14px;font:400 var(--t1)/1.25 var(--display);color:var(--ink)}
+.rsFacts span{display:inline-flex;align-items:center;gap:4px}
+:is(#app,#popup) .rsBook p{margin:0;color:var(--mute);font-size:var(--t1);line-height:1.3;overflow-wrap:anywhere}
+.rsBook .rsOpen{grid-column:2;grid-row:1/span 4}
+@container(max-width:520px){
+  .rsRoom{padding-inline:3%}
+  .rsRow[data-row=kids]{margin-inline:-2%}
+  .rsRow[data-row=kids] li{width:33.3%}
+  .rsBook{grid-template-columns:minmax(0,1fr)}
+  .rsBook .rsOpen{grid-column:1;grid-row:auto;width:100%}
+  :is(#app,#popup) :is([data-row=elders],[data-row=kids]) .rsName{min-width:min(100%,64px);padding-inline:0;font-size:max(11px,min(var(--t1),calc(38cqw/var(--word,6))))}
+  :is(#app,#popup) [data-row=kids] .rsName{font-size:max(11px,min(var(--t1),calc(52cqw/var(--word,6))))}
+  :is([data-row=elders],[data-row=kids]) .rsName small{font-size:min(var(--t0),4.2cqw)}
+}
