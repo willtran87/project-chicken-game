@@ -1,0 +1,15 @@
+{
+  "name": "Chicken League",
+  "short_name": "Chicken League",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#181023",
+  "theme_color": "#39251d",
+  "icons": [
+    {
+      "src": "./assets/mark.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}
