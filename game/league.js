@@ -5638,6 +5638,7 @@ C.hudSymbol=(name,size=18,cl='')=>{
 (()=>{
 'use strict';
 const C=globalThis.CTL=globalThis.CTL||{};
+const low=words=>words[0].toLowerCase()+words.slice(1);
 const count=(n,one,many=one+'s')=>(['No','One','Two','Three','Four','Five','Six','Seven'][n]||n)+' '+(n===1?one:many);
 const mine=s=>s.owners[0];
 const name=(s,id)=>s.birds[id]?.name||'';
@@ -5651,7 +5652,7 @@ const played=s=>{
 
 
 
-const places={market:[2,'The market'],club:[3,'The Farm Desk'],grounds:[4,'The Olympic Grounds'],nest:[5,'The Nest']};
+const places={market:[2,'The market'],club:[3,'The Farm desk'],grounds:[4,'The Olympic Grounds'],nest:[5,'The Nest']};
 const isOpen=(s,key)=>!s?.welcome||s.season>1||!places[key]||s.day>=places[key][0];
 const opensToday=s=>s?.welcome&&s.season===1&&Object.keys(places).find(key=>places[key][0]===s.day)||null;
 
@@ -5749,8 +5750,8 @@ function tale(s,b){
   lines.push(origin());
   const wins=games.filter(m=>m.winner===0&&(m.a===0?m.x:m.y)===b.id),first=wins.find(m=>m.season===s.season)||wins[0];
   if(mine(s).goldenBird===b.id)lines.push('Won the Golden Egg.');
-  else if(b.titles)lines.push('Champion of '+count(b.titles,'cup').toLowerCase()+'.');
-  else if(b.rosettes?.length)lines.push('Wears '+(b.rosettes.length>1?count(b.rosettes.length,'All-Rounder rosette').toLowerCase():'an All-Rounder rosette')+'.');
+  else if(b.titles)lines.push('Champion of '+low(count(b.titles,'cup'))+'.');
+  else if(b.rosettes?.length)lines.push('Wears '+(b.rosettes.length>1?low(count(b.rosettes.length,'All-Rounder rosette')):'an All-Rounder rosette')+'.');
   else if(b.best>=3)lines.push('Once won '+count(b.best,'race').toLowerCase()+' in a row.');
   else if(own&&first)lines.push('Beat '+(name(s,first.a===0?first.y:first.x)||farm(s,C.opponent(first)))+' '+Math.max(first.score,3-first.score)+'–'+Math.min(first.score,3-first.score)+' on day '+first.day+'.');
   else if(b.starts&&(b.wins||!gone))lines.push(b.wins?count(b.wins,'win')+' from '+count(b.starts,'race').toLowerCase()+'.':'Still chasing a first win.');
@@ -5870,7 +5871,7 @@ function nearly(s,m){
   }
   if(b&&b.run>=1&&b.run<5&&left>0&&!b.loan){
     const next=b.run+1;
-    if(b.run>=2||C.pots[next])return out('streak','One more win makes a '+C.pots[next]+'-coin streak.',b.run,next);
+    if(b.run>=2||C.pots[next])return out('streak','One more win makes the streak worth '+C.pots[next]+' coins.',b.run,next);
   }
   const near=o.roster.map(i=>s.birds[i]).flatMap(x=>(x?.podium?.xp||[]).map((xp,k)=>({x,k,xp})))
     .filter(t=>t.xp>=2&&t.xp<6).sort((x,y)=>y.xp-x.xp)[0];
@@ -8125,7 +8126,7 @@ function menu(){
   const line=(act,glyph,name)=>btn(act,icon(glyph,20)+'<span>'+name+'</span>','outline');
   return `<div class="farmLine">${crest(0)}<strong>${esc(o.farm)}</strong>${ib('rename:0','pencil-line','Rename '+o.farm)}
       ${btn('tab:league',icon('trophy',16)+C.division(o.div)+(o.wins||o.heats?' · '+ordinal(rank):''),'link')}
-      ${btn('tab:club',icon('star',16)+o.prestige+' prestige','link')}${C.modes?.modeBadge?.(s)||''}</div>
+      ${isOpen('club')?btn('tab:club',icon('star',16)+o.prestige+' prestige','link'):'<span class="link">'+icon('star',16)+o.prestige+' prestige</span>'}${C.modes?.modeBadge?.(s)||''}</div>
     <div class="menuTiles">
       ${isOpen('grounds')?btn('olympics',C.itemIcon('olympics')+'<b>'+(news.games?'Resume Olympics':'Olympics')+'</b>'+(news.games?'<i class="pendingCount">'+news.games+'</i>':''),'menuTile')+tile('daily','daily','Daily Cup'):''}
       ${tile('quick','match','Quick play')}${tile('news','news','News')}
@@ -8229,7 +8230,7 @@ const isOpen=key=>U.prefs.openAll||C.pull.isOpen(U.s,key);
 function shut(act,key){
   const at=act==='desk'||act==='book'?'club':act==='simBreed'?'nest':['olympics','venue','circuit','daily'].includes(act)?'grounds':['fly','tab','visit'].includes(act)?key:'';
   if(!at||!C.pull.places[at]||isOpen(at)||U.where()===at)return '';
-  const name=act==='book'?'The Farm Book':act==='desk'?'The Farm Desk':act==='circuit'?'Legends Circuit':act==='daily'?'Daily Cup':at==='club'?'The Clubhouse':C.pull.places[at][1];
+  const name=act==='book'?'The Farm book':act==='desk'?'The Farm desk':act==='circuit'?'Legends Circuit':act==='daily'?'Daily Cup':at==='club'?'The Clubhouse':C.pull.places[at][1];
   return name+(name.endsWith('Grounds')?' open':' opens')+' on day '+C.pull.places[at][0]+'.';
 }
 function roster(){
@@ -8291,7 +8292,7 @@ U.yardHeats=yardHeats;U.groundIcon=groundIcon;
 
 U.stakes=()=>{
   const s=U.s,f=fixture(),them=rival(),{last}=C.series(s,them.id),grudge=them.rivalry?.[0]||0;
-  return s.day===8?f.rank===1?'Tier final':'County fair':last&&!last.won?'Revenge':grudge>=60?'Grudge match':grudge>=30?'Rivals':'';
+  return s.day===8?f.rank===1?'Tier final':'County fair':last&&!last.won&&['yard','lineup'].includes(s.phase)?'Revenge':grudge>=60?'Grudge match':grudge>=30?'Rivals':'';
 };
 
 function ticket(){
@@ -8354,7 +8355,7 @@ function schedule(id=0){
 }
 function marketFollow(){
   const list=U.s.watchlist||[];
-  return '<section><h3>Following</h3>'+((U.s.watchlist||[]).length?'':'<p>Follow any bird from its profile.</p>')+btn('alumni',icon('feather',18)+'Past birds','outline')+list.map(id=>U.s.birds[id]).filter(Boolean).map(b=>listRow(b,b.status==='active'?farmLink(b.owner):esc(b.status))).join('')+'</section>';
+  return '<section><h3>Following</h3>'+((U.s.watchlist||[]).length?'':'<p>Follow any bird from its profile.</p>')+btn('alumni',icon('feather',18)+'Flock alumni','outline')+list.map(id=>U.s.birds[id]).filter(Boolean).map(b=>listRow(b,b.status==='active'?farmLink(b.owner):esc(b.status))).join('')+'</section>';
 }
 function starHint(b){
   const t=C.marketEntry(U.s,b);
@@ -8494,7 +8495,7 @@ function profile(b){
   ${b.finish?'<p>Best fair finish · #'+b.finish.place+' in the county, season '+b.finish.season+'</p>':''}
   ${b.upset?'<p>Longest odds beaten · '+b.upset.odds+'% against '+farmLink(b.upset.other)+' · '+dayTag(b.upset)+'</p>':''}
   ${C.hallParent(s,b)?btn('desk:5','Plan a heritage egg','green wide item'):''}${b.legacyChick?'<p>Heritage chick · '+(s.birds[b.legacyChick]?named(s.birds[b.legacyChick]):'a past bird')+'</p>':''}${b.status==='retired'?'<div class="notice">'+icon('award')+' Final bow · '+esc(b.name)+' retired after '+U.many(b.starts,'start')+'.</div>':''}
-  <div class="actionGrid">${owned?btn('rename:'+b.id,icon('pencil-line')+'Rename','outline'):''}${btn('pedigree:'+b.id,icon('scroll-text')+'Family tree','outline')}${btn('exportCard:'+b.id,icon('download')+'Save card','outline')}${C.social?.exportBird?btn('copyBirdCode:'+b.id,icon('scroll-text')+'Copy code','outline'):''}${!b.loan&&b.status!=='lot'?btn('watchlist:'+b.id,icon('eye')+(s.watchlist?.includes(b.id)?'Unfollow':'Add to watchlist'),'outline'):''}
+  <div class="actionGrid">${owned?btn('rename:'+b.id,icon('pencil-line')+'Rename','outline'):''}${btn('pedigree:'+b.id,icon('scroll-text')+'Family tree','outline')}${btn('exportCard:'+b.id,icon('download')+'Save card','outline')}${C.social?.exportBird?btn('copyBirdCode:'+b.id,icon('scroll-text')+'Copy code','outline'):''}${!b.loan&&b.status!=='lot'?btn('watchlist:'+b.id,icon('eye')+(s.watchlist?.includes(b.id)?'Unfollow':'Follow'),'outline'):''}
   ${b.status==='retired'&&(b.breeder===0||b.playerOwned)?btn('sign:'+b.id,me().sign===b.id?'Remove yard sign':'Pin to yard','outline'):''}</div>
   <details><summary>Record, family &amp; transfers</summary>
     <div class="row item"><span>${U.many(b.wins,'win')} in ${U.many(b.starts,'start')}</span><b>${U.many(b.titles,'title')}</b></div>
@@ -8509,15 +8510,21 @@ function train(b){
   const price=C.drillCost(me()),purse=C.spendable({...me(),coins:me().coins+U.plan.bank.reduce((n,id)=>n+(C.pots[U.s.birds[id]?.run]||0),0)});
   const tracked=C.guide?.tracked?.();
   const needed=tracked?C.guide.neededSkills(U.s,tracked):[];
-  const noReserve=U.plan.bird===b.id&&other==null;
-  return `<p>Train one reserve a day. ${C.installed(me(),1)?'Rest pavilion restores 1 Pep.':'Training replaces rest.'} Three career drills per chicken, up to two per skill. Your first drill equips its racing build.</p>
-    ${U.traitsCard(b)}
+  const noReserve=U.plan.bird===b.id&&other==null,planned=U.plan.drill?.bird===b.id?U.plan.drill.skill:-1;
+
+  const posts=C.skills.map((name,k)=>{
+    const now=C.total(b,k),on=planned===k,why=b.drill[k]>=2?'Both drills done':count>=3?'All 3 drills done':noReserve?'Needs a second racer':purse<price?'Needs '+U.many(price-purse,'more coin'):'';
+    const mark=needed.includes(k)&&tracked?'<span class="tpPin">Pinned: '+esc(C.breeds[tracked][0])+'</span>':'',eggs=C.builds[k+1][0]+' · '+C.breeds[k+1][0]+' eggs';
+    return btn('drill:'+b.id+':'+k,'<span class="tpCard" data-now="'+now+'" data-drilled="'+b.drill[k]+'" data-next="'+(on?'planned':why?'':'open')+'"><b>'+skillIcon(k)+name+'</b><strong>'+now+(why&&!on?'':' → '+(now+1))+'</strong>'+(on?'<em>Planned today</em>':why?'<em>'+why+'</em>':'<span>'+coin(price)+'</span>')+'<small>'+eggs+'</small>'+mark+'</span>',
+      'tpPost'+(on?' planned':''),!!why,name+' '+now+(why&&!on?'. '+why:' to '+(now+1)+(on?', planned today':', '+price+' coins'))+'. '+eggs+(mark?'. Pinned for '+C.breeds[tracked][0]:''));
+  }).join('');
+  return `<div class="tpRoom" data-bird="${b.id}"><canvas class="tpScene" aria-hidden="true"></canvas>
+      <div class="tpSide"><span class="tpYou"></span><p class="tpName"><b>${esc(b.name)}</b><span>${count} of 3 drills</span><span>${purse} coins to spend</span></p></div>
+      <div class="tpPosts" role="group" aria-label="Choose a drill">${posts}</div></div>
+    ${U.plan.drill?btn('undrill',planned<0?'Cancel '+esc(safeName(U.plan.drill.bird))+'’s planned drill':'Cancel planned drill','outline wide item'):''}
     ${U.plan.bird===b.id?(other!=null?'<p class="notice">'+esc(safeName(other))+' will enter instead.</p>':'<p class="notice">Need a second racer before training your starter.</p>'):''}
-    ${C.skills.map((name,k)=>{
-      const mark=needed.includes(k)&&tracked?' <span class="ctl-mode-badge">Tracked: '+esc(C.breeds[tracked][0])+'</span>':'';
-      return btn('drill:'+b.id+':'+k,skillIcon(k)+name+' '+C.total(b,k)+' → '+(C.total(b,k)+1)+'　'+coin(price)+'<small>'+C.builds[k+1][0]+' · '+C.breeds[k+1][0]+' eggs'+mark+'</small>','outline wide item trainBuild',noReserve||b.drill[k]>=2||count>=3||purse<price);
-    }).join('')}
-    <p>${count}/3 drills · ${purse} spendable after the feed reserve.</p>${U.plan.drill?btn('undrill','Cancel planned drill','outline wide'):''}`;
+    <p>Train one reserve a day. ${C.installed(me(),1)?'Rest pavilion restores 1 Pep.':'Training replaces rest.'} Three career drills per chicken, up to two per skill. Your first drill equips its racing build. Two days of feed stay in reserve.</p>
+    ${U.traitsCard(b)}`;
 }
 function safeName(id){return U.s.birds[id]?.name||''}
 
@@ -8547,7 +8554,7 @@ function market(){
       ${shop(C.itemIcon('yard'),'New perch',exp?'Room for bird '+(o.slots+1)+'. Feed costs 4 more a day.':'You have every perch.',exp?btn('expand','Build '+coin(exp),'outline',!shopOpen||U.expanded||spare<exp):'')}
       ${U.isOpen('club')?((C.modes?.allowsHatchery(s)??true)?shop(C.itemIcon('egg'),'Hatchery','Buy a chick at a fixed price.',btn('desk:2','Visit','outline')):'')+
         shop(C.itemIcon('grain'),'Pasture','Choose who races and who rests.',btn('desk:1','Open','outline'))+
-        shop(C.itemIcon('grounds'),'Upgrades','Improve the farm.',btn('book:3','Open','outline')):''}
+        shop(C.itemIcon('grounds'),'Projects','Improve the farm.',btn('book:3','Open','outline')):''}
       ${decoNames.map((name,i)=>shop(icon(['flag','wind','trophy'][i],40),name,'Decoration',o.decor.includes(i)?'<b class="owned">'+icon('check',18)+'Owned</b>':btn('decor:'+i,coin([35,90,200][i]),'outline',!shopOpen||spare<[35,90,200][i]))).join('')}
     </div>${shopOpen&&own.length>2?'<details><summary>Let a bird go for free</summary>'+own.map(b=>listRow(b,btn('rehome:'+b.id,'Rehome','outline'))).join('')+'</details>':''}`;
   const marketSquare=(ask,action,desk,extra)=>U.place('Day '+s.day,ask,action,[desk,coop,'<div class="watchGrid">'+marketFollow()+tape()+'</div>'],null,{
@@ -8569,7 +8576,7 @@ function market(){
         full?(U.isOpen('club')?btn('desk:1','Make room first','green'):'')+'<span>Your coop is full.</span>':
         s.season>=3&&!C.farmHasPair(s)?'You have no breeding pair. Look for an egg mate.':
         C.pull.eggWarning(s)?.fix?btn('eggFix',esc(C.pull.eggWarning(s).fix.label),'green')+'<span>So an egg can hatch at the fair.</span>':
-        s.day===8?'Fair next. Keep a perch and '+C.eggPrice(s,o,U.dam,U.sire)+' coins for an egg.':can?'Auction a bird, sell it now, or keep them all.':'You need two birds to race, so none are for sale.'});
+        s.day===8?'Fair next. Keep a perch and '+C.eggPrice(s,o,U.dam,U.sire)+' coins for an egg.':can?'Auction a bird, sell it now, or keep them all.':own.length<=2?'You need two birds to race, so none are for sale.':'None of your birds can be sold today.'});
   }
   if(stage==='bid'){
     const cap=C.maxBid(s,o),lot=s.lots.find(x=>x.bird===U.bidId);
@@ -8588,7 +8595,7 @@ function market(){
     const cards=sorted.map(l=>{
       const b=s.birds[l.bird],mine=l.seller===0,pick=pairs.get(l.bird),chosen=U.bidId===b.id,dear=l.reserve>cap;
       const egg=pick&&(U.lotSort==='pairs'||U.lotSort==='fit'&&missing);
-      const tag=egg?icon('egg',16)+(tracked&&pick.recipes?.includes(tracked)?'Tracked: ':'')+esc(C.breeds[pick.breed][0])+' with '+esc(s.birds[pick.mate].name)+(pick.fresh.includes(pick.breed)?' · New':''):mine?'':fit(l).text;
+      const tag=egg?icon('egg',16)+(tracked&&pick.recipes?.includes(tracked)?'Pinned: ':'')+esc(C.breeds[pick.breed][0])+' with '+esc(s.birds[pick.mate].name)+(pick.fresh.includes(pick.breed)?' · New':''):mine?'':fit(l).text;
       return lotCard(b,{best,tag,good:!!tag,chosen,foot:'<span class="price"><small>From</small>'+coin(l.reserve)+'</span>'+
         (mine?'<b class="owned">Your bird</b>':dear?'<b class="owned">Over budget</b>':chosen?btn('cancelbid',icon('check',18)+'Picked','green',false,'Picked '+b.name+'. Press to choose another bird'):btn('bidId:'+b.id,'Bid','outline',false,'Bid on '+b.name+', from '+l.reserve+' coins'))});
     });
@@ -8604,7 +8611,7 @@ function market(){
     const won=s.sales.find(t=>t.winner===0),mate=won&&C.marketPair(s,s.birds[won.bird],U.pairBreed);
     const mine=t=>t.bids.find(v=>v.owner===0),involved=t=>!t.seller||!!mine(t);
     const rows=s.sales.slice().sort((a,b)=>Number(b.winner===0)-Number(a.winner===0)||Number(involved(b))-Number(involved(a)));
-    const lost=s.sales.find(t=>mine(t)&&t.winner>0),line=lost&&C.commentary?.outbidBanter?C.commentary.outbidBanter(lost,s.owners[lost.winner],mine(lost).max):'';
+    const lost=s.sales.find(t=>mine(t)&&t.winner>0),line=lost&&C.commentary?.outbidBanter?C.commentary.outbidBanter({...lost,name:s.birds[lost.bird].name},s.owners[lost.winner],mine(lost).max):'';
     return marketSquare(won?'You won '+esc(s.birds[won.bird].name)+'!':lost?'Outbid on '+esc(s.birds[lost.bird].name):'What sold today',btn('leave',(s.day===8?'Fair night':'Next day')+icon('arrow-right',20),'gold primary'),
       lotGrid(rows.map(l=>lotCard(s.birds[l.bird],{chosen:l.winner===0,good:l.winner===0,
         tag:l.winner===0?icon('check',16)+'You won':l.winner<0?'Not sold':(l.seller===0?'You sold to ':'Sold to ')+esc(s.owners[l.winner].farm),
@@ -8643,9 +8650,9 @@ function nest(){
     ${a&&b&&C.plannerUI?.breedSim?'<details'+(U.simBreed?' open':'')+'><summary>Try out a pair'+(U.simBreed?' · '+esc(C.breeds[U.simBreed]?.[0]||''):'')+'</summary>'+C.plannerUI.breedSim(s,U.dam,U.sire,U.simDrills)+'</details>':''}
     ${live?'':'<small>Hatch after the day-eight auction.</small>'}</section>`,
     `<section class="panel pad"><h3>Retirement porch</h3><p>At five, a chicken retires to the Hall. Age three and four birds can retire early, even after one last egg.</p>
-    ${roster.map(b=>listRow(b,b.age>=5?'<b>Retiring</b>':b.age>=3&&live?btn('retire:'+b.id,U.retire.includes(b.id)?'Undo':'Retire','outline'):'')).join('')}
+    ${roster.map(b=>listRow(b,b.loan?'<b>On loan</b>':b.age>=5?'<b>Retiring</b>':b.age>=3&&live?btn('retire:'+b.id,U.retire.includes(b.id)?'Undo':'Retire','outline'):'')).join('')}
     <p>Remaining birds age one season and refill Pep. The co-op lends birds if fewer than two remain.</p>
-    ${live?btn('fairPass','Close season without egg','outline wide'):''}</section>`,
+    ${live?btn('fairPass','Close the season','outline wide'):''}</section>`,
     `<section class="panel pad"><h3>Family tree</h3><p>Where a bird comes from, and who came from it. Press a relative to see its own family.</p>
     ${roster.length>1?select('treeBird','Inspect chicken',roster.map(b=>[b.id,b.name]),U.treeBird&&roster.some(b=>b.id===U.treeBird)?U.treeBird:roster[0].id):''}
     ${C.story?.pedigree?(roster.length?C.story.pedigree(U.treeBird&&roster.some(b=>b.id===U.treeBird)?U.treeBird:roster[0].id):''):roster.map(b=>'<div class="row item">'+birdPic(b)+branch(b)+'</div>').join('')}
@@ -8680,7 +8687,7 @@ function club(){
     ${btn('desk:0','Season goals & contracts','green wide item')}${U.cabinet()}${titlesAt(0)}${milestones()}
     ${o.golden?btn('credits','See the winning photograph','gold'):''}${recap&&C.ceremony?.podium?btn('podium','Season result','outline wide item'):''}<div class="row compact foot">${btn('wallet','Ledger','outline')}${btn('rename:0','Edit farm','outline')}${btn('settings','Saves','outline')}</div>${C.plannerUI?.records?C.plannerUI.records(s):''}</section>`,
     `<section class="panel pad"><h3>Hall of Fame</h3>${btn('desk:5','Heritage pairing','outline wide')}<div class="hallList">${hall.map(b=>listRow(b,U.many(b.wins,'win'))).join('')||'<p>This porch awaits your first retiree.</p>'}</div>
-    <h3>Follow your alumni</h3>${Object.values(s.birds).filter(b=>b.owner>0&&b.status==='active'&&(b.breeder===0||b.transfers.some(t=>t.from===0))).map(b=>listRow(b,farmLink(b.owner))).join('')||'<p>Sell a chicken to follow its next chapter here.</p>'}
+    <h3>Flock alumni</h3>${Object.values(s.birds).filter(b=>b.owner>0&&b.status==='active'&&(b.breeder===0||b.transfers.some(t=>t.from===0))).map(b=>listRow(b,farmLink(b.owner))).join('')||'<p>Sell a chicken to follow its next chapter here.</p>'}
     </section>`,
     `<section class="panel pad"><div class="row"><h3>Pinned replays</h3>${U.isOpen('grounds')?btn('daily',icon('medal')+'Daily Cup','outline'):''}</div>
     <div class="row compact foot">${C.social?.sparDialog?btn('spar',icon('flag')+'Exhibition Spar','outline'):''}${C.social?.replayDialog?btn('replayCode',icon('circle-play')+'Watch replay code','outline'):''}${C.chronicle?.download?btn('exportChronicle',icon('download')+'Export Dynasty Book','outline'):''}${C.social?.challengeUrl?btn('copyChallenge',icon('scroll-text')+'Copy challenge link','outline'):''}</div>
@@ -8974,7 +8981,7 @@ C.leagueAudio={sheet};
 const C = CTL, U = C.ui;
 const {
   btn, ib, esc, icon, skillIcon, me, oname, coin, fixture,
-  title, versus, pip, named, birdPic, nicePct, backToDay, sex, qname, farmLink
+  title, versus, pip, named, birdPic, nicePct, backToDay, sex, qname, farmLink, crest
 } = U;
 
 
@@ -9827,7 +9834,7 @@ function heatStory(m){
 function nearLine(m){
   const s=U.s,b=s.birds[m.a===0?m.x:m.y],earned=b?.rosettes?.some(r=>r.season===s.season&&r.day===s.day);
   if(m.winner===0&&earned)return {key:'rosette',text:esc(b.name)+' earned the <span class="whole">All-Rounder</span> rosette!',have:3,need:3};
-  if(m.streak===5)return {key:'streak',text:'Five straight wins. Gold medal!',have:5,need:5};
+  if(m.winner===0&&m.streak===5)return {key:'streak',text:'Five straight wins. Gold medal!',have:5,need:5};
   const near=C.pull.nearly(s,m);
   return {...near,text:esc(near.text).replace('All-Rounder','<span class="whole">All-Rounder</span>')};
 }
@@ -9883,7 +9890,7 @@ function scorecard(m) {
   const odds=m.p.map(p=>view?100-p:p);
   const roll=m.rolls.map(r=>view?101-r:r);
   const oppFarm = humanSideIdx ? farmA : farmB;
-  const gameNext = [2, 5, 8].includes(s.day) ? 'Open market' : 'Next matchday';
+  const gameNext = [2, 5, 8].includes(s.day) ? 'Open market' : 'Next day';
 
   const orderText = w => w < 0 ? 'Coast' : `Whistle · Heat ${w + 1}`;
   const pepDelta = (idx) => {
@@ -10212,7 +10219,7 @@ function scoutingView() {
         ${riv >= 30 ? `<span class="match-pill pill-grudge">${icon('flame', 14)} ${riv >= 60 ? 'Grudge match' : 'Rival'} (${riv}/100)</span>` : ''}
       </div>
 
-      ${versus(0, oppId)}
+      ${startTent(myBird, oppId, oppRoster)}
 
       <div class="scout-beats" aria-label="Course heats and beats">
         ${c.heats.map((sk, i) => `<div class="scout-beat">${skillIcon(sk, 22)}<div><b>${i + 1}. ${esc(c.beats[i])}</b><small>${C.skills[sk]}</small></div></div>`).join('')}
@@ -10233,7 +10240,7 @@ function scoutingView() {
         <div class="scout-grid">${oppCards}</div>
 
         <div class="row foot">
-          <small>${tomCourse ? `Tomorrow (Day ${tom.day}): ${esc(tomCourse.name)} (${tomCourse.ground}) · ${tomCourse.heats.map(k => C.skills[k]).join(' / ')}.` : 'Fair night follows Day 8.'} Lock your lineup from the Yard to reveal both starters.</small>
+          <small>${tomCourse ? `Tomorrow (Day ${tom.day}): ${esc(tomCourse.name)} (${tomCourse.ground}) · ${tomCourse.heats.map(k => C.skills[k]).join(' / ')}.` : 'Fair night follows Day 8.'} Lock your lineup from the farm to reveal both starters.</small>
           ${backToDay()}
         </div>
       ` : ''}
@@ -10256,6 +10263,16 @@ function match() {
     return freshWin(last) ? winFirst(last) : scorecard(last);
   }
   return scoutingView();
+}
+
+
+
+function startTent(mine, oppId, theirs) {
+  const club = (id, note) => `<button data-do="owner:${id}" class="tnClub" style="--word:${Math.max(...U.s.owners[id].farm.split(/\s+/).map(w => w.length))}">${crest(id)}<span><b>${oname(id)}</b><small>${note}</small></span></button>`;
+  return `<div class="tnRoom" data-bird="${mine?.id ?? ''}" data-rival="${oppId}"><canvas class="tnScene" aria-hidden="true"></canvas>
+    <div class="tnSide"><span class="tnYou"></span>${club(0, mine ? esc(mine.name) : 'No racer')}</div>
+    <div class="tnSheet">${theirs.length ? `<ul aria-label="Who ${esc(U.s.owners[oppId].farm)} may send" style="--fit:${theirs.length * Math.max(...theirs.map(b => b.name.length + 1))}">${theirs.map(b => `<li data-bird="${b.id}"><span>${esc(b.name)}</span></li>`).join('')}</ul>` : ''}${club(oppId, 'Racer hidden until lock')}</div>
+  </div>`;
 }
 
 window.advanceTime = ms => step(ms);
@@ -10959,8 +10976,8 @@ const of=s=>!s?clock[1]:hourOf(s.phase==='fair'?8:s.day,course(s.fixtures));
 
 const after=s=>s.day>=8?clock[1]:hourOf(s.day+1,s.day<7?course(s.schedule?.[s.day]):null);
 
-const stamp='?v=84dda2afa5d3';
-const sheet=(name,hour)=>'./assets/'+name+(hour==='noon'?(name==='county'?'.webp':'.png'):'-'+hour+'.webp')+stamp;
+const stamp='?v=8ac987227eb5';
+const sheet=(name,hour)=>'./assets/'+name+(hour==='noon'?'.png':'-'+hour+'.webp')+stamp;
 
 
 let now=null;
@@ -11283,7 +11300,7 @@ C.daylight={hours,sunAt,hourOf,of,after,sheet,within,shade,sea,dip,css,clock,get
 const C=CTL;
 
 const parts=['engine','art','birds','league-motion','sdf','world','daylight','models','landscape','obstacles','pixels','pasture','effect-art','race-effects','race',
-  'barn-art','venues','finale-art','sale-art','mown-art','rise-art','supper-art','carried-art','cabinet-art','photo-art','nest-art','roost-art','seaside','grounds-art','county-model','county-life'];
+  'barn-art','venues','finale-art','sale-art','mown-art','rise-art','supper-art','carried-art','cabinet-art','photo-art','nest-art','roost-art','lamplit-art','seaside','grounds-art','county-model','county-life'];
 
 
 
@@ -11315,6 +11332,7 @@ function program(){
     photo:args=>CTL.photoArt.draw(args),
     nest:args=>CTL.nestArt.draw(args),
     roost:args=>CTL.roostArt.draw(args),
+    lamplit:args=>CTL.lamplitArt.draw(args),
     portrait([bird,options,fast]){
       CTL.ui={prefs:{fastGfx:fast}};
       return CTL.sprite(bird,options);
@@ -15226,7 +15244,8 @@ function build(tier=3,day=1,decor=[],scale=density,withRotor=true,county){
     [270,66,.85],[311,73,1],[40,113,1.35],[7,147,1.17],[543,130,.8],[11,259,1.6],[51,246,1],
     [540,221,1.07],[234,350,1.23],[13,333,1.4],[136,358,1.1]]){
     if(county&&!county.ok(x,y,9,6))continue;
-    tree(at(x,y,0,r),x+y,[0,80,245,362,440,537].includes(x),true);
+    const s=at(x,y,0,r),pine=[0,80,245,362,440,537].includes(x),[u,,v]=s.point(0,0,0);
+    if(!county?.hides(u,v/2,r,pine?'pine':'tree'))tree(s,x+y,pine,true);
   }
   for(const [x,y,r] of [[235,88,1],[256,84,.78],[286,91,1.08],[343,97,1.2],[361,93,.9],[73,123,1.3],
     [54,130,.86],[475,108,1],[477,127,.8],[41,206,1.15],[420,130,.85],[143,265,.88],
@@ -19604,23 +19623,27 @@ const oak=hex('120a16 24121e 3f1d22 632f27 8d4a2c b96f34 e09c44 f8c866 ffe7a0'),
   iron=hex('120c16 2b1c22 57382c 9a6a3c dcab5c');
 
 
+function lantern(X,Y,x,y){
+  const a=abs(X);
+  if(Y>=0||Y<=-34||a>=10)return -1;
+  if(Y<-28)return abs(hypot(X,(Y+28)*1.1)-5)<1.1?iron[3]:-1;
+  if(Y<-23)return a<4.5+(Y+28)*.9?ink(iron,.75-X*.05,x,y,.4):-1;
+  if(Y>=-5)return a<9?ink(iron,.62-X*.04-(Y>-1.4?.3:0),x,y,.4):-1;
+  if(a<8&&a>6.6)return ink(iron,X<0?.8:.35,x,y,.3);
+  if(a>6.6)return -1;
+  const f=hypot(X*1.7,(Y+12)*.8);
+  return f<3.4?0xfffbe0:f<5.4?0xffe48a:f<8?0xffbf4c:0xe08a34;
+}
+
+
 
 function room(w,h,u,{perches,posts,lamp,glass}){
   const warm=(x,y)=>exp(-(((x-lamp.x)/(150*u))**2)-(((y-lamp.y+14*u)/(118*u))**2)),cold=(x,y)=>glass?exp(-(((x-w/2)/(w*.42))**2)-(((y-glass.y-glass.h)/(150*u))**2)):.3;
 
   const lit=(x,y,v,flat=.75)=>{const a=warm(x,y),b=cold(x,y)*.5+.1;return hash(x&3,y&3,1)*.3+a>b+.2?ink(oak,clamp(v*(.16+.94*a)+.04),x,y,flat):ink(blue,clamp(v*(.2+.62*b)+.04),x,y,flat)};
   return etch(w,h,(x,y)=>{
-
-    const X=(x-lamp.x)/u,Y=(y-lamp.y)/u;
-    if(Y<0&&Y>-34&&abs(X)<10){
-      const a=abs(X);
-      if(Y<-28){if(abs(hypot(X,(Y+28)*1.1)-5)<1.1)return iron[3]}
-      else if(Y<-23){if(a<4.5+(Y+28)*.9)return ink(iron,.75-X*.05,x,y,.4)}
-      else if(Y<-5){
-        if(a<8&&a>6.6)return ink(iron,X<0?.8:.35,x,y,.3);
-        if(a<=6.6){const f=hypot(X*1.7,(Y+12)*.8);return f<3.4?0xfffbe0:f<5.4?0xffe48a:f<8?0xffbf4c:0xe08a34}
-      }else if(a<9)return ink(iron,.62-X*.04-(Y>-1.4?.3:0),x,y,.4);
-    }
+    const flame=lantern((x-lamp.x)/u,(y-lamp.y)/u,x,y);
+    if(flame>=0)return flame;
 
     for(const p of perches){
       const d=(y-p.y)/u;
@@ -19660,7 +19683,99 @@ function bed(w,h,u,lampX,seed){
   return c;
 }
 const paints={room,bed};
-C.roostArt={draw:([kind,...args])=>paints[kind](...args)};
+C.roostArt={oak,blue,straw,lantern,draw:([kind,...args])=>paints[kind](...args)};
+})();
+
+;
+/* game/lamplit-art.js */
+
+
+
+(() => {
+'use strict';
+const C=CTL,{hash,noise}=C.countyArt,{clamp}=C.barnArt,{hex,ink,etch}=C.finaleArt,{oak,blue,straw,lantern}=C.roostArt;
+const {PI,abs,exp,floor,hypot,max,min,round,sin}=Math;
+const pine=hex('2a1420 4a2628 74412f 9c6338 c08a4a dcae66 f0cf8c ffeab8'),chalk=[0xf6ecd2,0xd8c8a8],gold=hex('7a3d12 c8781c ffcb47 fff0a0'),
+  cloth=hex('3a1a24 6a3028 9c5230 cc7f3a eaa94c fccb68 ffe292 fff4c4'),earth=hex('150c18 28161f 43242a 633530 8a4d36 b06c40');
+const digits=['757','262','717','717','551','747','747','711','757','757'],lower=['557','227','247','317','711','717','757','122','757','717'];
+
+
+const rowsOf=n=>{const a=digits[n],b=lower[n];return [a[0],a[1],b[0],b[1],b[2]].map(Number)};
+function carved(n,X,Y){
+  const text=String(n),i=floor(X/4),x=floor(X)-i*4,y=floor(Y);
+  return i>=0&&i<text.length&&x<3&&y>=0&&y<5&&X>=0&&!!(rowsOf(+text[i])[y]>>(2-x)&1);
+}
+
+
+function door(w,h,u,{posts,lamp,floor:sill}){
+  const warm=(x,y)=>exp(-(((x-lamp.x)/(250*u))**2)-(((y-lamp.y+26*u)/(150*u))**2));
+  return etch(w,h,(x,y)=>{
+    const flame=lantern((x-lamp.x)/u,(y-lamp.y)/u,x,y);
+    if(flame>=0)return flame;
+    const a=warm(x,y);
+    for(const [i,p] of posts.entries()){
+      const X=(x-p.x)/u,W=p.w/u;
+      if(X<-3||X>=W+3||y<p.y)continue;
+      if(X<0||X>=W)return ink(oak,.06+.1*a,x,y,.7);
+      const Y=y/u,edge=min(X,W-X),grainy=(noise(X*1.1+i*40,Y*.07,2,4)-.5)*.24+(noise(X*.4+i*17,Y*.03,3,9)-.5)*.2,knot=hypot((X-W*(.7-.2*i))/3.2,(Y-h/u*(.2+.13*i))/6);
+      let v=.2+.62*a+grainy-(edge<1.4?.3:edge<3?-.1:0)-(knot<1?.24:knot<1.5?.1:0)+(p.y>0&&y<p.y+2.4*u?.2:0);
+
+      const at=(p.foot-y)/p.step,n=round(at),off=(y-(p.foot-n*p.step))/u,long=n%5===0;
+      if(n>=1&&n<=p.now+1&&at<p.now+1.6){
+        const from=W*.12,to=W*(long?.6:.42)+hash(n,i,3)*W*.06,next=n===p.now+1;
+        if(X>from&&X<to){
+          if(next){
+            if(p.next==='planned'){if(off>=-1.6&&off<1.8)return gold[off<-.4?3:off<.8?2:1]}
+            else if(p.next==='open'&&off>=-.9&&off<.9&&hash(floor(X*1.4),n,i)>.16&&(X-from)%7<5)return chalk[off<0?0:1];
+          }else if(n>p.now-p.drilled){if(off>=-1.6&&off<1.8)return gold[off<-.7?1:off<.8?2:3]}
+          else if(off>=-1.4&&off<.7)v-=.46;
+          else if(off>=.7&&off<1.9)v+=.24;
+        }
+        const cut=min(1.5,p.step/u/5.4);
+        if(long&&!next&&cut>.9&&carved(n,(X-W*.72)/cut,off/cut+2.5))v-=.42;
+      }
+      return ink(pine,clamp(v),x,y,.75);
+    }
+    const Y=(y-sill)/u;
+
+    if(Y>=0&&Y<9)return ink(oak,clamp(.3+.8*a-(Y<1.4?-.16:Y>7?.3:0)+(noise(x/u*.14,Y,5,6)-.5)*.34),x,y,.7);
+    if(Y>=9)return ink(oak,clamp(.04+.22*a+(noise(x/u*.2,y/u*.6,4,6)-.5)*.1),x,y,.7);
+    const n=floor(x/u/27),q=x/u-n*27;
+    return ink(oak,clamp(.05+.56*a+(q<1.2?-.2:q<2.3?.08:0)+(noise(x/u*1.6+n*50,y/u/13,2,4)-.5)*.26+(hash(n,3,5)-.5)*.12),x,y,.75);
+  });
+}
+
+
+function tent(w,h,u,{sheet,floor:line,lamps}){
+  const L=sheet.x/u,T=sheet.y/u,W=sheet.w/u,H=sheet.h/u,spots=lamps.length?lamps.map(x=>x/u):[L+W/2];
+  const behind=(X,Y)=>{let v=0;for(const x of spots)v=max(v,exp(-(((X-x)/(W*.34/min(2,spots.length)+26))**2)-(((Y-T-H*.62)/(H*.74))**2)));return v};
+  return etch(w,h,(x,y)=>{
+    const X=(x+.5)/u,Y=(y+.5)/u,inX=X-L,top=T+5+2.6*sin(inX/W*PI*4)**2,ragged=(noise(X*.2,2,4,8)-.5)*3;
+    for(const e of [L-3,L+W+3]){const d=X-e;if(abs(d)<3.4&&Y<T+H+3)return ink(oak,clamp(.5-abs(d+1)*.1+(noise(d*2+e,Y*.12,2,4)-.5)*.3+(e<L?0:.1)),x,y,.6)}
+    if(inX>0&&inX<W&&Y>=T&&Y<T+H+ragged){
+      if(Y<top){
+
+        const k=((inX/W*8+.5)%1-.5)*W/8;
+        if(abs(k)<1.8)return ink(cloth,.42,x,y,.5);
+        if(abs(Y-T-1.4)<1)return ink(straw,.6,x,y,.5);
+      }else{
+        const fold=.5+.5*sin(inX*.17+2.2*noise(inX*.05,Y*.02,4,3)*PI),weave=(hash(floor(X*1.3),floor(Y*1.3),2)-.5)*.06,seam=abs((inX%(W/3))-W/6)<.7?-.12:0;
+        const drop=(Y-top)/H,hem=Y>T+H-6+ragged?-.2:Y<top+4?-.18:0,edge=min(inX,W-inX);
+        return ink(cloth,clamp(.2+.72*behind(X,Y)+(fold-.5)*(.12+.12*drop)+weave+seam+hem-(edge<5?.1:0)),x,y,.6);
+      }
+    }
+    if(y>=line){
+
+      const d=(Y-line/u),a=exp(-((d/16)**2))*(inX>-20&&inX<W+20?1:.25)*(.5+.5*behind(X,T+H*.62)),stalk=noise(X*.9+Y*.6,Y*2.2-X*.4,4,5);
+      return stalk>.7?ink(straw,clamp(.08+.7*a+(stalk-.7)),x,y,.7):ink(earth,clamp(.2+.62*a+(noise(X*.25,Y*.9,4,7)-.5)*.3),x,y,.8);
+    }
+
+    const s=floor(X/30),q=X/30-s,a=exp(-((max(0,L-X,X-L-W)/60)**2));
+    return ink(s&1?blue:oak,clamp(.1+.16*a+(q<.05?-.1:0)+(noise(X*.3,Y*.06,3,4)-.5)*.1-.05*Y/(h/u)),x,y,.8);
+  });
+}
+const paints={door,tent};
+C.lamplitArt={draw:([kind,...args])=>paints[kind](...args)};
 })();
 
 ;
@@ -21103,9 +21218,9 @@ function build(g,vertical,props){
       ]){
         const ts=at(tx,ty,0,sz);
         const pt=ts.point(0,0,0);
-        if(canPlace(ts,9,6)&&!props.county?.hides(pt[0],pt[2]*.5))A.tree(ts,sd,pine,fr);
+        if(canPlace(ts,9,6)&&!props.county?.hides(pt[0],pt[2]*.5,sz,pine?'pine':'tree'))A.tree(ts,sd,pine,fr);
       }
-      for(let j=0;j<4;j++){const hs=at(k*(141+j*17),88+j*3,0,1.12);if(canPlace(hs,8,5))A.hedge(hs,409+j)}
+      for(let j=0;j<4;j++){const hs=at(k*(141+j*17),88+j*3,0,1.12),pt=hs.point(0,0,0);if(canPlace(hs,8,5)&&!props.county?.hides(pt[0],pt[2]*.5,1.12,'hedge'))A.hedge(hs,409+j)}
       for(let i=0;i<5;i++){const fs=at(k*(145+i*9),97+i*2,0,.83);if(canPlace(fs,5,4))A.flower(fs,c)}
       const rail=at(k*94,100,k<0?-3*Q:-Q);
       const count=k<0?3:6;
@@ -21625,10 +21740,20 @@ function square(id,portrait,county){
     const pt=s.point(0,0,0);
     return county.okWorld(pt[0],pt[2]*.5,ps,pr);
   };
-  const hidden=s=>{const pt=s.point(0,0,0);return !!county?.hides(pt[0],pt[2]*.5)};
-  const safeTree=(s,sd,p,f)=>{if(canPlace(s,9,6)&&!hidden(s))tree(s,sd,p,f)};
-  const safeHedge=(s,sd,m)=>{if(canPlace(s,8,5))hedge(s,sd,m)};
-  const safeFlower=(s,c)=>{if(canPlace(s,5,4))flower(s,c)};
+  const hidden=(s,kind)=>{
+    const [x,y,z]=s.point(0,0,0);
+    return !!county?.hides(x,z*.5,s.point(0,1,0)[1]-y,kind);
+  };
+
+  const [ox,,oz]=at(0,0).point(0,0,0);
+  const unpaved=(s,gap)=>{const [x,,z]=s.point(0,0,0);return road(x-ox,z-oz)>gap};
+  const safeHedge=(s,sd,m)=>{if(canPlace(s,8,5)&&unpaved(s,11)&&!hidden(s,'hedge'))hedge(s,sd,m)};
+
+  const safeTree=(s,sd,p,f)=>{
+    if(hidden(s,p?'pine':'tree'))safeHedge(s,sd);
+    else if(canPlace(s,9,6)&&unpaved(s,6))tree(s,sd,p,f);
+  };
+  const safeFlower=(s,c)=>{if(canPlace(s,5,4)&&unpaved(s,4))flower(s,c)};
   function border(x,y,yaw,n){
     const p=at(x,y,yaw),paint=club?P.iron:P.cream,cap=club?P.amber:P.white;
     if(!county)fence(p,n,22,paint,cap);
@@ -21667,7 +21792,8 @@ function square(id,portrait,county){
         garden(at(k*268,40,Q),7,6,k===1?1:2,r);
         garden(at(k*272,106,Q),6,5,k===1?2:1,r);
       }
-      for(let j=0;j<4;j++)safeFlower(at(k*(69+j*6),21+j*3,0,.65+j*.08),flowers);
+
+      for(let j=0;j<4;j++){const s=at(k*(69+j*6),21+j*3,0,.65+j*.08);if(canPlace(s,5,4))flower(s,flowers)}
       for(let j=0;j<4;j++)safeHedge(at(k*(110+j*19),-16+j*4,0,1.2),seed+j);
     }
     border(-56,122,-Q,3);border(11,150,Q,4);
@@ -21723,7 +21849,7 @@ const C=CTL,U=C.ui,V=C.village,{btn,ib,esc,icon}=U;
 const {density,footX,footY}=C.farmArt;
 const stops={
   league:[['Standings','trophy','division'],['Rivals','shield-check','rivals'],['Daily Cluck','scroll-text','paper'],['Races','calendar-days','schedule']],
-  market:[['Auction','gavel'],['Coop','wheat'],['Watching','eye']],
+  market:[['Auction','gavel'],['Coop','wheat'],['Following','eye']],
   nest:[['Breeding pair','egg'],['Retirement porch','warehouse'],['Family tree','feather']],
   club:[['Trophy cabinet','trophy'],['Hall of Fame','star'],['Replays','circle-play']]
 };
@@ -22512,7 +22638,7 @@ function rope(s){
   s.box(P.cream,0,17,-19,2,34,2);
   s.ball(P.amber,0,34,-19,2.2);
 }
-function build(at,pavilionScale=1){
+function build(at,pavilionScale=1,clear=()=>true){
   for(const [key,draw] of Object.entries({pavilion,worms:pits,flight:heights,relayRace:stadium,obstacles:course,tug:rope})){
     const {x,y}=sites[key];
     draw(at(town.x+x,town.y+y,0,key==='pavilion'?pavilionScale:1));
@@ -22520,6 +22646,7 @@ function build(at,pavilionScale=1){
   for(const d of [-1,1]){
     garland(at(town.x+d*73-23,town.y-76),46,6,31);
     for(const x of [65,165])for(const y of [-66,32,69]){
+      if(!clear(town.x+x*d,town.y+y))continue;
       const s=at(town.x+x*d,town.y+y);
       A.hedge(s.sub(0,0,0,0,.75),x+199+y);
       for(let j=-1;j<2;j++)flower(s.sub(j*4,0,5,0,.62),j?P.hay:P.pink);
@@ -22679,6 +22806,20 @@ function free(x,y,padShore,padRoad,lanes){
   return true;
 }
 
+
+const crowns={tree:[23,17,7,45],pine:[21,5,7,45],hedge:[11,9,-1,14]};
+
+
+function overhangs(x,y,size,kind){
+  const [foot,head,low,high]=crowns[kind];
+  let hidden=0;
+  for(let v=low*size;v<high*size;v+=3){
+    const half=(foot+(head-foot)*(v-low*size)/(high-low)/size)*size;
+    for(let u=-half;u<half;u+=3)if(lane(x+u,2*(y-v))<-7&&++hidden>2)return true;
+  }
+  return false;
+}
+
 const ok=(x,y,padShore=8,padRoad=5)=>free(x,y,padShore,padRoad,surveyed)&&free(x,y,padShore,padRoad,routes)&&lane(x,y*2)>1;
 function build(crowdFrame,overview,fair){
 
@@ -22727,7 +22868,8 @@ function build(crowdFrame,overview,fair){
 
   const shown=towels().map(b=>[b.x,b.y]);
   for(const [x,y,yaw,planks] of bridges)for(let l=0;l<=planks*8;l+=8)shown.push([x+l*cos(yaw),y-l*sin(yaw)/2]);
-  const hides=(x,y)=>shown.some(([u,v])=>abs(u-x)<42&&y>v&&y-v<88);
+  const covers=(x,y)=>shown.some(([u,v])=>abs(u-x)<42&&y>v&&y-v<88);
+  const hides=(x,y,size=1,kind='tree')=>covers(x,y)||overhangs(x,y,size,kind);
   function region(x,y,id){
     return {
       at:(u,v,...args)=>at(x+u,y+v,...args),
@@ -22745,7 +22887,7 @@ function build(crowdFrame,overview,fair){
   }
 
   for(const [x,y,yaw,planks] of bridges.slice(0,2))C.farmArt.bridge(at(x,y,yaw),planks);
-  C.groundsArt.build(at,size('grounds'));
+  C.groundsArt.build(at,size('grounds'),(x,y)=>road(x,y*2)>9);
   for(const [x,y,n,m,kind] of plots){
     C.farmArt.garden(at(x,y,Q),n,m,kind,crops);
   }
@@ -22763,7 +22905,7 @@ function build(crowdFrame,overview,fair){
       return abs(x-u)<234&&y-v>-85&&y-v<171;
     });
   }
-  const grove=[];
+  const grove=[],moved=[];
   for(let i=0;i<1200;i++){
     const x=left+width*rng(),y=top+height*rng();
     if(clearing(x,y)||!free(x,y,14,10,surveyed)||planted(x,y))continue;
@@ -22773,7 +22915,22 @@ function build(crowdFrame,overview,fair){
     if(!ok(x,y,14,10)||x>524&&x<941&&y>140&&y<416)continue;
     if(onSand(x,y,9)||abs(x-beacon.x+16)<58&&abs(y-beacon.y)<30||abs(x-harbour.x)<40&&abs(y-harbour.y)<26)continue;
     if(i%4===1)hedge(at(x,y,0,.8+size*.8),129+i);
-    else if(!hides(x,y))tree(at(x,y,0,.9+size*.64),i+7,i%3===0||y<-346,i%5===0);
+    else{
+      const k=.9+size*.64,pine=i%3===0||y<-346;
+      if(covers(x,y))continue;
+      if(overhangs(x,y,k,pine?'pine':'tree'))moved.push([x,y,k,i,pine]);
+      else tree(at(x,y,0,k),i+7,pine,i%5===0);
+    }
+  }
+
+
+  const behind=(x,y,k)=>g.list.some(({center:[u,h,v]})=>h>3&&abs(u-x)<25*k&&v/2<y&&v/2-h*.87>y-49*k);
+  for(const [x,y,k,i,pine] of moved)for(let j=0;j<120;j++){
+    const r=16+floor(j/12)*8,u=x+cos(j*PI/6)*r,v=y+sin(j*PI/6)*r*.7;
+    if(!ok(u,v,14,10)||clearing(u,v)||planted(u,v)||onSand(u,v,9)||hides(u,v,k,pine?'pine':'tree'))continue;
+    if(grove.some(([a,b])=>(a!==x||b!==y)&&abs(a-u)+abs(b-v)*1.6<34)||behind(u,v,k))continue;
+    grove.push([u,v]);tree(at(u,v,0,k),i+7,pine,i%5===0);
+    break;
   }
   for(let j=0;j<4240;j++){
     const x=left+width*rng(),y=top+height*rng(),bank=shore(x,2*y);
@@ -23229,7 +23386,7 @@ let cover=null,covered=false,called=false;
 function prepare(SA){
   if(called)return;
   called=true;
-  C.studio.sheet('./assets/cover.png?v=84dda2afa5d3',()=>false,source=>{cover=source;covered=!!source});
+  C.studio.sheet('./assets/cover.png?v=8ac987227eb5',()=>false,source=>{cover=source;covered=!!source});
 
 
   const blank=document.createElement('canvas').getContext('2d'),all=()=>true;
@@ -24000,7 +24157,7 @@ function roofs(fallback=false){
 function crowds(){
   if(cheered)return;
   cheered=true;
-  C.studio.sheet('./assets/spectators.png?v=84dda2afa5d3',()=>false,source=>{spectators=source;render()});
+  C.studio.sheet('./assets/spectators.png?v=8ac987227eb5',()=>false,source=>{spectators=source;render()});
 }
 
 let time=0,raf=0,last=0,getView=null,worldData=null,cache=null,waterAssets=null,softAssets=null;
@@ -26379,9 +26536,9 @@ function effects(i,id){
 }
 function typesPage(){
   const found=U.s.discoveries||{},pinned=C.guide?.tracked?.();
-  return `<div class="row item"><h3>Hatched · ${Object.keys(found).length}/${C.breeds.length-1}</h3>${btn('visit:nest:0','Plan a pair '+icon('arrow-right',15),'green')}</div>
+  return `<div class="row item"><h3>Hatched · ${Object.keys(found).length}/${C.breeds.length-1}</h3>${U.isOpen('nest')?btn('visit:nest:0','Plan a pair '+icon('arrow-right',15),'green'):''}</div>
     <small>Open a box for its recipe. Hatch one to fill it.${pinned?' · Pinned: <b>'+esc(C.breeds[pinned][0])+'</b>':''}</small>
-    ${pinned?`<div class="row item compact">${C.guide.trackControl(pinned)}<small>${C.guide.neededSkills(U.s,pinned).length?'Drill '+C.guide.neededSkills(U.s,pinned).map(k=>C.skills[k]).join(' + '):'Recipe ready or needs parent/rosette'}</small></div>`:''}
+    ${pinned?`<div class="row item compact">${C.guide.trackControl(pinned)}<small>${C.guide.neededSkills(U.s,pinned).length?C.guide.drillText(pinned,C.guide.neededSkills(U.s,pinned)):'Recipe ready or needs parent/rosette'}</small></div>`:''}
     ${C.nests.page()}`;
 }
 function eggPicker(a,b){
@@ -26459,7 +26616,7 @@ function duelResult(onTrack=false){
 function projectsPage(group){
   group=[0,1,2].includes(group)?group:0;
   const s=U.s,o=me(),open=['yard','sell'].includes(s.phase);
-  return `<h3>Farm improvements · ${o.projects?.length||0}/${C.projects.length}</h3>
+  return `<h3>Projects · ${o.projects?.length||0}/${C.projects.length}</h3>
     <small>${coin(C.spendable(o))} after feed · Build before lock or while listing</small>
     <div class="miniTabs">${['Essentials','Farm','Advanced'].map((label,k)=>btn('book:3:'+k,label,k===group?'green':'outline')).join('')}</div>
     ${C.projects.map(([name,price,goal,benefit,eligible],i)=>{
@@ -26479,12 +26636,14 @@ function book(i=0,id){
   if(idx===1)C.nests.mount();
 }
 function progressLine(m,b){
+
+  if(!U.isOpen('club'))return '';
   const r=C.series(U.s,C.opponent(m)),first=me().played===1;
   if(m.rewards?.length)return btn('desk:0',icon('award',16)+m.rewards.map(esc).join(' · ')+icon('chevron-right',14),'progressLine');
   const detail=m.pennant?'Pennant won · +3 prestige':m.personality?esc(b.name)+' · '+esc(m.personality)+' · '+manner(b)[1]:
-    first?'Practice run unlocked · Build for cheaper drills':m.winner&&U.s.runback?.season!==U.s.season?'Rematch available from the yard':'Head to head · '+r.wins+'–'+r.losses;
+    first?'Practice run unlocked · Build for cheaper drills':m.winner&&U.s.runback?.season!==U.s.season?'Rematch available from the farm':'Head to head · '+r.wins+'–'+r.losses;
   const page=m.pennant?2:m.personality?0:first?3:2;
-  return btn('book:'+page+':'+b.id,icon(m.pennant?'flag':'award',16)+detail+icon('chevron-right',14),'progressLine');
+  return btn('book:'+page+(page===3?'':':'+b.id),icon(m.pennant?'flag':'award',16)+detail+icon('chevron-right',14),'progressLine');
 }
 Object.assign(U,{traits,traitsCard,effects,colorsButton,book,eggPicker,hatchCard,seriesRow,showChallenge,duelResult,progressLine});
 })();
@@ -26505,7 +26664,7 @@ function work(){
   const s=U.s,r=C.board(s),locked=s.phase!=='yard',p=locked?s.lineups?.[0]:U.plan;
   const order=C.contracts[r.contract];
   return '<div class="row"><h3>Day '+s.day+' · Reserve shift</h3>'+btn('book:3','Projects '+icon('chevron-right',14),'link')+'</div>'+
-    btn('olympics',icon('medal',20)+' Chicken Olympics · '+U.olympicEvents.length+' events','gold wide item')+
+    (U.isOpen('grounds')?btn('olympics',icon('medal',20)+' Chicken Olympics · '+U.olympicEvents.length+' events','gold wide item'):'')+
     '<p>'+(locked?'Change shifts before the next lock.':'One free reserve works and rests each race. Training takes priority.')+'</p>'+
     '<div class="shiftGrid">'+C.jobs.map((name,i)=>{
       const t=C.shift(s,p?.bird,p?.drill?.bird||p?.drill,i),selected=r.job===i;
@@ -26547,7 +26706,7 @@ function investments(){
     (clinic&&!r.vet?'<div class="servicePick">'+select('patient',ready.map(b=>'<option value="'+b.id+'">'+esc(b.name)+' · '+b.pep+' → '+(b.pep+2)+' Pep</option>').join('')||'<option>No tired racers</option>')+btn('vet','Treat '+coin(vet),'gold',locked||cash<vet||!ready.length)+'</div>':'')+'</div>'+
     '<div class="service"><h3>'+icon('egg',18)+' Heritage egg</h3><small>'+(!lab?'Build the breeding lab first.':s.season<C.heritageOpens(s)?'Returns in season '+C.heritageOpens(s)+'. Try Egg mates at auction for an active partner.':!elders.length?'Retire a bird with 2 wins or a rosette. The lab rests two fairs after a Heritage hatch.':'One pairing per retiree with 2 wins or a rosette. +'+legacy+' on hatch, then two fairs off.')+'</small>'+
     (elders.length?'<div class="servicePick">'+select('elder','<option value="0">Active parents only</option>'+elders.map(b=>'<option '+(r.legacy===b.id?'selected ':'')+'value="'+b.id+'">'+title(b)+' · '+sex(b)+' · '+U.band(b)+'</option>').join(''))+btn('legacy','Plan egg','green',s.phase==='recap')+'</div>':'')+'</div>'+
-    '<div class="twinActions">'+btn('book:3','Projects','outline')+btn('visit:nest:0','Visit Nest','green')+'</div>';
+    '<div class="twinActions">'+btn('book:3','Projects','outline')+(U.isOpen('nest')?btn('visit:nest:0','Visit the Nest','green'):'')+'</div>';
 }
 function pasture(pick){
   const s=U.s,o=me(),p=o.pasture||[],open=['yard','sell','fair'].includes(s.phase);
@@ -26588,7 +26747,7 @@ function lineage(pick){
   return panel('Breeding plan · '+U.many(o.stamps||0,'stamp'),'Stamps carry over and are spent only at hatch.')+
     '<div class="deskChoices">'+['','H','R'].map((v,i)=>btn('genes:'+v+':'+r.focus,['Random sex','Hen · 1 stamp','Rooster · 1 stamp'][i],v===r.sex?'green':'outline',!active||!!v&&!o.stamps)).join('')+'</div>'+
     (lab?'<p>Lab focus keeps only legal offspring with the highest possible value in that skill. Total base points stay at 15.</p><div class="deskChoices">'+['Random',...C.skills].map((name,i)=>btn('genes:'+r.sex+':'+(i-1),name,r.focus===i-1?'green':'outline',!active)).join('')+'</div>':'<p>Hatch a special bird to unlock the breeding lab.</p>')+
-    '<div class="twinActions">'+btn('visit:nest:0','Nest & odds','green')+btn('desk:5','Heritage egg','outline')+'</div>'+
+    '<div class="twinActions">'+(U.isOpen('nest')?btn('visit:nest:0','Nest & odds','green'):'')+btn('desk:5','Heritage egg','outline')+'</div>'+
     '<h3>Legendary crosses</h3>'+[[14,1,12],[15,5,10]].map(([n,a,c])=>{
       const have=k=>ids.some(id=>s.birds[id].breed===k);
       return row('<b>'+C.breeds[n][0]+'</b><small>'+[a,c].map(k=>(have(k)?'✓ ':'○ ')+C.breeds[k][0]).join(' · ')+'</small><small>'+C.breeds[n][2]+'</small>',btn('book:1','Recipes','outline'),!!s.discoveries?.[n]);
@@ -26598,21 +26757,34 @@ function lineage(pick){
     (parents(b).length?family('Parents',parents(b))+family('Grandparents',parents(b).flatMap(parents)):'<p>Founder · no recorded parents.</p>')+
     family('Offspring',Object.values(s.birds).filter(v=>v?.parents?.includes(b.id)))+'</details>':'<p class="notice">No chickens on your farm yet.</p>');
 }
+
+function cupTree(s,rounds){
+  const o=me(),fields=[[0,...C.shuffle({...s,day:1},s.divisions[o.div].filter(Boolean),'cup')],...rounds.map(m=>m.field||[])],n=rounds.length;
+  const rows=[0,1,2].map(r=>Array.from({length:8>>r},(_,i)=>fields[r]?.[i]??null)),won=rounds[2]?rounds[2].winner||0:null,out=rounds.at(-1)?.winner;
+  const node=(id,r,i)=>{
+    const through=r<2?rows[r+1][i>>1]===id&&id!=null:won===id&&id!=null;
+    return '<span class="cupNode'+(id===0?' mine':'')+(through?' through':id!=null&&n>r?' out':'')+'" style="grid-column:span '+(1<<r)+'">'+(id==null?'<i class="cupBlank">?</i>':U.crest(id))+'</span>';
+  };
+  const say=out?'You went out in the '+C.stages[n-1]+'.':n===3?'You won the cup.':'You are in the '+C.stages[n]+' against '+s.owners[rows[n][1]].farm+'.';
+  return '<div class="cupTree" role="img" aria-label="Harvest Cup draw. '+esc(say)+'"><span class="cupTop'+(won!=null?' won':'')+'">'+(won!=null?U.crest(won):icon('trophy',30))+'</span>'+[2,1,0].map(r=>rows[r].map((id,i)=>node(id,r,i)).join('')).join('')+'</div>';
+}
 function cup(pick){
   const s=U.s,o=me(),r=C.board(s),last=r.rounds.at(-1),bird=o.roster.includes(pick)?pick:o.roster.includes(U.plan.bird)?U.plan.bird:o.roster[0];
   const card=bird!=null?C.cupCard(s,bird):null,locked=s.phase!=='yard'||last?.day===s.day;
-  let html=panel('Harvest Cup · '+U.many(o.cups||0,'trophy','trophies'),'Win three rounds. One race a day, before you pick today’s racer. Costs 1 Pep.')+btn('desk:5','Season investments'+icon('chevron-right',16),'outline wide')+
+  const top=panel('Harvest Cup · '+U.many(o.cups||0,'trophy','trophies'),'Win three rounds. One race a day, before you pick today’s racer. Costs 1 Pep.');
+  const draw=(o.roster.length||last?cupTree(s,r.rounds):'')+
     (last?'<details '+(!card?'open':'')+'><summary>Round history · '+r.rounds.length+'</summary>'+r.rounds.map(m=>row(C.stages[m.stage]+' · '+U.oname(m.b)+'<small>'+m.score+'–'+(3-m.score)+' · Day '+m.day+'</small>',btn('cupResult:'+m.stage,'Review','outline'),!m.winner)).join('')+'</details>':'');
-  if(!card)return html+'<h3>'+(last?(last.winner?'Eliminated · Try again next season':'Harvest Cup champions!'):'No active chickens available.')+'</h3>';
+  const more=btn('desk:5','Season investments '+icon('arrow-right',16),'outline wide item');
+  if(!card)return top+draw+'<h3>'+(last?(last.winner?'Eliminated · Try again next season':'Harvest Cup champions!'):'No active chickens available.')+'</h3>'+more;
   const {x,y,course,n,field}=card;
-  return html+'<h3>'+C.stages[n]+' · '+coin([6,10,20][n]+5*Number(C.installed(o,8)))+' for a win</h3>'+
+  return top+'<div class="cupSplit"><div class="cupDraw">'+draw+'</div><div><h3>'+C.stages[n]+' · '+coin([6,10,20][n]+5*Number(C.installed(o,8)))+' for a win</h3>'+
     '<p>'+esc(x.name)+' vs '+esc(y.name)+' of '+U.oname(y.owner)+' · '+C.courses[course].name+'</p>'+U.heats(course)+
     '<div class="bookFlock">'+o.roster.map(k=>btn('desk:4:'+k,birdPic(s.birds[k])+esc(s.birds[k].name)+' · '+s.birds[k].pep+' Pep',k===bird?'gold':'outline')).join('')+'</div>'+
     '<b>'+(locked?s.day===8?'The Cup is over for this season.':'Next round available tomorrow.':x.pep?'Choose a tactic to race · Win chance':'Choose a rested chicken')+'</b>'+
     '<div class="cupPicks">'+C.tactics(x).map(t=>{
       const [lo,hi]=C.forecast(x,y,course,t);
       return btn('cupRound:'+bird+':'+t,(t<0?'Coast':'Whistle heat '+(t+1))+' · '+nicePct(lo)+(hi===lo?'':' – '+nicePct(hi)),'wide item '+(t<0?'green':'outline'),locked||!x.pep);
-    }).join('')+'</div><details><summary>View draw</summary>'+field.map((id,i)=>i%2?'':row(U.oname(id)+' vs '+U.oname(field[i+1]))).join('')+'</details>';
+    }).join('')+'</div></div></div><details class="cupMore"><summary>View draw</summary>'+cupTree(s,r.rounds)+field.map((id,i)=>i%2?'':row(U.oname(id)+' vs '+U.oname(field[i+1]))).join('')+'</details>'+more;
 }
 function cupResult(track=false,index){
   const m=C.board(U.s).rounds[index]||C.board(U.s).rounds.at(-1);
@@ -33876,7 +34048,7 @@ function coachStep(s) {
       return {
         tag: 'Day 7 · Fair Eve',
         title: 'Prepare your Fair Night pair',
-        body: 'Check Farm Book → Types and pin a breed target. Tomorrow brings the Day 8 finale, final auction, and Fair Night egg.'
+        body: 'Check Farm book → Types and pin a breed target. Tomorrow brings the Day 8 finale, final auction, and Fair Night egg.'
       };
     }
     return {
@@ -33917,9 +34089,7 @@ function banner(s) {
     ? (() => {
         const need = neededSkills(s, trackId);
         const label = breedInfo(trackId)[0];
-        const msg = need.length
-          ? `Drill ${need.map(skillName).join(' + ')}`
-          : 'Skill recipe ready';
+        const msg = need.length ? drillText(trackId, need) : 'Skill recipe ready';
         return `<div class="ctl-guide-track"><span>Pinned: <b>${esc(label)}</b> · ${esc(msg)}</span></div>`;
       })()
     : '';
@@ -34006,7 +34176,7 @@ function milestoneBanner(s) {
         <p>${s.season === 3 && s.day <= 2 ? 'Enter the <b>Relay Shield</b> by Day 2, heal' : 'Enter the <b>Relay Shield</b> on Day 1 or 2 of a season, heal'} tired racers at the <b>Sports clinic</b>, or breed a retiree with a <b>Heritage egg</b>.</p>
       </div>
       <div class="ctl-milestone-actions">
-        <button type="button" class="ctl-guide-btn" data-do="desk:5">Open Season desk</button>
+        <button type="button" class="ctl-guide-btn" data-do="desk:5">Season investments</button>
         <button type="button" class="ctl-guide-dismiss" data-do="milestoneDismiss:season3-desk">Got it</button>
       </div>
     </aside>`;
@@ -34063,6 +34233,15 @@ function missingForPair(a, b, breedId) {
     case 15: return []; // Phoenix + Vampire + All-Rounder rosette
     default: return [];
   }
+}
+
+
+
+function drillText(breedId, need) {
+  const either = need.map(skillName).join(' or ');
+  if (breedId === 4) return need.length > 2 ? 'Drill any two skills' : `Drill ${either}`;
+  if (breedId === 7) return need.length > 2 ? 'Drill one skill twice' : `Drill ${either} again`;
+  return `Drill ${need.map(skillName).join(' + ')}`;
 }
 
 function breedParentFilter(breedId) {
@@ -34136,6 +34315,7 @@ C.guide = {
   tracked,
   setTracked,
   neededSkills,
+  drillText,
   trackControl,
   dismissGuide,
   dismissMilestone
@@ -37415,7 +37595,7 @@ function records(s) {
     <div class="ctl-rec-grid">
       ${tile('Fastest Golden Egg', r.fastestGoldenEgg ? `Season ${r.fastestGoldenEgg.season}` : 'Unclaimed', r.fastestGoldenEgg ? `${r.fastestGoldenEgg.birdName} · Day ${r.fastestGoldenEgg.day}` : 'Win Crown final with a homebred bird')}
       ${tile('Longest Win Streak', r.longestStreak ? r.longestStreak.wins + (r.longestStreak.wins === 1 ? ' win' : ' wins') : 'None yet', r.longestStreak ? `${r.longestStreak.birdName}${r.longestStreak.active ? ' (active flock)' : ''}` : 'Chain consecutive match wins')}
-      ${tile('Highest Auction Sale', r.highestSale ? `${r.highestSale.price.toLocaleString('en-US')}¢` : 'No sales', r.highestSale ? `${r.highestSale.birdName} · Season ${r.highestSale.season}, day ${r.highestSale.day}` : 'Auctions open after Day 2')}
+      ${tile('Highest Auction Sale', r.highestSale ? `${r.highestSale.price.toLocaleString('en-US')} coins` : 'No sales', r.highestSale ? `${r.highestSale.birdName} · Season ${r.highestSale.season}, day ${r.highestSale.day}` : 'Auctions open after Day 2')}
       ${tile('Biggest Upset', r.biggestUpset ? `${pct(r.biggestUpset.odds)} odds` : 'None yet', r.biggestUpset ? `${r.biggestUpset.birdName} · Season ${r.biggestUpset.season}, day ${r.biggestUpset.day}` : 'Beat a heavy favorite')}
     </div>
     <div class="ctl-rec-splits">
@@ -37423,10 +37603,10 @@ function records(s) {
       <div><h4>Match Win Rate by Terrain</h4>${groundRows}</div>
     </div>
     <div class="ctl-rec-fin">
-      <span>Income <b>+${fin.income.toLocaleString('en-US')}¢</b></span>
-      <span>Feed &amp; dues <b>−${fin.upkeep.toLocaleString('en-US')}¢</b></span>
-      <span>Drills / bids / builds <b>−${fin.spend.toLocaleString('en-US')}¢</b></span>
-      <span>Net <b class="${fin.net >= 0 ? 'is-pos' : 'is-neg'}">${fin.net >= 0 ? '+' : '−'}${Math.abs(fin.net).toLocaleString('en-US')}¢</b></span>
+      <span>Income <b>+${fin.income.toLocaleString('en-US')}</b></span>
+      <span>Feed &amp; dues <b>−${fin.upkeep.toLocaleString('en-US')}</b></span>
+      <span>Drills / bids / builds <b>−${fin.spend.toLocaleString('en-US')}</b></span>
+      <span>Net <b class="${fin.net >= 0 ? 'is-pos' : 'is-neg'}">${fin.net >= 0 ? '+' : '−'}${Math.abs(fin.net).toLocaleString('en-US')} coins</b></span>
     </div>
     <small class="ctl-rec-note">Win rates cover this season and last.</small>
     ${fin.ledgerRows >= 160 ? '<small class="ctl-rec-note">Financial totals reflect the latest 160 ledger entries.</small>' : ''}
@@ -37475,7 +37655,7 @@ function pips(s) {
       const [name, cost, , , eligible] = C.projects[i];
       if (!C.installed(o, i) && typeof eligible === 'function' && eligible(s, o) && free >= cost) {
         out.book = true;
-        out.hints.push({ target: 'book', key: 'project-' + i, label: `Build ${name} (${cost}¢)` });
+        out.hints.push({ target: 'book', key: 'project-' + i, label: `Build ${name} (${cost} coins)` });
         break;
       }
     }
@@ -38343,12 +38523,12 @@ C.plannerUI = {
   const legendTitle = () => (C.pad?.active ? 'Controller' : LEGEND_TITLE);
   const GROUPS = Object.freeze([
     Object.freeze({
-      heading: 'Yard & Farm',
+      heading: 'On the farm',
       items: Object.freeze([
         Object.freeze(['1–5', 'Pick a bird for today’s race']),
         Object.freeze(['1–3', 'Whistle a heat while planning']),
-        Object.freeze(['B', 'Open Farm Book']),
-        Object.freeze(['D', 'Open Farm Desk']),
+        Object.freeze(['B', 'Open the Farm book']),
+        Object.freeze(['D', 'Open the Farm desk']),
         Object.freeze(['M', 'Open the map']),
         Object.freeze(['F', 'Fullscreen']),
         Object.freeze(['Esc', 'Close or go back']),
@@ -38913,7 +39093,7 @@ C.plannerUI = {
           <td>${esc(divName(r.div))}</td>
           <td>#${esc(r.rank)}</td>
           <td>${esc(r.wins)}–${esc(Math.max(0, 7 - (r.wins || 0)))}</td>
-          <td>${r.title ? 'Champion' : r.to < r.div ? 'Promoted → ' + esc(divName(r.to)) : r.ribbon ? 'Fair Ribbon' : 'Finished'}</td>
+          <td>${r.title ? 'Champion' : r.to < r.div ? 'Promoted → ' + esc(divName(r.to)) : r.to > r.div ? 'Relegated → ' + esc(divName(r.to)) : r.ribbon ? 'Fair Ribbon' : 'Finished'}</td>
         </tr>`).join('')
       : '<tr><td colspan="5">Season 1 is underway. Complete a season to record history.</td></tr>';
 
@@ -39009,7 +39189,7 @@ C.plannerUI = {
     <div class="grid">
       <div class="stat"><small>Longest Streak</small><b>${rec.longestStreak ? esc(rec.longestStreak.birdName + ' (' + (rec.longestStreak.wins ?? rec.longestStreak.streak) + 'W)') : '—'}</b></div>
       <div class="stat"><small>Fastest Golden Egg</small><b>${(rec.fastestGoldenEgg?.season ?? rec.goldenSeason) != null ? 'Season ' + esc(rec.fastestGoldenEgg?.season ?? rec.goldenSeason) : 'Open'}</b></div>
-      <div class="stat"><small>Highest Sale</small><b>${rec.highestSale ? esc(rec.highestSale.price) + '¢ (' + esc(rec.highestSale.birdName ?? rec.highestSale.name) + ')' : '—'}</b></div>
+      <div class="stat"><small>Highest Sale</small><b>${rec.highestSale ? esc(rec.highestSale.price) + ' coins (' + esc(rec.highestSale.birdName ?? rec.highestSale.name) + ')' : '—'}</b></div>
       <div class="stat"><small>${(s.ledger || []).length >= 160 ? 'Last 160 Ledger Entries' : 'Career Ledger'}</small><b>+${esc(fin.income)} / −${esc(fin.upkeep + fin.spend)}</b></div>
     </div>
   </section>
@@ -40155,7 +40335,7 @@ function describe(){
 popup.addEventListener('close',()=>{
   if(popup.open||!view)return;
 
-  if(view.canvas.isConnected&&document.activeElement===document.body){
+  if(view.canvas.isConnected&&C.ui.adrift()){
     document.querySelector('#app [data-do="olympics"]')?.focus({preventScroll:true});
   }
   view=null;
@@ -40560,7 +40740,7 @@ function describe(){
 }
 popup.addEventListener('close',()=>{
   if(popup.open||!view)return;
-  if(view.canvas.isConnected&&document.activeElement===document.body)document.querySelector('#app [data-do="olympics"]')?.focus({preventScroll:true});
+  if(view.canvas.isConnected&&C.ui.adrift())document.querySelector('#app [data-do="olympics"]')?.focus({preventScroll:true});
   view=null;
 });
 U.flightCoach={open,act,describe};
@@ -40934,7 +41114,7 @@ function describe(){
 }
 popup.addEventListener('close',()=>{
   if(popup.open||!view)return;
-  if(view.canvas.isConnected&&document.activeElement===document.body)document.querySelector('#app [data-do="olympics"]')?.focus({preventScroll:true});
+  if(view.canvas.isConnected&&C.ui.adrift())document.querySelector('#app [data-do="olympics"]')?.focus({preventScroll:true});
   view=null;
 });
 U.obstacleCoach={open,act,describe};
@@ -41297,7 +41477,7 @@ function describe(){
 }
 popup.addEventListener('close',()=>{
   if(popup.open||!view)return;
-  if(view.canvas.isConnected&&document.activeElement===document.body)document.querySelector('#app [data-do="olympics"]')?.focus({preventScroll:true});
+  if(view.canvas.isConnected&&C.ui.adrift())document.querySelector('#app [data-do="olympics"]')?.focus({preventScroll:true});
   view=null;
 });
 U.relayCoach={open,act,describe};
@@ -41607,7 +41787,7 @@ function describe(){
 }
 popup.addEventListener('close',()=>{
   if(popup.open||!view)return;
-  if(view.canvas.isConnected&&document.activeElement===document.body)document.querySelector('#app [data-do="olympics"]')?.focus({preventScroll:true});
+  if(view.canvas.isConnected&&C.ui.adrift())document.querySelector('#app [data-do="olympics"]')?.focus({preventScroll:true});
   view=null;
 });
 U.tugCoach={open,act,describe};
@@ -42133,10 +42313,16 @@ function ready(cv,name,birds=[]){
 }
 const mower=(v,s)=>round(min(v.tall?96:128,s.size*.92));
 
+function turned(o,cv){
+  const size=cv.width+'x'+cv.height,was=o.size;
+  o.size=size;return was!==size;
+}
+
 function tick(cv,ms){
   if(!opening(cv))return;
   const o=start;
-  if(!o.t&&o.late<900&&!M.have(cv,plain,spell(M.view(cv).tall,o.name).scene)){o.late+=ms;return}
+  if(turned(o,cv))o.late=0;
+  if(o.late<900&&!M.have(cv,plain,spell(M.view(cv).tall,o.name).scene)){o.late+=ms;return}
   const was=o.t;
   o.t+=ms/1000;
   C.score.stage('open',o.t);
@@ -42222,13 +42408,15 @@ function finish(cv,{rows,shout='Time!',root,wash=true},then){
 
   const marks=[[0,0],...rows.filter(r=>r.share).map(r=>[r.share,r.real]).sort((a,b)=>a[0]-b[0])];
   const worth=far=>{const i=marks.findIndex(m=>m[0]>=far),[x1,y1]=marks[i],[x0,y0]=marks[i-1]||[0,0];return x1>x0?mix(y0,y1,(far-x0)/(x1-x0)):y1};
-  end={cv,rows,worth,shout,root,wash,then,last,t:0,from:performance.now(),now:performance.now(),told:new Set()};
+  end={cv,rows,worth,shout,root,wash,then,last,t:0,late:900,size:cv.width+'x'+cv.height,from:performance.now(),now:performance.now(),told:new Set()};
   root?.classList.add('tallying');
   C.score.stage('tally');U.sfx('bell');shake(cv,10);
 
   const press=e=>{
     if(e.type==='keydown'&&(e.key==='Tab'||e.repeat))return;
-    e.stopPropagation();e.preventDefault();enough();
+    e.stopPropagation();e.preventDefault();
+    if(e.type==='pointerdown')hush();
+    enough();
   };
 
   for(const name of ['pointerdown','keydown'])document.addEventListener(name,press,true);
@@ -42240,7 +42428,10 @@ function frame(now){
   raf=0;
   if(!end)return;
   if(!end.cv.isConnected)return stop();
-  end.t+=min(.1,max(0,now-end.now)/1000);end.now=now;
+  const gone=min(100,max(0,now-end.now));end.now=now;
+  if(turned(end,end.cv))end.late=0;
+  if(end.late<900&&!M.have(end.cv,plain,lanes(M.view(end.cv).tall,end.rows.length).scene))end.late+=gone;
+  else end.t+=gone/1000;
   if(end.t>=HOME)return skip();
   C.score.stage('tally',end.t);
   tally();raf=requestAnimationFrame(frame);
@@ -42251,6 +42442,13 @@ function stop(){
   end=null;cancelAnimationFrame(raf);raf=0;e.quiet();e.root?.classList.remove('tallying');
 }
 const enough=()=>{if(performance.now()-end?.from>700)skip()};
+
+
+function hush(){
+  const done=()=>{window.removeEventListener('click',eat,true);window.removeEventListener('pointerdown',done,true)};
+  const eat=e=>{done();if(e.isTrusted&&e.detail){e.stopPropagation();e.preventDefault()}};
+  window.addEventListener('click',eat,true);window.addEventListener('pointerdown',done,true);
+}
 function skip(){
   if(start)return done();
   if(!end)return;
@@ -42301,7 +42499,7 @@ function tally(){
   }
 }
 
-C.bout={LEAD,begin,opening,standing:cv=>M.have(cv,plain),ready,tick,over,finish,soon,stop,skip,enough,shake,moves,
+C.bout={LEAD,hush,begin,opening,standing:cv=>M.have(cv,plain),ready,tick,over,finish,soon,stop,skip,enough,shake,moves,
   ending:()=>!!end,
 
   lit:()=>glow,dim(){glow=false},
@@ -42499,13 +42697,13 @@ function scorecard(key,celebrate=false){
   const reward=r?'<div class="olyReward">'+(prize.coins?'<span>'+U.coin(prize.coins)+' coins</span><span>+'+prize.prestige+' prestige</span>':'+'+prize.xp+' '+C.skills[prize.skill]+' XP')+'</div>':'';
   const rows=key==='tug'?heats.map((h,i)=>{
     const foe=e.field[i?heats[0].next:1];
-    const tied=h.scores[0]===h.scores[2]?' · Tiebreak':'';
+    const tied=h.scores[0]===h.scores[2]?' · Level, so grip decides':'';
     return '<div>'+U.crest(foe.owner)+'<span><small>'+(i?heats[0].won?'Gold match':'Bronze match':'Semifinal')+tied+'</small>'+esc(s.owners[foe.owner].farm)+'</span><b>'+esc(h.detail)+'</b><em class="'+(h.won?'won':'lost')+'">'+(h.won?'Win':'Loss')+'</em></div>';
   }).join(''):!r?'':e.field.map((team,i)=>({team,i,n:last.scores[i]})).sort((a,b)=>b.n-a.n).map(({team,i,n})=>
     '<div class="'+(i?'':'olyHome')+'"><b>#'+(1+last.scores.filter(x=>x>n).length)+'</b>'+U.crest(team.owner)+'<span>'+
     esc(C.medals.members(team).map(b=>s.birds[b.id].name).join(' & '))+'<small>'+esc(s.owners[team.owner].farm)+'</small></span><b>'+n+' pts</b></div>').join('');
   const block=U.stale?'Reload the latest save to continue.':U.readonly?'Read-only · Resume in the active tab.':
-    s.phase==='yard'?'':s.day===8?'This season’s medal entries have closed.':'Resume in the yard before the last lineup lock.';
+    s.phase==='yard'?'':s.day===8?'This season’s medal entries have closed.':'Resume on the farm before the last lineup lock.';
   const opponent=key==='tug'&&!r?'<strong>Against '+esc(s.owners[e.field[heats[0]?.next??1].owner].farm)+'</strong>':'';
   const away=athletes.filter(b=>!U.me().roster.includes(b.id)).map(b=>esc(b.name));
   const note=away.length?'Medals and XP stay with the original entrants, including '+away.join(' & ')+'.':'Entry saved. Resume without spending more Pep.';
@@ -42628,7 +42826,7 @@ function warnBeforeLock(){
   ).join('');
   U.dialog('Last day of the Olympics','<section class="olyDeadline">'+
     '<p>Locking today’s lineup closes these medal entries for the season. You can still finish them now.</p>'+
-    rows+'<div class="row foot">'+btn('close','Back to yard','outline')+btn('lockAnyway','Lock anyway','gold')+'</div></section>');
+    rows+'<div class="row foot">'+btn('close','Back to farm','outline')+btn('lockAnyway','Lock anyway','gold')+'</div></section>');
   popup.querySelector('.olyDeadline button').focus({preventScroll:true});
   return true;
 }
@@ -42765,7 +42963,18 @@ function stop(){
 }
 popup.addEventListener('close',()=>{if(!popup.open){stop();if(!U.carnival?.active()&&!C.carried.open())leaveField()}});
 
-popup.addEventListener('pointerdown',e=>{if(e.target.closest?.('.mown.opening'))B.skip()});
+popup.addEventListener('pointerdown',e=>{if(e.target.closest?.('.mown.opening')){B.hush();B.skip()}});
+
+
+let skipped='';
+for(const type of ['keydown','keyup'])popup.addEventListener(type,e=>{
+  if(['Tab','Escape'].includes(e.key)||e.ctrlKey||e.metaKey||e.altKey)return;
+  const open=popup.querySelector('.mown.opening');
+  if(!open&&(skipped!==e.code||type==='keydown'&&!e.repeat))return void(skipped='');
+  e.preventDefault();e.stopPropagation();
+  if(type==='keyup')skipped='';
+  else if(open&&!e.repeat&&['Enter',' '].includes(e.key)){skipped=e.code;B.skip()}
+},true);
 document.addEventListener('visibilitychange',()=>{
   if(!film)return;
   if(document.hidden){
@@ -43968,7 +44177,7 @@ function close(run){
   if(box.open)box.close();
   box.remove();box=null;forget();C.score.stage();
   if(typeof run==='function')run();
-  if(document.activeElement===document.body)document.querySelector('main :is(button.primary,button.gold)')?.focus({preventScroll:true});
+  if(U.adrift())document.querySelector('main :is(button.primary,button.gold)')?.focus({preventScroll:true});
 }
 function fit(){
   if(!live)return;
@@ -44027,14 +44236,26 @@ function show(spec){
   C.a11y?.bind?.(box);
 
 
-  const calmly=run=>e=>{if((e.timeStamp||performance.now())-(live?.spoken||from)<(live?.spoken?350:600)&&!still)return;e.stopPropagation();run()};
+
+  let tapped=0;
+  const calmly=run=>e=>{
+    const at=e.timeStamp||performance.now(),since=live?.spoken;
+    if(since?at-max(since,tapped)<350&&at-since<1500:at-from<600){tapped=at;return}
+    e.stopPropagation();run();
+  };
   box.querySelector('.primary').onclick=calmly(()=>close(spec.next[1]));
   box.querySelector('.chSkip').onclick=calmly(skip);
   if(spec.more)box.querySelector('.chMore').onclick=calmly(()=>close(spec.more[1]));
   const leave=()=>live.spoken?close(spec.more?.[1]):skip();
   box.addEventListener('cancel',e=>{e.preventDefault();calmly(leave)(e)});
+
+  let began='';
+  box.addEventListener('keyup',e=>{if(e.code!==began)e.preventDefault();began=''});
   box.addEventListener('keydown',e=>{
     if(e.key!=='Tab')e.stopPropagation();
+
+    if(e.repeat&&e.key!=='Tab')e.preventDefault();
+    if(!e.repeat)began=e.code;
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!e.repeat)calmly(leave)(e)}
   });
   box.showModal();fit();
@@ -44426,6 +44647,175 @@ C.photo={open,family,describe:()=>live?.canvas.isConnected?{shown:!!live.shown,d
 })();
 
 ;
+/* game/lamplit.js */
+
+
+
+
+(() => {
+'use strict';
+const C=CTL,U=C.ui,S=C.studio,{clamp}=C.barnArt;
+const {ceil,max,min,round,sin,sqrt}=Math,even=v=>max(2,round(v/2)*2);
+
+
+const store=new Map(),asked=new Set(),rooms=new Set(),kinds=[];
+let raf=0,rest=0,busy=false;
+function picture(kind,args,needs){
+  const key=kind+JSON.stringify(args),known=store.get(key);
+  needs.add(key);
+  if(known)return known;
+  const keep=image=>{
+    store.set(key,image);
+    if(store.size>60)for(const [k,im] of store){if(store.size<=60)break;if(![...rooms].some(r=>r.needs.has(k))){store.delete(k);im.close?.()}}
+  };
+  const make=()=>{const c=C[kind+'Art'].draw(args);keep(c);return c};
+  if(S.strict())return make();
+  if(asked.has(key))return null;
+  asked.add(key);
+  if(S.order('room:'+key,kind,()=>args,image=>{
+    asked.delete(key);
+    if(!rooms.size)return image?.close?.();
+    if(image)keep(image);else if(image===null)make();
+    wake();
+  },'urgent'))return null;
+  asked.delete(key);
+
+  if(busy)return null;
+  busy=true;
+  return make();
+}
+
+
+function fit(room,canvas){
+  const W=room.offsetWidth,H=room.offsetHeight,holder=room.closest('dialog,#counter'),scale=(window.devicePixelRatio||1)*(parseFloat(holder&&getComputedStyle(holder).zoom)||1);
+  const k=max(1,round(sqrt(innerWidth*innerHeight*(window.devicePixelRatio||1)**2/4e5))),q=k/scale,w=ceil(W/q),h=ceil(H/q);
+  if(canvas.width!==w)canvas.width=w;
+  if(canvas.height!==h)canvas.height=h;
+  canvas.style.width=w*q+'px';canvas.style.height=h*q+'px';
+  return {w,h,q};
+}
+function paint(L,now){
+  const g=L.canvas.getContext('2d',{alpha:false});
+  if(!g)return true;
+  L.art??=L.kind.gather(L.geo,(kind,args)=>picture(kind,args,L.needs));
+  if(!L.art)return false;
+  g.imageSmoothingEnabled=false;
+  if(!L.start){L.start=now;L.room.classList.add('set')}
+  const still=!!U.prefs.calm||S.strict();
+  L.kind.paint(g,L,(now-L.start)/1000,still);
+  return still;
+}
+function wake(){if(rooms.size&&!raf){clearTimeout(rest);raf=requestAnimationFrame(tick)}}
+function tick(now){
+  raf=0;busy=false;
+  let more=false,wait=false;
+  for(const L of rooms){
+    const dialog=L.room.closest('dialog');
+    if(!L.canvas.isConnected||dialog&&!dialog.open){rooms.delete(L);continue}
+    if(!paint(L,now))L.start?wait=true:more=true;
+  }
+  if(!rooms.size){for(const im of store.values())im.close?.();store.clear();return}
+  if(document.hidden)return;
+
+  if(more&&!asked.size)return wake();
+  if(wait){clearTimeout(rest);rest=setTimeout(wake,160)}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+function mount(){
+  for(const kind of kinds)for(const room of document.querySelectorAll(kind.room)){
+    const canvas=room.querySelector(kind.scene);
+    if([...rooms].some(L=>L.canvas===canvas)||!canvas?.getContext||!room.offsetWidth)continue;
+    rooms.add({kind,room,canvas,needs:new Set(),geo:kind.plan(room,canvas,U.s)});
+  }
+  wake();
+}
+let late=0;
+window.addEventListener('resize',()=>{cancelAnimationFrame(late);late=requestAnimationFrame(()=>{
+  for(const L of rooms)if(L.canvas.isConnected)Object.assign(L,{needs:new Set(),art:null,start:0,key:null,geo:L.kind.plan(L.room,L.canvas,U.s)});
+  wake();
+})});
+const open=room=>[...rooms].filter(L=>L.kind.room===room&&L.canvas.isConnected);
+const spot=(el,q)=>({x:el.offsetLeft/q,y:el.offsetTop/q,w:el.offsetWidth/q,h:el.offsetHeight/q});
+
+
+
+const birdLook=(u,from)=>({shade:[.62,.4,.42],light:[1.16,1,.8],rim:[{from:[from,-.3],color:0xffd070,width:max(1,round(2*u)),power:.9,inner:.3}]});
+kinds.push({room:'.tpRoom',scene:'.tpScene',
+  plan(room,canvas,s){
+    const {w,h,q}=fit(room,canvas),u=round(clamp(w/430,.6,3)*100)/100,you=spot(room.querySelector('.tpYou'),q),b=s.birds[+room.dataset.bird];
+    const cells=[...room.querySelectorAll('.tpPost')].map(el=>{const card=el.querySelector('.tpCard'),{now,drilled,next}=card.dataset;return {...spot(el,q),now:+now,drilled:+drilled,next,card:card.offsetTop/q}});
+    const most=max(10,...cells.map(c=>c.now+1)),foot=round(cells[0].card-5*u),step=(foot-cells[0].y-13*u)/most;
+    const posts=cells.map(c=>({x:round(c.x),y:round(c.y),w:round(c.w),h:round(c.h),foot,step,now:c.now,drilled:c.drilled,next:c.next}));
+    const n=even(min(you.h*1.2,you.w*1.42)),base=round(you.y+you.h-3*u),x=round(you.x+you.w*.46);
+    return {w,h,q,u,b,n,x,base,posts,lamp:{x:round(you.x+you.w-9*u),y:base+round(2*u)}};
+  },
+  gather({w,h,u,b,n,posts,lamp,base},get){
+    const pose={elevation:.04,pivot:.8,action:'idle',frame:0,yaw:.5};
+    const wall=get('lamplit',['door',w,h,u,{posts,lamp,floor:base}]),who=get('finale',['bird',S.likeness(b),pose,n,birdLook(u,1)]),cast=get('finale',['shade',S.likeness(b),pose,even(n*.8),1.5,2]);
+    return wall&&who&&cast?{wall,who,cast}:null;
+  },
+  paint(g,L,t,still){
+    const {n,x,base,u}=L.geo,{wall,who,cast}=L.art,lift=still||sin(t*1.5)<=.35?0:max(1,round(u*.6));
+    if(L.key===lift)return;
+    L.key=lift;
+    g.drawImage(wall,0,0);
+    g.globalAlpha=.55;g.drawImage(cast,x-round(cast.width/2)-round(n*.2),base-round(cast.height*.76));g.globalAlpha=1;
+    g.drawImage(who,x-n/2,base-round(n*.8)+lift);
+  }
+});
+
+
+
+kinds.push({room:'.tnRoom',scene:'.tnScene',
+  plan(room,canvas,s){
+    const {w,h,q}=fit(room,canvas),u=round(clamp(w/520,.6,3)*100)/100,mine=spot(room.querySelector('.tnYou'),q),box=spot(room.querySelector('.tnSheet'),q),b=s.birds[+room.dataset.bird];
+    const names=[...room.querySelectorAll('.tnSheet li')].map(li=>({b:s.birds[+li.dataset.bird],x:(li.offsetLeft+li.offsetWidth/2)/q,w:li.offsetWidth/q,line:li.offsetTop/q}));
+    const floor=round(names.length?names[0].line-2*u:box.y+box.h-24*u),sheet={x:round(box.x),y:round(box.y),w:round(box.w),h:floor-round(box.y)};
+    const n=even(min(mine.h*1.2,mine.w*1.16));
+
+
+    const size=even(min(sheet.h*1.1,...names.map(r=>r.w*1.5))),rivals=names.map((r,i)=>({...r,x:round(r.x),n:size,beat:i*2.1,yaw:-1.42+(i%3)*.14}));
+    return {w,h,q,u,b,n,x:round(mine.x+mine.w/2),base:round(mine.y+mine.h-4*u),sheet,rivals,floor};
+  },
+  gather({w,h,u,b,n,sheet,rivals,floor},get){
+    const wall=get('lamplit',['tent',w,h,u,{sheet,floor,lamps:rivals.map(r=>r.x)}]),who=b?get('finale',['bird',S.likeness(b),{elevation:.04,pivot:.8,action:'idle',frame:0,yaw:.62},n,birdLook(u,1)]):true;
+    const casts=rivals.map(r=>get('finale',['shade',S.likeness(r.b),{elevation:.02,pivot:.8,action:'idle',frame:0,yaw:r.yaw},even(r.n*.86),1.16,1]));
+    return wall&&who&&casts.every(Boolean)?{wall,who,casts}:null;
+  },
+  paint(g,L,t,still){
+    const {n,x,base,u,b,sheet,rivals}=L.geo,{wall,who,casts}=L.art;
+
+    const move=rivals.map(r=>still?0:round(sin(t*.9+r.beat)*1.6*u)),lift=still||sin(t*1.5)<=.35?0:max(1,round(u*.6)),key=[lift,...move].join();
+    if(L.key===key)return;
+    L.key=key;
+    g.drawImage(wall,0,0);
+    g.save();g.beginPath();g.rect(sheet.x,sheet.y+round(7*u),sheet.w,sheet.h-round(10*u));g.clip();g.globalAlpha=.8;
+    rivals.forEach((r,i)=>{const c=casts[i];g.drawImage(c,r.x-round(c.width/2)+move[i],sheet.y+sheet.h-round(c.height*.755))});
+    g.restore();
+    if(b)g.drawImage(who,x-n/2,base-round(n*.8)+lift);
+  }
+});
+
+kinds.push({room:'.alRoom',scene:'.alScene',
+  plan(room,canvas,s){
+    const {w,h,q}=fit(room,canvas),u=round(clamp(w/300,.6,3)*100)/100,floor=round(h-15*u);
+    return {w,h,q,u,floor,b:s.birds[+room.dataset.bird],n:even(h*.98),lamp:{x:round(w*.7),y:floor+round(2*u)}};
+  },
+  gather({w,h,u,floor,b,n,lamp},get){
+    const wall=get('lamplit',['door',w,h,u,{posts:[],lamp,floor}]),cast=b?get('finale',['shade',S.likeness(b),{elevation:.03,pivot:.8,action:'idle',frame:0,yaw:-1.2},n,1.1,1]):true;
+    return wall&&cast?{wall,cast}:null;
+  },
+  paint(g,L){
+    const {w,floor,b}=L.geo,{wall,cast}=L.art;
+    if(L.key)return;
+    L.key=true;g.drawImage(wall,0,0);
+    if(b){g.globalAlpha=.62;g.drawImage(cast,round(w*.36-cast.width/2),floor-round(cast.height*.755));g.globalAlpha=1}
+  }
+});
+C.lamplit={fit,mount,open,add:kind=>kinds.push(kind),describe:()=>[...rooms].filter(L=>L.canvas.isConnected).map(L=>({room:L.kind.room,ready:!!L.start,dialog:!!L.room.closest('dialog'),posts:L.geo.posts,rivals:L.geo.rivals?.map(r=>r.b?.id),bird:L.geo.b?.id}))};
+})();
+
+;
 /* game/nests.js */
 
 
@@ -44578,45 +44968,13 @@ C.nests={page,mount,describe:()=>live?.canvas.isConnected?{ready:!!live.start,bo
 
 (() => {
 'use strict';
-const C=CTL,U=C.ui,F=C.finaleArt,A=C.roostArt,S=C.studio,{clamp}=C.barnArt;
-const {ceil,max,min,round,sin,sqrt}=Math,even=v=>max(2,round(v/2)*2);
-
-
-const store=new Map(),asked=new Set(),rooms=new Set();
-let raf=0,rest=0,busy=false;
-function picture(kind,args,needs){
-  const key=kind+JSON.stringify(args),known=store.get(key);
-  needs.add(key);
-  if(known)return known;
-  const keep=image=>{
-    store.set(key,image);
-    if(store.size>60)for(const [k,im] of store){if(store.size<=60)break;if(![...rooms].some(r=>r.needs.has(k))){store.delete(k);im.close?.()}}
-  };
-  const make=()=>{const c=(kind==='roost'?A:F).draw(args);keep(c);return c};
-  if(S.strict())return make();
-  if(asked.has(key))return null;
-  asked.add(key);
-  if(S.order('roost:'+key,kind,()=>args,image=>{
-    asked.delete(key);
-    if(!rooms.size)return image?.close?.();
-    if(image)keep(image);else if(image===null)make();
-    wake();
-  },'urgent'))return null;
-  asked.delete(key);
-
-  if(busy)return null;
-  busy=true;
-  return make();
-}
+const C=CTL,S=C.studio,{clamp}=C.barnArt;
+const {max,min,round,sin}=Math,even=v=>max(2,round(v/2)*2);
 
 
 
-function plan(room,s){
-  const canvas=room.querySelector('.rsScene'),W=room.offsetWidth,H=room.offsetHeight,holder=room.closest('dialog,#counter'),scale=(window.devicePixelRatio||1)*(parseFloat(holder&&getComputedStyle(holder).zoom)||1);
-  const k=max(1,round(sqrt(innerWidth*innerHeight*(window.devicePixelRatio||1)**2/4e5))),q=k/scale,w=ceil(W/q),h=ceil(H/q);
-  if(canvas.width!==w)canvas.width=w;
-  if(canvas.height!==h)canvas.height=h;
-  canvas.style.width=w*q+'px';canvas.style.height=h*q+'px';
+function plan(room,canvas,s){
+  const {w,h,q}=C.lamplit.fit(room,canvas);
   const u=round(clamp(w/430,.45,3)*100)/100;
   const cells=[...room.querySelectorAll('.rsRow')].flatMap(row=>[...row.children].filter(li=>li.firstElementChild).map(li=>{
     const card=li.firstElementChild;
@@ -44643,22 +45001,16 @@ const looks={
 };
 
 const nobody={id:1200,sex:'H',breed:0,color:2,owner:0,comb:0,tail:1},dark={shade:[.05,.05,.12],light:[.12,.13,.26],rim:[]};
-function gather(L){
-  const {geo,needs}=L,{w,h,u}=geo,wall=picture('roost',['room',w,h,u,geo.scene],needs),beds=geo.beds.map((b,i)=>picture('roost',['bed',w,b.h,u,geo.scene.lamp.x,3+i%3],needs));
-  const who=geo.birds.map(c=>picture('finale',['bird',S.likeness(c.b||nobody),{elevation:.04,pivot:.8,action:'idle',frame:0,yaw:c.side*(c.row==='star'?.5:.42),expression:c.asleep?'asleep':undefined},c.n,c.b?looks[c.row](u):dark],needs));
+function gather(geo,get){
+  const {w,h,u}=geo,wall=get('roost',['room',w,h,u,geo.scene]),beds=geo.beds.map((b,i)=>get('roost',['bed',w,b.h,u,geo.scene.lamp.x,3+i%3]));
+  const who=geo.birds.map(c=>get('finale',['bird',S.likeness(c.b||nobody),{elevation:.04,pivot:.8,action:'idle',frame:0,yaw:c.side*(c.row==='star'?.5:.42),expression:c.asleep?'asleep':undefined},c.n,c.b?looks[c.row](u):dark]));
   if(!wall||beds.some(b=>!b)||who.some(b=>!b))return null;
   return {wall,beds,who};
 }
-function paint(L,now){
-  const g=L.canvas.getContext('2d',{alpha:false});
-  if(!g)return true;
-  L.art??=gather(L);
-  if(!L.art)return false;
-  const {geo,art}=L,{birds,beds,scene,w,u}=geo,still=!!U.prefs.calm||S.strict();
-  g.imageSmoothingEnabled=false;
-  if(!L.start){L.start=now;L.room.classList.add('set')}
-  const t=(now-L.start)/1000,breath=c=>still||!c.asleep?0:sin(t*1.5+c.beat)>.35?max(1,round(u*.7)):0,key=birds.map(breath).join('');
-  if(L.key===key)return still;
+function paint(g,L,t,still){
+  const {geo,art}=L,{birds,beds,scene,w,u}=geo;
+  const breath=c=>still||!c.asleep?0:sin(t*1.5+c.beat)>.35?max(1,round(u*.7)):0,key=birds.map(breath).join('');
+  if(L.key===key)return;
   L.key=key;
   g.drawImage(art.wall,0,0);
   birds.forEach((c,i)=>{
@@ -44671,39 +45023,10 @@ function paint(L,now){
   const {lamp}=scene,lw=round(22*u),lh=round(36*u);
   g.drawImage(art.wall,lamp.x-(lw>>1),lamp.y-lh,lw,lh,lamp.x-(lw>>1),lamp.y-lh,lw,lh);
   beds.forEach((b,i)=>g.drawImage(art.beds[i],0,b.y));
-  return still;
 }
-function wake(){if(rooms.size&&!raf){clearTimeout(rest);raf=requestAnimationFrame(tick)}}
-function tick(now){
-  raf=0;busy=false;
-  let more=false,wait=false;
-  for(const L of rooms){
-    const dialog=L.room.closest('dialog');
-    if(!L.canvas.isConnected||dialog&&!dialog.open){rooms.delete(L);continue}
-    if(!paint(L,now))L.start?wait=true:more=true;
-  }
-  if(!rooms.size){for(const im of store.values())im.close?.();store.clear();return}
-  if(document.hidden)return;
+C.lamplit.add({room:'.rsRoom',scene:'.rsScene',plan,gather,paint});
 
-  if(more&&!asked.size)return wake();
-  if(wait){clearTimeout(rest);rest=setTimeout(wake,160)}
-}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
-function mount(){
-  for(const room of document.querySelectorAll('.rsRoom')){
-    const canvas=room.querySelector('.rsScene');
-    if([...rooms].some(L=>L.canvas===canvas)||!canvas?.getContext||!room.offsetWidth)continue;
-    const L={room,canvas,needs:new Set()};
-    L.geo=plan(room,U.s);rooms.add(L);
-  }
-  wake();
-}
-let late=0;
-window.addEventListener('resize',()=>{cancelAnimationFrame(late);late=requestAnimationFrame(()=>{
-  for(const L of rooms)if(L.canvas.isConnected)Object.assign(L,{needs:new Set(),art:null,start:0,key:null,geo:plan(L.room,U.s)});
-  wake();
-})});
-C.roost={mount,describe:()=>[...rooms].filter(L=>L.canvas.isConnected).map(L=>({ready:!!L.start,dialog:!!L.room.closest('dialog'),q:L.geo.q,birds:L.geo.birds.map(({row,id,x,y,n,asleep})=>({row,id,x,y,n,asleep}))}))};
+C.roost={mount:C.lamplit.mount,describe:()=>C.lamplit.open('.rsRoom').map(L=>({ready:!!L.start,dialog:!!L.room.closest('dialog'),q:L.geo.q,birds:L.geo.birds.map(({row,id,x,y,n,asleep})=>({row,id,x,y,n,asleep}))}))};
 })();
 
 ;
@@ -44960,7 +45283,7 @@ C.press={masthead,results,photo,mount};
 
   function safePhaseLabel(s) {
     const map = {
-      yard: 'Go to Yard',
+      yard: 'Go to the farm',
       lineup: s?.held ? 'Resume Heat ' + (s.held + 1) : 'Call Tactic',
       results: 'View Results',
       sell: 'Open Market',
@@ -45036,7 +45359,8 @@ C.press={masthead,results,photo,mount};
       golds += sportGolds;
       if (sportMedals > 0) sportsMedaled++;
     }
-    return { medals, golds, sportsMedaled, unfinished };
+
+    return { medals, golds, sportsMedaled, unfinished, open: OLYMPIC_KEYS.filter(k => !s?.board?.[k]).length };
   }
 
 
@@ -45587,7 +45911,7 @@ C.press={masthead,results,photo,mount};
         desc: 'Complete a 5-win streak gold medal.',
         earned: hasFiveWinGold,
         progress: hasFiveWinGold ? (goldStreaks ? `${goldStreaks} gold ${goldStreaks === 1 ? 'medal' : 'medals'}` : '5W gold') : `Best ${Math.min(5, bestStreak)} / 5`,
-        action: { do: 'tab:yard', label: 'Yard' }
+        action: { do: 'tab:yard', label: 'Farm' }
       },
       {
         id: 'giant-killer',
@@ -45624,7 +45948,7 @@ C.press={masthead,results,photo,mount};
       {
         id: 'county-builder',
         name: 'Working Homestead',
-        desc: 'Build 3 farm improvements in Farm Book → Projects.',
+        desc: 'Build 3 projects in Farm book → Projects.',
         earned: projectsBuilt >= 3,
         progress: `${Math.min(projectsBuilt, totalProjects)} / ${projectsBuilt >= 3 ? totalProjects : 3} built`,
         action: { do: 'book:3', label: 'Projects' }
@@ -45666,7 +45990,7 @@ C.press={masthead,results,photo,mount};
         name: 'Wealth Leader',
         desc: 'Hold #1 on the 64-farm county Wealth table.',
         done: wealthLead,
-        progress: `#${wealthRank} of ${s.owners.length} · ${fmtNum(myWorth)}¢`,
+        progress: `#${wealthRank} of ${s.owners.length} · ${fmtNum(myWorth)} coins`,
         action: { do: 'league:wealth', label: 'Wealth' }
       },
       {
@@ -45750,7 +46074,7 @@ C.press={masthead,results,photo,mount};
         primaryAction = { do: 'continue', label: safePhaseLabel(s) };
       } else {
         objTitle = 'Close out Crown Fair Day';
-        objDetail = `Placed #${curRank} in ${divName(curDiv)}. ` + (goingDown ? `Your farm goes down to ${TIERS[curTierIdx + 1]}. Climb back for another try.` : 'Stay in Crown and target #1 next season.');
+        objDetail = `Placed #${curRank} in ${divName(curDiv)}. ` + (goingDown ? `Your farm goes down to ${TIERS[curTierIdx + 1]}. Climb back for another try.` : curRank === 1 ? 'The Golden Egg also needs a homebred to win on Day 8. Stay in Crown and try again.' : 'Stay in Crown and target #1 next season.');
         primaryAction = { do: 'continue', label: safePhaseLabel(s) };
       }
     } else if (phase === 'fair') {
@@ -45845,7 +46169,7 @@ C.press={masthead,results,photo,mount};
         pushStep({
           tag: 'Breed Recipe',
           title: `Train ${trainable.name} for a special egg`,
-          detail: `One drill (${safeDrillCost(o)}¢) equips a Racing Build and unlocks Dragon, Bloom or Frost eggs.`,
+          detail: `One drill (${safeDrillCost(o)} coins) equips a Racing Build and unlocks Dragon, Bloom or Frost eggs.`,
           do: 'train:' + trainable.id,
           label: 'Train Reserve',
           tone: 'green'
@@ -45863,7 +46187,7 @@ C.press={masthead,results,photo,mount};
         if (ok && spendable >= proj[1]) {
           pushStep({
             tag: 'Homestead',
-            title: `Build ${proj[0]} (${proj[1]}¢)`,
+            title: `Build ${proj[0]} (${proj[1]} coins)`,
             detail: proj[3],
             do: 'book:3',
             label: 'Projects',
@@ -45881,7 +46205,7 @@ C.press={masthead,results,photo,mount};
       pushStep({
         tag: 'Hot Streak',
         title: `${hotRunner.name} has ${hotRunner.run} straight wins`,
-        detail: `Bank ${pot}¢ before lock or risk the run for ${nextPot}¢ and a 5W gold medal.`,
+        detail: `Bank ${pot} coins before lock or risk the run for ${nextPot} and a 5W gold medal.`,
         do: 'bird:' + hotRunner.id,
         label: 'Inspect Bird',
         tone: 'outline'
@@ -45905,20 +46229,20 @@ C.press={masthead,results,photo,mount};
       pushStep({
         tag: 'Season 3+',
         title: 'Relay Shield open through Day 2',
-        detail: 'Win with 3 birds and all 3 skills for +8 prestige and a breeding stamp (55¢).',
+        detail: 'Win with 3 birds and all 3 skills for +8 prestige and a breeding stamp (55 coins).',
         do: 'desk:5',
         label: 'Season Desk',
         tone: 'outline'
       });
     }
 
-    if (nextSteps.length < 3 && phase === 'yard' && (oly.unfinished > 0 || oly.sportsMedaled < 5)) {
+    if (nextSteps.length < 3 && phase === 'yard' && (oly.unfinished > 0 || oly.sportsMedaled < 5 && oly.open > 0)) {
       pushStep({
         tag: 'Olympics',
         title: oly.unfinished > 0 ? `Resume ${oly.unfinished} Olympic ${oly.unfinished === 1 ? 'event' : 'events'}` : 'Enter Chicken Olympics',
         detail: oly.unfinished > 0
           ? 'Finish before Day 8 lineup lock to claim prestige and medals.'
-          : `${oly.sportsMedaled}/5 events medaled. Costs 1 Pep before lock; league table untouched.`,
+          : `${oly.sportsMedaled}/5 events medaled. Costs 1 Pep a bird before lock; league table untouched.`,
         do: 'olympics',
         label: oly.unfinished > 0 ? 'Resume' : 'Olympics',
         tone: 'outline'
@@ -47045,8 +47369,8 @@ C.press={masthead,results,photo,mount};
       seenReunion.add(bird.id);
       const detail = transfer
         ? (side === 'rival'
-          ? `Left your farm for ${transfer.price}¢ in season ${transfer.season}, day ${transfer.day}`
-          : `Joined from ${rival.farm} for ${transfer.price}¢ in season ${transfer.season}, day ${transfer.day}`)
+          ? `Left your farm for ${transfer.price} coins in season ${transfer.season}, day ${transfer.day}`
+          : `Joined from ${rival.farm} for ${transfer.price} coins in season ${transfer.season}, day ${transfer.day}`)
         : (side === 'rival'
           ? `Bred on your farm — now races for ${rival.farm}`
           : `Bred at ${rival.farm} — now on your farm`);
@@ -47570,7 +47894,7 @@ C.press={masthead,results,photo,mount};
 
 
     const pickHelp = r.canPickForToday
-      ? 'Compare your flock on today’s course and pick your entrant for the yard.'
+      ? 'Compare your flock on today’s course and pick your entrant.'
       : r.phase === 'lineup' && r.isTodayOpponent
         ? 'Lineup locked — comparing against their revealed starter before you call tactics.'
         : r.daysUntil > 0
@@ -47586,7 +47910,7 @@ C.press={masthead,results,photo,mount};
                 mc.isPicked ? `${icon('check', 14)} Picked for today` : `Pick ${esc(mc.name)}`,
                 mc.isPicked ? 'gold scPickBtn is-picked' : 'green scPickBtn',
                 false,
-                (mc.isPicked ? 'Currently selected: ' : 'Select for today’s yard lineup: ') + mc.name,
+                (mc.isPicked ? 'Currently selected: ' : 'Select for today’s race: ') + mc.name,
                 ` aria-pressed="${mc.isPicked ? 'true' : 'false'}" data-scout-pick="${mc.id}"`
               )
             : btn('bird:' + mc.id, 'Inspect', 'outline scPickBtn', false, 'Inspect ' + mc.name);
@@ -47607,7 +47931,7 @@ C.press={masthead,results,photo,mount};
             </div>
             ${(tags || mc.run >= 2 || mc.isDrilling) ? `<div class="scTagLine">
               ${mc.isDrilling ? '<span class="scMiniTag is-gold" data-scout-drill>Drilling (picking cancels)</span>' : ''}
-              ${mc.run >= 2 ? `<span class="scMiniTag is-gold">${icon('flame', 12)}${mc.run}W · ${mc.pot}¢${mc.banking ? ' (banking)' : ''}</span>` : ''}
+              ${mc.run >= 2 ? `<span class="scMiniTag is-gold">${icon('flame', 12)}${mc.run}W · ${mc.pot} coins${mc.banking ? ' (banking)' : ''}</span>` : ''}
               ${tags}
             </div>` : ''}
             <div class="scVsList">${mc.vsRivals.length
@@ -47619,7 +47943,7 @@ C.press={masthead,results,photo,mount};
             </div>
           </article>`;
         }).join('')}</div>`
-      : '<p class="scMuted">No active birds on your yard roster.</p>';
+      : '<p class="scMuted">You have no birds that can race.</p>';
 
 
     const rivalCardsHtml = r.rivalCards.length
@@ -47642,7 +47966,7 @@ C.press={masthead,results,photo,mount};
             </div>
             <div class="scRivalMeta">
               <span class="scPepInline">${pepPips(rc.pep)} <small>${rc.pep}/4${rc.canWhistle ? ' · Whistle' : ' · Coast'}</small></span>
-              ${rc.run >= 2 ? `<span class="scMiniTag is-gold">${icon('flame', 12)}${rc.run}W (${rc.pot}¢)</span>` : ''}
+              ${rc.run >= 2 ? `<span class="scMiniTag is-gold">${icon('flame', 12)}${rc.run}W · ${rc.pot} coins</span>` : ''}
               ${rc.tired ? '<span class="scMiniTag is-neg">Tired −1</span>' : ''}
               <span class="scMiniTag">${esc(rc.quirk)}</span>
               ${rc.build !== 'Natural' ? `<span class="scMiniTag">${esc(rc.build)}</span>` : ''}
@@ -47708,7 +48032,7 @@ C.press={masthead,results,photo,mount};
           return `<div class="scUsageRow">
             <span class="scUsageName">${esc(u.name)}${u.active ? '' : ' <small>(former)</small>'}</span>
             <span class="scPixelTrack"><i style="width:${Math.max(8, pct)}%"></i></span>
-            <b>${u.starts} starts · ${u.wins}W</b>
+            <b>${u.starts} ${u.starts === 1 ? 'start' : 'starts'} · ${u.wins}W</b>
           </div>`;
         }).join('')}</div>`
       : '<small class="scMuted">Starter rotation will appear once this farm completes matches.</small>';
@@ -47941,8 +48265,8 @@ C.press={masthead,results,photo,mount};
 
     const styleVars = `--team-pri:${p.pri};--team-sec:${p.sec};--team-acc:${p.acc};--team-lit:${p.lit};--me-pri:${mp.pri};--me-sec:${mp.sec}`;
     const goYardBtn = (report.canPickForToday && ui().tab && ui().tab !== 'yard')
-      ? btn('tab:yard', 'Open Yard ' + icon('arrow-right', 15), 'gold')
-      : btn('close', report.canPickForToday ? 'Back to Yard' : 'Done', 'gold');
+      ? btn('tab:yard', 'Open the farm ' + icon('arrow-right', 15), 'gold')
+      : btn('close', report.canPickForToday ? 'Back to farm' : 'Done', 'gold');
 
     return `<section class="scoutReport" style="${styleVars}" data-scout-owner="${r.id}" aria-label="Scouting report for ${esc(r.farm)}">
       <header class="scMasthead">
@@ -48027,14 +48351,14 @@ C.press={masthead,results,photo,mount};
           pickBtn.setAttribute('aria-pressed', String(isPicked));
           const birdObj = state?.birds?.[cid];
           const bName = birdObj ? birdObj.name : '';
-          const tip = (isPicked ? 'Currently selected: ' : 'Select for today’s yard lineup: ') + bName;
+          const tip = (isPicked ? 'Currently selected: ' : 'Select for today’s race: ') + bName;
           pickBtn.title = tip;
           pickBtn.setAttribute('aria-label', tip);
           pickBtn.innerHTML = isPicked ? `${icon('check', 14)} Picked for today` : `Pick ${esc(bName)}`;
         }
       }
       const pickedBird = state?.birds?.[pickedId];
-      if (pickedBird) C.a11y?.announce?.(`Selected ${pickedBird.name} for today’s yard lineup`);
+      if (pickedBird) C.a11y?.announce?.(`Selected ${pickedBird.name} for today’s race`);
     }
 
 
@@ -48205,9 +48529,9 @@ function list(s){
     if(hb){const h=(s.archive||[]).find(r=>r?.chick===b.id);addE(h?1:0,h?h.season:0,h?8:0,0,3,'origin','Hatched on your farm',h?'Fair · Season '+h.season:'Homebred')}
     for(const t of tr){
       const post=after(t,fs)||t.seq>fs.seq;
-      if(t.from===0)addE(1,t.season,t.day,2,t===fs?9:6,'sale',`Sold to ${t.coop?'County Co-op':farm(s,t.to)} · ${t.price}¢`,t.bidders>1?`${t.bidders} bidders${t.fee!=null?' · fee '+t.fee+'¢':''}`:t.coop?'Co-op sale':'');
-      else if(t.to===0)addE(1,t.season,t.day,2,post?6:2,'transfer',`${post?'Returned to':'Joined'} flock · ${t.price}¢`,'From '+farm(s,t.from,'Hatchery'));
-      else if(post)addE(1,t.season,t.day,2,5,'transfer',`Moved to ${farm(s,t.to)} · ${t.price}¢`,'From '+farm(s,t.from,'Hatchery'));
+      if(t.from===0)addE(1,t.season,t.day,2,t===fs?9:6,'sale',`Sold to ${t.coop?'County Co-op':farm(s,t.to)} · ${t.price} coins`,t.bidders>1?`${t.bidders} bidders${t.fee!=null?' · fee '+t.fee+'¢':''}`:t.coop?'Co-op sale':'');
+      else if(t.to===0)addE(1,t.season,t.day,2,post?6:2,'transfer',`${post?'Returned to':'Joined'} flock · ${t.price} coins`,'From '+farm(s,t.from,'Hatchery'));
+      else if(post)addE(1,t.season,t.day,2,5,'transfer',`Moved to ${farm(s,t.to)} · ${t.price} coins`,'From '+farm(s,t.from,'Hatchery'));
     }
     for(const h of hon){addA('honor','Raised Here · Season '+h.season);if(h.match?.id)hIds.add(h.match.id);addE(1,h.season,8,1,8,'honor','Raised Here · Cup for '+farm(s,h.farm),'Final · Season '+h.season,watchOk(s,h.match?.id)?{id:h.match.id,watchable:true}:null)}
     for(const m of exT)addA('title',(m.tier?m.tier+' Cup':'Tier Cup')+' · Season '+m.season);
@@ -48237,7 +48561,7 @@ function list(s){
       reu.length?`Met your farm ${reu.length} time${reu.length===1?'':'s'} since leaving.`:
       b.status==='active'&&b.owner>0?(b.run>=2?`Hot for ${of} on a ${b.run}-win streak.`:`Racing${od!=null?' in '+div(od):''} for ${of}${hb?' — homebred.':'.'}`):
       b.status==='retired'?`Retired after ${many(b.starts||0,'start')}${b.wins?' and '+many(b.wins,'win')+'.':'.'}`:
-      ls.coop?`Sold to Co-op in ${tag(ls.season,ls.day)} for ${ls.price}¢.`:`Later rehomed after ${tag(fs.season,fs.day)}.`;
+      ls.coop?`Sold to Co-op in ${tag(ls.season,ls.day)} for ${ls.price} coins.`:`Later rehomed after ${tag(fs.season,fs.day)}.`;
 
     out.push({
       id:b.id,bird:b,name:b.name,group:g.key,groupId:g.id,groupLabel:g.label,status:b.status,owner:b.owner,ownerFarm:of,ownerDiv:od,
@@ -48264,7 +48588,7 @@ function profileHtml(s,a,idx,total){
   const facts=`<div class="alFacts">${st('Sold '+tag(a.firstSale.season,a.firstSale.day),coin(a.firstSale.price)+(a.sales.length>1?' ×'+a.sales.length:''))}${st('Career',`${b.wins||0}W / ${b.starts||0}`)}${st(a.postRecord.logged?'Logged away':'Reunions',a.postRecord.logged?`${a.postRecord.wins}W–${a.postRecord.losses}L`:a.reunionRecord.count?`${a.reunionRecord.wins}W–${a.reunionRecord.losses}L`:'None yet')}</div>`;
   const ach=a.achievements.length?`<div class="alBadges">${a.achievements.map(x=>`<span${x.postSale?' class="post"':''}>${ico(x.kind==='honor'||x.kind==='title'?'trophy':x.kind==='rosette'?'award':x.kind==='streak'?'flame':'star',13)}${esc(x.label)}</span>`).join('')}</div>`:'';
   const feed=`<div class="alTime"><h4>Timeline${a.totalEvents>a.timeline.length?` <small>${a.timeline.length}/${a.totalEvents}</small>`:''}</h4><ol class="alFeed">${a.timeline.map(e=>{const w=e.era===1?tag(e.season,e.day):e.era===0?'Origin':e.kind==='family'?'Lineage':'Now';return `<li class="al-${e.kind}"><span>${w}</span><div><b>${esc(e.text)}</b>${e.detail?`<small>${esc(e.detail)}</small>`:''}</div>${e.watchable?btn('watch:'+e.matchId,ico('circle-play',14)+' Watch','outline alMini',false,'Watch '+w):''}</li>`}).join('')}</ol>${a.archived?'<small class="alNote">Match logs older than last season are archived unless pinned or honored.</small>':''}</div>`;
-  const acts=`<div class="alActs">${btn('bird:'+b.id,ico('info',15)+' Profile','outline')}${riv?btn('owner:'+b.owner,ico('warehouse',15)+' '+esc(a.ownerFarm),'outline'):''}${!b.loan&&b.status!=='lot'?btn('watchlist:'+b.id,ico('eye',15)+(a.following?' Following':' Watchlist'),a.following?'gold':'outline'):''}</div>`;
+  const acts=`<div class="alActs">${btn('bird:'+b.id,ico('info',15)+' Profile','outline')}${riv?btn('owner:'+b.owner,ico('warehouse',15)+' '+esc(a.ownerFarm),'outline'):''}${!b.loan&&b.status!=='lot'?btn('watchlist:'+b.id,ico('eye',15)+(a.following?' Unfollow':' Follow'),a.following?'gold':'outline'):''}</div>`;
   const sks=C.skills||['Dash','Forage','Flair'],qks=C.quirks||['Mudlark','Roadrunner','Rooter','Crumb Counter','Splash Queen','Sunbather'],tot=(i)=>C.total?C.total(b,i):(b.base?.[i]||0)+(b.drill?.[i]||0);
   const step=total>1?`<div class="alStep">${btn('alumStep:-1',ico('chevron-left',16),'outline',false,'Previous alum')}<small aria-live="polite">${idx}/${total}</small>${btn('alumStep:1',ico('chevron-right',16),'outline',false,'Next alum')}</div>`:'';
   return `<article class="alCard" aria-label="${esc(b.name)} alumni profile"><div class="alHero"><div class="alArt">${art(b)}<small>B${String(b.id).padStart(3,'0')} · ${b.sex==='H'?'Hen':'Rooster'} · Age ${b.age||1}</small></div><div class="alInfo"><div class="alTop"><h3>${esc(b.name)}</h3>${a.homebred?'<span class="alHB">Homebred</span>':''}${step}</div><small class="alSub">${esc(C.breeds?.[b.breed||0]?.[0]||'Classic')} · ${esc(qks[b.quirk]||'Classic')}</small>${home}<div class="alMet"><div class="alSkills">${sks.map((n,i)=>`<span>${sIco(i)}<b>${tot(i)}</b><small>${n}</small></span>`).join('')}</div>${b.status==='active'?`<span class="pips" aria-label="${b.pep||0} of 4 Pep">${[0,1,2,3].map(i=>`<i class="${i<(b.pep||0)?'lit':''}"></i>`).join('')}</span>`:''}</div></div></div><p class="alBond">${esc(a.bond)}</p>${spot}${facts}${ach}${feed}${acts}</article>`;
@@ -48280,7 +48604,7 @@ function render(s,o=view){
   const items=list(s);
   if(!items.length){
     const d=s?.day||1,ph=s?.phase||'yard',nx=[2,5,8].find(x=>x>d||(x===d&&['yard','lineup','results'].includes(ph)));
-    return `<section class="alWrap alEmpty"><div class="alEmb">${ico('gavel',26)}${ico('feather',24)}</div><h3>No flock alumni yet</h3><p>Chickens you sell at auction or to the County Co-op stay here to track their farms, trophies, replays and rematches.</p><small class="alWhen">${esc(ph==='sell'?'The sell desk is open now.':nx?`Next auction opens after Day ${nx}.`:'Next auction opens next season.')}</small>${btn('tab:market',ico('gavel',16)+' Visit Market','gold wide')}</section>`;
+    return `<section class="alWrap alEmpty"><div class="alRoom" data-bird="${s?.owners?.[0]?.roster?.[0]??''}"><canvas class="alScene" aria-hidden="true"></canvas></div><h3>No flock alumni yet</h3><p>Chickens you sell at auction or to the County Co-op stay here to track their farms, trophies, replays and rematches.</p><small class="alWhen">${esc(ph==='sell'?'The sell desk is open now.':nx?`Next auction opens after Day ${nx}.`:'Next auction opens next season.')}</small>${U.isOpen('market')?btn('tab:market',ico('gavel',16)+' Visit the market','gold wide'):''}</section>`;
   }
   const {g,fl,cur}=resolve(items,o),nonEmpty=GROUPS.map(x=>({...x,n:items.filter(a=>a.groupId===x.id).length})).filter(x=>x.n),vis=nonEmpty.filter(x=>!g||x.id===g);
   const idx=Math.max(0,fl.findIndex(a=>a.id===cur?.id))+1;
@@ -48713,13 +49037,13 @@ function receipt(reserve){
   if(stage!=='auction')return;
   H.list(draft,reserve);
   const {s,sale,rival,bank,start}=draft,buyer=s.owners[sale?.winner],o=s.owners[0],bird=s.birds[1];
-  const title=buyer?'Sold for '+sale.price+'¢':sale?'No sale':'Staying home';
+  const title=buyer?'Sold for '+sale.price+' coins':sale?'No sale':'Staying home';
   const text=buyer?(buyer.id===rival?'Nell ties a blue scarf around Mabel. In three days, she could be racing against you.':
     'Mabel leaves with '+esc(buyer.name)+' of '+esc(buyer.farm)+'. Nell will need another bird for your race.'):
     sale?'Nobody met your reserve. Mabel stays in the yard with a fresh streak.':'The gavel falls on the last lot. Mabel is still yours, with two wins to her name.';
   const net=buyer?sale.price-sale.fee:0;
-  page('receipt',scene(bird,s.birds[129],title,sale?sale.bids+' bids · '+reserve+'¢ reserve':'Day 2 · Market close',2)+
-    '<p>'+text+'</p><div class="hmReceipt">'+[['Starting wallet',start],...(sale?[['Banked streak','+'+bank],['Listing fee','−5']]:[]),...(buyer?[['Sale after '+sale.fee+'¢ fee','+'+net]]:[]),['Closing wallet',o.coins]].map(([t,n])=>'<div><span>'+t+'</span><b>'+n+'¢</b></div>').join('')+'</div>'+
+  page('receipt',scene(bird,s.birds[129],title,sale?sale.bids+' bids · '+reserve+' coins reserve':'Day 2 · Market close',2)+
+    '<p>'+text+'</p><div class="hmReceipt">'+[['Starting wallet',start],...(sale?[['Banked streak','+'+bank],['Listing fee','−5']]:[]),...(buyer?[['Sale after '+sale.fee+' coins fee','+'+net]]:[]),['Closing wallet',o.coins]].map(([t,n])=>'<div><span>'+t+'</span><b>'+n+'¢</b></div>').join('')+'</div>'+
     '<small>Next, Barnaby and Pip will each race once without a whistle. The fourth perch goes on sale after the day five fixture.</small>'+
     action('hcTravel','Ride to the Cider Cup '+icon('arrow-right',17),'green'));
 }
@@ -49119,6 +49443,7 @@ function game(s,key,auto){
   check(e?.live&&!result(s,key)&&s.phase==='yard','This medal event is not open.');
   return match(s,key,e.live.heats.length,auto);
 }
+
 function won(g){
   const a=D.teamScore(g,0),b=D.teamScore(g,1);
   if(a!==b)return a>b;
@@ -49203,7 +49528,7 @@ function validate(s){
       s.birds[x.id].podium?.xp[skill]>=x.after));
   }
 }
-C.medals={action,game,result,validate,event,members,payout,labels};
+C.medals={action,game,won,result,validate,event,members,payout,labels};
 })();
 
 ;
@@ -49714,7 +50039,7 @@ function brief(focus){
   }).join('');
   const at=focus?dialog.scrollTop:0;
   wrap(header(title(),'leave','Leave')+'<div class="cvBody">'+
-    (s.free?'':map('Festival Trail',s.round+1===s.order.length?'Final round · Gold +2':'Gold +2 · Purple +1 feather')+'<small class="cvHint">Place 1st to 4th to move 4, 3, 2 or 1 spaces. Farthest wins.</small>')+
+    (s.free?'':map('Festival Trail',s.round+1===s.order.length?'Final round · Gold +2':'Gold +2 · Purple +1 feather')+'<small class="cvHint">'+(s.key==='tug'?'Winners move 4 spaces and losers 2. A draw moves everyone 4.':'Place 1st to 4th to move 4, 3, 2 or 1 spaces.')+' Farthest wins.</small>')+
     briefing()+'<div class="cvGrid">'+grid+'</div>'+
     (!s.free&&s.players.some(p=>p.key&&p.feathers)?'<small class="cvHint">Optional · Choose your card to spend a feather for +2 spaces this round.</small>':'')+
     btn('ready',(watching()?'Watch':'Ready')+' · '+e.title+' '+icon('arrow-right',18),'green wide primary')+'</div>',focus||'ready',at);
@@ -49912,24 +50237,32 @@ function resume(){
 }
 
 function result(quick){
-  release();
+  release();shown=quick?-9999:now();
   if(quick||!B.moves())return s.official?submit():results();
   const tug=s.key==='tug',sides=tug?[0,1].map(t=>s.players.filter(p=>p.team===t)):s.players.map(p=>[p]);
-  const points=sides.map((ps,i)=>tug?D.teamScore(s,i):ps[0].score),top=Math.max(...points),game=s,field=cv;
+  const points=sides.map((ps,i)=>tug?D.teamScore(s,i):ps[0].score),top=Math.max(...points),level=tug&&s.official&&points[0]===points[1],game=s,field=cv;
+
+  const both=s.players.some(p=>p.key&&p.team),wins=i=>level?C.medals.won(s)===!i:points[i]===top;
   cancelAnimationFrame(raf);stage='tally';dialog.dataset.screen=stage;prompt.hidden=true;dialog.classList.remove('closing');
-  const rows=sides.map((ps,i)=>({birds:tug?ps.map(p=>p.bird):ps[0].partner?[ps[0].bird,ps[0].partner]:[ps[0].bird],name:tug?i?'Them':'Us':ps[0].name,
-    won:points[i]===top,share:top?points[i]/top:0,text:f=>String(Math.round(points[i]*f))}));
+  const rows=sides.map((ps,i)=>({birds:tug?ps.map(p=>p.bird):ps[0].partner?[ps[0].bird,ps[0].partner]:[ps[0].bird],name:tug?both?names(ps):(i?'Them':'Us')+(level&&wins(i)?' · more grip left':''):ps[0].name,
+    won:wins(i),share:top?points[i]/top:0,text:f=>String(Math.round(points[i]*f))}));
   const tally=then=>B.finish(field,{rows,root:find('.cvBody'),wash:lastRound()},then);
   if(s.official)submit(new Promise(tally));
-  else tally(()=>{if(game===s)results()});
+  else tally(()=>{if(game===s){shown=now();results()}});
 }
+const names=ps=>ps.map(p=>p.name).join(' & ');
+
+const side=leaders=>leaders.length>2?'A draw':s.humans>1?names(leaders)+' win':leaders.includes(s.players[0])?'Your team wins':'Their team wins';
+
+let shown=-9999,began='';
+const early=()=>['result','final'].includes(stage)&&now()-shown<600;
 function results(){
   stop();release();stage=s.phase;age=0;
 
   if(!B.lit())C.score.stage();
   const final=stage==='final',rows=s.history.at(-1).rows,top=Math.max(...s.players.map(p=>p.total));
   const leaders=s.players.filter(p=>p.total===top);
-  const heading=leaders.length===1?esc(leaders[0].name)+(final?' wins!':' leads'):(final?'Shared win!':'Tied lead');
+  const heading=final&&s.free&&s.key==='tug'?side(leaders)+(leaders.length>2?'':'!'):leaders.length===1?esc(leaders[0].name)+(final?' wins!':' leads'):(final?'Shared win!':'Tied lead');
   const caption=final?(s.free?event(s.key).title:leaders.length===1?'Carnival champion':'Carnival champions'):'Round '+(s.round+1)+' complete';
   const standings=s.players.slice().sort((a,b)=>b.total-a.total||a.id-b.id);
   const scores=standings.map(p=>{
@@ -49963,9 +50296,9 @@ function rideHome(standings,leaders){
   if(solo)losers.sort((a,b)=>(b===me)-(a===me));
   const next=losers[0],gap=next&&leaders[0].total-next.total,unit=s.free?'point':'space';
   C.carried.show({win:leaders.flatMap(birds).slice(0,4),beaten:losers.flatMap(birds),medals:false,
-    place:!solo?1:teams?2:standings.indexOf(me)+1,plain:true,title:leaders.length>1?'Shared win':leaders[0].name+' wins',
-    line:solo&&teams?leaders.map(p=>p.name).join(' & ')+' beat your team in '+what:solo?'You come '+['2nd','3rd','4th'][standings.indexOf(me)-1]+' in '+what:leaders.length>1?leaders.map(p=>p.name).join(' & ')+' in '+what:leaders[0].bird.name===leaders[0].name?'First in '+what:'With '+birds(leaders[0]).map(b=>b.name).join(' & ')+' in '+what,
-    note:next?(solo?'You':next.name)+(teams?' lost by ':solo?' were ':' was ')+gap+' '+unit+(gap===1?'':'s')+(teams?'.':' behind.'):'',
+    place:!solo?1:teams?2:standings.indexOf(me)+1,plain:true,title:teams?side(leaders):leaders.length>1?'Shared win':leaders[0].name+' wins',
+    line:teams&&leaders.length>2?'Both teams pulled '+leaders[0].total+' points in '+what:solo&&teams?names(leaders)+' beat your team in '+what:teams&&s.humans>1?'Against '+names(losers)+' in '+what:solo?'You come '+['2nd','3rd','4th'][standings.indexOf(me)-1]+' in '+what:leaders.length>1?names(leaders)+' in '+what:leaders[0].bird.name===leaders[0].name?'First in '+what:'With '+birds(leaders[0]).map(b=>b.name).join(' & ')+' in '+what,
+    note:next?(teams?solo?'You lost by ':s.humans>1?'They won by ':'You won by ':solo?'You were ':next.name+' was ')+gap+' '+unit+(gap===1?'':'s')+(teams?'.':' behind.'):'',
     next:['Rematch',()=>find('[data-cv="again"]')?.click()],more:['See the scores']});
 }
 function gamepads(){
@@ -50095,7 +50428,10 @@ function click(act,key){
     if(stage==='setup')return setup('auto:'+i);
     sources[i].clear();D.control(s,i,cfg.auto[i]);
     if(stage==='brief')return brief('auto:'+i);
-    syncControls();return paint();
+    syncControls();
+
+    if(!cfg.auto[i])pads[i]?.button.focus({preventScroll:true});
+    return paint();
   }
   if(['humans','level','length'].includes(act)){cfg[act]=Number(key);return setup(act+':'+key)}
   if(act==='start')return start();
@@ -50108,7 +50444,7 @@ function click(act,key){
 dialog.addEventListener('input',e=>{if(e.target.matches('[data-seat]'))cfg.names[e.target.dataset.seat]=e.target.value});
 dialog.addEventListener('click',e=>{
   const b=e.target.closest('[data-cv]');
-  if(b){e.stopPropagation();click(...b.dataset.cv.split(':'))}
+  if(b){e.stopPropagation();if(!(e.isTrusted&&early()))click(...b.dataset.cv.split(':'))}
 });
 function escape(){
   if(stage==='saving')return;
@@ -50130,6 +50466,13 @@ function keypress(e){
     return;
   }
   if(stage==='tally'&&e.type==='keydown'&&!e.repeat){e.preventDefault();return B.enough()}
+  if(['Space','Enter'].includes(e.code)&&['result','final'].includes(stage)){
+
+    if(e.type==='keydown'&&!e.repeat&&!early())began=e.code;
+    else if(e.type==='keydown'||began!==e.code)e.preventDefault();
+    if(e.type==='keyup')began='';
+    return;
+  }
   if((stage!=='play'&&stage!=='count')||paused||e.metaKey||e.altKey||e.ctrlKey)return;
   if(stage==='count'&&remaining>COUNT){
     if(e.type==='keydown'&&!e.repeat&&['Space','Enter'].includes(e.code)){e.preventDefault();hurry()}
@@ -50148,7 +50491,7 @@ function keypress(e){
 for(const e of ['keydown','keyup'])window.addEventListener(e,keypress,true);
 dialog.addEventListener('cancel',e=>{e.preventDefault();escape()});
 dialog.addEventListener('pointerdown',e=>{
-  if(stage==='count'&&remaining>COUNT&&!e.target.closest('[data-cv],[data-do]'))return hurry();
+  if(stage==='count'&&remaining>COUNT&&!e.target.closest('[data-cv],[data-do]')){B.hush();return hurry()}
   const b=e.target.closest('[data-pad]');
   if(!b||e.button!==0)return;
   e.preventDefault();b.setPointerCapture(e.pointerId);initPress(+b.dataset.pad,e.pointerId,true);
@@ -50468,6 +50811,7 @@ function wayBack(){
 function back(){
   const root=scope();
   if(board)return board.cancel();
+  if(C.bout.ending())return C.bout.enough();
   if(['carried','carnival','popup'].includes(root.id))return shut(root);
   if(document.body.classList.contains('exploring'))return escape();
   const el=wayBack();
@@ -50681,7 +51025,7 @@ for(const type of ['pointerdown','keydown','wheel'])window.addEventListener(type
 window.addEventListener('keydown',e=>{
   if(e.key!=='Enter'||e.repeat||e.defaultPrevented||!e.isTrusted||U.busy||!U.s)return;
   const active=document.activeElement,root=scope();
-  if(active&&active!==document.body&&active!==root&&active.id!=='dialog-title'||root.id==='opening'||playing())return;
+  if(!U.adrift()&&active!==root&&active.id!=='dialog-title'||root.id==='opening'||playing())return;
   const main=start(targets(root));
   if(main){e.preventDefault();main.focus({preventScroll:true});main.scrollIntoView?.({block:'nearest'})}
 });
@@ -50689,7 +51033,11 @@ window.addEventListener('keydown',e=>{
 /* ---- Every frame, while a controller is connected ------------------------ */
 const FIRST=360,REST=105;
 function act(name,repeat){
-  if(playing()&&name!=='menu')return;
+  if(playing()&&name!=='menu'){
+
+    if(name==='a'&&!repeat&&C.bout.describe()?.part==='opening')document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true}));
+    return;
+  }
   if(['up','down','left','right'].includes(name))return step(name);
   if(board?.kind==='keys'){
     if(name==='x')return board.erase();
@@ -50881,7 +51229,7 @@ function resetPlan(){
   const rested=me().roster.slice().sort((a,b)=>U.s.birds[b].pep-U.s.birds[a].pep);
   U.plan={bird:rested[0],bank:[],drill:null};U.tactic=-1;
   U.egg=U.s.eggPlan?.breed||0;U.retire=[];U.dam=U.s.eggPlan?.hen??null;U.sire=U.s.eggPlan?.roo??null;U.bidId=U.listId=null;
-  U.div=me().div;U.round=null;U.history=null;U.lotSort='fit';U.pairBreed=null;U.simDrills=null;
+  U.div=me().div;U.round=null;U.history=null;U.lotSort='fit';U.pairBreed=null;U.simDrills=null;U.simBreed=null;
   if(U.s.phase==='receipt'&&U.s.eggPlan&&U.s.sales.some(t=>!t.winner&&[U.dam,U.sire].includes(t.bird)))U.pairBreed=U.egg;
 }
 const route=()=>Object.keys(C.countyModel.towns).find(t=>location.hash==='#/'+t);
@@ -50923,9 +51271,16 @@ function render(){
   if(U.ending)C.carried.show(U.ending);
   C.supper.mount();C.cabinet.mount();C.press.mount();C.roost.mount();
   if(inside){const cb=app.querySelector('.counterBody');if(cb)cb.scrollTop=inside;}
-  if(focus&&!popup.open)Array.from(app.querySelectorAll('[data-do]')).find(b=>b.dataset.do===focus)?.focus({preventScroll:true});
+  if(focus&&!popup.open){
+
+    const same=Array.from(app.querySelectorAll('[data-do]')).find(b=>b.dataset.do===focus&&!b.disabled),main=app.querySelector('main');
+    if(!same)main.tabIndex=-1;
+    (same||main).focus({preventScroll:true});
+  }
   syncScene();
 }
+
+U.adrift=()=>!document.activeElement||document.activeElement===document.body||document.activeElement.matches('main');
 function syncScene(){
   if(!U.s)return C.score.sync();
 
@@ -51182,7 +51537,7 @@ async function medalStart(act,key,ids){
 function help(){
   dialog('How to play',`<p>Manage a flock against 63 farms run by the computer. Take a homebred chicken from Backyard to the Crown final and win the Golden Egg. The league only moves when you do.</p>
   ${btn('journey',icon('trophy')+'Road to the Golden Egg','green wide item')}
-  ${btn('circuit',icon('flag')+'Legends Circuit · Practice your calls','gold wide item')}
+  ${U.isOpen('grounds')?btn('circuit',icon('flag')+'Legends Circuit · Practice your calls','gold wide item'):''}
   <div class="guide"><h3>Explore the county</h3><p class="byPad">${C.pad?.glyph('view')} opens the whole island. Look around with ${C.pad?.glyph('rs')} and zoom with ${C.pad?.glyph('lt')} ${C.pad?.glyph('rt')}. ${C.pad?.glyph('b')} returns to the last place. Open a building to use it or choose the racetrack to plan a race.</p><p class="byHand">Drag the landscape or use the arrow keys to pan. Pinch, scroll or use + and − to zoom. Use Map or M to see the island and choose a destination. Home returns to the last place. You can also travel using the miniature map. Open a building to use it or tap the racetrack to plan a race.</p>
   <h3>Pick for the course</h3><p>Choose a chicken in the pasture to select it. Choose it again to inspect it. Scatter grain on the grass to call the flock over for free. The barn opens the Nest and the windmill opens the Market. In the village, choose a building or its sign to visit a counter. In League Square, open the clock tower for standings or the scoreboard for fixtures. The scoreboard counts wins and losses from the seven regular matches. Choose a visiting bird to inspect it. Close the counter with × to explore. Choose a bird whose skills match today’s three heats. Win two heats to win the fixture. Choose a name to see how its quirk handles mud or dry ground. To train one reserve for ${C.drillCost(me())} coins, open it from the i on its card and choose Train.</p>
   <h3>Time your whistle</h3><p>Normally, coasting costs 2 Pep and whistling costs 3 to boost one heat by 6 skill points. A miss costs 4 Pep. Bold and Patient birds can save 1 Pep. Below 2 Pep, skills lose a point unless the chicken is a Phoenix or Eclipse Phoenix. Rest normally restores 2 Pep, and Tide restores an extra +1 Pep on rest.</p>
@@ -51207,7 +51562,7 @@ function wallet(){
   const line=(name,value,tone='')=>'<div><span>'+name+'</span><b class="'+tone+'">'+value+'</b></div>';
   dialog('Farm ledger',`<div class="purse"><div><small>Wallet</small><b>${coin(o.coins)}</b></div><div><small>Spendable</small><b>${coin(C.spendable(o))}</b></div></div>
     <div class="ledgerLines">${line('Held for two days of feed',o.coins-C.spendable(o))}${line('Today’s feed','−'+bill,'rust')}${line('Race win / loss','+54 / +30','positive')}${line('Fair night dues','20% above 500')}</div>
-    <p>Daily upkeep is 30 for two racers, 4 per extra racer and 1 per group of three in pasture. A feed mill saves 2.</p>${btn('desk:5','Season investments','green wide')}
+    <p>Daily upkeep is 30 for two racers, 4 per extra racer and 1 per group of three in pasture. A feed mill saves 2.</p>${U.isOpen('club')?btn('desk:5','Season investments','green wide'):''}
     <div class="cashList">${U.s.ledger.map(t=>'<div class="row item"><span>'+esc(t.reason)+'<small>Season '+t.season+' · Day '+t.day+' · Balance '+t.balance+'</small></span><b class="'+(t.delta>0?'positive':'rust')+'">'+(t.delta>0?'+':'')+t.delta+'</b></div>').join('')||'<p class="notice">Starting grant · '+o.coins+' coins</p>'}</div>`);
 }
 function rename(id){
@@ -51933,7 +52288,7 @@ document.onkeydown=e=>{
   if(!(exploring&&(k==='b'||k==='d'))&&C.hotkeys?.handle?.(e))return;
   if(e.target.matches('input,select,textarea')||e.altKey||e.ctrlKey||e.metaKey||popup.open)return;
   if(k==='f')guard(fullscreen);
-  if(e.key==='Escape'){if(U.busy)return;if(U.playing())U.freeze();else if(U.s){U.bidId=U.listId=null;U.tactic=-1;if(U.s.phase==='yard')resetPlan()}if(U.s)render()}
+  if(e.key==='Escape'){if(U.busy)return;if(U.playing())U.freeze();else if(U.s)U.bidId=U.listId=null;if(U.s)render()}
 };
 window.render_game_to_text=()=>{
   if(U.carnival.active())return JSON.stringify(U.carnival.describe());
