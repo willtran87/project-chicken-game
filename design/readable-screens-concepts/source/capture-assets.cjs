@@ -9,14 +9,60 @@ const root = path.resolve(__dirname, '..', '..', '..');
 const outDir = path.join(__dirname, 'assets');
 fs.mkdirSync(outDir, { recursive: true });
 
+function resolveSafePath(reqUrl) {
+  let u;
+  try {
+    u = decodeURIComponent(String(reqUrl || '/').split('?')[0]);
+  } catch {
+    return { status: 400 };
+  }
+  if (u.includes('\0')) return { status: 400 };
+  const relReq = (u === '/' ? 'index.html' : u).replace(/^[/\\]+/, '');
+  const fp = path.resolve(root, relReq);
+  const rel = path.relative(root, fp);
+  const rootPrefix = root.endsWith(path.sep) ? root : root + path.sep;
+  if (!rel || rel.startsWith('..') || path.isAbsolute(rel) || !fp.startsWith(rootPrefix)) {
+    return { status: 403 };
+  }
+  if (rel.split(/[\\/]/).some(seg => seg.startsWith('.'))) {
+    return { status: 403 };
+  }
+  return { status: 200, fp };
+}
+
 function startServer() {
   const mime = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.json': 'application/json' };
   const srv = http.createServer((req, res) => {
-    const u = decodeURIComponent(req.url.split('?')[0]);
-    const fp = path.join(root, u === '/' ? 'index.html' : u);
-    if (!fp.startsWith(root) || !fs.existsSync(fp) || fs.statSync(fp).isDirectory()) { res.writeHead(404); res.end(); return; }
-    res.writeHead(200, { 'Content-Type': mime[path.extname(fp)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
-    fs.createReadStream(fp).pipe(res);
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, { Allow: 'GET, HEAD' });
+      res.end();
+      return;
+    }
+    const resolved = resolveSafePath(req.url);
+    if (resolved.status !== 200) {
+      res.writeHead(resolved.status);
+      res.end();
+      return;
+    }
+    const fp = resolved.fp;
+    let st;
+    try {
+      st = fs.statSync(fp);
+    } catch {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    if (!st.isFile()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, {
+      'Content-Type': mime[path.extname(fp).toLowerCase()] || 'application/octet-stream',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    if (req.method === 'HEAD') { res.end(); return; }
+    const stream = fs.createReadStream(fp);
+    stream.on('error', () => { if (!res.headersSent) res.writeHead(500); res.end(); });
+    stream.pipe(res);
   });
   return new Promise(resolve => srv.listen(0, '127.0.0.1', () => resolve(srv)));
 }
