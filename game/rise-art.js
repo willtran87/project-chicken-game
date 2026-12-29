@@ -164,5 +164,5 @@ function flower(state,r,step,seed,toward){
   });
 }
 const paints={sky,egg,land,flower};
-C.riseArt={skies,light,draw:([kind,...args])=>paints[kind](...args)};
+C.riseArt={skies,light,blend,between,times,corner,dye,home,fair,draw:([kind,...args])=>paints[kind](...args)};
 })();

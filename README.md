@@ -321,7 +321,7 @@ Tap open ground or use **Scatter grain** to call chickens over. This costs nothi
 
 Select a building or its sign to open its controls. On [small phones](./design/phone-landmarks.png), the signs sit below the scene in portrait and along the sides in [landscape](./design/grounds-landscape.png). The main building stays in view when you [open a counter](./design/nest-mobile.png). Click a visiting chicken to inspect it. Use **×** or Escape to close the counter and pan the map again. Keyboard users can Tab between the buildings and press Enter to visit.
 
-- [League Square](./design/league-preview.png) — Visit the clock tower for [standings and rankings](./design/league-standings.png), the grandstand for rival farms, the newspaper office for the Daily Cluck and saved stories, or the scoreboard for fixtures and results. The board tracks your regular-season wins and losses. Tap the two visiting chickens to inspect their profiles. After lineup lock, they are the actual entrants. See the [phone layout](./design/league-mobile.png).
+- [League Square](./design/league-preview.png) — Visit the clock tower for the [league standings](./design/league-standings.png), where all eight farms sit down to supper in the order they stand. There's a pie for every win, grand chairs for the farms going up, and hardly any seat for the ones going down. Your place has the gold cloth. Choose any farm to see its profile, or use the menu for the other leagues, the richest farms and the most prestige. Visit the grandstand for rival farms, the newspaper office for the Daily Cluck and saved stories, or the scoreboard for fixtures and results. The board tracks your regular-season wins and losses. Tap the two visiting chickens to inspect their profiles. After lineup lock, they are the actual entrants. See the [phone layout](./design/league-mobile.png).
 - [Market](./design/market-preview.png) — Bid at [the auction](./design/auction-preview.png) in the striped pavilion, three birds at a time. Each card shows a bird's three skills and says where it beats your best. Open the teal stall for the **Coop**, with perches, feed and decorations, and the noticeboard for the birds you're watching and recent sales. Purchases and rehoming open during the listing step on days 2, 5 and 8.
 - [Nest](./design/nest-preview.png) — Choose a pair in the round hatchery to see those birds in the square. Check their ancestry under the flowering tree and visit the porch for retirements. Hatch one egg or skip the egg on fair night.
 - [Clubhouse](./design/clubhouse-preview.png) — See trophies in the lodge, follow retired birds and alumni at the gold rooster, and watch pinned races or enter the Daily Cup at the outdoor cinema.
@@ -722,6 +722,7 @@ node tests/season-podium.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/sale.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/start-line.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/egg-rise.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/long-table.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/controller.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/controller-tour.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/desktop.cjs

@@ -1,6 +1,6 @@
 # League standings concepts
 
-Three ideas for how the league table looks in League Square. It's the same table with the same rules, and none of this is a new game to play. These are drawings only, and nothing here is in the game yet.
+Three ideas for how the league table looks in League Square. It's the same table with the same rules, and none of this is a new game to play. **The Long Table was picked and is now in the game**: see [before and after](../standings-before-after.png). The pictures here are the drawings it was chosen from, and the text below describes the game as it was then. The other two are kept for reference.
 
 Today it's a panel of small text beside the square. It tells you everything, but you don't see any of the eight birds you're up against, and "Ranked by" repeats under every farm.
 
@@ -21,11 +21,13 @@ Today it's a panel of small text beside the square. It tells you everything, but
 - Both days are real, from the sample career `Podium4` in season 3: day 5, and after the last race on day 7. Names, places, wins, losses, heats and prizes are all the game's own.
 - Each farm is shown by the first bird in its flock, in its own colours.
 
-## To settle before building one
+## What was settled when it was built
 
-- **Phones.** Eight farms won't fit across an upright phone. The Long Table would run up the screen instead, with one farm to a row. That hasn't been drawn yet.
-- **The other lists.** Richest farms and Most prestige rank all 64 farms, so they would stay as plain lists.
-- **Ties.** "Ranked by" isn't in the pictures. It could show when you pick a farm.
+- **Phones.** Eight farms won't fit across an upright phone. So the table runs up the screen instead, with one farm to a row. A phone held sideways shows all eight across.
+- **The other lists.** Richest farms and Most prestige rank all 64 farms, so they stay as plain lists.
+- **Ties.** A farm says what split it from another only when they're level on both wins and heats. The full rule is written once, under the table.
+- **Crown and Backyard.** In Crown, only 1st place gets a grand chair, because it goes to the Crown Final. In Backyard nobody goes down, so everyone gets a chair.
+- **Time of day.** It's a bright evening on day 1 and dark by day 8, with the lamps brighter.
 
 ## Draw them again
 

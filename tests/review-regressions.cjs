@@ -837,10 +837,10 @@ function readGameFile(rel) {
   // =========================================================================
   // 6. CSS-INFRA REGRESSIONS
   // =========================================================================
-  await runCase('css-infra', 'all 42 game/*.css balanced syntax, existing relative url(...) assets, and critical a11y/layout rules', () => {
+  await runCase('css-infra', 'all 43 game/*.css balanced syntax, existing relative url(...) assets, and critical a11y/layout rules', () => {
     const cssDir = path.join(root, 'game');
     const cssFiles = fs.readdirSync(cssDir).filter(f => f.endsWith('.css')).sort();
-    assert.equal(cssFiles.length, 42, `Expected 42 CSS files, found ${cssFiles.length}`);
+    assert.equal(cssFiles.length, 43, `Expected 43 CSS files, found ${cssFiles.length}`);
 
     for (const file of cssFiles) {
       const text = fs.readFileSync(path.join(cssDir, file), 'utf8');

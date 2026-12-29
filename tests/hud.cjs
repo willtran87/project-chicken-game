@@ -44,6 +44,7 @@ const url=process.argv[2]||pathToFileURL(require('node:path').resolve('index.htm
           }
           const scores=document.querySelector('.scroller:has(.standings)');
           if(scores&&scores.scrollWidth>scores.clientWidth+1)failures.push('wide standings');
+          for(const el of document.querySelectorAll('.spRoom,.spSeat,.spSeat .link,.spTitle,.spNav'))if(el.scrollWidth>el.clientWidth+1)failures.push('wide supper '+el.className);
           if(!yard){
             main.scrollTop=0;
             const start=document.querySelector('.racePlan [data-do="compete"]');

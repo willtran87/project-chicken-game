@@ -22,7 +22,7 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
       await ready();
       const issues=await p.evaluate(()=>{
         const r=el=>el.getBoundingClientRect(),fail=[],hud=r(document.querySelector('.gameHud')),dock={top:innerHeight};
-        for(const el of document.querySelectorAll('.landmark span,.guest span,.savedShelf,#counter,.counterTabs button,.scroller,.counterBody')){
+        for(const el of document.querySelectorAll('.landmark span,.guest span,.savedShelf,#counter:not(.supper),.counterTabs button,.scroller,.counterBody:not(.spRoom)')){
           if(el.closest('[inert]'))continue;
           const box=r(el),name=el.className||el.innerText;
           if(box.left<0||box.right>innerWidth+1)fail.push(name+' horizontally clipped');
@@ -55,7 +55,7 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     const frozen=(await state()).location.birds;
     await p.evaluate(()=>advanceTime(4900));
     assert.deepEqual((await state()).location.birds,frozen);
-    const contents={division:'.standings',rivals:'[data-do^="pin:"]',paper:'.paper',schedule:'.schedule'};
+    const contents={division:'.spSeats',rivals:'[data-do^="pin:"]',paper:'.paper',schedule:'.schedule'};
     for(const [width,height] of [[1440,900],[1024,720],[768,1024],[390,844],[320,640],[844,390],[680,350]]){
       await p.setViewportSize({width,height});await p.waitForTimeout(160);await check();
       for(const [key,selector] of Object.entries(contents)){
@@ -66,7 +66,7 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
         assert.equal((await state()).location.page,key);
         await check();
         if(key==='division'){
-          assert.equal(await p.locator('.standings tbody tr').count(),8);
+          assert.equal(await p.locator('.spSeats>li').count(),8);
           await p.selectOption('#div','0');await idle();
           assert.equal(await p.inputValue('#div'),'0');
           for(const link of ['wealth','prestige']){

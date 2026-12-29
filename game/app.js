@@ -111,6 +111,7 @@ function render(){
   if(app.querySelector('.gatePanel'))U.paintGate();
   if(app.querySelector('.winFirst'))U.paintWin();
   if(app.querySelector('.racePlan'))U.paintPlan();
+  C.supper.mount();
   if(inside){const cb=app.querySelector('.counterBody');if(cb)cb.scrollTop=inside;}
   if(focus&&!popup.open)Array.from(app.querySelectorAll('[data-do]')).find(b=>b.dataset.do===focus)?.focus({preventScroll:true});
   syncScene();
