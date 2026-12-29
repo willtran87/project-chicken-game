@@ -1,0 +1,86 @@
+[
+  {
+    "id": "first-win",
+    "name": "First Ribbon",
+    "desc": "Win your first league fixture.",
+    "icon": "first-win.png",
+    "locked": "first-win-locked.png"
+  },
+  {
+    "id": "promoted",
+    "name": "Moving Up",
+    "desc": "Earn your first tier promotion.",
+    "icon": "promoted.png",
+    "locked": "promoted-locked.png"
+  },
+  {
+    "id": "homebred",
+    "name": "Fresh Shell",
+    "desc": "Hatch your first homebred chicken at Fair Night.",
+    "icon": "homebred.png",
+    "locked": "homebred-locked.png"
+  },
+  {
+    "id": "market-hand",
+    "name": "Fair Trader",
+    "desc": "Win an auction bid or sell a bird at Market.",
+    "icon": "market-hand.png",
+    "locked": "market-hand-locked.png"
+  },
+  {
+    "id": "all-rounder",
+    "name": "Triple Mark",
+    "desc": "Win Dash, Forage & Flair heats with one bird in a season.",
+    "icon": "all-rounder.png",
+    "locked": "all-rounder-locked.png"
+  },
+  {
+    "id": "streak-gold",
+    "name": "Five in a Row",
+    "desc": "Complete a 5-win streak gold medal.",
+    "icon": "streak-gold.png",
+    "locked": "streak-gold-locked.png"
+  },
+  {
+    "id": "giant-killer",
+    "name": "Streak Breaker",
+    "desc": "Defeat an opponent riding a 3+ win streak.",
+    "icon": "giant-killer.png",
+    "locked": "giant-killer-locked.png"
+  },
+  {
+    "id": "special-hatch",
+    "name": "Rare Bloodline",
+    "desc": "Hatch any special chicken breed in the Nest.",
+    "icon": "special-hatch.png",
+    "locked": "special-hatch-locked.png"
+  },
+  {
+    "id": "tier-champ",
+    "name": "Cup Winner",
+    "desc": "Win a Day 8 tier championship final.",
+    "icon": "tier-champ.png",
+    "locked": "tier-champ-locked.png"
+  },
+  {
+    "id": "raised-here",
+    "name": "Raised Here",
+    "desc": "Have a bird you bred win a tier final for another farm.",
+    "icon": "raised-here.png",
+    "locked": "raised-here-locked.png"
+  },
+  {
+    "id": "county-builder",
+    "name": "Working Homestead",
+    "desc": "Build 3 farm improvements in Farm Book → Projects.",
+    "icon": "county-builder.png",
+    "locked": "county-builder-locked.png"
+  },
+  {
+    "id": "golden-egg",
+    "name": "The Golden Egg",
+    "desc": "Win the Crown Final with a chicken bred on your farm.",
+    "icon": "golden-egg.png",
+    "locked": "golden-egg-locked.png"
+  }
+]

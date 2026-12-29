@@ -1,277 +1,204 @@
-// The garden uses the county's ground projection, scenery and walking rig.
+// Four small clearings round one big worm. Every plan is a trail across the
+// field, so you can see who is coming for you before you call.
 (() => {
 'use strict';
-const C=CTL,A=C.countyArt,{P,world,hash,noise,makeRng}=A;
-const {sin,cos,PI,floor,round,min,max,hypot}=Math;
-const width=440,height=198,cx=220,cy=117;
+const C=CTL;
+const {sin,cos,PI,floor,round,max,hypot}=Math;
 const shirts=['#1468ac','#a93432','#6d429e','#08704d'];
-const home=[[95,158],[95,83],[345,83],[345,158]];
-const centers=home.map(([x,y])=>[x<cx?150:290,y]);
-const baskets=home.map(([x,y])=>[x<cx?47:393,y]);
-const teams=[P.lake,P.tile,P.violet,P.teal];
-const snap=x=>round(2*x)/2;
-function ground(x,z){
-  const grain=hash(floor(x),floor(z),33),a=noise(x,z,27),b=noise(x,z,6);
-  const y=z/2;
-  const distance=hypot(Math.abs(x-cx)-70,(Math.abs(y-120.5)-37.5)*1.55);
-  const middle=hypot(x-cx,(y-cy)*1.7);
-  const rim=min(distance-31,middle-44)+b*4;
-  if(rim<0)return P.dirt[rim>-2?2:floor(1.3+grain*.84+b*1.65+a)];
-  if(rim<1.6)return P.wheat[5];
-  const path=min(Math.abs(Math.abs(y-120)-37),Math.abs(x-cx)*.55+Math.abs(y-cy)*.27);
-  if(path<10+b*7&&Math.abs(x-cx)<181)return A.iso.path[floor(3+a+b+grain)];
-  return A.iso.grass[floor(2+2*a+b*1.7+grain*.61)+Number(floor((x+y*2)/33)%2===0)];
-}
-function basket(s,m){
-  s.drum(P.wood,6,5,0,10,10,13);
-  for(let k=0;k<4;k++)s.drum(k===1?m:P.hay,6,2+k*3,0,1.7,11+k,11+k);
-  s.drum(P.oak,6,12,0,1.2,12);
-  for(let k=0;k<18;k++)s.ball(P.wood,6+12*cos(k*PI/17),12+12*sin(k*PI/17),0,1.5);
-  s.box(m,6,7,12.5,12,9,1.3);
-  s.ball(P.white,6,7,13.1,2,2,.9,2);
-}
-function build(){
-  const g=world(width,height,{ground,scale:2,hero:true}),{at}=g,r=makeRng(385);
-  for(let i=0;i<19;i++){
-    const x=i*25;
-    A.hedge(at(x,15,0,1.55),i+1,i%3?P.leaf:P.moss);
-    if(i%2)A.flower(at(x-6,22),i%3?P.hay:P.pink);
+const M=C.mown,{clamp,smooth}=M,{abs,atan2,sign}=Math;
+const make=(l,dig,bank)=>({...l,patch:l.home.map(([x,y])=>[x+(x<l.cx?dig:-dig),y-2]),store:l.home.map(([x,y])=>[x-(x<l.cx?bank:-bank),y-4])});
+const wide=make({cx:360,cy:214,hub:50,home:[[178,286],[264,160],[456,160],[542,286]],lawn:27,size:88,worm:4.2,raid:[62,104,30],tug:[38,56,25],most:46,
+  calls:{bank:[122,370],dig:[284,370],tug:[438,370],steal:[596,370]},paths:{bank:[122,292],dig:[232,292],tug:[374,250]},
+  props:[['bales',360,82,1.4,0,2],['oak',716,300,2.1],['oak',2,336,2],['oak',712,452,1.8]],few:[[336,326,1],[510,334,3],[44,322,0],[668,330,4]],many:M.flock(346,54,684,15)},54,58);
+const upright={cx:200,cy:342,hub:40,home:[[86,410],[100,282],[300,282],[314,410]],lawn:22,size:70,worm:3.3,raid:[50,84,24],tug:[30,44,20],most:58,
+  calls:{bank:[100,512],dig:[300,512],tug:[100,634],steal:[300,634]},paths:{},
+  props:[['oak',398,770,1.5],['oak',2,776,1.7]],few:[],many:M.flock(470,24,376,9,{rows:2,size:44})};
+const tall=make(upright,46,46);
+const squat=make({...upright,cy:396,hub:33,home:[[86,452],[100,344],[300,344],[314,452]],lawn:19,size:62,most:50,calls:{bank:[100,546],dig:[300,546],tug:[100,642],steal:[300,642]}},46,46);
+const order=['bank','dig','tug','steal'];
+// More to gain is a wider circle.
+const reach=(l,options)=>order.map(k=>options[k].legal?round(l.most*(.74+.26*clamp(options[k].worth/5))):0);
+const scenes=new Map();
+function sceneOf(l,options){
+  const radii=options?reach(l,options):[],key=[l.size,options?radii:'play'].join();
+  if(!scenes.has(key)){
+    if(scenes.size>24)scenes.clear();
+    const cut=[['spot',l.cx,l.cy,l.hub]];
+    l.home.forEach((_,i)=>{
+      const [x,y]=l.patch[i],[u,v]=l.store[i];
+      cut.push(['strip',u,v,x,y,l.lawn],['strip',x,y,l.cx+(x-l.cx)*.3,l.cy+(y-l.cy)*.3,7]);
+    });
+    radii.forEach((r,i)=>{
+      const k=order[i],[x,y]=l.calls[k];
+      if(r)cut.push(['spot',x,y,r]);
+      if(r&&l.paths[k])cut.push(['strip',x,y,...l.paths[k],6]);
+    });
+    scenes.set(key,{cut,chalk:[['ring','fffbea',2.2,l.cx,l.cy+3,l.hub-8]],crowd:options?l.few:l.many,
+      pools:l.patch.map(([x,y])=>['mud',x,y,l.lawn*.72,l.lawn*.44]),props:[...l.store.map(([x,y],i)=>['basket',x,y+6,l.size/76,0,i]),...l.props]});
   }
-  A.fence(at(0,32),20,22);
-  for(let x=12;x<=430;x+=104){
-    const p=at(x,31);
-    p.drum(P.wood,0,14,0,28,1.6);
-    p.ball(P.amber,0,29,0,2.4);
-    if(x<420)A.bunting(p.sub(0,27,0),9,104,P.violet);
-  }
-  for(const side of [1,-1]){
-    const x=side===1?12:428;
-    A.fence(at(x,31,-PI/2),13,26,P.wood,P.cream);
-    A.hay(at(x+side*22,45,side*.25,1.48));
-    A.barrel(at(x+side*43,46,.38,1.28));
-    for(let j=0;j<11;j++)A.flower(at(x+side*(4+r()*10),53+j*13,0,.55+r()*.5),[P.pink,P.cream,P.amber][j%3]);
-    for(let j=0;j<4;j++)A.hedge(at(x+side*13*j,201,0,1.27),12+j);
-    for(let j=0;j<10;j++){
-      const p=at(x+side*(25+j*17),192+r()*6,0,.8+r()*.45);
-      p.ball(j%2?P.pumpkin:P.wine,0,2,0,5,5,5);
-      for(let i=-1;i<=1;i++)p.ball(i?P.leaf:P.lime,i*3.8,7,0,2.6,6,2.8,.6,-.8*i);
-    }
-    for(let j=0;j<9;j++)A.flower(at(x+side*(30+j*14),123+r()*6,0,.46+r()*.38),j%2?P.hay:P.cream);
-  }
-  A.fence(at(0,208,0,1.05),18,24);
-  baskets.forEach(([x,y],i)=>basket(at(x-6,y,x<cx?.28:-.28,1.11),teams[i]));
-  for(const [x,y] of centers.concat([[cx,cy]])){
-    const rad=x===cx?39:25;
-    for(let j=0;j<48;j++){
-      const theta=j*2.4,d=(.26+.74*r())*rad;
-      at(x+d*cos(theta),y+d*sin(theta)*.57).ball(P.dirt,0,0,0,1+r()*2,1+r()*2,1+r(),-1.1);
-    }
-    for(const k of [-1,1]){
-      const q=at(x+k*rad*.78,y-rad*.4);
-      q.ball(P.pumpkin,0,2,0,3,4,3);
-      for(let j=-1;j<=1;j++)q.ball(P.moss,2*j,6,0,1.5,4,1.9,1,-.7*j);
-    }
-  }
-  return g.draw();
-}
-const garden=C.venues.field.daylit(build);
-function worm(ctx,x,y,t,gold=false,size=1){
-  const palette=gold?['#8c4114','#fabc19','#fff48b']:['#791e3c','#ff6e86','#ffc3ac'];
-  ctx.save();ctx.translate(snap(x),snap(y));ctx.scale(size,size);
-  ctx.fillStyle='#58233485';ctx.beginPath();ctx.ellipse(0,0,8,2,0,0,PI*2);ctx.fill();
-  for(let j=0;j<=10;j++){
-    const u=j/10,xx=snap(-7+12*u+1.45*sin(t*3+5*u)),yy=snap(-1-5*u+sin(t*4+u*6)*1.5-2*u**4);
-    for(let k=0;k<3;k++){
-      ctx.fillStyle=palette[k];ctx.beginPath();
-      ctx.arc(xx,yy-(k===2?.7:0),[2.1,1.46,.6][k]*(j===10?1.6:1),0,2*PI);ctx.fill();
-    }
-    if(j===10){ctx.fillStyle='#401831';ctx.fillRect(xx+1,yy-1,1,1.5);ctx.fillRect(xx-1.5,yy-1,1,1.5)}
-  }
-  if(gold)for(let j=0;j<4;j++){
-    const a=j*1.58+.21+t*.37,u=round(cos(a)*12),v=round(sin(a)*8)-4,h=1+round(1.3*sin(t*6+j*2));
-    ctx.fillStyle='#fffca4';ctx.fillRect(u-h,v,1+2*h,1);ctx.fillRect(u,v-h,1,1+2*h);
-  }
-  ctx.restore();
+  return {scene:scenes.get(key),radii};
 }
 // Reserve separate approaches for thieves converging on the same bird. A
 // blocked raid stops short of the basket, leaving the depositing bird visible.
-function stop(i,turn){
-  const p=turn.plays[i],[x,y]=home[i],side=Math.sign(x-cx);
-  if(p.action==='dig')return [centers[i][0]+15*side,y];
-  if(p.action==='bank')return [baskets[i][0]-side*18,y];
-  if(p.action==='tug')return [cx+side*(y<cy?26:40),cy+Math.sign(y-cy)*22];
+function stop(l,i,turn){
+  const p=turn.plays[i],[x,y]=l.home[i],side=sign(x-l.cx);
+  if(p.action==='dig')return [l.patch[i][0]+side*l.size*.2,y];
+  if(p.action==='bank')return [l.store[i][0]-side*l.size*.27,y];
+  if(p.action==='tug')return [l.cx+side*(y<l.cy?l.tug[0]:l.tug[1]),l.cy+sign(y-l.cy)*l.tug[2]+6];
   const j=p.target,mark=turn.plays[j];
-  const [mx,my]=mark.action==='steal'?home[j]:stop(j,turn);
-  const group=turn.plays.flatMap((q,k)=>q.target===j?[k]:[]);
-  const lane=group.indexOf(i),inward=Math.sign(cx-mx);
-  const offset=group.length===1?0:[-25,25,0][lane];
-  return [mx+inward*(lane===2?85:52),max(60,min(167,my+offset))];
+  const [mx,my]=mark.action==='steal'?l.home[j]:stop(l,j,turn);
+  const group=turn.plays.flatMap((q,k)=>q.target===j&&q.action==='steal'?[k]:[]);
+  const lane=group.indexOf(i),inward=sign(l.cx-mx)||1;
+  const offset=group.length===1?0:[-l.raid[2],l.raid[2],0][lane];
+  return [mx+inward*l.raid[lane===2?1:0],my+offset];
 }
-const tween=t=>min(1,max(0,t));
-function position(i,turn,phase){
-  const [x,y]=home[i],p=turn?.plays[i];
-  const actor={x,y,yaw:x<cx?1.04:-1.04,action:'idle',travel:0};
-  if(!p||phase>=1)return actor;
-  const tug=p.action==='tug';
-  const [tx,ty]=stop(i,turn);
-  const outgoing=phase<.72,dir=outgoing?1:-1;
-  const f=tween(outgoing?phase/.31:(1-phase)/.28),u=f*f*(3-2*f);
-  actor.x=snap(x+u*(tx-x));actor.y=snap(y+u*(ty-y));
+// How far through the trip out, the work and the trip home everybody is.
+function position(l,i,turn,phase){
+  const [x,y]=l.home[i],p=turn?.plays[i],at={x,y,yaw:x<l.cx?1.04:-1.04,action:'idle',travel:0,work:0};
+  if(!p||phase>=1)return at;
+  const [tx,ty]=stop(l,i,turn),tug=p.action==='tug';
+  const outgoing=phase<.72,dir=outgoing?1:-1,u=smooth(0,1,outgoing?phase/.31:(1-phase)/.28);
+  at.x=x+u*(tx-x);at.y=y+u*(ty-y);
   if(u<1){
-    actor.yaw=Math.atan2((tx-x)*dir,2*(ty-y)*dir);
-    actor.travel=hypot(tx-x,2*(ty-y))*(outgoing?u:2-u)/1.4;
-    actor.action='walk';
+    at.yaw=atan2((tx-x)*dir,(ty-y)*dir*1.13);
+    at.travel=hypot(tx-x,ty-y)*(outgoing?u:2-u);
+    at.action='walk';
   }else{
-    const lean=tween((phase-.31)/.41),reach=sin(PI*lean);
-    actor.action=tug?'emote':phase>.6?'idle':'interact';
-    actor.yaw=tug?Math.atan2(cx-tx,2*(cy-ty)):
-      (p.action==='steal'?Math.sign(home[p.target][0]-cx):Math.sign(tx-x||1))*1.44;
-    const pull=tug?(sin(lean*PI*5)*3-7*lean):p.action==='steal'?(p.blocked?-9:10):2;
-    actor.x+=sin(actor.yaw)*reach*pull;
-    actor.y+=cos(actor.yaw)*reach*pull/2;
-    // Sync the lowest point of the peck with the pickup.
-    actor.time=lean*(p.action==='dig'?12:6)/8.6;
+    const t=clamp((phase-.31)/.41),lean=sin(PI*t);
+    at.work=t;at.lean=lean;
+    at.action=tug?'pull':phase>.6?'idle':'interact';
+    at.yaw=tug?atan2(l.cx-tx,(l.cy-ty)*1.13):(p.action==='steal'?sign(l.home[p.target][0]-l.cx)||1:sign(tx-x)||1)*1.44;
+    const pull=tug?sin(t*PI*5)*3-9*lean:p.action==='steal'?(p.blocked?-10:11)*lean:2*lean;
+    at.x+=sin(at.yaw)*pull;at.y+=cos(at.yaw)*pull*.88;
   }
-  return actor;
+  return at;
 }
-function arc(ctx,from,to,u,time,gold,size=1.2){
-  const x=from[0]+(to[0]-from[0])*u,y=from[1]+(to[1]-from[1])*u-22*sin(PI*u);
-  worm(ctx,x,y,time,gold,size);
+const beats={dig:12,bank:6,steal:6};
+function poseOf(a,i,time,still,call){
+  if(a.action==='walk')return {action:'walk',frame:floor(a.travel/3.6)%10,frames:10,yaw:a.yaw};
+  if(a.action==='interact')return {action:'interact',frame:floor(a.work*beats[call])%6,frames:6,yaw:a.yaw};
+  if(a.action==='pull'){
+    const n=still?4:round(5*a.lean+sin(a.work*PI*10)*.8);
+    return {action:'idle',frame:n%2*2,yaw:a.yaw,motion:{pitch:-n*.075,rise:-n*1.1,tuck:n*.8,spread:.16+n*.24,bank:.04,feet:0,dip:n*.05,look:0,gape:2}};
+  }
+  return {action:'idle',frame:still?0:floor(time*1.6+i*1.3)%4*2,yaw:a.yaw};
 }
-function beak(a){
-  return [a.x+sin(a.yaw)*17,a.y-18+cos(a.yaw)*8];
-}
-function guard(ctx,x,y){
-  for(let j=0;j<20;j++){
-    const r=min(10,20-j);
-    ctx.fillStyle='#164469';ctx.fillRect(x-r-2,y+j-1,2*r+4,2);
-    if(j>0&&j<19){
-      ctx.fillStyle=j<3?'#fffad2':'#46c7fd';ctx.fillRect(x-r,y+j-1,2*r,1);
+// A worm on the ground, built from round beads. Its head is off the ground,
+// so the low sun gives it a long neck.
+const skins={pink:['#791e3c','#ff6e86','#ffc3ac'],gold:['#8c4114','#fabc19','#fff48b']};
+function crawl(f,x,y,t,{gold=false,size=1,lift=0,order=y,stretch=1}={}){
+  const {box,X,Y,u}=f,skin=skins[gold?'gold':'pink'],beads=[];
+  for(let j=0;j<=12;j++){
+    const k=j/12,z=(k**2.2*7+max(0,sin(t*4+k*6))*.9)*size;
+    beads.push([x+(-8+14*k+1.2*sin(t*3+5*k))*size*stretch,y+(sin(t*3.2+k*5.2)*1.7)*size,z,(j===12?3.1:2.2-.5*abs(k-.5))*size]);
+  }
+  f.fall('plain',(g,{X,Y,u})=>{for(const [a,b,z,r] of beads){g.beginPath();g.ellipse(X(a),Y(b-(z+lift*.8)*2),r*u,r*u*1.4,0,0,2*PI);g.fill()}});
+  const disc=(c,a,b,r)=>{const n=max(1,round(r*u));for(let j=-n;j<=n;j++){const w=round(Math.sqrt(max(0,n*n+n*.6-j*j)));box(c,X(a)-w,Y(b)+j,2*w+1,1)}};
+  f.put(order,()=>{
+    for(const [a,b,z,r] of beads)disc(skin[0],a,b-z*.47-lift,r+1.1);
+    for(const [a,b,z,r] of beads)disc(skin[1],a,b-z*.47-lift,r);
+    for(const [a,b,z,r] of beads)disc(skin[2],a-r*.12,b-z*.47-lift-r*.42,r*.38);
+    const [a,b,z,r]=beads.at(-1);
+    for(const d of [-.42,.5])box('#401831',X(a+r*d),Y(b-z*.47-lift-r*.1),max(1,r*.3*u),max(1,r*.45*u));
+    if(gold)for(let j=0;j<4;j++){
+      const w=j*1.58+.21+t*.37,h=1+1.3*abs(sin(t*3+j*2)),p=X(x+cos(w)*13*size),q=Y(y-lift+sin(w)*8*size);
+      box('#fffca4',p-h*u,q,2*h*u+1,max(1,u));box('#fffca4',p,q-h*u,max(1,u),2*h*u+1);
     }
-  }
-  ctx.strokeStyle='#164469';ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(x-6,y+7);ctx.lineTo(x-1,y+12);ctx.lineTo(x+6,y+4);ctx.stroke();
-}
-function tag(ctx,x,y,color,text){
-  const w=6+text.length*7;
-  ctx.fillStyle='#412134';ctx.fillRect(x-w/2-1,y-1,w+2,14);
-  ctx.fillStyle=color;ctx.fillRect(x-w/2,y,w,11);
-  ctx.fillStyle='#fffbe0';ctx.textAlign='center';ctx.font='11px Coop, sans-serif';ctx.fillText(text,x,y+9);
-}
-function paint(canvas,field,value,turn,phase,time,places,table){
-  const ctx=canvas.getContext('2d');
-  if(!ctx)return [];
-  ctx.setTransform(1,0,0,1,0,0);
-  ctx.drawImage(garden(),0,0);
-  ctx.scale(2,2);ctx.imageSmoothingEnabled=false;
-  const actors=field.map((b,i)=>({i,time:time+i*.34,...position(i,turn,phase)}));
-  for(const [i,[x,y]] of baskets.entries()){
-    const bank=turn&&phase<.94?turn.before[i].bank+(phase>=.65?turn.plays[i].deposit:0):table[i].bank;
-    if(bank)worm(ctx,x,y-10,time+i,false,.9);
-    if(bank>=5)worm(ctx,x-4,y-12,time+i+1,false,.68);
-  }
-  centers.forEach(([x,y],i)=>{
-    worm(ctx,x+4,y+1,time+i,false,1.15);
-    worm(ctx,x-9,y+6,time+i+3,false,.74);
   });
-  const gold=value===5;
-  if(!places){
-    A.ring(ctx,cx,cy,42,gold?'#ffe94c':'#ffbe9c');
-    if(turn?.tug.length&&phase>.31&&phase<.555){
-      for(const i of turn.tug){
-        const a=actors[i];
-        const [x,y]=beak(a);
-        for(const [d,c] of [[6,'#693321'],[4,gold?'#ffcf18':'#ff849d'],[1,'#fff2a0']]){
-          ctx.lineWidth=d;ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(cx,cy-5);
-          ctx.quadraticCurveTo((x+cx)/2,(y+cy)/2+sin(phase*50+i)*4,x,y);ctx.stroke();
-        }
-      }
-    }
-    if(!turn?.tug.length||phase<=.55)worm(ctx,cx,cy+6,time,gold,2.15);
-    if(turn&&phase<.38){
-      const [x,y]=stop(0,turn),[ox,oy]=home[0];
-      for(let j=1;j<11;j++){
-        const u=j/11;
-        if(u<phase/.31)continue;
-        const px=round(ox+(x-ox)*u),py=round(oy+(y-oy)*u);
-        ctx.fillStyle=shirts[0];ctx.fillRect(px-3,py-2,6,5);
-        ctx.fillStyle='#fff691';ctx.fillRect(px-2,py-1,4,2);
-      }
-    }
-  }else{
-    const sorted=[0,1,2,3].sort((a,b)=>places[a]-places[b]);
-    for(const [j,i] of sorted.entries()){
-      const a=actors[i],rank=places[i],x=[220,155,285,350][j],h=[0,46,32,21,0][rank];
-      const m=['','#f8ba28','#c9d7e0','#d48248'][rank];
-      if(m){
-        ctx.fillStyle='#643729';ctx.fillRect(x-32,155-h,64,h+16);
-        ctx.fillStyle='#ffe9a2';ctx.fillRect(x-30,157-h,60,11);
-        ctx.fillStyle='rgba(93,48,17,.24)';ctx.fillRect(x-18,160-h,36,6);
-        ctx.fillStyle=m;ctx.fillRect(x-30,169-h,60,h-1);
-        ctx.fillStyle='#ffefb7';ctx.fillRect(x-30,169-h,60,2);
-        ctx.font='15px Coop, sans-serif';ctx.fillStyle='#502417';ctx.textAlign='center';ctx.fillText(rank,x,168-h/2+6);
-      }
-      Object.assign(a,{x,y:162-h,yaw:j===1?.64:-.43,action:rank===1?'emote':'idle'});
-    }
-    for(let j=0;j<53;j++){
-      ctx.fillStyle=['#d43535','#65cbff','#fcdf43','#fffde9'][j%4];
-      ctx.fillRect((j*103+17*sin(time+j))%width,(j*43+time*26)%height,3,2);
-    }
-  }
-  for(const a of [...actors].sort((a,b)=>a.y-b.y)){
-    const {x,y,i}=a,p=turn?.plays[i];
-    if(!places){
-      A.ring(ctx,x,y,21,shirts[i]);A.ring(ctx,x,y-1,20,i?'#ffecd2':'#fff047');
-    }
-    const pic=C.yardScene.sprite(C.ui.s.birds[field[i].id],a),k=places?1.8:1.47;
-    ctx.drawImage(pic,snap(x-22*k),snap(y-37*k),pic.width*k/2,pic.height*k/2);
-    if(p&&phase>.35&&phase<.63&&p.action==='dig'){
-      for(let j=0;j<10;j++){
-        const f=(phase*8+j*.21)%1;
-        ctx.fillStyle=j%2?'#ffcf74':'#824028';
-        ctx.fillRect(x+Math.sin(a.yaw)*13+f*(j-5)*4,y-2-sin(f*PI)*(j+7),2,2);
-      }
-    }
-  }
-  for(const a of actors){
-    const {i,x,y}=a,p=turn?.plays[i],mouth=beak(a);
-    if(!places&&!turn&&table[i].load)worm(ctx,...mouth,time,false,.9);
-    if(!p)continue;
-    if(turn.before[i].load&&phase<.37)worm(ctx,...mouth,time,false,1);
-    if(phase>=.37&&phase<.65){
-      const u=tween((phase-.37)/.28);
-      if(p.deposit){
-        const [bx,by]=baskets[i];
-        arc(ctx,mouth,[bx,by-9],u,time,false,1.25);
-        if(turn.plays.some(q=>q.target===i))guard(ctx,x+Math.sign(cx-x)*21,y-35);
-      }
-      if(p.action==='dig')arc(ctx,centers[i],mouth,u,time,false,.75+u*.5);
-      if(p.action==='tug'&&p.gain&&phase>.55){
-        const f=tween((phase-.55)/.1);
-        arc(ctx,[cx,cy+6],mouth,f,time,gold,2.15-f);
-      }
-      if(p.action==='steal'&&p.gain)arc(ctx,beak(actors[p.target]),mouth,u,time,false);
-    }
-    const auto=table[i].bank-turn.before[i].bank-p.deposit;
-    if(phase>=.65&&(auto||table[i].load)){
-      const prize=p.action==='tug'&&gold&&!!p.gain;
-      if(!auto||phase<.75)worm(ctx,...mouth,time,prize,1.12);
-      else if(phase<.94)arc(ctx,mouth,[baskets[i][0],baskets[i][1]-10],(phase-.75)/.19,time,prize,1.12);
-    }
-    if(!i){
-      // Keep the home bird visible when two or more chickens converge.
-      const top=round(y-55);
-      ctx.fillStyle='#ffef64';
-      for(let j=0;j<5;j++)ctx.fillRect(round(x)-6+j,top+j,13-2*j,1);
-    }
-  }
-  for(const {i,x,y} of [...actors].reverse()){
-    const p=turn?.plays[i],net=p&&p.gain-p.lost;
-    const text=!p||phase<.65?String(i+1):p.deposit?'Bank +'+p.deposit:p.blocked?'Blocked':
-      net?(net>0?'+':'')+net:p.gain?'Even':p.action==='steal'?'Miss':p.action==='tug'?'Lost':'0';
-    tag(ctx,round(x),round(y)-(places?56:47),shirts[i],text);
-  }
-  return actors.map(({i,x,y,action})=>({seat:i+1,x,y,action,call:turn?.plays[i].action}));
 }
-C.wormGarden={paint,shirts,width,height,worm,backdrop:garden};
+const travel=(f,from,to,k,time,o)=>crawl(f,from[0]+(to[0]-from[0])*k,from[1]+(to[1]-from[1])*k,time,{...o,lift:30*sin(PI*k),order:1e4});
+// Little squares from one place to the next, with a head on the last one.
+function trail(f,from,to,colour,time){
+  const d=hypot(to[0]-from[0],to[1]-from[1]),n=floor(d/9),march=time*8%9;
+  f.put(-9e3,(g,{X,Y,u})=>{
+    const w=max(2,round(3*u));
+    for(let j=0;j<n;j++){
+      const k=(j*9+march)/d;if(k<.16||k>.96)continue;
+      const x=X(from[0]+(to[0]-from[0])*k),y=Y(from[1]+(to[1]-from[1])*k);
+      f.box('#4a2319',x-1,y-1,w+2,w+2);f.box(colour,x,y,w,w);
+    }
+    const a=atan2(to[1]-from[1],to[0]-from[0]);
+    for(const [c,s] of [['#4a2319',7.4],[colour,5]]){
+      g.fillStyle=c;g.beginPath();
+      for(const [r,b] of [[1,0],[1,2.5],[1,-2.5]])g.lineTo(X(to[0]+s*r*cos(a+b)),Y(to[1]+s*r*sin(a+b)));
+      g.fill();
+    }
+  });
+}
+function paint(canvas,{field,value,turn,phase=0,time,places,table,plan,peek,options,select}){
+  const still=!!C.ui.prefs.calm;
+  if(places)return M.podium(canvas,{time,places,teams:field.map(b=>[b.id])});
+  const at=M.view(canvas),l=at.tall?at.small?squat:tall:wide;
+  if(select||options)M.soon(canvas,sceneOf(l).scene);
+  if(select)return M.waiting(canvas,{time,ids:[field[0].id]});
+  const {scene,radii}=sceneOf(l,options),f=M.begin(canvas,scene,time);
+  if(!f)return [];
+  const gold=value===5,small=l.size/50,actors=field.map((b,i)=>({i,...position(l,i,turn,phase)}));
+  for(const [i,[x,y]] of l.store.entries()){
+    const bank=turn&&phase<.94?turn.before[i].bank+(phase>=.65?turn.plays[i].deposit:0):table[i].bank;
+    if(bank)crawl(f,x,y-l.size*.13,time+i,{size:small*.72,order:y+20});
+    if(bank>=5)crawl(f,x-4,y-l.size*.18,time+i+1,{size:small*.6,order:y+21});
+  }
+  l.patch.forEach(([x,y],i)=>{
+    crawl(f,x+5,y+2,time+i,{size:small*.8,order:y-8});
+    crawl(f,x-7,y+l.lawn*.2,time+i+3,{size:small*.55,order:y-7});
+  });
+  // What the others have planned, and what you are thinking of.
+  if(plan){
+    const plays=plan.orders.map((action,i)=>({action:i?action:peek||'dig',target:plan.targets[i]}));
+    for(const i of [1,2,3,0]){
+      const p=plays[i];
+      if(!i&&!peek||i&&(p.action==='dig'||p.action==='bank')||p.action==='steal'&&p.target==null)continue;
+      trail(f,l.home[i],stop(l,i,{plays}),!i?'#ffe24a':p.action==='steal'&&p.target===0?'#ff4b36':'#fff0c4',still?0:time);
+    }
+  }
+  const mouths=[];
+  for(const a of [...actors].sort((p,q)=>p.y-q.y)){
+    const {i,x,y}=a,p=turn?.plays[i];
+    mouths[i]=f.bird(C.ui.s.birds[field[i].id],x,y,{size:l.size,side:i?'theirs':'mine',slot:'worms'+i,pose:poseOf(a,i,time,still,p?.action)});
+    if(p?.action==='dig'&&phase>.35&&phase<.63)f.over(()=>M.chaff(f.box,f.v,x+sin(a.yaw)*l.size*.3,y,{time,n:11,dir:0,wide:l.size*.3,high:l.size*.24,seed:i,mud:true}));
+    if(a.action==='walk'&&!still)f.over(()=>M.chaff(f.box,f.v,x,y,{time,n:4,dir:sin(a.yaw)<0?1:-1,wide:l.size*.24,high:7,seed:i}));
+  }
+  const beak=i=>[mouths[i].x,mouths[i].y];
+  const pulling=turn?.tug.length&&phase>.31&&phase<.555;
+  if(pulling)for(const i of turn.tug){
+    // Everybody has hold of it, and it stretches.
+    const [x,y]=beak(i),n=26;
+    f.put(1e4,(g,{X,Y,u})=>{for(const [c,w] of [[gold?'#8c4114':'#791e3c',8],[gold?'#fabc19':'#ff6e86',5.5],[gold?'#fff48b':'#ffc3ac',1.6]])for(let j=0;j<=n;j++){
+      const k=j/n,r=w*u*small*.55,q=4*k*(1-k)*sin(phase*50+i)*3;
+      f.box(c,X(l.cx+(x-l.cx)*k)-r/2,Y(l.cy+(y-l.cy)*k+q)-r/2,r,r);
+    }});
+  }
+  if(!turn?.tug.length||phase<=.55)crawl(f,l.cx,l.cy+4,time,{gold,size:l.worm,order:l.cy,stretch:pulling?1.25+.1*sin(phase*50):1});
+  for(const a of actors){
+    const {i,x,y}=a,p=turn?.plays[i],mouth=beak(i),held={size:small*.75,order:1e4};
+    if(!turn&&table[i].load)crawl(f,...mouth,time+i,held);
+    if(p){
+      if(turn.before[i].load&&phase<.37)crawl(f,...mouth,time,held);
+      if(phase>=.37&&phase<.65){
+        const k=clamp((phase-.37)/.28);
+        if(p.deposit){
+          travel(f,mouth,l.store[i],k,time,{size:small*.85});
+          if(turn.plays.some(q=>q.target===i))f.ring('#fffbea',x,y-l.size*.14,l.size*(.42+.05*sin(phase*40)),4);
+        }
+        if(p.action==='dig')travel(f,l.patch[i],mouth,k,time,{size:small*(.6+k*.4)});
+        if(p.action==='tug'&&p.gain&&phase>.55)travel(f,[l.cx,l.cy+4],mouth,clamp((phase-.55)/.1),time,{gold,size:l.worm*.8});
+        if(p.action==='steal'&&p.gain)travel(f,beak(p.target),mouth,k,time,{size:small*.85});
+      }
+      const auto=table[i].bank-turn.before[i].bank-p.deposit;
+      if(phase>=.65&&(auto||table[i].load)){
+        const o={gold:p.action==='tug'&&gold&&!!p.gain,size:small*.85,order:1e4};
+        if(!auto||phase<.75)crawl(f,...mouth,time,o);
+        else if(phase<.94)travel(f,mouth,l.store[i],(phase-.75)/.19,time,o);
+      }
+    }
+    const net=p&&p.gain-p.lost,text=!p||phase<.65?i?'#'+(i+1):'You':p.deposit?'Bank +'+p.deposit:p.blocked?'Blocked':
+      net?(net>0?'+':'')+net:p.gain?'Even':p.action==='steal'?'Miss':p.action==='tug'?'Lost':'0';
+    f.say('seat'+i,text,x,y+l.size*.24,i?'':'mwYou');
+  }
+  if(options)M.pin(canvas,order.map((k,i)=>['[data-do="wormCall:'+k+'"]',...l.calls[k],radii[i]||l.most*.8]));
+  f.show({cheer:turn&&phase>.65&&turn.plays[0].gain>0,calm:still});
+  return actors.map(({i,x,y,action})=>({seat:i+1,x:round(x),y:round(y),action,call:turn?.plays[i].action}));
+}
+C.wormGarden={paint,shirts,crawl,order};
 })();

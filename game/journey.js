@@ -394,143 +394,6 @@
     return svg;
   }
 
-  // --- Scenic Pixel-Art Road Diorama SVG ---
-
-  function roadSvg(stages, selectedIdx) {
-    const pts = [
-      { x: 32, y: 66 },
-      { x: 91, y: 46 },
-      { x: 150, y: 64 },
-      { x: 209, y: 44 },
-      { x: 268, y: 52 }
-    ];
-
-    // Stepped pixel road path between two points
-    const segPixels = (ax, ay, bx, by, lit) => {
-      const steps = 16;
-      const border = lit ? '#205b32' : '#967144';
-      const fill = lit ? '#ffd354' : '#e6cfa1';
-      const hi = lit ? '#fff4b0' : '#f4e6c6';
-      let out = '';
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        const x = Math.round(ax + (bx - ax) * t);
-        const arc = Math.sin(t * Math.PI) * -5;
-        const y = Math.round(ay + (by - ay) * t + arc);
-        out += `<rect x="${x - 3}" y="${y - 2}" width="7" height="7" fill="${border}"/>`;
-        out += `<rect x="${x - 2}" y="${y - 1}" width="5" height="5" fill="${fill}"/>`;
-        if (i % 2 === 0) out += `<rect x="${x - 1}" y="${y}" width="2" height="2" fill="${hi}"/>`;
-      }
-      return out;
-    };
-
-    let road = '';
-    // Entry path from left farm gate to Stop 0
-    road += segPixels(8, 74, pts[0].x, pts[0].y, true);
-    for (let i = 0; i < pts.length - 1; i++) {
-      const lit = stages[i].status === 'done' && (stages[i + 1].status === 'done' || stages[i + 1].status === 'current');
-      road += segPixels(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y, lit);
-    }
-
-    // Miniature landmark pixel illustrations anchored near each stop
-    const landmarks = [
-      // 0: Market stall
-      `<g transform="translate(21,42)">
-        <rect x="2" y="10" width="18" height="10" fill="#6f3a1e"/>
-        <rect x="4" y="12" width="14" height="7" fill="#fff2cc"/>
-        <rect x="4" y="15" width="14" height="4" fill="#c97d38"/>
-        <rect x="0" y="6" width="22" height="5" fill="#d44026"/>
-        <rect x="4" y="6" width="4" height="5" fill="#fff5d8"/>
-        <rect x="12" y="6" width="4" height="5" fill="#fff5d8"/>
-        <rect x="20" y="6" width="2" height="5" fill="#fff5d8"/>
-      </g>`,
-      // 1: Straw Nest & speckled egg
-      `<g transform="translate(80,23)">
-        <rect x="2" y="12" width="18" height="7" fill="#7c471e"/>
-        <rect x="3" y="13" width="16" height="5" fill="#df9b3c"/>
-        <rect x="5" y="14" width="12" height="3" fill="#ffd269"/>
-        <rect x="7" y="5" width="8" height="9" fill="#fff6dc"/>
-        <rect x="8" y="4" width="6" height="2" fill="#ffffff"/>
-        <rect x="8" y="8" width="2" height="2" fill="#2c8c53"/>
-        <rect x="12" y="10" width="2" height="2" fill="#e6a632"/>
-      </g>`,
-      // 2: County rails & pennant
-      `<g transform="translate(139,40)">
-        <rect x="2" y="14" width="18" height="2" fill="#fff5d8"/>
-        <rect x="2" y="18" width="18" height="2" fill="#fff5d8"/>
-        <rect x="3" y="11" width="3" height="10" fill="#7e4420"/>
-        <rect x="16" y="11" width="3" height="10" fill="#7e4420"/>
-        <rect x="10" y="3" width="2" height="17" fill="#592e17"/>
-        <rect x="12" y="4" width="9" height="6" fill="#27874b"/>
-        <rect x="14" y="6" width="5" height="2" fill="#ffd24c"/>
-      </g>`,
-      // 3: Crown Lantern Arch
-      `<g transform="translate(197,18)">
-        <rect x="2" y="8" width="4" height="16" fill="#5d2d18"/>
-        <rect x="18" y="8" width="4" height="16" fill="#5d2d18"/>
-        <rect x="1" y="5" width="22" height="4" fill="#8b4620"/>
-        <rect x="4" y="9" width="3" height="4" fill="#ffd859"/>
-        <rect x="17" y="9" width="3" height="4" fill="#ffd859"/>
-        <rect x="7" y="1" width="2" height="5" fill="#ffc93c"/>
-        <rect x="11" y="0" width="2" height="6" fill="#fff29c"/>
-        <rect x="15" y="1" width="2" height="5" fill="#ffc93c"/>
-        <rect x="7" y="4" width="10" height="2" fill="#d98824"/>
-      </g>`,
-      // 4: Radiant Golden Egg Pedestal
-      `<g transform="translate(256,22)">
-        <rect x="5" y="19" width="14" height="8" fill="#5b2d18"/>
-        <rect x="6" y="20" width="12" height="6" fill="#2b8a4b"/>
-        <rect x="7" y="21" width="10" height="2" fill="#6fd164"/>
-        <rect x="7" y="6" width="10" height="13" fill="#d98824"/>
-        <rect x="8" y="5" width="8" height="13" fill="#ffc93c"/>
-        <rect x="9" y="7" width="3" height="5" fill="#fff6b8"/>
-        <rect x="11" y="0" width="2" height="3" fill="#fff29c"/>
-        <rect x="2" y="9" width="3" height="2" fill="#fff29c"/>
-        <rect x="19" y="9" width="3" height="2" fill="#fff29c"/>
-        <rect x="4" y="3" width="2" height="2" fill="#ffdb63"/>
-        <rect x="18" y="3" width="2" height="2" fill="#ffdb63"/>
-      </g>`
-    ];
-
-    const nodes = stages.map((st, i) => {
-      const { x, y } = pts[i];
-      const done = st.status === 'done';
-      const cur = st.status === 'current';
-      const sel = i === selectedIdx;
-      const ring = sel ? `<rect x="${x - 8}" y="${y - 8}" width="16" height="16" fill="none" stroke="#fff7bf" stroke-width="2"/>` : '';
-      const pulse = cur ? `<rect class="jrnBeacon" x="${x - 7}" y="${y - 7}" width="14" height="14" fill="#ffe166" opacity="0.45"/>` : '';
-      const pinBg = done ? '#1e7a44' : cur ? '#ffca39' : '#8c6036';
-      const pinStroke = done ? '#0e3c20' : cur ? '#4b2210' : '#4a2c17';
-      const mark = done
-        ? `<path fill="#fff8d6" d="M${x - 3} ${y}h2v2h-2zM${x - 1} ${y + 1}h2v2h-2zM${x + 1} ${y - 2}h2v3h-2z"/>`
-        : cur
-          ? `<rect x="${x - 2}" y="${y - 2}" width="4" height="4" fill="#4b2210"/><rect x="${x - 1}" y="${y - 1}" width="2" height="2" fill="#fff8c4"/>`
-          : `<rect x="${x - 1}" y="${y - 1}" width="2" height="2" fill="#e8cfa2"/>`;
-      return `${landmarks[i]}${pulse}${ring}<rect x="${x - 6}" y="${y - 6}" width="12" height="12" fill="${pinStroke}"/><rect x="${x - 5}" y="${y - 5}" width="10" height="10" fill="${pinBg}"/>${mark}`;
-    }).join('');
-
-    return `<svg class="jrnRoadSvg" viewBox="0 0 300 94" role="img" aria-label="Road to the Golden Egg progress map: ${stages.filter(s => s.status === 'done').length} of ${stages.length} milestones complete" shape-rendering="crispEdges">
-      <rect width="300" height="94" fill="#b7e4ea"/>
-      <rect y="18" width="300" height="16" fill="#d4efc9"/>
-      <rect y="30" width="300" height="12" fill="#e8f3c6"/>
-      <rect x="14" y="6" width="12" height="12" fill="#ffd454"/>
-      <rect x="16" y="8" width="8" height="8" fill="#fff6b8"/>
-      <rect x="52" y="9" width="22" height="5" fill="#fffdf0"/>
-      <rect x="56" y="7" width="14" height="3" fill="#ffffff"/>
-      <rect x="158" y="8" width="26" height="5" fill="#fffdf0"/>
-      <rect x="164" y="6" width="14" height="3" fill="#ffffff"/>
-      <path fill="#66ad52" d="M0 36h44v4h36v-6h56v6h46v-8h62v6h56v56H0z"/>
-      <path fill="#84c349" d="M0 44h300v50H0z"/>
-      <path fill="#6bb03d" d="M0 68h300v26H0z"/>
-      <rect x="14" y="82" width="4" height="2" fill="#fff09a"/>
-      <rect x="116" y="80" width="4" height="2" fill="#fff09a"/>
-      <rect x="184" y="78" width="4" height="2" fill="#fff09a"/>
-      <rect x="242" y="82" width="4" height="2" fill="#fff09a"/>
-      ${road}
-      ${nodes}
-    </svg>`;
-  }
-
   // --- Core Verified State Analyzer (Pure & Read-Only) ---
 
   function analyze(s) {
@@ -1282,66 +1145,84 @@
     };
   }
 
+  // --- What rise.js draws: how high the egg is, the flowers and the flock ---
+
+  // Two of your racers watch it come up, a hen and a rooster if you have both,
+  // with a chicken you hatched in front. After the win it's the winner's turn.
+  function flock(state) {
+    const o = state.owners[0];
+    const all = state.birds || {};
+    const flat = ids => (Array.isArray(ids) ? ids : []).map(id => all[id]).filter(Boolean);
+    const birds = [...new Set([...flat(o.roster), ...flat(o.pasture)])];
+    const winner = all[o.goldenBird || (o.milestones || state.milestones)?.golden?.bird];
+    if (winner) return [winner, ...birds.filter(b => b !== winner)].slice(0, 3);
+    const chick = birds.length > 1 ? birds.filter(b => b.breeder === 0).pop() : null;
+    const grown = birds.filter(b => b !== chick);
+    const first = grown[0];
+    const second = grown.find(b => b.sex !== first?.sex) || grown[1];
+    const pair = first?.sex === 'R' && second ? [second, first] : [first, second];
+    return [...pair, chick || grown.find(b => b !== first && b !== second)].filter(Boolean);
+  }
+
+  function sceneOf(data, state) {
+    const won = data.stats.hasGoldenEgg;
+    return {
+      id: [state.seed, state.owners[0].farm].join('|'),
+      step: won ? 5 : data.stages.slice(0, 4).filter(st => st.done).length,
+      states: data.stages.slice(0, 4).map(st => ({ done: 'done', current: 'now' })[st.status] || 'later'),
+      birds: flock(state),
+      won
+    };
+  }
+
   // --- Dialog HTML Rendering ---
+
+  const restingStep = data => data.stats.hasGoldenEgg ? data.stages.length - 1 : data.currentIdx;
 
   function renderTabs(data) {
     const postDone = data.postWin.filter(g => g.done).length;
     const tabs = [
-      { id: 'road', label: 'The Road', meta: `${data.stages.filter(x => x.status === 'done').length}/${data.stages.length}` },
+      { id: 'road', label: 'Road', meta: `${data.stages.filter(x => x.status === 'done').length}/${data.stages.length}` },
       { id: 'badges', label: 'Badges', meta: `${data.summary.earned}/${data.summary.total}` },
-      { id: 'beyond', label: data.stats.hasGoldenEgg ? 'Post-Win' : 'Beyond', meta: `${postDone}/${data.postWin.length}` }
+      { id: 'beyond', label: 'Beyond', meta: `${postDone}/${data.postWin.length}` }
     ];
     return `<div class="jrnNav" role="tablist" aria-label="Career journal sections">${tabs.map(t => {
       const active = viewState.tab === t.id;
-      return `<button type="button" role="tab" id="jrn-tab-${t.id}" aria-selected="${active}" aria-controls="jrn-panel-${t.id}" tabindex="${active ? '0' : '-1'}" data-journey-tab="${t.id}" class="${active ? 'current' : ''}"><span>${esc(t.label)}</span><small>${esc(t.meta)}</small></button>`;
+      return `<button type="button" role="tab" id="jrn-tab-${t.id}" aria-selected="${active}" aria-controls="jrn-panel-${t.id}" tabindex="${active ? '0' : '-1'}" data-journey-tab="${t.id}" class="${active ? 'current' : ''}"><span>${esc(t.label)}</span> <small>${esc(t.meta)}</small></button>`;
     }).join('')}</div>`;
   }
 
   function renderRoadTab(data) {
-    const selIdx = Number.isInteger(viewState.selectedStep) && viewState.selectedStep >= 0 && viewState.selectedStep < data.stages.length
-      ? viewState.selectedStep
-      : data.currentIdx;
-    const selected = data.stages[selIdx] || data.stages[0];
+    const won = data.stats.hasGoldenEgg;
+    const rest = restingStep(data);
+    const selIdx = Number.isInteger(viewState.selectedStep) && data.stages[viewState.selectedStep] ? viewState.selectedStep : rest;
+    const selected = data.stages[selIdx];
+    const [goal, ...others] = data.nextSteps;
 
-    const stepButtons = data.stages.map((st, idx) => {
+    const steps = data.stages.map((st, idx) => {
       const active = idx === selIdx;
-      const mark = st.status === 'done' ? '✓' : st.status === 'current' ? '★' : String(idx + 1);
-      return `<button type="button" class="jrnStepBtn is-${st.status}${active ? ' is-selected' : ''}" data-journey-step="${idx}" aria-pressed="${active}">
-        <span class="jrnStepNum" aria-hidden="true">${mark}</span>
-        <strong>${esc(st.label)}</strong>
-      </button>`;
+      const note = st.status === 'done' ? 'Done' : st.status !== 'current' ? '' : st.relegated ? 'Climb back' : 'You’re here';
+      return `<button type="button" class="egStep is-${st.status}${active ? ' is-selected' : ''}${idx === 4 ? ' egSun' : ''}" data-journey-step="${idx}" aria-pressed="${active}" aria-label="${esc(`${st.label}. ${note || 'Still ahead'}. ${st.detail}`)}"><span class="egTag"><b>${esc(st.label)}</b>${note ? `<small>${note}</small>` : ''}</span></button>`;
     }).join('');
 
-    const stepNote = selected ? `<div class="jrnStepDetail is-${selected.status}">
-      <div>
-        <span class="jrnStepStatus">${selected.status === 'done' ? 'Complete' : selected.status === 'current' ? 'Current Milestone' : 'Ahead'} · ${esc(selected.label)}</span>
-        <p>${esc(selected.detail)}</p>
-      </div>
-      ${selected.action ? `<button type="button" class="outline jrnCompactBtn" data-do="${esc(selected.action.do)}">${esc(selected.action.label)}</button>` : ''}
-    </div>` : '';
+    // The step you are on shows what to do next. Any other says what it takes.
+    const now = selIdx === data.currentIdx && !won && goal;
+    const main = now
+      ? { title: goal.title, detail: goal.detail, button: `<button type="button" class="gold" data-do="${esc(goal.do)}">${esc(goal.label)}</button>` }
+      : selIdx === 4 && won
+        ? { title: 'The Golden Egg is yours', detail: selected.detail, button: `<button type="button" class="gold" data-do="${esc(selected.action.do)}">${esc(selected.action.label)}</button>` }
+        : { title: selected.label, detail: selected.detail, button: selected.action ? `<button type="button" class="outline" data-do="${esc(selected.action.do)}">${esc(selected.action.label)}</button>` : '' };
+    const side = (won ? [goal, ...others] : others).slice(0, 2).map(step => `<section class="egNext">
+        <div><b>${esc(step.title)}</b><span>${esc(step.detail)}</span></div>
+        <button type="button" class="outline" data-do="${esc(step.do)}">${esc(step.label)}</button>
+      </section>`).join('');
 
-    const actionsHtml = data.nextSteps.map(step => `<div class="jrnActionCard">
-      <div class="jrnActionCopy">
-        <span class="jrnTag">${esc(step.tag)}</span>
-        <strong>${esc(step.title)}</strong>
-        <small>${esc(step.detail)}</small>
+    return `<div id="jrn-panel-road" role="tabpanel" aria-labelledby="jrn-tab-road">
+      <div role="group" aria-label="Golden Egg milestones">${steps}</div>
+      <div class="egFoot" role="group" aria-label="Next steps">
+        <section class="egGoal"><div><b>${esc(main.title)}</b><span>${esc(main.detail)}</span></div>${main.button}</section>
+        ${side}
       </div>
-      <button type="button" class="${esc(step.tone)} jrnActionBtn" data-do="${esc(step.do)}">${esc(step.label)}</button>
-    </div>`).join('');
-
-    return `<div id="jrn-panel-road" class="jrnPane" role="tabpanel" aria-labelledby="jrn-tab-road">
-      <div class="jrnRoadFrame">
-        ${roadSvg(data.stages, selIdx)}
-        <div class="jrnSteps" role="group" aria-label="Golden Egg milestones">${stepButtons}</div>
-        ${stepNote}
-      </div>
-      <section class="jrnNext" aria-label="Contextual next steps">
-        <div class="jrnSectionHead">
-          <h3>Next steps</h3>
-          <small>${esc(data.stats.division)} · #${data.stats.rank} · Season ${data.stats.season}, day ${data.stats.day}</small>
-        </div>
-        <div class="jrnActionList">${actionsHtml}</div>
-      </section>
     </div>`;
   }
 
@@ -1375,7 +1256,7 @@
         </article>`).join('')}</div>`
       : `<div class="jrnEmpty"><strong>${viewState.filter === 'earned' ? 'No badges earned yet' : 'Every career badge earned!'}</strong><small>${viewState.filter === 'earned' ? 'Race, breed and climb tiers to fill your badge board.' : 'Explore post-win goals in the Beyond tab.'}</small></div>`;
 
-    return `<div id="jrn-panel-badges" class="jrnPane" role="tabpanel" aria-labelledby="jrn-tab-badges">
+    return `<div id="jrn-panel-badges" class="jrnPane egSheet" role="tabpanel" aria-labelledby="jrn-tab-badges">
       <div class="jrnMeterBar">
         <div class="jrnMeterHead">
           <strong>Badges · ${earned}/${total}</strong>
@@ -1435,7 +1316,7 @@
           <button type="button" class="outline" data-do="league:wealth">Wealth #${data.stats.wealthRank}</button>
         </div>`;
 
-    return `<div id="jrn-panel-beyond" class="jrnPane" role="tabpanel" aria-labelledby="jrn-tab-beyond">
+    return `<div id="jrn-panel-beyond" class="jrnPane egSheet" role="tabpanel" aria-labelledby="jrn-tab-beyond">
       ${banner}
       <div class="jrnSectionHead">
         <h3>Mastery Goals · ${doneCount} / ${data.postWin.length}</h3>
@@ -1447,12 +1328,15 @@
   }
 
   function renderBody(data) {
+    const { season, day } = data.stats;
     const pane = viewState.tab === 'badges'
       ? renderBadgesTab(data)
       : viewState.tab === 'beyond'
         ? renderBeyondTab(data)
         : renderRoadTab(data);
-    return `<section class="ctlJourney" aria-label="Road to the Golden Egg career journal">
+    return `<section class="ctlJourney" data-tab="${viewState.tab}" aria-label="Road to the Golden Egg career journal">
+      <canvas class="egScene" aria-hidden="true"></canvas>
+      <div class="egTitle" aria-hidden="true"><b>Road to the Golden Egg</b><span>Season ${season}, day ${day}</span></div>
       ${renderTabs(data)}
       ${pane}
     </section>`;
@@ -1464,6 +1348,7 @@
     if (!root || typeof root.querySelector !== 'function') return;
     const shell = root.querySelector('.ctlJourney');
     if (!shell || typeof shell.addEventListener !== 'function') return;
+    C.rise?.show(shell, sceneOf(analyze(state), state));
 
     const refresh = focusSel => {
       const data = analyze(state);
@@ -1580,12 +1465,11 @@
     }
 
     const data = analyze(state);
-    viewState.selectedStep = data.currentIdx;
+    viewState.selectedStep = null;
 
     if (!U || typeof U.dialog !== 'function') return data;
 
-    const badgePill = `<span class="jrnHeadPill" aria-label="${data.summary.earned} of ${data.summary.total} career badges earned">${data.summary.earned}/${data.summary.total}</span>`;
-    U.dialog('Road to the Golden Egg', renderBody(data), badgePill);
+    U.dialog('Road to the Golden Egg', renderBody(data));
 
     const popup = typeof document !== 'undefined' && typeof document.getElementById === 'function'
       ? document.getElementById('popup')

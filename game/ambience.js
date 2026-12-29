@@ -1223,6 +1223,15 @@ function prime(){
     g.globalCompositeOperation=blend;
     g.fillStyle='#adb8ed';g.fillRect(0,0,50,50);g.drawImage(dab,0,0,60,60);
   }
+  // Shadows are drawn large, softly scaled, and cut to the wall they fall on.
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium';g.fillStyle='#1c2440';
+  for(const blend of ['multiply','screen','source-in','source-over'])for(const alpha of [1,.5]){
+    g.globalCompositeOperation=blend;g.globalAlpha=alpha;
+    g.drawImage(dab,0,0,90,70);g.fillRect(0,0,50,50);
+    g.save();g.scale(-1,1);g.beginPath();g.rect(-80.5,3.5,60,60);g.clip();g.drawImage(dab,-90,0,90,70);g.restore();
+    g.beginPath();g.moveTo(3,3);g.lineTo(90,30);g.lineTo(40,40);g.lineTo(30,90);g.closePath();g.fill();
+  }
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';
   ctx.drawImage(page,0,0,1,1);
   // The panels and boards of the other screens use fades the farm does not.
   // Show one of each for a moment, a few pixels wide and behind the scenery.
@@ -1238,10 +1247,12 @@ function prime(){
     chip.style.cssText='width:12px;height:16px;border-radius:'+round+'px;background:'+fill;
     swatch.append(chip);
   }
-  // The point under each name on the map is cut to shape.
-  const point=document.createElement('i');
-  point.style.cssText='width:16px;height:9px;background:#261c2b;clip-path:polygon(0 0,100% 0,100% 33%,65% 66%,65% 100%,35% 100%,35% 66%,0 33%)';
-  swatch.append(point);
+  // The map's icons have a hard shadow, and those of closed places are gray.
+  for(const filter of ['drop-shadow(0 2px 0 #231c2ed4)','grayscale(1)']){
+    const icon=document.createElement('i');
+    icon.style.cssText='width:12px;height:12px;border-radius:4px;background:#eda935;filter:'+filter;
+    swatch.append(icon);
+  }
   primeSwatch=swatch;
   document.body.append(swatch);
   swatchTimer=setTimeout(()=>{swatchTimer=0;if(primeSwatch===swatch){swatch.remove();primeSwatch=null}},2500);
@@ -1261,8 +1272,9 @@ function startLoop(viewFn){
     else if(now-last>=interval){
       const dt=min(.1,(now-last)/1000);
       time+=dt;updateActors(dt);last=now;
-      // A moving camera already paints every frame, so don't paint it twice.
-      if(!getView()?.moving)render();
+      // A moving camera already paints every frame, and a race's start line hides
+      // the whole map, so there is nothing to paint here in either case.
+      if(!getView()?.resting)render();
     }
     raf=requestAnimationFrame(tick);
   }

@@ -396,6 +396,8 @@ function arrive(){
   document.querySelector('main')?.classList.add('painted');
   root.classList.remove('travelling');
 }
+// The start line fills the window, so nothing of the map shows behind it.
+const covered=()=>!!document.querySelector('main .racePlan.hung');
 function move(to,animate=true){
   stop();
   if(!cam||!animate||U.prefs.calm||document.hidden){
@@ -409,7 +411,7 @@ function move(to,animate=true){
   const run=flight={};
   function step(time){
     if(flight!==run)return;
-    if(document.hidden){cam=to;flight=null;project();arrive();return}
+    if(document.hidden||covered()){cam=to;flight=null;project();arrive();return}
     const f=cap((time-start)/ms,0,1),u=f*f*(3-2*f);
     cam={x:from.x+(to.x-from.x)*u,y:from.y+(to.y-from.y)*u,
       k:(from.k+(to.k-from.k)*u)*(1-arc*4*u*(1-u))};
@@ -443,6 +445,12 @@ function zoom(factor,x=w/2,y=h/2){
   free();
   const k=cap(cam.k*factor,overview().k,upperZoom());
   cam=limits({x:anchor.x-(x-w/2)/k,y:anchor.y-(y-h/2)/k,k});project();
+}
+
+// The right stick of a controller looks around the county.
+function pan(dx,dy){
+  if(!cam)return;
+  free();cam=limits({x:cam.x+dx/cam.k,y:cam.y+dy/cam.k,k:cam.k});project();
 }
 
 // Keep the ground under the cursor or pinch midpoint fixed while scaling.
@@ -543,7 +551,8 @@ function mount(){
   course=next?.course??0;
   follow(U.s);
   outdoors();
-  if(!U.prefs.calm&&next)C.racing.prepare(course,U.matchTier(next),U.s.day);
+  // Race planning prepares the same scene itself once its page is laid out.
+  if(!U.prefs.calm&&next&&!document.querySelector('main .racePlan'))C.racing.prepare(course,U.matchTier(next),U.s.day);
   if(!seaCell)C.studio.idle(()=>{sea=sea||seaTile()});
   // Portraits and race sounds for the lineup and the Nest.
   if(!U.prefs.calm&&next){
@@ -553,7 +562,7 @@ function mount(){
     C.olympicAudio?.warm();
   }
   C.yardScene.mount();C.locations.mount();
-  C.ambience?.sync(()=>(cam&&image?{cam,w,h,scale,image,moving:!!flight}:null));
+  C.ambience?.sync(()=>(cam&&image?{cam,w,h,scale,image,resting:!!flight||covered()}:null));
   layoutKey=layout();
   if(!cam||focus)move(target(U.tab),!!cam&&!U.playing());
   else if(mode==='focus')move(target(U.tab),false);
@@ -590,6 +599,6 @@ function suspend(){
   C.yardScene.mount();C.locations.mount();C.grounds?.mount?.();
   C.ambience?.stop();
 }
-C.county={musicLocation,yardPan,suspend,pastureCrop,navigation,mount,request,station,whole,zoom,keyboard,describe,
+C.county={musicLocation,yardPan,suspend,pastureCrop,navigation,mount,request,station,whole,zoom,pan,keyboard,describe,
   follow,get islands(){return isles},get hour(){return hour}};
 })();

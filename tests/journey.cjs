@@ -307,8 +307,9 @@ function runDialogTest(state) {
     const res = C.journey.open();
     assert.ok(res && res.valid, 'open() returns analysis');
     assert.equal(dialogTitle, 'Road to the Golden Egg');
-    assert.ok(dialogControls.includes(res.summary.earned + '/' + res.summary.total));
-    assert.ok(dialogHtml.includes('jrnRoadSvg'), 'Road graphic rendered');
+    assert.ok(dialogHtml.includes('<small>' + res.summary.earned + '/' + res.summary.total + '</small>'), 'Badges earned are counted');
+    assert.ok(dialogHtml.includes('egScene'), 'The egg has somewhere to rise');
+    assert.equal((dialogHtml.match(/data-journey-step=/g) || []).length, 5, 'Every step can be chosen');
     assert.ok(!dialogHtml.includes('<script>'), 'XSS escaped');
 
     const checkDataDo = html => {

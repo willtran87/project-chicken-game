@@ -1025,7 +1025,11 @@
     });
   }
 
+  // The desktop version keeps farms as files, which Steam's cloud can copy.
+  const onDisk = () => globalThis.chickenDesktop?.saves || null;
+
   async function openIDB() {
+    if (onDisk()) return null;
     const factory = getIDBFactory();
     if (!factory) {
       cachedIdbFactory = null;
@@ -1441,6 +1445,16 @@
   }
 
   function getKVAdapter() {
+    const disk = onDisk();
+    if (disk) {
+      storage.volatile = false;
+      return {
+        name: 'file',
+        get: (k) => disk.get(k),
+        set: (k, v) => disk.set(k, v),
+        del: (k) => disk.del(k),
+      };
+    }
     let ls = null;
     try {
       const candidate = globalThis.localStorage;

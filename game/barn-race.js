@@ -83,7 +83,7 @@ function sheets(g,q,shift){
     // The first two are on their way out, so nothing holds them in.
     if(i||!q.leave){g.beginPath();g.rect(x-shift+1,L.y,L.wide-2,L.hem-L.y);g.clip()}
     if(i===lit)C.openingLight.glow(g,a.x-shift,a.y-60*a.s,120*u,0xffd060,.55*(1-gone));
-    g.globalCompositeOperation='multiply';g.globalAlpha=1-gone;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.globalCompositeOperation='multiply';g.globalAlpha=1-gone;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium';
     for(const [spot,lane] of a.s>b.s?[[b,1],[a,0]]:[[a,0],[b,1]]){
       const to=i?spot:flight(q,spot,lane?1-q.near:q.near),{box}=B,flip=lane&&!L.upright;
       g.save();g.translate(to.x-(i?shift:0),to.y);if(flip)g.scale(-1,1);
@@ -208,12 +208,29 @@ function prepare(course,tier,day,propsOnly=false,then,scene=false){
         if(!stock.has(key))put(key,image);
         else if(stock.get(key)!==image)image.close?.();
         if(scene&&open&&left>1)send(world,v,stock.get(key));
+        else if(!world)sendAhead(stock.get(key));
       }
       if(--left===0&&open)then?.();
     },args[0]==='shade'?then?'urgent':'ahead':then?'next':'large');
     if(!ordered&&then){open=false;return true}
   }
   return !left;
+}
+
+// Pictures made on the farm go to the card there, one in each idle moment.
+const outbox=[];
+let porch=null;
+function sendAhead(image){
+  if(outbox.push(image)>1)return;
+  const next=()=>{
+    porch??=blank(256,256);
+    const image=outbox[0];
+    // An image let go of in the meantime has no size left.
+    if(image.width&&!C.ui?.playing?.())porch.getContext('2d').drawImage(image,0,0);
+    outbox.shift();
+    if(outbox.length)C.studio.idle(next);
+  };
+  C.studio.idle(next);
 }
 
 // ---- Who is where. A lead opens in a few hundredths of a second, too fast to
@@ -531,7 +548,8 @@ function venue(q){
       else if(stock.get(want.key)!==image)image.close?.();
     }
   },'large');
-  for(const [key,image] of stock)if(key.startsWith('track/'+tier+'/')&&key.endsWith('/'+mood))return image;
+  // Counted as in use, or a full shelf could let go of it before it is drawn.
+  for(const [key,image] of stock)if(key.startsWith('track/'+tier+'/')&&key.endsWith('/'+mood))return put(key,image);
   v.late=want.key;
   return null;
 }

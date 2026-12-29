@@ -33,11 +33,12 @@ function selection(v){
     U.olympicEntry('tug',pair(e),'tugEnter','tugPractice')+records();
 }
 function teams(v){
-  const m=v.match;
-  return '<div class="twTeams">'+[0,m.right].map((id,i)=>{
+  const m=v.match,odds=!v.turn&&m.odds;
+  return '<div class="mwSides twTeams">'+[0,m.right].map((id,i)=>{
     const team=v.e.field[id],grip=m.grip[i];
-    return '<div><b>'+(i?U.oname(team.owner):'You · '+names(team))+'</b><span>Grip '+grip+'/'+T.capacity+
-      '<i aria-hidden="true">'+[1,2,3].map(n=>'<em class="'+(n<=grip?'full':'')+'"></em>').join('')+'</i></span></div>';
+    return '<div class="mwSide'+(i?' theirs':'')+'"><b>'+(i?U.oname(team.owner):'You · '+names(team))+'</b><span>Grip '+grip+'/'+T.capacity+
+      '<i aria-hidden="true">'+[1,2,3].map(n=>'<em class="'+(n<=grip?'full':'')+'"></em>').join('')+'</i></span>'+
+      (i&&odds?'<small class="twForecast"><span class="mwLong">Likely to </span>'+odds.map((w,k)=>w?['brace','pull','heave'][k]+' <b>'+w+'%</b>':'').filter(Boolean).join(' · ')+'</small>':'')+(v.turn?'<small>'+T.calls[i?v.turn.b:v.turn.a]+'</small>':'')+'</div>';
   }).join('')+'</div>';
 }
 function change(t){
@@ -56,19 +57,18 @@ function feedback(v){
 }
 function coach(v){
   const {e,match:m}=v;
-  if(!e.practice&&(U.readonly||U.stale||U.s.phase!=='yard'))return '<div class="wwFoot">'+
-    (U.stale?'Reload the latest save to continue.':U.readonly?'This tab is read-only.':U.s.day===8?'Tug of War closed for the season.':'Resume in the yard before lineup lock.')+'</div>'+
-    btn('tugLineup','Try practice','outline wide');
-  return '<div class="twForecast">Rival calls · '+m.odds.map((w,k)=>['Brace','Pull','Heave'][k]+' <b>'+w+'%</b>').join(' · ')+'</div>'+
-    '<div class="ocCalls">'+m.options.map(o=>{
-      const note=o.legal?'Grip '+m.grip[0]+' → '+o.after:'Need 2 grip';
-      const tip=['Counters heave','Counters brace','Counters pull'][o.k];
-      return btn('tugCall:'+o.k,'<b>'+o.label+'</b><strong>'+(o.legal?o.chance+'% win':'Locked')+'</strong>'+
-        '<small>'+note+'</small><small>'+tip+'</small>','outline',!o.legal);
-    }).join('')+'</div><div class="wwFoot" role="status">'+feedback(v)+' · '+(e.practice?'Practice':'Saved')+'</div>'+
-    '<div class="twTip">'+(m.pull>T.limit?'One pull decides it. Grip won’t carry over.':
-      m.grip[1]<2?'Rivals need 2 grip to heave. A steady pull counters their brace.':
-      'Win two marks with a big heave or by bracing against one.')+'</div>';
+  if(!e.practice&&(U.readonly||U.stale||U.s.phase!=='yard'))return '<div class="wwFoot mwFoot">'+
+    (U.stale?'Reload the latest save to continue.':U.readonly?'This tab is read-only.':U.s.day===8?'Tug of War closed for the season.':'Resume in the yard before lineup lock.')+
+    btn('tugLineup','Try practice','outline')+'</div>';
+  return '<div class="mwCalls">'+m.options.map(o=>{
+      const note=o.legal?'Grip '+o.after+' left':'Needs 2 grip';
+      const tip=['Beats a heave','Beats a brace','Beats a pull'][o.k];
+      return btn('tugCall:'+o.k,'<b>'+o.label+'</b><strong>'+(o.legal?o.chance+'%':'Locked')+'</strong>'+
+        '<small>'+(o.legal?tip:note)+'</small><small>'+(o.legal?note:'')+'</small>','mwCall',!o.legal,
+        o.label+' · '+(o.legal?o.chance+'% chance to win this pull · ':'Locked · ')+note+' · '+tip);
+    }).join('')+'</div><div class="wwFoot mwFoot" role="status">'+feedback(v)+'<small>'+
+      (m.pull>T.limit?'One pull decides it. Grip won’t carry over.':m.grip[1]<2?'The rivals need 2 grip to heave.':position(m.position))+
+      ' · '+(e.practice?'Practice':'Saved')+'</small></div>';
 }
 function scorecard(v){
   const {r,e}=v,place=r.places[0],order=[0,1,2,3].sort((a,b)=>r.places[a]-r.places[b]);
@@ -91,24 +91,21 @@ function log(v){
       btn('tugReplay:'+n,U.prefs.calm?'View pull':'Replay','outline')+'</div><div class="twSplit">'+
       T.calls[t.a]+' vs '+T.calls[t.b]+' · '+change(t)+' · '+(t.end?verdict(t):position(t.after))+'</div>').join('')+'</details>';
 }
+const verbs=['a brace','a steady pull','a big heave'],top=text=>text[0].toUpperCase()+text.slice(1);
+const gain=t=>{const d=t.after-t.position,n=Math.abs(d);return (d>0?'You gain ':'Rivals gain ')+(n===1?'a mark':n+' marks')};
 function playback(v){
-  const t=v.turn;
-  const matchup=T.counters(t.a,t.b)?'Your counter · '+T.calls[t.a]+' vs '+T.calls[t.b]:
-    T.counters(t.b,t.a)?'Rival counter · '+T.calls[t.b]+' vs '+T.calls[t.a]:'Matched calls · '+T.calls[t.a];
-  return U.clipPanel(v,matchup,'','tugSkip','Back to bracket');
+  const t=v.turn,[won,lost]=t.after>t.position?[t.a,t.b]:[t.b,t.a];
+  return U.clipPanel(v,t.a===t.b?'Both teams call '+verbs[t.a]:top(verbs[won])+(T.counters(won,lost)?' beats ':' holds out against ')+verbs[lost],'','tugSkip','Back to bracket');
 }
 function show(e,{select=false,pick,play,replay=false}={}){
   const r=T.replay(U.s,e),turn=r.history[play],final=r.done&&!turn;
   const match=turn||r.current||r.history.at(-1);
   const v=view={e,r,turn,final,select,pick,replay,match,elapsed:0,still:!!turn&&U.prefs.calm};
   const headline=select?'Pairs':final?'Results':(replay?'Replay · ':e.practice?'Practice · ':'')+match.title+' · '+pulls(match);
-  U.olympicDialog(
-    '<section class="tugWar"><div class="wwTitle">'+U.olympicTitle('tug')+'<div>'+headline+'</div></div>'+
-    '<div class="twField"><canvas width="'+G.width*2+'" height="'+G.height*2+'" aria-label="Tug of War · '+headline+' · Your team pulls left"></canvas>'+
-    (select||final?'':teams(v))+'</div><div class="ocPanel">'+
-    (select?selection(v):final?scorecard(v):turn?playback(v):coach(v))+
-    (turn?'':'<div class="twDetails">'+log(v)+guide()+'</div>')+'</div></section>');
-  v.canvas=popup.querySelector('.twField canvas');
+  v.canvas=U.mownDialog({cls:'tugWar',mode:select?'pick':final?'done':turn?'play':'coach',key:'tug',headline,
+    label:'Tug of War · '+headline+' · Your team pulls left',
+    field:select||final?'':teams(v)+(turn?playback(v):coach(v)),sheet:select?selection(v):final?scorecard(v):'',
+    more:turn?'':'<div class="twDetails">'+log(v)+guide()+'</div>'});
   if(turn){
     v.ticker=popup.querySelector('.wwSkip span');
   }
@@ -131,7 +128,7 @@ function paint(v){
       meter.querySelectorAll('em').forEach((pip,j)=>pip.classList.toggle('full',j<v.grip[i]));
     });
   }
-  v.ticker.textContent=settled?(t.end?verdict(t):change(t)):
+  v.ticker.textContent=settled?(t.end?verdict(t):gain(t)):
     (phase<.34?['Anchor digs in','Pull together','Lead winds up']:['Hold the line','Pull together','Heave!'])[t.a];
 }
 function finish(v){
@@ -190,7 +187,7 @@ function describe(){
     options:turn||select||final?[]:m.options,calls:e.calls,places:final?r.places:null,
     field:e.field.map(team=>({owner:team.owner,runners:team.runners.map(b=>({...b,name:U.s.birds[b.id].name}))})),
     history:r.history.map(({title,pull,a,b,position,after,end})=>({title,pull,a,b,position,after,end})),matches:r.matches,
-    coordinates:'516 × 204, x right and y down. Positive marks pull left. Calls 0 brace, 1 steady, 2 heave. Odds in percent.',
+    coordinates:'Field units, x right and y down. Positive marks pull left. Calls 0 brace, 1 steady, 2 heave. Odds in percent.',
     ...field};
 }
 popup.addEventListener('close',()=>{

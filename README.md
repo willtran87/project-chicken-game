@@ -71,7 +71,7 @@ Press **Esc** or **Pause** for a break. Switching windows also pauses the action
 
 Press the sign with your farm's name and the day, at the top left, to open the calendar. It shows when the next auction and breeding fair take place. **Menu**, at the top right, holds everything that isn't today's decision: the Olympics, the Daily Cup, quick play, the Farm book, the Farm desk, news and settings.
 
-- [Road to the Golden Egg](./design/career-road.png) follows your farm through five milestones. Open a step for a suggested move, check the twelve badges or look beyond the Crown at six more goals.
+- [Road to the Golden Egg](./design/career-road.png) shows how far your farm has come. The Golden Egg is the sun over your fields. Each step you finish opens a sunflower and lifts the egg, until it clears the fields when you win. Click a flower to see what that step takes. Your twelve badges and six more goals are at the top.
 - [Scout your opponent](./design/rival-scout.png) compares the day's heats with your flock. Check recent results, call habits and head-to-head form. Select a bird to bring that choice back to your yard. You can still change your mind before locking the lineup.
 - [Legends Circuit](./design/legends-circuit.png) puts a fixed target on each of three heats. Pick a guest or a farm bird, move your call and watch the numbers change. Match or beat two targets to recruit the rival. You can practice without spending coins, Pep or a day of the season.
 
@@ -420,7 +420,9 @@ The **Resume** medal in the yard counts unfinished events. Select it to return t
 
 [Watch and hear all five events](./design/olympics-in-motion.mp4). Once you make a call, use **Pause** or **½×** to study the move. Drag the gold slider to freeze a frame, or focus it and use the arrow keys. **Play** continues from that point and **Skip** goes to the next decision or result. The same controls work in replays. Reduced motion keeps the still views.
 
-Watch the worm move into a basket, the air move around a wingbeat, or the rope move as the anchor digs in. In the course and relay, the upper view shows all four lanes. The lower view follows your team through each obstacle or baton exchange.
+All five events, and the live minigames, play in [one field of ripe wheat](./design/olympic-field-before-after.png). Each course is mown into the crop and you look down on it, with the birds' long shadows stretching ahead of them. Your calls are mown circles below, and a better chance gets a wider circle.
+
+Watch the worm move into a basket, a bird's shadow pull away from it as it climbs, or the whole rope slide past the marks. In the course and relay all four lanes stay in view, with your team nearest you.
 
 Listen for the worm popping free, the flap at your chosen height, or a skid after a missed landing. On the course you can hear the difference between taking the stones and ploughing through mud. In the relay, the whistle follows your incoming runner and a dropped baton rattles before the handoff. In Tug of War a brace digs in, a steady pull creaks twice and a big heave lands in one beat.
 
@@ -520,6 +522,28 @@ Saves use IndexedDB with a local storage fallback. A warning appears when only t
 - **Onboarding & recipe tracking** (`game/guide.js`, `game/guide.css`): collapsible, dismissible Season-1 Day 1–8 coach banner, one-time Season-3 and advanced-breed milestones, and a pinned breed target tracker in **Farm book → Types** that highlights needed drill skills during training and matching auction **Pairs**.
 - **Career modes & customization** (`game/modes.js`, `game/modes.css`): choose among four starting presets when creating a new farm — **Founding Farm** (`standard`), **Struggling Coop** (`struggling`), **Breeder’s Ironman** (`ironman`, fixed-price Hatchery closed), and **Crown Survival** (`crown`). Pick an 8-color team scarf in farm rename, toggle **Fast graphics** in Settings to cap portrait render resolution at 128 px, view deterministic **Daily Cup** theme headers, and display a pinned Hall of Fame legend badge in the pasture.
 
+## Play with a controller
+
+Connect a controller and press any button. A gold frame shows where you are, and the pictures on the buttons match your controller: Xbox, PlayStation, Nintendo or Steam Deck. Move the mouse or press a key to go back.
+
+| Button | What it does |
+|---|---|
+| D-pad or left stick | Move the frame |
+| A | Press, or hold on a button that says so |
+| B | Back or close |
+| Menu, View | Menu or pause, and map |
+| LB and RB | Change tab, or bird on the farm |
+| LT and RT | Zoom the map, or turn a page |
+| Right stick | Scroll, move the map or turn a bird |
+
+Names, codes and numbers have their own on-screen keyboard. If the controller loses its connection, the race pauses. [controller.js](./game/controller.js) reads the buttons of the page itself, so a new screen needs no extra code as long as its choices are real buttons.
+
+With only a keyboard, **Enter** presses the main button of a screen when nothing else is selected.
+
+## Windows version
+
+[desktop/](./desktop/README.md) wraps the packaged game as a Windows app. It opens full screen, works offline and keeps farms as files that Steam Cloud can copy. **Careers → Import a career** lists farms exported from the browser version. The [Steam page](./design/store/STEAM.md) has the store text, pictures, trailer, achievements and AI disclosure.
+
 ## Static hosting
 
 Extract [the Pages ZIP](./Chicken-League-Pages.zip) into the publishing directory for GitHub Pages. Its root contains `index.html`, `.nojekyll`, `manifest.webmanifest`, `sw.js`, `game/` and the runtime subset of `assets/`. All paths are relative. The source also works directly from disk.
@@ -562,7 +586,24 @@ To rebuild the optional [sprite review pack](./assets/npcs/league-chicken/), run
 
 ## Tests
 
-The rules checks use Node.js. The browser checks require Playwright and its matching browsers as development tools. Pass the URL of a local static preview, including its project subpath, in place of the example URL.
+**Light, after a change:** one to two minutes. It checks the rules, plays a first season, saves and restores it, and opens every screen. Add part of a test's name to include the tests for what you changed.
+
+```sh
+node tests/run.cjs
+node tests/run.cjs light tug relay
+```
+
+**Full, before a release:** every test, on a copy of the project and a package built from it. The Windows version has its own test, because it needs a build first.
+
+```sh
+node tests/run.cjs full
+```
+
+[run.cjs](./tests/run.cjs) starts its own preview. On Windows it keeps the whole run within 8 processors (light) or 16 (full), so it takes longer when the PC is busy. Browsers draw on the graphics card, except in tests that compare pixels. A test that fails among others gets one more try by itself, and both results are shown.
+
+### One test at a time
+
+`node tests/run.cjs only tug` runs the tests with "tug" in their name, and `only tug-coach.cjs` just that one. Add `--engine=firefox` or `--engine=webkit` for another browser. For another window size, run a test yourself. The rules checks use Node.js. The browser checks require Playwright and its matching browsers as development tools. Pass the URL of a local static preview, including its project subpath, in place of the example URL.
 
 ```sh
 node design/league-checks.mjs
@@ -680,6 +721,10 @@ node tests/locations.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/season-podium.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/sale.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/start-line.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/egg-rise.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/controller.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/controller-tour.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/desktop.cjs
 node tests/league.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/track.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/studio.cjs http://127.0.0.1:8563/project-chicken-game/ chromium

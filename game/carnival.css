@@ -66,7 +66,7 @@
 #carnival .cvPosters button{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:2px 2px 5px;align-content:start;font-size:var(--t1)}
 #carnival .cvPosters canvas{border-bottom:2px solid #81431c}
 .cvBody>h3{text-align:center}
-.cvMap,.cvScene{isolation:isolate;position:relative;overflow:hidden;border:3px solid #602f18;box-shadow:0 2px #c88736;background:#302340}
+.cvMap{isolation:isolate;position:relative;overflow:hidden;border:3px solid #602f18;box-shadow:0 2px #c88736;background:#302340}
 .cvMap{background-size:cover;max-height:36dvh;display:grid;place-items:center}
 #carnival .cvMap canvas{max-height:36dvh;object-fit:contain}
 .cvPlaque{position:absolute;max-width:58%;text-align:center;display:grid;gap:5px;background:var(--grain),#35192af2;color:#fff3b4;text-shadow:0 2px #2e1018;padding:13px 19px;border:2px solid #ffce5c;box-shadow:0 0 0 4px #502211,0 4px 0 4px #2f1225;pointer-events:none}
@@ -86,13 +86,10 @@
 #carnival button.cvRunner span{background:#ffe49b;color:#61291b}
 #carnival button.cvRunner[aria-pressed=true]{background:#ffe08a;border-color:#963c13;box-shadow:inset 0 0 0 3px #fffa93,0 2px #703910}
 #carnival button.cvRunner[aria-pressed=true] span{background:#9c4514;color:#fffcbe}
-#carnival:is([data-screen="play"],[data-screen="count"]){width:min(1020px,97vw)}
 .cvReadout{font-size:var(--t1)}
 .cvReadout>div{background:#3b1822;padding:3px;flex:1}
 .cvReadout i{display:block;transform-origin:left;height:12px;background:repeating-linear-gradient(90deg,#ffc936 0 25px,#873c0c 25px 27px);box-shadow:inset 0 2px #ffefa8}
 .cvClock{font:400 var(--t3)/1 var(--display);min-width:42px;text-align:right}
-.cvScene{touch-action:none}
-#carnival .cvScene canvas{max-height:calc(95dvh - 380px);min-height:130px;object-fit:contain}
 .cvCall:not([hidden]){position:absolute;inset:0;display:flex;gap:8px;align-items:center;justify-content:center;background:#24122c75;flex-wrap:wrap;color:#fff4af;font:400 clamp(54px,9vw,92px)/1 var(--display);text-shadow:0 3px #582019,3px 0 #48141e,-3px 0 #48141e}
 .cvCall:not([hidden]):not(:has(button)){pointer-events:none}
 .cvCall:has(button){align-content:center}
@@ -161,20 +158,6 @@
   .cvRow strong{font-size:var(--t2);min-width:25px}
   .cvLog div{font-size:var(--t0);gap:2px}
 }
-@media(max-height:600px) and (min-width:560px){
-  #carnival:is([data-screen="play"],[data-screen="count"]) .cvBody{display:grid;grid-template-columns:minmax(0,1fr) 32%;grid-template-rows:auto 1fr auto;gap:5px;padding:7px}
-  .cvReadout{grid-row:1;grid-column:1}
-  .cvScene{grid-column:1;grid-row:2}
-  #carnival .cvScene canvas{height:100%;max-height:calc(95dvh - 181px);min-height:0}
-  .cvScore span{display:none}
-  #carnival .cvBody:has(.cvScene) .cvGrid{grid-area:1/2/2/3}
-  .cvScore>b{font-size:var(--t0)}
-  .cvScore strong{font-size:var(--t2)}
-  .cvPads,.cvWatch{display:grid;grid-template-columns:1fr 1fr;grid-area:2/2/3/3}
-  .cvWatch{grid-template-columns:1fr;align-content:center}
-  #carnival .cvPad{min-height:0;height:100%}
-  .cvInstructions{grid-area:3/1/4/3}
-}
 @media(max-width:359px){
   .cvPickLine .cvSkills{gap:5px;font-size:var(--t0)}
   .cvPickLine .cvSkills b{gap:0}
@@ -215,20 +198,89 @@
   .cvPilot,.cvCountdown span{font-size:var(--t1);padding:4px 6px}
   .cvOfficial .cvClock{font-size:var(--t2);min-width:31px}
 }
-@media(max-height:600px) and (min-width:560px){
-  .cvOfficial .cvPads:has(.cvPad:only-child),.cvOfficial .cvPads:has([hidden]){grid-template-columns:1fr}
-  .cvScore strong{font-size:var(--t1)}
-}
-@media(max-height:600px) and (min-width:560px) and (max-width:745px){
-  .cvScore>b{display:grid;align-content:center;min-height:32px;padding:2px}
-}
-@media(max-height:359px) and (min-width:560px){
-  #carnival:is([data-screen="play"],[data-screen="count"]) .cvBody{gap:3px;padding-block:4px}
-  #carnival:has(.cvScene) .cvTop{padding-block:2px}
-}
 body.calm #carnival *{transition:none !important;animation:none !important}
 body.calm #carnival .cvPad.pressed{translate:none}
 @media(prefers-reduced-motion:reduce){
   #carnival *{transition:none !important;animation:none !important}
   #carnival .cvPad.pressed{translate:none}
 }
+
+/* ---- The games themselves fill the window with the Olympic wheat field. Caps
+   hold the clock and the scores, and the controls stand along the near edge. ---- */
+#carnival:is([data-screen=play],[data-screen=count],[data-screen=confirm]:has(.cvScene)){width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;box-shadow:none;background:#c98a2c;color:var(--linen);overflow:hidden}
+#carnival:has(.cvScene)::backdrop{background:#c98a2c}
+#carnival:has(.cvScene) .cvBody{position:absolute;inset:0;display:block;padding:0}
+#carnival .cvScene{position:absolute;inset:0;z-index:0;isolation:isolate;overflow:hidden;touch-action:none}
+#carnival .cvScene canvas{width:auto}
+#carnival:has(.cvScene) .cvTop{position:absolute;z-index:4;inset:14px 20px auto;grid-template-columns:1fr auto auto;gap:10px;padding:0;border:0;background:none;box-shadow:none;text-shadow:none;pointer-events:none}
+#carnival:has(.cvScene) .cvTop>*{pointer-events:auto}
+#carnival:has(.cvScene) .cvTop h2{order:-1;justify-self:start;padding:11px 18px 13px;background:var(--grain),var(--ink);box-shadow:0 2px var(--gold);color:var(--gold);font:400 28px/1 var(--display);white-space:nowrap}
+#carnival:has(.cvScene) .cvTop button{min-height:48px;padding:6px 16px;border:2px solid var(--ink);background:var(--linen);box-shadow:none;color:var(--ink);font:400 var(--t2)/1.1 var(--display)}
+#carnival:has(.cvScene) .cvTop button:hover{background:var(--gold)}
+#carnival:has(.cvScene) .cvReadout{position:absolute;z-index:3;top:14px;left:50%;translate:-50% 0;box-sizing:border-box;width:min(520px,38vw);min-height:48px;padding:6px 14px 8px;gap:12px;background:var(--grain),var(--ink);box-shadow:0 2px var(--gold);color:var(--linen);font:400 var(--t2)/1 var(--display)}
+#carnival:has(.cvScene) .cvReadout>b{font-weight:400;white-space:nowrap}
+#carnival:has(.cvScene) .cvReadout>div{padding:0;background:#5b4f66}
+#carnival:has(.cvScene) .cvReadout i{background:var(--gold);box-shadow:none}
+#carnival:has(.cvScene) .cvClock{color:var(--gold)}
+#carnival:has(.cvScene) .closing :is(.cvClock){color:#ff8a72}
+#carnival:has(.cvScene) .closing i{background:#ff7a55}
+#carnival:has(.cvScene) .cvPilot{padding:0;border:0;background:none;box-shadow:none;color:var(--pale)}
+#carnival:has(.cvScene) .cvGrid{position:absolute;z-index:3;inset:78px 20px auto;grid-template-columns:repeat(4,minmax(0,230px));justify-content:space-between;gap:10px}
+#carnival .cvScene~.cvGrid .cvScore{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;box-sizing:border-box;width:100%;min-height:52px;padding:6px 12px 8px;border:0;border-left:8px solid var(--team);background:var(--grain),var(--ink);box-shadow:0 2px var(--gold);color:var(--linen);text-align:left}
+#carnival .cvScene~.cvGrid button.cvScore:hover{background:var(--ink)}
+#carnival .cvScene~.cvGrid .cvScore>b{grid-column:1;padding:0;background:none;color:var(--pale);font:400 var(--t1)/1.1 var(--display);text-align:left;text-shadow:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#carnival .cvScene~.cvGrid .cvScore :is(.byHand,.byPad){padding:0;font:inherit}
+#carnival .cvScene~.cvGrid .cvScore .byHand{display:inline}
+:is(html:not([data-controller]) #carnival .cvScene~.cvGrid .cvScore .byPad,html[data-controller] #carnival .cvScene~.cvGrid .cvScore .byHand){display:none}
+#carnival .cvScene~.cvGrid .cvScore>span{grid-column:1;padding:0;font:400 var(--t2)/1.1 var(--display)}
+#carnival .cvScene~.cvGrid .cvScore strong{grid-area:1/2/3/3;color:var(--gold);font:400 var(--t3)/1 var(--display);font-variant-numeric:tabular-nums}
+#carnival .cvScene~.cvGrid .cvGrip{grid-column:1/-1;margin-top:4px;background:var(--gold)}
+#carnival .cvScene~.cvGrid .cvGrip.low{background:#ff7a55}
+#carnival .cvScene~.cvInstructions{position:absolute;z-index:2;inset:auto 0 112px;margin:0 auto;max-width:min(900px,92vw);color:#fff6da;font:400 var(--t2)/1.15 var(--display);text-shadow:2px 0 #33140f,-2px 0 #33140f,0 2px #33140f,0 -2px #33140f,1.5px 1.5px #33140f,-1.5px 1.5px #33140f,1.5px -1.5px #33140f,-1.5px -1.5px #33140f}
+#carnival .cvScene~:is(.cvPads,.cvWatch){position:absolute;z-index:3;inset:auto 0 18px;width:min(1000px,calc(100vw - 40px));margin:0 auto;gap:10px;justify-content:center}
+#carnival .cvScene~.cvPads .cvPad{flex:0 1 340px;box-sizing:border-box;min-height:78px;border:2px solid var(--ink);box-shadow:inset 0 -5px #00000030,0 3px var(--ink)}
+#carnival .cvScene~.cvPads .cvPad.pressed{box-shadow:inset 0 0 0 4px var(--gold)}
+#carnival .cvScene~.cvWatch button{flex:0 1 220px;min-height:52px;font:400 var(--t2)/1.1 var(--display)}
+#carnival .cvScene~.cvWatch button.outline{border:2px solid var(--ink);background:var(--linen);color:var(--ink)}
+#carnival .cvScene .cvCall{z-index:2;background:#24121f59}
+#carnival .cvCountdown b{width:1.5em;height:1.5em;padding:0;border:0;outline:0;border-radius:50%;background:var(--gold);color:#33140f;box-shadow:none;text-shadow:none}
+#carnival .cvCountdown span{border:0;background:var(--grain),var(--ink);box-shadow:0 2px var(--gold);color:var(--linen);padding:8px 14px 10px}
+/* What the game calls out, over the field. */
+.mwCue{color:#fff3c4;font-size:clamp(24px,calc(var(--u)*26),104px);-webkit-text-stroke-width:max(5px,calc(var(--u)*5))}
+.mwCount{color:#fff3c4;font-size:clamp(16px,calc(var(--u)*17),68px)}
+.mwCue.stop{color:#ff8a72}
+.mwGood{color:#ffe24a;font-size:clamp(17px,calc(var(--u)*16),66px)}
+.mwP0{color:#9fdcff}.mwP1{color:#ffb19d}.mwP2{color:#ddc0ff}.mwP3{color:#a5efc4}
+@media(max-aspect-ratio:1/1){
+  #carnival:has(.cvScene) .cvTop{inset:10px 10px auto;gap:8px}
+  #carnival:has(.cvScene) .cvTop h2{padding:9px 12px 11px;font-size:22px}
+  #carnival:has(.cvScene) .cvTop button{padding:6px 12px;font-size:var(--t1)}
+  #carnival:has(.cvScene) .cvReadout{top:68px;left:10px;translate:none;width:calc(100vw - 20px);min-height:38px;padding:4px 12px 6px;font-size:var(--t1)}
+  #carnival:has(.cvScene) .cvGrid{inset:114px 10px auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  #carnival .cvScene~.cvGrid .cvScore{grid-template-columns:minmax(0,1fr);gap:1px;min-height:0;padding:5px 7px 7px;border-left-width:5px}
+  #carnival .cvScene~.cvGrid .cvScore>b,#carnival .cvScene~.cvGrid .cvScore span:not(.byHand,.byPad){font-size:var(--t0)}
+  #carnival .cvScene~.cvGrid .cvScore strong{grid-area:auto;font-size:var(--t2)}
+  #carnival .cvScene~.cvInstructions{inset:auto 0 114px;font-size:var(--t1)}
+  #carnival .cvScene~:is(.cvPads,.cvWatch){bottom:14px;width:calc(100vw - 20px);gap:6px}
+  #carnival .cvScene~.cvPads .cvPad{flex:1 1 0;min-height:88px}
+}
+@media(max-height:520px) and (min-aspect-ratio:1/1){
+  #carnival:has(.cvScene) .cvTop{inset:8px 10px auto}
+  #carnival:has(.cvScene) .cvTop h2{padding:8px 12px 10px;font-size:22px}
+  #carnival:has(.cvScene) .cvTop button{min-height:44px;padding:4px 12px;font-size:var(--t1)}
+  #carnival:has(.cvScene) .cvReadout{top:8px;width:min(360px,40vw);min-height:44px;gap:8px;padding:4px 10px 6px;font-size:var(--t1)}
+  #carnival:has(.cvScene) .cvGrid{inset:58px 10px auto;grid-template-columns:repeat(4,minmax(0,170px))}
+  #carnival .cvScene~.cvGrid .cvScore{min-height:30px;padding:3px 8px 5px;border-left-width:6px}
+  #carnival .cvScene~.cvGrid .cvScore span:not(.byHand,.byPad){display:none}
+  #carnival .cvScene~.cvGrid .cvScore strong{grid-area:1/2;font-size:var(--t2)}
+  #carnival .cvScene~.cvInstructions{bottom:62px;max-width:96vw;font-size:var(--t0)}
+  #carnival .cvScene~:is(.cvPads,.cvWatch){bottom:8px;width:calc(100vw - 20px)}
+  #carnival .cvScene~.cvPads .cvPad{flex-direction:row;gap:12px;min-height:48px;padding:4px 10px 6px}
+  #carnival .cvScene~.cvWatch button{min-height:44px;font-size:var(--t1)}
+}
+@media(max-width:350px){
+  #carnival .cvScene~.cvInstructions{font-size:var(--t0)}
+  .cvScene .mwCount{font-size:12px}
+}
+@media(min-width:1750px) and (min-height:950px){#carnival:has(.cvScene) :is(.cvTop,.cvReadout,.cvGrid,.cvInstructions,.cvPads,.cvWatch,.cvCall>*){zoom:1.25}}
+@media(min-width:2300px) and (min-height:1300px){#carnival:has(.cvScene) :is(.cvTop,.cvReadout,.cvGrid,.cvInstructions,.cvPads,.cvWatch,.cvCall>*){zoom:1.6}}

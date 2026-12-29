@@ -1,0 +1,9 @@
+{
+  "name": "chicken-league",
+  "productName": "Chicken League",
+  "version": "0.6.0",
+  "description": "Race chickens, bid at market and hatch the Golden Egg.",
+  "main": "main.js",
+  "private": true,
+  "steamAppId": 0
+}

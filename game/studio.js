@@ -7,7 +7,7 @@
 const C=CTL;
 // Everything a model needs, in the order the page loads it.
 const parts=['engine','art','birds','league-motion','sdf','world','daylight','models','landscape','obstacles','pixels','pasture','effect-art','race-effects','race',
-  'barn-art','venues','finale-art','sale-art','seaside','grounds-art','county-model','county-life'];
+  'barn-art','venues','finale-art','sale-art','mown-art','rise-art','seaside','grounds-art','county-model','county-life'];
 
 // The whole of a worker's program. It is started from its own source text and
 // cannot see anything outside this function.
@@ -31,6 +31,8 @@ function program(){
     course:args=>CTL.racing.course(...args),
     barn:args=>CTL.barnArt.draw(args),
     finale:args=>CTL.finaleArt.draw(args),
+    mown:args=>CTL.mownArt.draw(args),
+    rise:args=>CTL.riseArt.draw(args),
     portrait([bird,options,fast]){
       CTL.ui={prefs:{fastGfx:fast}};
       return CTL.sprite(bird,options);
@@ -160,8 +162,11 @@ function order(key,kind,args,done,rank='ahead',light=null){
   const job={id:++serial,key,kind,light,args:args(),done:[done]};
   jobs.set(job.id,job);pending.set(key,job);
   if(rank==='next')queue.unshift(job);else queue.push(job);
-  if(urgent.length>64){
-    const old=urgent.shift();
+  // A long queue forgets its oldest picture, which is asked for again if it is
+  // still needed. Scenery stays, because a scene is waiting to open on it.
+  const last=urgent.length>64?urgent.findIndex(job=>job.kind!=='barn'):-1;
+  if(last>=0){
+    const [old]=urgent.splice(last,1);
     jobs.delete(old.id);pending.delete(old.key);
     for(const done of old.done)done();
   }

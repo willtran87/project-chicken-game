@@ -164,7 +164,7 @@ input::placeholder,textarea::placeholder{color:var(--mute);opacity:1}
   background-image:var(--caret);background-size:12px 8px;
   background-position:right 10px center;background-repeat:no-repeat;image-rendering:pixelated}
  #app select::picker-icon,#popup select::picker-icon{display:none}
-#popup .dialogHead .ib:focus-visible,.counterTop button:focus-visible,#popup .ocRoute button:focus-visible,body:not(.atFarm) main.frame .titleRow button:focus-visible{outline:3px solid var(--line);outline-offset:2px}
+#popup .dialogHead .ib:focus-visible,.counterTop button:focus-visible,body:not(.atFarm) main.frame .titleRow button:focus-visible{outline:3px solid var(--line);outline-offset:2px}
  summary{list-style:none}
  summary::-webkit-details-marker{display:none}
  summary:before{content:"";display:inline-block;vertical-align:middle;margin:0 9px 2px 0;

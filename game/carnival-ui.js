@@ -11,6 +11,8 @@ const event=k=>D.events.find(e=>e.key===k);
 const btn=(key,body,cl='outline',attr='')=>'<button type="button" data-cv="'+key+'" class="'+cl+'" '+attr+'>'+body+'</button>';
 const tag=i=>'P'+(i+1);
 const keyName=p=>!p.key?'CPU':p.auto?'Auto':p.key;
+// Each player has a key and a controller button. The page shows the one in use.
+const keyArt=p=>'<span class="byHand">'+(p.key||p)+'</span><span class="byPad">'+(C.pad?.glyph('a')||'')+'</span>';
 const tint=i=>'style="--team:'+A.colors[i]+'"';
 const getBird=i=>({...pool.find(b=>b.id===cfg.picks[i]),scarf:[5,1,3,2][i],owner:i});
 const avatar=(bird,flip=false)=>C.chicken(bird,{resolution:112,flip});
@@ -96,7 +98,7 @@ function setup(focus){
   const scroll=focus?dialog.scrollTop:0;
   stop();release();s=null;stage='setup';paused=false;rate=1;C.score.silenceVenue();
   const seats=cfg.picks.map((_,i)=>{
-    const b=getBird(i),key=D.keys[cfg.humans][i],who=key?tag(i)+' · '+(cfg.auto[i]?'Auto':key):'CPU '+(i+1);
+    const b=getBird(i),key=D.keys[cfg.humans][i],who=key?tag(i)+' · '+(cfg.auto[i]?'Auto':keyArt(key)):'CPU '+(i+1);
     return '<div class="cvSeat" '+tint(i)+'>'+
       btn('pick:'+i,'<b>'+who+'</b>'+avatar(b,i>1)+'<span>'+esc(b.name)+' '+icon('repeat-2',14)+'</span>'+abilities(D.ratings(b)),'cvSwap','aria-label="Change bird for '+tag(i)+', currently '+esc(b.name)+', '+C.skills.map((k,j)=>k+' '+C.total(b,j)).join(', ')+'"')+
       (key?'<input aria-label="'+tag(i)+' nickname" maxlength="12" autocomplete="off" data-seat="'+i+'" value="'+esc(cfg.names[i])+'" placeholder="Name '+(i+1)+'">'+modeButton(i):'<span class="cvBot">Computer</span>')+'</div>';
@@ -109,7 +111,7 @@ function setup(focus){
     '<div class="cvOpt"><b>Local players</b>'+choices('humans',[[1,'1'],[2,'2'],[3,'3'],[4,'4']])+'</div>'+
     '<div class="cvPickLine">'+legend()+btn('everyone',allAuto()?'Play all':'Watch all','outline')+'</div>'+
     '<div class="cvGrid">'+seats+'</div>'+
-    '<small class="cvHint">Tap a bird to compare. Switch each player between Play and Watch. '+(allAuto()?'Your birds will play every round.':'Use keys, touch or gamepad A.')+'</small>'+levels+
+    '<small class="cvHint">Choose a bird to compare. Switch each player between Play and Watch. '+(allAuto()?'Your birds will play every round.':'<span class="byHand">Use keys or touch.</span>')+'</small>'+levels+
     (cfg.free?(featured?'<div class="cvBrief">'+poster(featured.key)+'<div><h3>'+featured.title+'</h3><p>'+featured.tip+'</p></div></div>'+
       '<div class="cvChoice">'+btn('single','All minigames')+btn('free:'+featured.key,'Continue '+icon('arrow-right',18),'gold primary')+'</div>':
       '<h3>Choose a minigame</h3>'+free):
@@ -205,14 +207,15 @@ function brief(focus){
   wrap(header(title(),'leave','Leave')+'<div class="cvBody">'+
     (s.free?'':map('Festival Trail',s.round+1===s.order.length?'Final round · Gold +2':'Gold +2 · Purple +1 feather')+'<small class="cvHint">Place 1st to 4th to move 4, 3, 2 or 1 spaces. Farthest wins.</small>')+
     briefing()+'<div class="cvGrid">'+grid+'</div>'+
-    (!s.free&&s.players.some(p=>p.key&&p.feathers)?'<small class="cvHint">Optional · Tap your card to spend a feather for +2 spaces this round.</small>':'')+
+    (!s.free&&s.players.some(p=>p.key&&p.feathers)?'<small class="cvHint">Optional · Choose your card to spend a feather for +2 spaces this round.</small>':'')+
     btn('ready',(watching()?'Watch':'Ready')+' · '+e.title+' '+icon('arrow-right',18),'green wide primary')+'</div>',focus||'ready',at);
   const board=find('.cvMap canvas');if(board)A.board(board,s,0);
 }
 function countIn(){
+  if(cv)A.warm(cv,s);
   const n=Math.ceil(remaining/D.TICKS);
   if(!s.official){prompt.textContent=n;return}
-  const keys=s.players.filter(p=>p.key&&!p.auto).map(p=>p.key);
+  const keys=s.players.filter(p=>p.key&&!p.auto).map(keyArt);
   const hint=keys.length?keys.join(' + ')+' · '+event(s.key).verb:'Watching · '+rate+'×';
   const semi=s.key==='tug'&&s.roundIndex===1&&U.s?.board?.tug?.live?.heats?.[0];
   const context=semi?'Semi '+(semi.won?'won':'lost')+' '+semi.detail+' · ':'';
@@ -224,7 +227,7 @@ function begin(){
   const e=event(s.key);
   wrap(header(e.title,'pause','Pause')+'<div class="cvBody'+(s.official?' cvOfficial':'')+'"><div class="cvReadout">'+
     (s.official?'<span class="cvPilot"></span>':'')+'<b>'+title()+'</b><div><i></i></div><b class="cvClock">12s</b></div>'+
-    '<div class="cvScene"><canvas width="1040" height="464" aria-label="'+e.title+' playfield"></canvas><div class="cvCall">3</div></div>'+
+    '<div class="cvScene mown"><canvas class="mwScene" aria-label="'+e.title+' playfield"></canvas><div class="mwWords" aria-hidden="true"></div><div class="cvCall">3</div></div>'+
     '<div class="cvGrid"></div><p class="cvInstructions"></p><div class="cvPads"></div>'+
     '<div class="cvChoice cvWatch">'+btn('speed','','outline')+btn('skip','Finish round','green')+'</div></div>',null);
   cv=find('.cvScene canvas');timer=find('.cvClock');bar=find('.cvReadout i');prompt=find('.cvCall');
@@ -243,7 +246,7 @@ function begin(){
       button=document.createElement('button');button.type='button';button.dataset.pad=p.id;
       button.style.setProperty('--team',A.colors[p.id]);button.className='cvPad';
       button.setAttribute('aria-label',tag(p.id)+' '+e.verb);
-      button.innerHTML='<span>'+tag(p.id)+' · '+p.key+'</span><b>'+e.verb+'</b>';
+      button.innerHTML='<span>'+tag(p.id)+' · '+keyArt(p)+'</span><b>'+e.verb+'</b>';
       inputs.append(button);
     }
     const total=box.querySelector('strong');
@@ -265,7 +268,7 @@ function syncControls(){
   const e=event(s.key);
   for(const p of s.players){
     const {box,button}=pads[p.id];
-    box.querySelector('b').textContent=tag(p.id)+' · '+(s.official&&s.key==='tug'&&p.id===1&&!p.key?'Ally':keyName(p));
+    box.querySelector('b').innerHTML=tag(p.id)+' · '+(s.official&&s.key==='tug'&&p.id===1&&!p.key?'Ally':p.key&&!p.auto?keyArt(p):keyName(p));
     if(button){
       box.title=p.auto?'Take control of '+p.name:'Let '+p.name+' play automatically';
       box.setAttribute('aria-pressed',String(p.auto));
@@ -378,9 +381,7 @@ function result(){
   if(board){A.board(board,s,0);if(!U.prefs.calm||autoNext){last=now();raf=requestAnimationFrame(tick)}}
 }
 function gamepads(){
-  let devices;
-  try{devices=navigator.getGamepads?.()}catch{devices=null}
-  for(let i=0;i<s.humans;i++)initPress(i,'pad',!!devices?.[i]?.buttons?.[0]?.pressed);
+  for(let i=0;i<s.humans;i++)initPress(i,'pad',!!C.pad?.seat(i));
 }
 function advance(ms){
   if(!active()||!s||paused||!Number.isFinite(ms)||ms<=0)return;
@@ -554,5 +555,7 @@ function describe(){
     {humans:cfg.humans,level:cfg.level,length:cfg.length,seats:cfg.picks.map((id,i)=>({id,skills:D.ratings(getBird(i)),auto:i>=cfg.humans||cfg.auto[i]}))};
   return {screen:'carnival',stage,paused,...game,text:dialog.innerText,actions:[...dialog.querySelectorAll('[data-cv]:enabled')].map(e=>e.dataset.cv)};
 }
-U.carnival={open,active,describe,official};
+// A picture that was still being painted has arrived.
+const refresh=()=>{if(active()&&cv?.isConnected&&(paused||U.prefs.calm||stage==='count'))paint()};
+U.carnival={refresh,open,active,describe,official};
 })();

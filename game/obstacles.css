@@ -1,103 +1,21 @@
-#popup:has(.obstacleCourse){width:min(840px,96vw,101dvh);max-height:96dvh;padding-bottom:9px}
-#popup:has(.obstacleCourse) .dialogHead{margin-bottom:5px}
-.obstacleCourse{color:var(--ink);line-height:1.12}
-.ocTrack canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border:3px solid var(--ink);background:var(--gold)}
-.ocRoute{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center;background:var(--chestnut);color:var(--linen);font:400 var(--t1)/1.2 var(--display);border:2px solid var(--ink);box-shadow:0 2px rgb(35 28 46/0.27)}
-.ocRoute span,#popup .ocRoute button{display:flex;justify-content:center;align-items:center;min-height:32px;border:0;border-right:1px solid var(--ink);padding:3px 0;min-width:0}
-#popup .ocRoute button{background:transparent;box-shadow:none;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px}
-#popup .ocRoute button:focus-visible{outline:2px solid var(--line);outline-offset:-2px}
-#popup .ocRoute .current{background:var(--gold);color:var(--ink)}
-#popup .ocRoute button:hover,.ocRoute .scouting{background:var(--team);color:var(--linen)}
-.ocRoute .passed{background:var(--green)}
-.ocScores,.ocCalls{display:grid;gap:5px;grid-template-columns:repeat(4,minmax(0,1fr));margin:6px 0}
-.ocScores{font-variant-numeric:tabular-nums}
-.ocScores .wwScore{padding:4px 6px}
+/* Scores, splits and replays, on the linen sheets of the Olympic events. The
+   field and its caps are in mown.css. */
+.ocScores{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0;font-variant-numeric:tabular-nums}
+.ocScores .wwScore{padding:5px 8px}
 .ocScores .wwScore b:not(.wwSeat){font-weight:400}
 #popup .ocPanel small{font:700 var(--t1)/1.12 CoopText,sans-serif;color:inherit}
-#popup .ocScores small{display:flex;justify-content:space-between;gap:2px;margin:3px 0 0;color:var(--green)}
-.ocScores small span{color:var(--mute)}
-.ocStage,.ocStage span,.ocLogHead,.ocLine{display:flex;align-items:center;gap:5px}
-.ocStage,.ocLogHead{justify-content:space-between}
-.ocStage{font:400 var(--t2)/1.1 var(--display);padding:3px 0}
-.ocStage span:last-child{font-size:var(--t1);gap:3px}
-.ocStage i{width:16px;height:13px;border:2px solid var(--ink);background:var(--sand);box-shadow:none}
-.ocStage i:first-child{margin-left:4px}
-.ocStage .full{background:var(--green);box-shadow:none}
-.ocCalls{grid-template-columns:repeat(3,minmax(0,1fr))}
-#popup .ocCalls>:is(button,div){display:flex;align-items:center;flex-direction:column;gap:2px;min-width:0;font:400 var(--t2)/1.07 var(--display);padding:5px 2px 7px}
-.ocCalls>div{background:var(--fibre),var(--linen);border:2px dashed var(--line);text-align:center;box-shadow:none}
-#popup .ocCalls button:disabled{opacity:.66}
-.ocCalls b,.ocCalls strong{font-weight:400}
-.ocCalls strong{font-size:var(--t2);color:var(--green);font-variant-numeric:tabular-nums}
-#popup .ocCalls small:last-child{color:var(--mute)}
-.ocPanel .wwFoot{margin:5px 0}
+#popup .ocScores small{margin:3px 0 0;color:var(--green)}
+.ocPanel .wwFoot{margin:6px 0}
 .ocPanel .wwRules{margin-top:4px}
-@media(min-width:621px) and (min-height:541px){
-  .ocDetails:has(.ocLog):not(:has([open])){display:grid;grid-template-columns:1fr 1fr;gap:12px}
-}
-.ocLogHead{padding:3px 6px;background:var(--fibre),var(--sand);border:1.5px solid var(--line);margin:7px 0 3px}
+.ocPanel .wwTeam{flex-wrap:wrap}
+.ocLogHead,.ocLine{display:flex;align-items:center;gap:5px}
+.ocLogHead{justify-content:space-between;padding:3px 6px;background:var(--fibre),var(--sand);border:1.5px solid var(--line);margin:7px 0 3px}
 #popup .ocLogHead button{font:400 var(--t1)/1 var(--display);padding:4px 10px 6px;min-height:34px}
 .ocLine{border-bottom:1px dotted var(--line);padding:4px;overflow-wrap:anywhere}
 .ocLine strong{color:var(--red)}
 .ocLine span{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
-.ocPanel .wwTeam{flex-wrap:wrap}
-.ocPanel .wwSkip{gap:10px;font-size:var(--t1)}
-.ocPanel .wwSkip button{flex:none}
-@media(min-width:621px) and (max-height:805px){
-  #popup:has(.obstacleCourse){width:min(96vw,92dvh)}
-  #popup:has(.obstacleCourse) .dialogHead{padding-block:3px;margin-bottom:3px}
-  .ocStage{padding:0}
-  .ocPanel .wwFoot{margin:3px 0}
-  .ocRoute span{padding:2px 0}
-  .ocCalls,.ocScores{margin:4px 0}
-  #popup .ocCalls>:is(button,div){gap:1px;padding:3px 1px 5px}
-}
 @media(max-width:620px){
-  #popup:has(.obstacleCourse){width:97vw}
-  #popup:has(.obstacleCourse) .dialogHead h2{font-size:var(--t2)}
-  .ocRoute{font-size:var(--t1)}
-  .ocScores{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
   .ocScores .wwScore>div{font-size:var(--t1)}
-  .ocStage{font-size:var(--t1)}
-  .ocStage span:last-child{font-size:var(--t1)}
-  .ocStage i{width:12px}
-  #popup .ocCalls>:is(button,div){font-size:var(--t1)}
-  #popup .ocRoute button{min-height:40px}
-  #popup .ocCalls small{font-size:var(--t0)}
-  .ocCalls b{display:flex;align-items:center;min-height:32px}
-  .ocCalls strong{font-size:var(--t2)}
-  .ocPanel .wwFoot,.ocLine{font-size:var(--t0)}
-  .ocPanel .wwSkip{font-size:var(--t1)}
-  .ocPanel .wwSkip button{font-size:var(--t1)}
+  #popup .ocScores small,.ocLine{font-size:var(--t0)}
 }
-@media(max-width:365px){
-  .ocStage .ico{display:none}
-  .ocStage i{width:9px}
-  #popup .ocCalls small,#popup .ocScores small{font-size:var(--t0)}
-}
-@media(max-width:400px) and (max-height:630px){
-  .obstacleCourse .wwTitle{padding-bottom:2px}
-  .ocScores,.ocCalls{margin:3px 0;gap:3px}
-  .ocScores .wwScore{padding:2px 4px}
-  .ocStage{padding:0}
-  #popup .ocCalls>:is(button,div){gap:1px;padding:3px 1px 5px}
-}
-@media(max-height:540px) and (min-width:660px){
-  #popup:has(.obstacleCourse){width:96vw}
-  .obstacleCourse{display:grid;grid-template-columns:44% 1fr;gap:0 10px;align-content:start}
-  .obstacleCourse .wwTitle{grid-column:1/-1}
-  .ocPanel{min-width:0}
-  .ocRoute{font-size:var(--t0)}
-  .ocScores{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;margin-top:0}
-  .ocScores .wwScore{padding:3px}
-  .ocScores .wwScore>div{font-size:var(--t1)}
-  .ocStage{font-size:var(--t1)}
-  .ocStage span:last-child{font-size:var(--t1)}
-  .ocStage i{width:11px}
-  #popup .ocCalls>:is(button,div){font-size:var(--t1)}
-  #popup .ocCalls small,#popup .ocScores small{font-size:var(--t0)}
-  .ocCalls strong{font-size:var(--t1)}
-  .ocPanel .wwFoot{font-size:var(--t0)}
-}
-body.calm .obstacleCourse button,body.calm .ocRoute button{transition:none;animation:none}
-@media(prefers-reduced-motion:reduce){.obstacleCourse button,.ocRoute button{transition:none;animation:none}}
+@media(max-width:350px){.ocScores{gap:4px}.ocScores .wwScore{padding:3px 5px}}

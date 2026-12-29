@@ -1,0 +1,218 @@
+/* The Mown Field. Olympic events fill the window with one wheat field. Calls
+   stand in circles mown for them, dark caps hold what you need to know, and a
+   sheet of linen covers half the field when there is more to read.
+   --u is one field unit in page pixels. mown-field.js keeps it up to date. */
+#popup[open]:has(.mown){zoom:1;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;box-shadow:none;overflow:hidden;background:#c98a2c}
+#popup:has(.mown)::backdrop{background:#c98a2c;backdrop-filter:none}
+#popup#popup:has(.mown) .dialogHead{position:absolute;z-index:6;inset:14px 20px auto auto;display:flex;gap:10px;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none}
+#popup:has(.mown) .dialogHead:is(:after,:before){content:none;display:none}
+#popup:has(.mown) .dialogHead h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#popup:has(.mown) .dialogHead .olySeason{display:none}
+#popup:has(.mown) .dialogHead button{min-height:48px;margin:0}
+#popup:has(.mown) .dialogHead .olyBack{padding:6px 16px;font-size:var(--t2)}
+#popup:has(.mown) .dialogHead .ib{width:48px;height:48px}
+
+.mown{--mine:#1c9db8;--theirs:#e0453c;--edge:#33140f;position:absolute;inset:0;overflow:hidden;color:var(--linen);line-height:1.15;font:400 var(--t1)/1.15 var(--display)}
+.mwScene{position:absolute;left:0;top:0;display:block;image-rendering:pixelated}
+.mown button:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 3px var(--ink)}
+/* Caps hang over the field. */
+.mown .wwTitle,.mwSide,.mown[data-mode=coach] .mwMore summary{background:var(--grain),var(--ink);color:var(--linen);box-shadow:0 2px var(--gold)}
+.mown .wwTitle{position:absolute;z-index:3;left:20px;top:14px;display:flex;flex-wrap:nowrap;align-items:baseline;gap:16px;padding:11px 18px 13px}
+#popup .mown .wwTitle h3{display:flex;gap:9px;margin:0;color:var(--gold);font:400 28px/1 var(--display);white-space:nowrap}
+#popup .mown .wwTitle>div{display:block;max-width:none;margin:0;font:400 var(--t2)/1 var(--display);white-space:nowrap}
+.mwSides{position:absolute;z-index:2;inset:84px 20px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+.mwSide{display:grid;grid-template-columns:auto auto;align-items:center;gap:5px 14px;max-width:46%;padding:9px 14px 11px;border-left:8px solid var(--mine)}
+.mwSide.theirs{border-left:0;border-right:8px solid var(--theirs)}
+.mwSide b{min-width:0;font:400 var(--t2)/1.1 var(--display);overflow-wrap:anywhere}
+.mwSide>small{grid-column:1/-1;color:var(--pale);font:400 var(--t1)/1.15 var(--display)}
+.mwSide small b{font-size:inherit;color:var(--gold)}
+.mwSide>span{display:flex;align-items:center;gap:9px;color:var(--pale);white-space:nowrap}
+.mwSide i{display:flex;gap:4px}
+.mwSide em{width:20px;height:12px;background:#5b4f66}
+.mwSide em.full{background:var(--gold)}
+
+#popup .mown .mwClock small{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px}
+/* Four seats: a cap in each corner. */
+.mwCorners{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:calc(var(--u)*26) 12px}
+.mwCorners .mwSide{grid-template-columns:auto auto;justify-content:space-between;width:calc(var(--u)*100);min-width:190px;max-width:none;box-sizing:border-box;gap:4px 10px;border-block:0}
+.mwCorners .mwSide:nth-child(even){border-left:0;border-right:8px solid var(--edge-of)}
+.mwCorners .mwSide:nth-child(odd){border-right:0;border-left:8px solid var(--edge-of)}
+.mwCorners .mwSide>div:first-child{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;font:400 var(--t2)/1.1 var(--display);white-space:nowrap}
+.mwCorners .wwPoints{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;color:var(--pale);font:400 var(--t1)/1.1 var(--display)}
+#popup .mwCorners .wwPoints span{color:inherit}
+#popup .mwCorners .wwPoints b{color:var(--gold);font:inherit}
+/* The stages of a course, one after another. */
+.mwRoute{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;pointer-events:auto}
+#popup .mown .mwRoute>*{display:flex;align-items:center;min-height:34px;margin:0;padding:4px 11px 6px;border:0;border-radius:0;background:var(--grain),var(--ink);box-shadow:0 2px #5b4f66;color:var(--pale);font:400 var(--t1)/1 var(--display)}
+#popup .mown .mwRoute>button{color:var(--linen);box-shadow:0 2px var(--linen)}
+#popup .mown .mwRoute>button:hover{color:var(--gold)}
+#popup .mown .mwRoute>.current{color:var(--gold);box-shadow:0 2px var(--gold)}
+#popup .mown .mwRoute>.scouting{background:var(--gold);color:var(--ink)}
+.mwCorners .mwAlarm{color:#ff8f7b}
+
+/* A call is the circle it stands in. mown-field.js places it, and --r is how far
+   the circle reaches. */
+.mwCalls{position:absolute;z-index:2;inset:0;pointer-events:none}
+#popup .mown .mwCall{
+  position:absolute;width:calc(var(--r,60px)*2);height:calc(var(--r,60px)*1.84);min-width:0;min-height:0;margin:0;padding:0;transform:translate(-50%,-50%);pointer-events:auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--edge);text-align:center
+}
+#popup .mown button.mwCall{cursor:pointer}
+#popup .mown .mwCall:not(:disabled){opacity:var(--cut,1)}
+#popup .mown .mwCall :is(b,strong,small){display:block;min-height:0;white-space:nowrap;font-family:var(--display);font-weight:400;line-height:1.12;color:inherit;letter-spacing:0}
+#popup .mown .mwCall b{font-size:max(var(--t0),calc(var(--r)*.215))}
+#popup .mown .mwCall strong{font-size:calc(var(--r)*.47);line-height:1}
+#popup .mown .mwCall small{font-size:max(var(--t0),calc(var(--r)*.155));color:#5c2616}
+#popup .mown button.mwCall:not(:disabled):is(:hover,:focus-visible){background:radial-gradient(closest-side,#fffbe4b0 40%,#fffbe460 80%,#fffbe400);outline-offset:-6px}
+#popup .mown .mwCall:not(:disabled):active{transform:translate(-50%,-48%)}
+#popup .mown .mwPick strong{font-size:max(var(--t1),calc(var(--r)*.42))}
+#popup .mown .mwPick small{font-size:max(var(--t0),calc(var(--r)*.25))}
+#popup .mown .mwPick b{font-size:max(var(--t0),calc(var(--r)*.28))}
+#popup .mown .mwGo b{color:#14592f}
+/* One you can't pay for has not been mown. */
+#popup .mown .mwCall:disabled{opacity:1;filter:none;cursor:default;color:#fff6da;--r:44px;width:160px;height:auto;text-shadow:var(--rim)}
+#popup .mown .mwCall:disabled :is(b,strong,small){line-height:1.25}
+#popup .mown .mwCall:disabled strong{font-size:var(--t3);color:#fff6da}
+#popup .mown .mwCall:disabled small{color:#fff6da}
+.mown{--rim:2px 0 var(--edge),-2px 0 var(--edge),0 2px var(--edge),0 -2px var(--edge),1.5px 1.5px var(--edge),-1.5px 1.5px var(--edge),1.5px -1.5px var(--edge),-1.5px -1.5px var(--edge),0 3px var(--edge)}
+
+/* What just happened, along the bottom. */
+#popup .mown .mwFoot{position:absolute;z-index:2;inset:auto 0 18px;display:grid;justify-items:center;gap:4px;width:fit-content;max-width:min(52vw,760px);margin:0 auto;color:#fff6da;font:400 24px/1.12 var(--display);text-align:center;text-shadow:var(--rim)}
+#popup .mown .mwFoot small{color:#fff6da;font:400 var(--t1)/1.15 var(--display)}
+#popup .mown .mwFoot button{margin-top:6px;text-shadow:none}
+/* Longer reading folds up into two caps, and opens above them. */
+.mown[data-mode=coach] .mwMore{position:absolute;z-index:4;left:20px;bottom:20px;display:flex;gap:10px;pointer-events:none}
+.mown[data-mode=coach] .mwMore>div{display:flex;gap:10px;align-items:flex-end}
+.mown[data-mode=coach] .mwMore details{position:static;margin:0;border:0;pointer-events:auto}
+.mown[data-mode=coach] .mwMore summary{list-style:none;min-height:44px;box-sizing:border-box;display:flex;align-items:center;padding:8px 14px 10px;font:400 var(--t1)/1.1 var(--display);cursor:pointer}
+.mown[data-mode=coach] .mwMore summary:before{content:none}
+.mown[data-mode=coach] .mwMore summary::-webkit-details-marker{display:none}
+.mown[data-mode=coach] .mwMore details[open]>summary{color:var(--gold)}
+.mown[data-mode=coach] .mwMore details::details-content{position:absolute;left:0;bottom:56px;box-sizing:border-box;width:min(560px,92vw);max-height:calc(100dvh - 190px);overflow:auto;padding:14px 18px;background:var(--fibre),var(--linen);color:var(--ink);box-shadow:0 0 0 2px var(--ink),0 6px var(--drop);font-family:CoopText,sans-serif}
+.mown[data-mode=coach] .mwMore details:not([open])::details-content{display:none}
+
+/* ---- While a call plays out ---- */
+.mown .wwPlayback{position:absolute;z-index:2;inset:auto 0 0;display:grid;grid-template-columns:1fr;justify-items:center;gap:6px;margin:0;padding:0 20px 20px}
+.mown .wwSkip{display:contents}
+#popup .mown .wwSkip>span{order:1;min-height:1.1em;color:#fff3c4;font:400 clamp(30px,calc(var(--u)*34),130px)/1.05 var(--display);text-align:center;
+  paint-order:stroke;-webkit-text-stroke:max(5px,calc(var(--u)*5)) #24121f;text-shadow:0 max(3px,calc(var(--u)*2.6)) #24121f}
+#popup .mown .wwTicker{order:2;padding:0;border:0;background:none;box-shadow:none;color:#fff6da;font:400 clamp(16px,calc(var(--u)*13.5),52px)/1.2 var(--display);
+  paint-order:stroke;-webkit-text-stroke:max(4px,calc(var(--u)*3.4)) #24121f;text-shadow:0 max(2px,calc(var(--u)*1.4)) #24121f}
+#popup .mown .olySeek{order:3;width:min(520px,46vw);margin:8px 0 4px}
+.mown .olyControls{order:4;position:absolute;right:20px;bottom:20px;display:flex;gap:8px}
+#popup .mown .olyControls button{min-height:48px;margin:0;padding:8px 16px;font:400 var(--t2)/1.1 var(--display)}
+
+/* ---- The sheet: choosing who goes, and how it ended ---- */
+.mwSheet{position:absolute;z-index:3;inset:84px 20px 20px auto;box-sizing:border-box;width:min(47vw,680px);height:fit-content;max-height:calc(100dvh - 104px);margin-block:auto;overflow:auto;overscroll-behavior:contain;padding:16px 18px;
+  background:var(--fibre),var(--linen);color:var(--ink);box-shadow:0 0 0 2px var(--ink),0 6px var(--drop)}
+.mown .mwSheet .mwMore{margin-top:4px}
+.mown .mwSheet .ocScores{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* ---- Words that follow the birds ---- */
+.mwWords{position:absolute;z-index:1;inset:0;overflow:hidden;pointer-events:none}
+.mwWord{position:absolute;left:0;top:0;white-space:nowrap;color:#fff6da;font:400 clamp(15px,calc(var(--u)*11),46px)/1 var(--display);
+  paint-order:stroke;-webkit-text-stroke:max(4px,calc(var(--u)*3)) #24121f}
+.mwWord:not(:empty){margin:-.5em 0 0;translate:-50% 0}
+.mwMetre{font-size:clamp(12px,calc(var(--u)*10),42px)}
+.mwBig{color:#fff3c4;font-size:clamp(22px,calc(var(--u)*27),110px);-webkit-text-stroke-width:max(5px,calc(var(--u)*5));font-variant-numeric:tabular-nums}
+.mwYou{color:#ffe24a}
+.mwLost{color:#ff8a72;font-size:clamp(20px,calc(var(--u)*17),70px)}
+.mwPlace{color:#33140f;font-size:clamp(24px,calc(var(--u)*26),110px);-webkit-text-stroke:0}
+.mwPlace.p1{font-size:clamp(30px,calc(var(--u)*36),150px)}
+.mwPlace.p4{font-size:clamp(20px,calc(var(--u)*18),80px)}
+
+@media(min-width:1750px) and (min-height:950px){:is(#popup:has(.mown) .dialogHead,.mown .wwTitle,.mwSides,.mwFoot,.mwSheet,.mown .olyControls,.mown .olySeek,.mown[data-mode=coach] .mwMore){zoom:1.25}}
+@media(min-width:2300px) and (min-height:1300px){:is(#popup:has(.mown) .dialogHead,.mown .wwTitle,.mwSides,.mwFoot,.mwSheet,.mown .olyControls,.mown .olySeek,.mown[data-mode=coach] .mwMore){zoom:1.6}}
+
+/* ---- Held upright: the field is above, and what you read is below ---- */
+@media(max-aspect-ratio:1/1){
+  #popup#popup:has(.mown) .dialogHead{inset:10px 10px auto auto;gap:8px}
+  .mown .wwTitle{left:10px;top:10px;flex-direction:column;align-items:flex-start;gap:4px;padding:7px 12px 9px}
+  #popup .mown .wwTitle h3{font-size:22px}
+  #popup .mown .wwTitle>div{font-size:var(--t1)}
+  .mwSides{inset:78px 10px auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
+  .mwSide{max-width:none;min-width:0;grid-template-columns:minmax(0,1fr);align-content:start;gap:4px;padding:7px 10px 8px;border-left-width:6px}
+  .mwSide.theirs{border-right-width:6px}
+  .mwSide b{font-size:var(--t1)}
+  .mwSide>small{font-size:var(--t0)}
+  .mwRoute{grid-column:1/-1;order:-1;flex-wrap:nowrap}
+  #popup .mown .mwRoute>*{flex:1 1 auto;justify-content:center;padding:4px 5px 6px;font-size:var(--t0)}
+  .mwCorners{gap:6px 8px}
+  .mwCorners .mwSide{grid-template-columns:minmax(0,1fr) auto;width:auto;min-width:0;gap:2px 8px;padding:5px 9px 6px}
+  .mwCorners .mwSide>div:first-child{font-size:var(--t1)}
+  .mwCorners .wwPoints{grid-row:2;font-size:var(--t0)}
+  .mwCorners .mwSide>div:first-child{grid-column:1}
+  .mwCorners .mwSide>small{grid-area:1/2;justify-self:end;white-space:nowrap}
+  .mwCorners .mwSide:nth-child(even){border-right-width:6px}
+  .mwCorners .mwSide:nth-child(odd){border-left-width:6px}
+  #popup .mown .mwFoot{bottom:78px;width:auto;max-width:none;margin:0 14px;font-size:20px}
+  .mown[data-mode=coach] .mwMore,.mown[data-mode=coach] .mwMore>div{gap:8px}
+  .mown[data-mode=coach] .mwMore{left:10px;right:10px;bottom:12px;justify-content:center}
+  .mown[data-mode=coach] .mwMore summary{padding:8px 12px 10px}
+  .mown[data-mode=coach] .mwMore details::details-content{left:0;width:100%;max-height:66dvh}
+  .mown .wwPlayback{padding:0 10px 74px}
+  #popup .mown .olySeek{width:min(520px,92vw)}
+  .mown .olyControls{right:10px;left:10px;bottom:12px;justify-content:center}
+  .mwSheet{inset:auto 8px 8px;width:auto;height:auto;max-height:58dvh;margin:0;padding:12px}
+}
+/* Only the medal is left of the words that lead to the other events. */
+@media(max-width:560px){
+  #popup:has(.mown) .dialogHead .olyBack{width:48px;padding:0;font-size:0}
+  #popup:has(.mown) .dialogHead .olyBack .ico{display:block;margin:0}
+}
+@media(max-width:350px){
+  .mwDry,.mwLong{display:none}
+  .mwSide b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .twTeams .mwSide>span{font-size:0}
+  #popup .mown .mwFoot{font-size:var(--t2)}
+  .mown[data-mode=coach] .mwFoot small{display:none!important}
+}
+/* ---- A short phone: the caps give the field some room ---- */
+@media(max-height:700px) and (max-aspect-ratio:1/1){
+  .mown .wwTitle{gap:2px;padding:6px 10px 8px}
+  #popup .mown .wwTitle h3{font-size:19px;gap:6px}
+  .mwSides{inset:68px 8px auto;gap:5px}
+  .mwSide{gap:1px 8px;padding:5px 8px 7px}
+  .mwSide>span{gap:6px;font-size:var(--t0)}
+  .mwSide:not(.wwScore):has(>span+span){grid-template-columns:minmax(0,1fr) auto}
+  .mwSide:not(.wwScore)>span+span{grid-column:1/-1}
+  .mwSide em{width:16px;height:9px}
+  #popup .mown .mwRoute>*{min-height:28px;padding:2px 4px 4px}
+  .mwCorners .mwSide{padding:3px 8px 5px;gap:0 6px}
+  #popup .mown .mwFoot{font-size:var(--t1)}
+}
+/* ---- A phone on its side: one thin row of caps, and the corners ---- */
+@media(max-height:520px) and (min-aspect-ratio:1/1){
+  #popup#popup:has(.mown) .dialogHead{inset:8px 10px auto auto;gap:8px}
+  #popup:has(.mown) .dialogHead button{min-height:44px}
+  #popup:has(.mown) .dialogHead .ib{width:44px;height:44px}
+  .mown .wwTitle{left:10px;top:8px;gap:12px;padding:8px 12px 10px}
+  #popup .mown .wwTitle h3{font-size:22px}
+  #popup .mown .wwTitle>div{font-size:var(--t1)}
+  .mwSides{inset:56px 10px auto}
+  .mwCorners,.mwSides:not(.mwCorners) .mwSide.theirs{margin-top:9px}
+  .mwRoute{flex:none;flex-wrap:nowrap}
+  #popup .mown .mwRoute>*{min-height:30px;padding:3px 6px 5px;font-size:var(--t0)}
+  .mwClock .mwSide b{white-space:nowrap}
+  .mwSide{gap:2px 10px;padding:5px 10px 7px;border-left-width:6px}
+  .mwSide.theirs{border-right-width:6px}
+  .mwSide b{font-size:var(--t1)}
+  .mwSide>small,.mwSide>span{font-size:var(--t0)}
+  .mwCorners{gap:6px 12px}
+  .mwCorners .mwSide{width:150px;min-width:0;padding:4px 9px 5px;gap:1px 8px}
+  .mwCorners .mwSide>div:first-child{font-size:var(--t1)}
+  .mwCorners .wwPoints{font-size:var(--t0)}
+  #popup .mown .mwFoot{bottom:5px;display:block;max-width:58vw;font-size:var(--t1)}
+  .mown[data-mode=coach] .mwFoot small{display:none!important}
+  .mown[data-mode=coach] .mwMore{left:10px;bottom:8px}
+  .mown[data-mode=coach] :is(.mwMore,.mwMore>div){flex-direction:column;align-items:stretch;gap:6px}
+  .mown[data-mode=coach] .mwMore details::details-content{left:170px;bottom:0;max-height:calc(100dvh - 70px)}
+  /* The jump's own calls start at the left edge. */
+  .mown.flightSchool[data-mode=coach] .mwMore{left:auto;right:10px}
+  .mown.flightSchool[data-mode=coach] .mwMore summary{padding:8px 10px 10px;font-size:var(--t0)}
+  .mown.flightSchool[data-mode=coach] .mwMore details::details-content{left:auto;right:150px}
+  .mown .wwPlayback{gap:2px;padding:0 10px 10px}
+  .mown .olyControls{right:10px;bottom:10px}
+  #popup .mown .olySeek{width:36vw;margin:4px 0}
+  .mwSheet{inset:60px 10px 8px auto;width:47vw;max-height:calc(100dvh - 68px);padding:10px 12px}
+}

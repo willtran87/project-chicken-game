@@ -76,7 +76,8 @@ const [url,engine='chromium',size='1366']=process.argv.slice(2);
       if(day===3)await shot('third');
     }
     await reload('fair');await shot('fair');
-    if(await page.locator('[data-do=fairEgg]').isEnabled())await hit('fairEgg');else await hit('fairPass');
+    // The birds are random. With a full coop or no pair there is no egg to hold, only a way past it.
+    const egg=page.locator('[data-do=fairEgg]:enabled');if(await egg.count())await hit('fairEgg');else await hit('fairPass');
     await hit('confirm');await reload('recap');await shot('recap');
     await hit('season');await phase('yard');assert.equal((await state()).season,2);
     await hit('settings');

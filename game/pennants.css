@@ -337,8 +337,6 @@ body:has(.strip) .siteSign span{display:none}
   background:var(--grain),var(--ink);color:var(--linen);min-height:58px;padding:6px 8px 6px 18px;margin-bottom:26px;border:0;box-shadow:0 2px var(--gold)
 }
 #popup#popup .dialogHead{margin-bottom:26px}
-#popup:has(.flightSchool,.obstacleCourse,.tugWar,.relayRace,.ww) .dialogHead:after{display:none}
-#popup#popup:has(.flightSchool,.obstacleCourse,.tugWar,.relayRace,.ww) .dialogHead{margin-bottom:8px}
 #popup .dialogHead:after{content:"";position:absolute;top:calc(100% + 2px);left:0;right:0;height:14px;background:var(--bunting) 2px 0/48px 14px repeat-x;image-rendering:pixelated;pointer-events:none}
 #popup .dialogHead h2{font-size:var(--t3)}
 #popup .dialogHead .ib{width:44px;height:44px;background:var(--linen);color:var(--ink);border:2px solid var(--ink);box-shadow:none}

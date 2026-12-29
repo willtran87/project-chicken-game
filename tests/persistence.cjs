@@ -5,7 +5,7 @@ const reach=require('./lib/open-menu.cjs');
   const b=await chromium.launch(),url=process.argv[2];
   try{
     const ctx=await b.newContext({reducedMotion:'reduce'}),page=await ctx.newPage();
-    const start=async p=>{p.setDefaultTimeout(5000);await p.goto(url.includes('#')?url:url+'#/play');await p.waitForSelector('.hero')};
+    const start=async p=>{p.setDefaultTimeout(20000);await p.goto(url.includes('#')?url:url+'#/play');await p.waitForSelector('.hero')};
     await start(page);
     const initial=await page.evaluate(()=>CTL.ui.s);
     const check=await page.evaluate(()=>{

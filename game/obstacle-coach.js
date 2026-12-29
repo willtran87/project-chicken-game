@@ -23,10 +23,10 @@ function guide(){
     '<p>Enter once per season for 1 Pep. Finish before the last lineup lock. Gold earns 5 prestige, silver 3 and bronze 1. Practice ends when you close it or switch events.</p></details>';
 }
 function course(v){
-  const n=v.select?-1:v.n;
-  return '<div class="ocRoute" aria-label="Course order">'+O.stages.map((s,i)=>{
+  const n=v.n;
+  return '<div class="mwRoute" role="group" aria-label="Course order">'+O.stages.map((s,i)=>{
     const label=(i<n?'✓ ':i+1+' ')+s.short;
-    if(!v.turn&&!v.select&&i>=n&&i!==v.scout&&(i>n||v.scout!=null)){
+    if(!v.turn&&!v.locked&&i>=n&&i!==v.scout&&(i>n||v.scout!=null)){
       return btn('obstacleScout:'+i,label,i===n?'current':'',false,(i===n?'Back to ':'Scout ')+s.name);
     }
     return '<span class="'+(i===v.scout?'scouting':i<n?'passed':i===n?'current':'')+'">'+label+'</span>';
@@ -44,13 +44,16 @@ function selection(e){
     '<div class="wwPick">'+choices+'</div>'+U.olympicEntry('obstacles',[id],'obstacleEnter:'+id,'obstaclePractice:'+id)+records();
 }
 function scores(v){
-  const {e,r,final,times}=v,order=[0,1,2,3],lead=Math.min(...times);
-  if(final)order.sort((a,b)=>r.places[a]-r.places[b]);
-  return '<div class="ocScores">'+order.map(i=>{
-    const gap=times[i]-lead,standing=final?medals[r.places[i]-1]:!times[i]?'Ready':gap?'+'+seconds(gap):'Leader';
-    return '<div class="wwScore '+(i?'':'wwYou')+'"><div>'+seat(i)+'<b>'+(i?'':'You · ')+name(e,i)+'</b></div>'+
-      '<small>'+seconds(times[i])+' <span>'+standing+'</span></small></div>';
-  }).join('')+'</div>';
+  const {e,r,times}=v,order=[0,1,2,3].sort((a,b)=>r.places[a]-r.places[b]),lead=Math.min(...times);
+  return '<div class="ocScores">'+order.map(i=>
+    '<div class="wwScore '+(i?'':'wwYou')+'"><div>'+seat(i)+'<b>'+(i?'':'You · ')+name(e,i)+'</b></div>'+
+      '<small>'+medals[r.places[i]-1]+' · '+seconds(times[i])+(times[i]>lead?' · +'+seconds(times[i]-lead):'')+'</small></div>').join('')+'</div>';
+}
+// What you need to know while racing: your stamina, and who is ahead.
+function caps(v){
+  const {e,r,turn,n}=v,energy=turn?n?r.history[n-1].splits[0].after:2:r.stamina[0];
+  const pips='<i aria-hidden="true">'+Array.from({length:O.capacity},(_,i)=>'<em class="'+(i<energy?'full':'')+'"></em>').join('')+'</i>';
+  return U.mownClock({who:name(e,0),meter:pips,note:'Stamina '+energy+'/'+O.capacity,rivals:e.field.map((_,i)=>name(e,i)),times:v.times,seconds,route:turn?'':course(v)});
 }
 function recap(split){
   return split.label+' · '+seconds(split.duration)+(split.stumble?' including a 2 s stumble':' clean');
@@ -64,38 +67,33 @@ function log(v){
       t.splits.map((p,i)=>'<div class="ocLine">'+seat(i)+' <b>'+name(e,i)+'</b> '+p.label+
         (p.stumble?' <strong>+2 s</strong>':'')+' <span>'+seconds(p.duration)+'</span></div>').join('')).join('')+'</details>';
 }
+function result(v){
+  const {e,r}=v,place=r.places[0],tie=r.places.filter(p=>p===place).length>1;
+  const falls=r.history.filter(t=>t.splits[0].stumble).length,clean=O.rounds-falls;
+  return '<div class="wwResult">'+icon('award',22)+(tie?'Joint ':'')+medals[place-1]+' · '+seconds(r.times[0])+
+    (e.practice?' · Practice':place<4?' · +'+O.awards[place-1]+' prestige':'')+'</div>'+
+    '<div class="wwFoot">'+clean+' of '+O.rounds+' clean · Penalties '+seconds(falls*O.penalty)+' · '+r.stamina[0]+' stamina left</div>'+scores(v)+
+    '<div class="wwButtons">'+btn('obstacles:'+e.field[0].id,'Try practice','outline')+btn('close','Done','green')+'</div>'+records();
+}
 function coaching(v){
-  const {e,r,turn,n,final}=v,last=r.history.at(-1)?.splits[0];
-  if(final){
-    const place=r.places[0],tie=r.places.filter(p=>p===place).length>1;
-    const falls=r.history.filter(t=>t.splits[0].stumble).length;
-    const clean=O.rounds-falls;
-    return '<div class="wwResult">'+icon('award',22)+(tie?'Joint ':'')+medals[place-1]+' · '+seconds(r.times[0])+
-      (e.practice?' · Practice':place<4?' · +'+O.awards[place-1]+' prestige':'')+'</div>'+
-      '<div class="wwFoot">'+clean+' of '+O.rounds+' clean · Penalties '+seconds(falls*O.penalty)+' · '+r.stamina[0]+' stamina left</div><div class="wwButtons">'+
-      btn('obstacles:'+e.field[0].id,'Try practice','outline')+btn('close','Done','green')+'</div>'+records();
-  }
-  const stage=O.stages[v.scout??n];
+  const {e,r,turn,n}=v,last=r.history.at(-1)?.splits[0],stage=O.stages[v.scout??n];
   if(turn){
     const p=turn.splits[0];
-    return U.clipPanel(v,stage.name+' · '+name(e,0)+' · '+p.label,'','obstacleSkip','Back to splits');
+    return caps(v)+U.clipPanel(v,name(e,0)+' · '+p.label,'','obstacleSkip','Back to splits');
   }
-  if(!e.practice&&(U.readonly||U.stale||U.s.phase!=='yard'))return '<div class="wwFoot">'+
-    (U.stale?'Reload the latest save to continue.':U.readonly?'This tab is read-only.':U.s.day===8?'Medal event closed for this season.':'Resume in the yard before lineup lock.')+'</div>'+
-    btn('obstacles:'+e.field[0].id,'Try practice','outline wide');
-  const energy=r.stamina[0],chips=Array.from({length:O.capacity},(_,i)=>'<i class="'+(i<energy?'full':'')+'"></i>').join('');
-  const tip=last?'Last split · '+recap(last):'Choose a tactic or scout a later stage above.';
+  if(v.locked)return caps(v)+'<div class="wwFoot mwFoot">'+
+    (U.stale?'Reload the latest save to continue.':U.readonly?'This tab is read-only.':U.s.day===8?'Medal event closed for this season.':'Resume in the yard before lineup lock.')+
+    btn('obstacles:'+e.field[0].id,'Try practice','outline')+'</div>';
   const scout=v.scout!=null;
-  return '<div class="ocStage"><span>'+icon('flag',18)+stage.name+'</span>'+
-    (scout?'<span>Arrive with '+v.arrival.join('–')+' stamina</span>':'<span>Stamina '+energy+'/'+O.capacity+chips+'</span>')+'</div>'+
-    '<div class="ocCalls">'+v.options.map(p=>{
-      const cost=scout?{steady:'Restore up to 1',focus:'Keep stamina',push:'Needs 1 stamina'}[p.call]:
-        !p.legal?'Needs 1 stamina':'Stamina '+energy+' → '+p.after;
-      const body='<b>'+p.label+'</b><small>'+skillIcon(p.skill,15)+' '+C.skills[p.skill]+' '+e.field[0].skills[p.skill]+'</small>'+
-        '<strong>~'+seconds(p.time)+'</strong><small>'+p.risk+'% risk of +2 s</small><small>'+cost+'</small>';
-      return scout?'<div>'+body+'</div>':btn('obstacleCall:'+p.call,body,'outline',!p.legal);
-    }).join('')+'</div>'+(scout?btn('obstacleScout:'+n,'Back to '+O.stages[n].name,'green wide ocBack'):
-      '<div class="wwFoot" role="status">'+tip+' · '+(e.practice?'Practice':'Calls saved')+'</div>');
+  return caps(v)+'<div class="mwCalls">'+v.options.map(p=>{
+      const cost=!scout&&!p.legal?'Needs 1 stamina':{steady:'+1 stamina',focus:'Keeps stamina',push:'−1 stamina'}[p.call];
+      const skill=C.skills[p.skill]+' '+e.field[0].skills[p.skill],risk=p.risk?p.risk+'% slip':'No risk';
+      const body='<b>'+p.label+'</b><strong>'+(scout||p.legal?'~'+seconds(p.time):'Locked')+'</strong><small>'+skill+' · '+risk+'</small><small>'+cost+'</small>';
+      if(scout)return '<div class="mwCall" data-call="'+p.call+'">'+body+'</div>';
+      return btn('obstacleCall:'+p.call,body,'mwCall',!p.legal,p.label+' · about '+seconds(p.time)+' · '+skill+' · '+risk+' · '+cost).replace('<button','<button data-call="'+p.call+'"');
+    }).join('')+'</div>'+
+    '<div class="wwFoot mwFoot" role="status">'+(scout?'Scouting '+stage.name.toLowerCase()+btn('obstacleScout:'+n,'Back to '+O.stages[n].name,'green ocBack'):
+      (last?recap(last):'A slip costs 2 seconds.')+'<small>'+(last?'Stage '+n:'Pick a later stage above to scout it')+' · '+(e.practice?'Practice':'Saved')+'</small>')+'</div>';
 }
 function show(e,{select=false,play,replay=false,scout}={}){
   const r=O.replay(U.s,e),turn=r.history[play],final=r.done&&!turn;
@@ -104,35 +102,29 @@ function show(e,{select=false,play,replay=false,scout}={}){
   const arrival=scout==null?undefined:[Math.max(0,energy-distance),Math.min(O.capacity,energy+distance)];
   const options=scout==null?r.options:O.options(O.stages[scout],e.field[0],arrival[1]);
   const v=view={e,r,select,turn,n,replay,final,still,scout,arrival,options,elapsed:0,times:turn?turn.before:r.times};
-  const headline=select?'Four farms':final?'Podium':(replay?'Replay ':e.practice?'Practice ':'Stage ')+(n+1)+' / '+O.rounds;
-  const height=final?C.flightField.height:G.height+(turn?G.lens:0);
-  const scene=select?'Obstacle course preview':final?'Obstacle course podium':O.stages[scout??n].name+' · Your chicken is in lane 1';
-  U.olympicDialog(
-    '<section class="obstacleCourse"><div class="wwTitle">'+U.olympicTitle('obstacles')+'<div>'+headline+'</div></div>'+
-    '<div class="ocTrack"><canvas width="'+G.width*2+'" height="'+height*2+'" aria-label="'+scene+'"></canvas>'+
-    (final||turn?'':course(v))+'</div><div class="ocPanel">'+(select?selection(e):(turn?'':scores(v))+coaching(v))+
-    (turn?'':'<div class="ocDetails">'+(select?'':log(v))+guide()+'</div>')+'</div></section>');
-  v.canvas=popup.querySelector('.ocTrack canvas');
+  v.locked=!e.practice&&(U.readonly||U.stale||U.s.phase!=='yard');
+  const headline=select?'Four farms':final?'Podium':(replay?'Replay · ':e.practice?'Practice · ':'')+O.stages[scout??n].name+' · '+((scout??n)+1)+' / '+O.rounds;
+  v.canvas=U.mownDialog({cls:'obstacleCourse',mode:select?'pick':final?'done':turn?'play':'coach',key:'obstacles',headline,
+    label:'Obstacle Course · '+headline+' · Your chicken takes the nearest path',
+    field:select||final?'':coaching(v),sheet:select?selection(e):final?result(v):'',more:turn?'':(select?'':log(v))+guide()});
   if(turn){
     v.ticker=popup.querySelector('.wwSkip span');
     v.limit=Math.max(...turn.splits.map(p=>p.duration));
   }
   const target=select?'obstacles:'+e.field[0].id:turn?'obstacleSkip':final?'close':'obstacleCall:focus';
   (popup.querySelector('.ocBack')||popup.querySelector('[data-do="'+target+'"]')||popup.querySelector('[data-do="close"]')).focus({preventScroll:true});
-  C.a11y?.announce('Obstacle Course · '+headline+' '+(popup.querySelector('.ocStage,.wwResult,.wwTicker,.wwIntro,.wwFoot')?.textContent||''));
+  C.a11y?.announce('Obstacle Course · '+headline+' '+(popup.querySelector('.wwResult,.wwTicker,.wwIntro,.wwFoot')?.textContent||''));
   U.playClip('obstacles',v,3850,paint,finish,110);
 }
 function paint(v){
   const {e,r,turn,n}=v;
   const {phase}=v;
   v.actors=G.paint(v.canvas,{field:e.field,turn,phase,time:v.elapsed/1000,
-    stage:v.select?'preview':O.stages[v.scout??n]?.id,places:v.final?r.places:null});
+    stage:O.stages[v.scout??n]?.id,places:v.final?r.places:null,select:v.select,options:turn||v.select||v.final||v.locked?null:v.options});
   if(!turn)return;
   const own=turn.splits[0],elapsed=Math.min(v.limit,phase/G.runEnd*v.limit);
-  const stumble=v.actors[0].action==='stumble';
-  const before=n?r.history[n-1].splits[0].after:2;
-  v.ticker.textContent=elapsed>=own.duration?seconds(own.duration)+' · '+(own.stumble?'+2 s included':'Clean'):
-    stumble?'Stumble · +2 s':'Stamina '+before+' → '+own.after+' · '+seconds(Math.floor(elapsed));
+  v.ticker.textContent=elapsed>=own.duration?seconds(own.duration)+' · '+(own.stumble?'With a slip':'Clean'):
+    v.actors[0]?.action==='stumble'?'Slip! +2 s':seconds(Math.floor(elapsed));
 }
 function finish(v){
   if(!v.replay&&v.r.done&&v.r.places[0]===1)C.soundscape?.stinger('milestone-chime');
@@ -192,7 +184,7 @@ function describe(){
     stamina:n?r.history[n-1].splits.map(p=>p.after):[2,2,2,2],capacity:O.capacity,
     options:select||turn?[]:v.options,times:v.times,splits:r.history.slice(0,n).map(t=>t.splits),places:final?r.places:null,
     units:'Time in tenths of a second. Risk in percent. Stumble adds '+O.penalty+' tenths.',
-    coordinates:'480 × '+(v.canvas.height/2)+', top left, x right and y down. Lane 1 at y=190. Close-up below the lanes during playback.',actors:v.actors};
+    coordinates:'Field units, x right and y down. Along is the share of the stage covered. Lane 1 is nearest.',actors:v.actors};
 }
 popup.addEventListener('close',()=>{
   if(popup.open||!view)return;

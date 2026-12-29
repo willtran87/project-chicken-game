@@ -9,7 +9,7 @@ const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
     const p=await browser.newPage({viewport:{width:+width,height:+width<600?844:768},
       reducedMotion:mode==='calm'?'reduce':'no-preference'});
     p.setDefaultTimeout(20000);
-    if(mode==='instant')await p.addInitScript(()=>localStorage.setItem('ctl-settings-1','{"instant":true}'));
+    if(mode==='instant')await p.addInitScript(()=>localStorage.setItem('ctl-settings-1','{"instant":true,"openAll":true}'));
     const errors=[];
     p.on('pageerror',e=>errors.push(e.stack||e.message));
     p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
@@ -43,7 +43,7 @@ const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
       }
       const ramp=await event();
       assert.equal(ramp.mode,'cue');
-      assert.equal(ramp.actor.x,110);
+      assert.equal(ramp.actor.x,ramp.actor.line);
       assert.equal(ramp.round,original.round);
       assert.deepEqual(ramp.plan,plan.plan);
       assert.equal(ramp.weather.forecast,plan.weather.forecast);

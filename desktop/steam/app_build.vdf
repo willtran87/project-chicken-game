@@ -1,0 +1,16 @@
+// Uploads the Windows build to Steam. Put your own numbers in place of the zeros, then run
+// steamcmd +login <your build account> +run_app_build <full path to this file> +quit
+"AppBuild"
+{
+	"AppID" "0"
+	"Desc" "Chicken League for Windows"
+	"ContentRoot" "../dist/Chicken League"
+	"BuildOutput" "../dist/steam-logs"
+	"Depots"
+	{
+		"0"
+		{
+			"FileMapping" { "LocalPath" "*" "DepotPath" "." "recursive" "1" }
+		}
+	}
+}

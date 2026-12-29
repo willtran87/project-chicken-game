@@ -310,7 +310,7 @@ function lineup() {
     </${tag}>`;
   };
   const left=pepWin===pepMiss?pepWin+' left':pepMiss+' or '+pepWin+' left';
-  const hint=!ready?'3 Pep needed to whistle':tactic<0?'Tap a heat to whistle +'+boost:'Whistling in heat\u00a0'+(tactic+1);
+  const hint=!ready?'3 Pep needed to whistle':tactic<0?'Pick a heat to whistle +'+boost:'Whistling in heat\u00a0'+(tactic+1);
   return `<section class="racePlan" aria-label="Plan your race">
       <div class="planScene">${C.racing.markup()}</div>
       <header class="planTitle cap"><h1>${esc(c.name)}</h1><span class="ground">${icon(U.groundIcon(c.ground),20)}${c.ground}</span>

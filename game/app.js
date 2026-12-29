@@ -13,6 +13,12 @@ let timer, pending, backups=[], profiles=[], editingSlot;
 const readPref=()=>{try{return JSON.parse(localStorage.getItem(prefsKey))||{}}catch{return {}}};
 U.prefs={speed:1,mute:false,music:true,musicVolume:36,ambience:true,ambienceVolume:39,fastGfx:false,instant:false,calm:matchMedia('(prefers-reduced-motion: reduce)').matches,volume:80,birds:85,crowd:60,introVolume:80,...readPref()};
 U.slot=[1,2,3].includes(U.prefs.slot)?U.prefs.slot:1;
+// The Windows version adds files, Steam and a way to quit. In a browser this is undefined.
+const desk=globalThis.chickenDesktop;
+function honours(){
+  if(desk?.steam&&U.s&&!U.quickGuest)desk.achieve(C.journey.analyze(U.s).badges.filter(b=>b.earned).map(b=>b.id));
+}
+const savedWhere=()=>desk?'Saved on this computer'+(desk.steam?' and copied by Steam Cloud':'')+'.':'';
 function savePrefs(){
   U.prefs.slot=U.slot;
   try{localStorage.setItem(prefsKey,JSON.stringify(U.prefs))}catch{}
@@ -197,6 +203,18 @@ function welcome(last){
     '<div class="foot">'+btn('continue',U.phaseText(),'gold wide')+'</div>');
   U.prefs.read=[...stories.map(n=>n.id),...(U.prefs.read||[])].slice(0,32);savePrefs();
 }
+// The browser version exports a farm to Downloads. Listing those here means a
+// controller never has to work a file window.
+let brought=[];
+async function bring(){
+  brought=(await desk.farms()).map(f=>{
+    try{const s=JSON.parse(f.text);C.storage.validate(s);C.checkImport(s);return s}catch{return null}
+  }).filter(Boolean);
+  dialog('Bring over a farm',(brought.length?'<p>Found in your Downloads folder.</p>'+brought.map((s,i)=>
+    '<div class="row item"><div><b>'+esc(s.owners[0].farm)+'</b><small>'+description(s)+'</small></div>'+btn('bring:'+i,'Bring over','gold')+'</div>').join(''):
+    '<p>In the browser game, open Settings &amp; saves and choose Export. The farm then shows up here from your Downloads folder.</p>')+
+    btn('importFile',icon('upload')+'Choose a file','outline wide'));
+}
 async function chooseImport(s){
   importDraft=migrated(s);
   const slots=await Promise.all([1,2,3].map(i=>C.storage.inspect(i).catch(()=>null)));
@@ -238,7 +256,7 @@ function restore(s,slot,initial=false){
   C.opening.close();
   U.resetWin?.();
   const keepReadonly=Boolean(U.readonly&&U.slot===slot&&heldSlot!==slot&&navigator.locks?.request);
-  U.s=migrated(s);U.slot=slot;U.readonly=keepReadonly;claim(slot);U.stale=keepReadonly;savePrefs();resetPlan();go(initial&&openRoute()||U.where(),false);
+  U.s=migrated(s);U.slot=slot;U.readonly=keepReadonly;claim(slot);U.stale=keepReadonly;savePrefs();resetPlan();go(initial&&openRoute()||U.where(),false);honours();
 }
 async function write(slot,s,rev){
   if(U.quickGuest)throw Error('Return to your career to save a farm.');
@@ -248,7 +266,7 @@ async function write(slot,s,rev){
     if(!U.asked&&navigator.storage?.persist){U.asked=true;navigator.storage.persist().catch(()=>{})}
     try{return await C.storage.write(slot,s,rev)}catch(e){
       if(U.s&&!/revision conflict/i.test(e.message)){
-        dialog('Could not save','<p>Progress is paused. The last confirmed save is intact. Free up browser storage and retry, or export the current save.</p>'+btn('close','Return to decision','outline')+' '+btn('export','Export','gold'));
+        dialog('Could not save','<p>Progress is paused. The last confirmed save is intact. '+(desk?'Check that the disk has free space':'Free up browser storage')+' and retry, or export the current save.</p>'+btn('close','Return to decision','outline')+' '+btn('export','Export','gold'));
       }
       throw e;
     }
@@ -273,7 +291,7 @@ async function commit(type,fields={}){
   const next=C.transact(structuredClone(U.s),{type,...fields});
   await write(U.slot,next,U.s.revision);
   const prev=U.s;
-  const phase=U.s.phase;U.s=next;
+  const phase=U.s.phase;U.s=next;honours();
   if(type==='project'){
     C.soundscape?.stinger?.('milestone-chime');
   }else if(type==='season'){
@@ -346,15 +364,15 @@ function help(){
   dialog('How to play',`<p>Manage a flock against 63 farms run by the computer. Take a homebred chicken from Backyard to the Crown final and win the Golden Egg. The league only moves when you do.</p>
   ${btn('journey',icon('trophy')+'Road to the Golden Egg','green wide item')}
   ${btn('circuit',icon('flag')+'Legends Circuit · Practice your calls','gold wide item')}
-  <div class="guide"><h3>Explore the county</h3><p>Drag the landscape or use the arrow keys to pan. Pinch, scroll or use + and − to zoom. Use Map or M to see the island and choose a destination. Home returns to the last place. You can also travel using the miniature map. Open a building to use it or tap the racetrack to plan a race.</p>
-  <h3>Pick for the course</h3><p>Tap a chicken in the pasture to select it. Tap it again to inspect it. Scatter grain on the grass to call the flock over for free. The barn opens the Nest and the windmill opens the Market. In the village, tap a building or its sign to visit a counter. In League Square, open the clock tower for standings or the scoreboard for fixtures. The scoreboard counts wins and losses from the seven regular matches. Tap a visiting bird to inspect it. Close the counter with × or Escape to explore. Choose a bird whose skills match today’s three heats. Win two heats to win the fixture. Click a name to see how its quirk handles mud or dry ground. Use the dumbbell to train one reserve for ${C.drillCost(me())} coins.</p>
+  <div class="guide"><h3>Explore the county</h3><p class="byPad">${C.pad?.glyph('view')} opens the whole island. Look around with ${C.pad?.glyph('rs')} and zoom with ${C.pad?.glyph('lt')} ${C.pad?.glyph('rt')}. ${C.pad?.glyph('b')} returns to the last place. Open a building to use it or choose the racetrack to plan a race.</p><p class="byHand">Drag the landscape or use the arrow keys to pan. Pinch, scroll or use + and − to zoom. Use Map or M to see the island and choose a destination. Home returns to the last place. You can also travel using the miniature map. Open a building to use it or tap the racetrack to plan a race.</p>
+  <h3>Pick for the course</h3><p>Choose a chicken in the pasture to select it. Choose it again to inspect it. Scatter grain on the grass to call the flock over for free. The barn opens the Nest and the windmill opens the Market. In the village, choose a building or its sign to visit a counter. In League Square, open the clock tower for standings or the scoreboard for fixtures. The scoreboard counts wins and losses from the seven regular matches. Choose a visiting bird to inspect it. Close the counter with × to explore. Choose a bird whose skills match today’s three heats. Win two heats to win the fixture. Choose a name to see how its quirk handles mud or dry ground. Use the dumbbell to train one reserve for ${C.drillCost(me())} coins.</p>
   <h3>Time your whistle</h3><p>Normally, coasting costs 2 Pep and whistling costs 3 to boost one heat by 6 skill points. A miss costs 4 Pep. Bold and Patient birds can save 1 Pep. Below 2 Pep, skills lose a point unless the chicken is a Phoenix or Eclipse Phoenix. Rest normally restores 2 Pep, and Tide restores an extra +1 Pep on rest.</p>
   <h3>Coach live</h3><p>Counter gives +9 when both whistle together and +3 otherwise. If the rival has already whistled, use another call.</p><p>After locking your lineup, choose Coach live if your entrant has at least 3 Pep. Hold to run one heat and decide again, or whistle for +6 skill now and let the race finish. A rival’s call stays hidden until the heat runs. Choose More calls for Sprint, Pace, Focus, Counter or a special ability. The race waits for you at each gate. A held heat is saved and cannot be changed.</p>
   <h3>Read the scorecard</h3><p>Each heat shows your odds when coasting and how your call changed them. The diamond marks your roll. You win when it lands at or below your odds. Choose Compare calls to try another plan against the same rival call and rolls. Check the change in overall race odds and Pep spent before Care. The saved result stays the same.</p>
   <h3>Earn an All-Rounder rosette</h3><p>Win a Dash, Forage and Flair heat with the same bird in one season. Even a lost fixture can earn a new mark. Gold marks on the yard card follow that chicken through the season. Yard ratings include ground and fatigue. The scorecard suggests a starter by comparing all three of tomorrow’s heats and momentum. You can change the pick before locking in.</p>
   <h3>Risk a streak</h3><p>Consecutive wins by the same bird build a purse. Bank it before a match or carry it for a small odds boost. A loss wipes it out. Five wins or the end of day eight banks it automatically.</p>
   <div class="row item">${[2,3,4,5].map(n=>'<b>'+n+'W '+coin(C.pots[n])+'</b>').join('')}</div>
-  <h3>Chicken Olympics</h3><p>Open Olympics in the yard or visit the Olympic Grounds. Pick an event and your birds. Play or Watch for medals, coins, prestige and XP. Tap your score to switch. Each bird can earn a permanent +1 per skill at 6 XP. Enter once per event per season for 1 Pep per bird before day 8’s lineup lock. See the Pavilion for results.</p>
+  <h3>Chicken Olympics</h3><p>Open Olympics in the yard or visit the Olympic Grounds. Pick an event and your birds. Play or Watch for medals, coins, prestige and XP. Choose your score to switch. Each bird can earn a permanent +1 per skill at 6 XP. Enter once per event per season for 1 Pep per bird before day 8’s lineup lock. See the Pavilion for results.</p>
   <p>Coach for medals and prestige. In Worm Wars, bank worms to protect them from thieves. In Flight School, set the run-up and launch angle, then read the wind and call a flap. Your best of three jumps counts.</p>
   <p>In Obstacle Course, pick a tactic at each checkpoint. Recover stamina on an easier section or spend it on a fast route. Each stumble adds two seconds. The lowest total time over five stages wins.</p>
   <p>In Relay Race, two birds alternate over four legs. Put Flair on the bends and Dash on the straights. Choose the opening pace, then coach each baton pass. Use your whistle once to steady a risky handoff.</p>
@@ -409,7 +427,7 @@ function frontSettings(){
   const toggle=(k,name)=>btn('frontPref:'+k,name+' · '+(U.prefs[k]?'On':'Off'),'outline wide item');
   dialog('Settings','<div class="row compact mixSwitches">'+toggle('mute','Mute')+toggle('music','Music')+toggle('ambience','Ambience')+'</div>'+
     mixControls()+'<div class="frontOptions">'+toggle('big','Larger text')+toggle('calm','Reduced motion')+toggle('fastGfx','Fast graphics')+toggle('instant','Instant results')+
-    btn('fullscreen',icon('maximize')+'Fullscreen','outline wide item')+'</div>'+
+    btn('fullscreen',icon('maximize')+'Fullscreen','outline wide item')+(desk?btn('watchIntro','Play intro','outline wide item'):'')+'</div>'+
     '<p>Reduced motion skips the opening film and keeps the title still. You can play the film from the title screen.</p>');
 }
 async function careers(){
@@ -418,7 +436,7 @@ async function careers(){
     '<div class="row item"><div><b>'+(i+1)+' · '+(s?esc(s.owners[0].farm):'Empty')+'</b>'+
     (s?'<small>Season '+s.season+' · Day '+s.day+' · '+esc(C.division(s.owners[0].div))+'</small>':'')+'</div>'+
     (s?btn('load:'+(i+1),'Continue','green'):btn('new:'+(i+1),'New farm','gold'))+'</div>').join('')+
-    '<p>Careers are saved in this browser.</p>'+btn('import',icon('upload')+'Import a career','outline wide'));
+    '<p>'+(savedWhere()||'Careers are saved in this browser.')+'</p>'+btn('import',icon('upload')+'Import a career','outline wide'));
 }
 async function settings(){
   await listCareers();
@@ -428,10 +446,10 @@ async function settings(){
     (i+1===U.slot?'<b class="positive">Playing</b>':s?btn('load:'+(i+1),'Play','outline'):'')+btn('new:'+(i+1),s?'Reset':'New','outline')+'</div>';
   dialog('Settings & saves',`<div class="prefGrid">${pref('big','Larger text')}${pref('calm','Reduced motion')}${pref('mute','Mute')}${pref('music','Music')}${pref('ambience','Ambience')}${pref('fastGfx','Fast graphics')}${pref('instant','Instant results')}${btn('speed','<span>Race speed</span><i class="switch dial">'+U.prefs.speed+'×</i>','prefTile')}</div>
     <details><summary>Sound levels</summary>${mixControls()}${[['volume','Interface'],['birds','Chickens'],['crowd','Crowd']].map(([k,name])=>soundLevel(k,name)).join('')}</details>
-    <h3>Careers</h3><p>Saved in this browser. Export a copy before you clear browser data or change devices.</p>
+    <h3>Careers</h3><p>${savedWhere()||'Saved in this browser. Export a copy before you clear browser data or change devices.'}</p>
     ${profiles.map((s,i)=>repairSlots.has(i+1)?btn('safeSlot:'+(i+1),'Recover slot '+(i+1),'outline wide item'):slot(s,i)).join('')}
     <div class="actionGrid">${btn('export',icon('download')+'Export','outline')}${btn('import',icon('upload')+'Import','outline')}${btn('fullscreen','Fullscreen','outline')}</div>
-    <details><summary>More</summary><p>League seed: ${esc(U.s.seed)}</p><div class="actionGrid">${btn('cacheAudio','Save the farm for offline play', 'outline', !navigator.serviceWorker?.controller, navigator.serviceWorker?.controller?'Download every hour of the farm and all sounds':'Offline play requires an installed web host')}${C.hotkeys?.legendHtml?btn('hotkeys','Keyboard shortcuts','outline'):''}${C.social?.challengeUrl?btn('copyChallenge','Copy challenge link','outline'):''}</div></details>
+    <details><summary>More</summary><p>League seed: ${esc(U.s.seed)}</p><div class="actionGrid">${desk?'':btn('cacheAudio','Save the farm for offline play', 'outline', !navigator.serviceWorker?.controller, navigator.serviceWorker?.controller?'Download every hour of the farm and all sounds':'Offline play requires an installed web host')}${C.hotkeys?.legendHtml?btn('hotkeys','Controls','outline'):''}${C.social?.challengeUrl?btn('copyChallenge','Copy challenge link','outline'):''}</div></details>
     <details><summary>Restore slot ${U.slot} · ${backups.length} snapshots</summary>${backups.map((s,i)=>'<div class="row item">'+description(s)+btn('restore:'+i,'Restore','outline')+'</div>').join('')}</details>
     <div class="actionGrid">${btn('help',icon('circle-help')+'Game guide','outline')}${btn('toTitle',icon('warehouse')+'Title screen','outline')}</div>`);
 }
@@ -464,6 +482,7 @@ function download(){
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
 async function fullscreen(){
+  if(desk)return desk.fullscreen();
   if(document.fullscreenElement)await document.exitFullscreen();
   else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
   else toast('Fullscreen is unavailable in this browser.');
@@ -517,7 +536,8 @@ async function action(el){
       U.prefs[key]=!U.prefs[key];savePrefs();sizeText();
       if(['mute','music','ambience'].includes(key))syncScene();
       C.opening.sync();return frontSettings();
-    case 'watchIntro':return C.opening.play();
+    case 'watchIntro':close();return C.opening.play();
+    case 'quit':return desk?.quit();
     case 'skipFilm':return C.opening.skip();
     case 'pauseFilm':return C.opening.togglePause();
     case 'reload':{
@@ -571,7 +591,9 @@ async function action(el){
       return restore(st,id);
     }
     case 'export':return download();
-    case 'import':return $('importer').click();
+    case 'import':if(desk)return bring();
+    case 'importFile':return $('importer').click();
+    case 'bring':return brought[id]?chooseImport(brought[id]):undefined;
     case 'safeSlot':{
       try{const state=await readCareer(id);return restore(state||await write(id,fresh(C.create(freshSeed())),0),id)}
       catch(err){return recovery(id,err)}
