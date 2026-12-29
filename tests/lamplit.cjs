@@ -50,7 +50,8 @@ const sizes=engine==='chromium'?[[1280,800],[1920,1080],[844,390],[820,1180],[39
         // A pinned recipe marks the skills it still needs.
         await p.evaluate(()=>CTL.guide.tracked()===14||press('trackBreed:14'));await p.waitForFunction(()=>CTL.guide.tracked()===14&&!CTL.ui.busy);
         await train(p);assert.deepEqual(await faults(p,'.tpRoom','.tpCard,.tpName'),[],'Training at '+where);assert.ok(await p.locator('.tpPin').count());
-        await p.evaluate(()=>press('desk:4'));await p.waitForSelector('.cupTree');assert.deepEqual(await faults(p,'.cupTree','.cupNode,.cupTop'),[],'Cup at '+where);
+        await p.evaluate(()=>{press('desk:4');document.querySelector('.cupMore').open=true});
+        assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.cupTree')].filter(e=>e.offsetWidth).length),1,'One draw at '+where);assert.deepEqual(await faults(p,'.cupTree','.cupNode,.cupTop'),[],'Cup at '+where);
         await p.evaluate(()=>press('alumni'));await ready(p,'.alRoom');
         await p.evaluate(()=>{document.querySelector('#popup').close();press('tab:match')});await ready(p,'.tnRoom');
         assert.deepEqual(await faults(p,'.tnRoom','li span,.tnClub'),[],'Tent at '+where);

@@ -118,16 +118,29 @@
 
 /* The Harvest Cup draw. Every farm is a crest, and winners climb. */
 .cupTree{--rope:#5b4f78;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin:8px 0 10px;padding:5px 8px 8px;background:#1a1428;box-shadow:0 0 0 3px var(--ink)}
-.cupTop{grid-column:1/-1;display:grid;place-items:center;height:38px;color:#ffcb47}
-.cupNode{position:relative;display:grid;justify-items:center;align-items:end;height:44px}
+.cupTop{grid-column:1/-1;display:grid;place-items:center;min-height:38px;color:#ffcb47}
+.cupNode{position:relative;display:grid;justify-items:center;align-items:end;min-height:44px}
 .cupNode .crest{display:block;width:32px;height:32px}
 .cupTop .crest{width:38px;height:38px}
 .cupNode::before,.cupNode::after{content:"";position:absolute;background:var(--rope)}
-.cupNode::before{left:calc(50% - 1.5px);top:6px;width:3px;height:10px}
+.cupNode::before{left:calc(50% - 1.5px);top:6px;width:3px;bottom:30px}
 .cupNode::after{top:6px;height:3px;left:50%;right:0}
 .cupNode:nth-child(odd)::after{left:0;right:50%}
 .cupNode.through{--rope:#ffcb47}
 .cupNode.through::before,.cupNode.through::after{z-index:1}
 .cupNode.out>.crest{filter:grayscale(1) brightness(.62)}
 .cupNode.mine>.crest{outline:2px solid #ffcb47;outline-offset:2px}
+@media(max-width:759px){
+  /* On a phone the choices come first, and the draw is a press away. */
+  .cupSplit .cupTree{display:none}
+}
+@media(min-width:760px){
+  /* Beside the choices, so the whole round can be seen at once. */
+  .cupMore .cupTree{display:none}
+  #popup[open]:has(.cupSplit){width:min(980px,94vw);max-width:94vw}
+  .cupSplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;margin-top:10px}
+  .cupDraw{display:flex;flex-direction:column}
+  .cupDraw .cupTree{flex:1;grid-template-rows:minmax(54px,.9fr) repeat(3,minmax(44px,1fr));margin:3px 3px 10px;padding-bottom:14px}
+  .cupSplit h3{margin-top:0}
+}
 .cupBlank{display:grid;place-items:center;width:28px;height:30px;border:2px dashed #7d719c;color:#cfc4e4;font:400 var(--t1)/1 var(--display)}

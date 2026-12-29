@@ -119,19 +119,20 @@ function cupTree(s,rounds){
 function cup(pick){
   const s=U.s,o=me(),r=C.board(s),last=r.rounds.at(-1),bird=o.roster.includes(pick)?pick:o.roster.includes(U.plan.bird)?U.plan.bird:o.roster[0];
   const card=bird!=null?C.cupCard(s,bird):null,locked=s.phase!=='yard'||last?.day===s.day;
-  let html=panel('Harvest Cup · '+U.many(o.cups||0,'trophy','trophies'),'Win three rounds. One race a day, before you pick today’s racer. Costs 1 Pep.')+(o.roster.length||last?cupTree(s,r.rounds):'')+
+  const top=panel('Harvest Cup · '+U.many(o.cups||0,'trophy','trophies'),'Win three rounds. One race a day, before you pick today’s racer. Costs 1 Pep.');
+  const draw=(o.roster.length||last?cupTree(s,r.rounds):'')+
     (last?'<details '+(!card?'open':'')+'><summary>Round history · '+r.rounds.length+'</summary>'+r.rounds.map(m=>row(C.stages[m.stage]+' · '+U.oname(m.b)+'<small>'+m.score+'–'+(3-m.score)+' · Day '+m.day+'</small>',btn('cupResult:'+m.stage,'Review','outline'),!m.winner)).join('')+'</details>':'');
   const more=btn('desk:5','Season investments '+icon('arrow-right',16),'outline wide item');
-  if(!card)return html+'<h3>'+(last?(last.winner?'Eliminated · Try again next season':'Harvest Cup champions!'):'No active chickens available.')+'</h3>'+more;
+  if(!card)return top+draw+'<h3>'+(last?(last.winner?'Eliminated · Try again next season':'Harvest Cup champions!'):'No active chickens available.')+'</h3>'+more;
   const {x,y,course,n,field}=card;
-  return html+'<h3>'+C.stages[n]+' · '+coin([6,10,20][n]+5*Number(C.installed(o,8)))+' for a win</h3>'+
+  return top+'<div class="cupSplit"><div class="cupDraw">'+draw+'</div><div><h3>'+C.stages[n]+' · '+coin([6,10,20][n]+5*Number(C.installed(o,8)))+' for a win</h3>'+
     '<p>'+esc(x.name)+' vs '+esc(y.name)+' of '+U.oname(y.owner)+' · '+C.courses[course].name+'</p>'+U.heats(course)+
     '<div class="bookFlock">'+o.roster.map(k=>btn('desk:4:'+k,birdPic(s.birds[k])+esc(s.birds[k].name)+' · '+s.birds[k].pep+' Pep',k===bird?'gold':'outline')).join('')+'</div>'+
     '<b>'+(locked?s.day===8?'The Cup is over for this season.':'Next round available tomorrow.':x.pep?'Choose a tactic to race · Win chance':'Choose a rested chicken')+'</b>'+
     '<div class="cupPicks">'+C.tactics(x).map(t=>{
       const [lo,hi]=C.forecast(x,y,course,t);
       return btn('cupRound:'+bird+':'+t,(t<0?'Coast':'Whistle heat '+(t+1))+' · '+nicePct(lo)+(hi===lo?'':' – '+nicePct(hi)),'wide item '+(t<0?'green':'outline'),locked||!x.pep);
-    }).join('')+'</div><details><summary>View draw</summary>'+field.map((id,i)=>i%2?'':row(U.oname(id)+' vs '+U.oname(field[i+1]))).join('')+'</details>'+more;
+    }).join('')+'</div></div></div><details class="cupMore"><summary>View draw</summary>'+cupTree(s,r.rounds)+field.map((id,i)=>i%2?'':row(U.oname(id)+' vs '+U.oname(field[i+1]))).join('')+'</details>'+more;
 }
 function cupResult(track=false,index){
   const m=C.board(U.s).rounds[index]||C.board(U.s).rounds.at(-1);

@@ -76,7 +76,7 @@ const [url,engine='chromium']=process.argv.slice(2);
           assert.equal(seen.round,round,why);if(free)assert.ok(seen.win,'the win is still there '+why);else assert.equal(seen.stage,'result','so are the standings '+why);
         };
         // A quick tap, as quick as the page itself can make one.
-        const quick=await p.evaluate(()=>{const b=document.activeElement;if(performance.now()-window.landed>450||!b?.matches('button'))return false;for(const type of ['keydown','keyup'])b.dispatchEvent(new KeyboardEvent(type,{key:' ',code:'Space',bubbles:true,cancelable:true}));if(b.closest('#carried'))b.click();return true});
+        const quick=await p.evaluate(()=>{const b=document.activeElement;if(performance.now()-window.landed>300||!b?.matches('button'))return false;for(const type of ['keydown','keyup'])b.dispatchEvent(new KeyboardEvent(type,{key:' ',code:'Space',bubbles:true,cancelable:true}));if(b.closest('#carried'))b.click();return true});
         await kept('after a quick tap'+(quick?'':' (too late to try)'));
         // Whoever holds the key for a second, and then lets go.
         for(let i=0;i<14;i++){await p.keyboard.down('Space');await p.waitForTimeout(60)}

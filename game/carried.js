@@ -329,7 +329,13 @@ function show(spec){
   C.a11y?.bind?.(box);
   // Whoever was still tapping when the game ended does not skip this by mistake.
   // It goes by when they pressed: on a slow computer the press can arrive later.
-  const calmly=run=>e=>{if((e.timeStamp||performance.now())-(live?.spoken||from)<(live?.spoken&&!still?350:600))return;e.stopPropagation();run()};
+  // Each press that is ignored has to be followed by a pause, but never for long.
+  let tapped=0;
+  const calmly=run=>e=>{
+    const at=e.timeStamp||performance.now(),since=live?.spoken;
+    if(since?at-max(since,tapped)<350&&at-since<1500:at-from<600){tapped=at;return}
+    e.stopPropagation();run();
+  };
   box.querySelector('.primary').onclick=calmly(()=>close(spec.next[1]));
   box.querySelector('.chSkip').onclick=calmly(skip);
   if(spec.more)box.querySelector('.chMore').onclick=calmly(()=>close(spec.more[1]));
