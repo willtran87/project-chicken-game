@@ -9,6 +9,19 @@ const oak=hex('120a16 24121e 3f1d22 632f27 8d4a2c b96f34 e09c44 f8c866 ffe7a0'),
   sky=hex('0d1238 16204f 223168 324682 4b64a0'),moon=hex('b9c6d8 dfe6e6 fbf7de fffdf0'),straw=hex('241424 4a2424 7e431f b87428 e2a43a fdce5a ffe99a'),
   iron=hex('120c16 2b1c22 57382c 9a6a3c dcab5c');
 
+// Lantern: a cap, a glass with a flame, and a foot. It stands on Y = 0.
+function lantern(X,Y,x,y){
+  const a=abs(X);
+  if(Y>=0||Y<=-34||a>=10)return -1;
+  if(Y<-28)return abs(hypot(X,(Y+28)*1.1)-5)<1.1?iron[3]:-1;
+  if(Y<-23)return a<4.5+(Y+28)*.9?ink(iron,.75-X*.05,x,y,.4):-1;
+  if(Y>=-5)return a<9?ink(iron,.62-X*.04-(Y>-1.4?.3:0),x,y,.4):-1;
+  if(a<8&&a>6.6)return ink(iron,X<0?.8:.35,x,y,.3);
+  if(a>6.6)return -1;
+  const f=hypot(X*1.7,(Y+12)*.8);
+  return f<3.4?0xfffbe0:f<5.4?0xffe48a:f<8?0xffbf4c:0xe08a34;
+}
+
 // `perches` go from the highest down, `lamp` stands on the last of them, and
 // `glass` is the window. Moonlight comes from there, and the rest is the lamp's.
 function room(w,h,u,{perches,posts,lamp,glass}){
@@ -16,17 +29,8 @@ function room(w,h,u,{perches,posts,lamp,glass}){
   // Two lights on the same wood: whichever is stronger here picks the colors.
   const lit=(x,y,v,flat=.75)=>{const a=warm(x,y),b=cold(x,y)*.5+.1;return hash(x&3,y&3,1)*.3+a>b+.2?ink(oak,clamp(v*(.16+.94*a)+.04),x,y,flat):ink(blue,clamp(v*(.2+.62*b)+.04),x,y,flat)};
   return etch(w,h,(x,y)=>{
-    // Lantern: a cap, a glass with a flame, and a foot.
-    const X=(x-lamp.x)/u,Y=(y-lamp.y)/u;
-    if(Y<0&&Y>-34&&abs(X)<10){
-      const a=abs(X);
-      if(Y<-28){if(abs(hypot(X,(Y+28)*1.1)-5)<1.1)return iron[3]}
-      else if(Y<-23){if(a<4.5+(Y+28)*.9)return ink(iron,.75-X*.05,x,y,.4)}
-      else if(Y<-5){
-        if(a<8&&a>6.6)return ink(iron,X<0?.8:.35,x,y,.3);
-        if(a<=6.6){const f=hypot(X*1.7,(Y+12)*.8);return f<3.4?0xfffbe0:f<5.4?0xffe48a:f<8?0xffbf4c:0xe08a34}
-      }else if(a<9)return ink(iron,.62-X*.04-(Y>-1.4?.3:0),x,y,.4);
-    }
+    const flame=lantern((x-lamp.x)/u,(y-lamp.y)/u,x,y);
+    if(flame>=0)return flame;
     // Perches, round and a little worn, with posts to carry them.
     for(const p of perches){
       const d=(y-p.y)/u;
@@ -66,5 +70,5 @@ function bed(w,h,u,lampX,seed){
   return c;
 }
 const paints={room,bed};
-C.roostArt={draw:([kind,...args])=>paints[kind](...args)};
+C.roostArt={oak,blue,straw,lantern,draw:([kind,...args])=>paints[kind](...args)};
 })();

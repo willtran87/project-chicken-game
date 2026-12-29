@@ -1355,7 +1355,7 @@
           return `<div class="scUsageRow">
             <span class="scUsageName">${esc(u.name)}${u.active ? '' : ' <small>(former)</small>'}</span>
             <span class="scPixelTrack"><i style="width:${Math.max(8, pct)}%"></i></span>
-            <b>${u.starts} starts · ${u.wins}W</b>
+            <b>${u.starts} ${u.starts === 1 ? 'start' : 'starts'} · ${u.wins}W</b>
           </div>`;
         }).join('')}</div>`
       : '<small class="scMuted">Starter rotation will appear once this farm completes matches.</small>';

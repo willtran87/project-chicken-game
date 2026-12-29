@@ -123,7 +123,7 @@
           <td>${esc(divName(r.div))}</td>
           <td>#${esc(r.rank)}</td>
           <td>${esc(r.wins)}–${esc(Math.max(0, 7 - (r.wins || 0)))}</td>
-          <td>${r.title ? 'Champion' : r.to < r.div ? 'Promoted → ' + esc(divName(r.to)) : r.ribbon ? 'Fair Ribbon' : 'Finished'}</td>
+          <td>${r.title ? 'Champion' : r.to < r.div ? 'Promoted → ' + esc(divName(r.to)) : r.to > r.div ? 'Relegated → ' + esc(divName(r.to)) : r.ribbon ? 'Fair Ribbon' : 'Finished'}</td>
         </tr>`).join('')
       : '<tr><td colspan="5">Season 1 is underway. Complete a season to record history.</td></tr>';
 

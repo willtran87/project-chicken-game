@@ -363,6 +363,18 @@ assert.equal(tForage.label, 'Forage Circuit');
 const tEmpty = C.modes.cupTheme([]);
 assert.equal(tEmpty.label, 'County Gauntlet');
 
+// Storm and Clockwork offer a choice of drills, so the pinned recipe must not ask for all three.
+for (const [id, first, half] of [[4, 'Drill any two skills', 'Drill Forage or Flair'], [7, 'Drill one skill twice', 'Drill Dash again']]) {
+  assert.equal(C.guide.drillText(id, [0, 1, 2]), first);
+  assert.equal(C.guide.drillText(id, id === 4 ? [1, 2] : [0]), half);
+}
+assert.equal(C.guide.drillText(14, [0, 1, 2]), 'Drill Dash + Forage + Flair');
+{
+  const pair = (a, b) => { const s = C.create('Pinned'), ids = s.owners[0].roster; Object.assign(s.birds[ids[0]], { sex: 'H', drill: a }); Object.assign(s.birds[ids[1]], { sex: 'R', drill: b }); return C.eggTypes(s.birds[ids[0]], s.birds[ids[1]]).includes(7); };
+  assert.equal(pair([1, 1, 0], [0, 0, 1]), false, 'One drill in each skill is not a Clockwork egg.');
+  assert.equal(pair([1, 0, 0], [1, 0, 0]), true, 'The same skill twice is.');
+}
+
 console.log('PASS modes-guide:', {
   starts: startIds,
   simulatedSeasonsEach: 2,

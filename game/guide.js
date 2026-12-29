@@ -202,9 +202,7 @@ function banner(s) {
     ? (() => {
         const need = neededSkills(s, trackId);
         const label = breedInfo(trackId)[0];
-        const msg = need.length
-          ? `Drill ${need.map(skillName).join(' + ')}`
-          : 'Skill recipe ready';
+        const msg = need.length ? drillText(trackId, need) : 'Skill recipe ready';
         return `<div class="ctl-guide-track"><span>Pinned: <b>${esc(label)}</b> · ${esc(msg)}</span></div>`;
       })()
     : '';
@@ -350,6 +348,15 @@ function missingForPair(a, b, breedId) {
   }
 }
 
+// Storm takes any two skills and Clockwork the same skill twice, so for those
+// the list holds choices. Every other recipe needs all of its list.
+function drillText(breedId, need) {
+  const either = need.map(skillName).join(' or ');
+  if (breedId === 4) return need.length > 2 ? 'Drill any two skills' : `Drill ${either}`;
+  if (breedId === 7) return need.length > 2 ? 'Drill one skill twice' : `Drill ${either} again`;
+  return `Drill ${need.map(skillName).join(' + ')}`;
+}
+
 function breedParentFilter(breedId) {
   switch (breedId) {
     case 4: return b => !!b.breed;
@@ -421,6 +428,7 @@ C.guide = {
   tracked,
   setTracked,
   neededSkills,
+  drillText,
   trackControl,
   dismissGuide,
   dismissMilestone

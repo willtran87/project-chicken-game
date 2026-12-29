@@ -166,6 +166,8 @@ For example, a Heritage hatch in season 3 means seasons 4 and 5 use active paren
 
 ### Planning a race
 
+The Racetrack shows today's race from [the starters' tent](./design/lamplit-rooms-before-after.png). Your bird stands in the light. Behind a lamplit sheet are the shadows of everyone the other farm may send, because its racer stays hidden until lineups lock. Below are the three heats and your odds against each of them.
+
 Select a chicken in the yard to see its starting skill in each of the three heats. The numbers include terrain and fatigue, and a tick marks a heat where it's the best of your flock. Conditional bonuses against a particular rival appear after the lineup reveal. The green button names the bird it will race, and says **Coast only** when that bird has less than the 3 Pep needed to whistle.
 
 After locking in, [all eight birds wait at the start line](./design/start-line.png) with yours and your rival's named, under three sheets hung out for the three heats. Each sheet has both birds' shadows on it, and **the bigger shadow has the higher score**. The scores and your odds are along the hem, and a cap says in words who's ahead. Press a sheet, or **1**, **2** or **3**, to try a whistle there. Press it again to return to Coast. The bar at the bottom says how the race looks and how much Pep will be left. **Details** has the exact odds, the traits in play and your last meeting. Trying a call spends nothing. Choose **Start race**, or **Coach live** to decide at the gates. The race sets off from the same spot, and the shadows leave the sheets to run it.
@@ -278,6 +280,8 @@ Effects appear automatically in the heats that earn a type bonus. Dragon’s **A
 In the yard, each step can leave a small sign of that ability. A Ghost sheds wisps, a Clockwork drops gears, and a Mushroom sprouts tiny caps. The marks fade after the bird stops. They are cosmetic and disappear in Reduced motion.
 
 ### Develop a racer
+
+Training happens at the doorpost. There's one post for each skill, with a notch for every point the bird has, and you press a post to add one. The next notch is chalked in, and the ones the bird trained for are painted gold. If a drill isn't available, the post says why.
 
 Each drill teaches a [racing build](./design/racing-builds.png). The first equips automatically. Switch learned builds for free before locking your lineup.
 
@@ -539,7 +543,7 @@ Saves use IndexedDB with a local storage fallback. A warning appears when only t
 
 - **One set of sizes and colors** (`game/pennants.css`): every screen takes its text size from `--t0` to `--t5` and its colors and spacing from the same list. No text is under 16 px on a computer. **Larger text** in Settings raises them all by a fifth through `--type`. This file also holds the yard, top bar, race planning and auction layouts.
 - **Shared finish** (`game/finish.css`): one style for tabs, notes, fields, switches, unavailable buttons and empty boards. A new panel gets the look by using the same class names.
-- **Storytelling** (`game/story.js`, `game/story.css`): open **Nest → Family tree** or any bird’s **Family tree** button. [The Roost](./design/family-tree.png) (`game/roost.js`, `game/roost.css`, `game/roost-art.js`) shows the family at night in the coop: grandparents on the top perch, parents below, your bird by the lamp and its chicks in the straw. Whoever has retired is asleep. Press a relative to see its own family. High-stakes fixtures display a pre-match marquee banner (Day-8 Tier Finals, former-owner reunions, grudges, or 3+ win streaks). **The Daily Cluck** is printed as a front page by `game/press.js`: a photograph of the two birds in the lead story, your league's results with each race a press away, and your next race. It tracks Alumni Watch and includes a **Season Almanac** (MVP, biggest upset, record auction sale, top breeder). Use **Save card** on a bird profile to export a 540×760 PNG Champion Trading Card.
+- **Storytelling** (`game/story.js`, `game/story.css`): open **Nest → Family tree** or any bird’s **Family tree** button. [The Roost](./design/family-tree.png) (`game/roost.js`, `game/roost.css`, `game/roost-art.js`) shows the family at night in the coop: grandparents on the top perch, parents below, your bird by the lamp and its chicks in the straw. Whoever has retired is asleep. Press a relative to see its own family. `game/lamplit.js` and `game/lamplit-art.js` fit this room, the training doorpost and the starters' tent to the cards on the page. High-stakes fixtures display a pre-match marquee banner (Day-8 Tier Finals, former-owner reunions, grudges, or 3+ win streaks). **The Daily Cluck** is printed as a front page by `game/press.js`: a photograph of the two birds in the lead story, your league's results with each race a press away, and your next race. It tracks Alumni Watch and includes a **Season Almanac** (MVP, biggest upset, record auction sale, top breeder). Use **Save card** on a bird profile to export a 540×760 PNG Champion Trading Card.
 - **How a mini game begins and ends** is in `game/bout.js`: the name in the wheat, the flock, and the final scores. The playable games and the coached events both use it. `C.score.stage(piece, seconds)` plays the music for a part, from any point in it.
 - **Audio and race feedback** use `game/score.js` for music and location tracks (with `hasAmbience()` and smooth `duck()` dips on big moments), `game/soundscape.js` for procedural details and event cues (skipping duplicate procedural ambient beds when recorded MP3 ambience is active), and `game/ambience.js` for a purely cosmetic 4-season weather cycle (Spring blossoms, Summer fireflies, Autumn leaves, Winter snow). Race banners and the yard cheer respect reduced motion.
 - **Ceremonies & rival identity** (`game/ceremony.js`, `game/ceremony.css`): the season’s ending (an egg held to the light, then your best bird’s shadow on the barn wall, drawn by `game/finale.js` and `game/finale-art.js`), the Golden Egg family’s photograph (`game/photo.js` and `game/photo-art.js`), the auction by lantern light (drawn by `game/sale.js` and `game/sale-art.js`), 6 distinct pixel-art rival archetype badges with grounded banter quotes, and Daily Cluck dynasty headlines.
@@ -761,6 +765,7 @@ node tests/front-page.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/family-photo.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/nest-boxes.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/roost.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/lamplit.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/side-modes.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/small-screens.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/whole-league.cjs

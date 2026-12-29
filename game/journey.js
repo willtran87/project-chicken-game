@@ -196,7 +196,8 @@
       golds += sportGolds;
       if (sportMedals > 0) sportsMedaled++;
     }
-    return { medals, golds, sportsMedaled, unfinished };
+    // You get one entry in each event a season.
+    return { medals, golds, sportsMedaled, unfinished, open: OLYMPIC_KEYS.filter(k => !s?.board?.[k]).length };
   }
 
   // --- Original 16x16 Pixel-Art Badge Renderer (gold/green farm style) ---
@@ -910,7 +911,7 @@
         primaryAction = { do: 'continue', label: safePhaseLabel(s) };
       } else {
         objTitle = 'Close out Crown Fair Day';
-        objDetail = `Placed #${curRank} in ${divName(curDiv)}. ` + (goingDown ? `Your farm goes down to ${TIERS[curTierIdx + 1]}. Climb back for another try.` : 'Stay in Crown and target #1 next season.');
+        objDetail = `Placed #${curRank} in ${divName(curDiv)}. ` + (goingDown ? `Your farm goes down to ${TIERS[curTierIdx + 1]}. Climb back for another try.` : curRank === 1 ? 'The Golden Egg also needs a homebred to win on Day 8. Stay in Crown and try again.' : 'Stay in Crown and target #1 next season.');
         primaryAction = { do: 'continue', label: safePhaseLabel(s) };
       }
     } else if (phase === 'fair') {
@@ -1072,13 +1073,13 @@
       });
     }
 
-    if (nextSteps.length < 3 && phase === 'yard' && (oly.unfinished > 0 || oly.sportsMedaled < 5)) {
+    if (nextSteps.length < 3 && phase === 'yard' && (oly.unfinished > 0 || oly.sportsMedaled < 5 && oly.open > 0)) {
       pushStep({
         tag: 'Olympics',
         title: oly.unfinished > 0 ? `Resume ${oly.unfinished} Olympic ${oly.unfinished === 1 ? 'event' : 'events'}` : 'Enter Chicken Olympics',
         detail: oly.unfinished > 0
           ? 'Finish before Day 8 lineup lock to claim prestige and medals.'
-          : `${oly.sportsMedaled}/5 events medaled. Costs 1 Pep before lock; league table untouched.`,
+          : `${oly.sportsMedaled}/5 events medaled. Costs 1 Pep a bird before lock; league table untouched.`,
         do: 'olympics',
         label: oly.unfinished > 0 ? 'Resume' : 'Olympics',
         tone: 'outline'

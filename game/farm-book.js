@@ -123,7 +123,7 @@ function typesPage(){
   const found=U.s.discoveries||{},pinned=C.guide?.tracked?.();
   return `<div class="row item"><h3>Hatched · ${Object.keys(found).length}/${C.breeds.length-1}</h3>${btn('visit:nest:0','Plan a pair '+icon('arrow-right',15),'green')}</div>
     <small>Open a box for its recipe. Hatch one to fill it.${pinned?' · Pinned: <b>'+esc(C.breeds[pinned][0])+'</b>':''}</small>
-    ${pinned?`<div class="row item compact">${C.guide.trackControl(pinned)}<small>${C.guide.neededSkills(U.s,pinned).length?'Drill '+C.guide.neededSkills(U.s,pinned).map(k=>C.skills[k]).join(' + '):'Recipe ready or needs parent/rosette'}</small></div>`:''}
+    ${pinned?`<div class="row item compact">${C.guide.trackControl(pinned)}<small>${C.guide.neededSkills(U.s,pinned).length?C.guide.drillText(pinned,C.guide.neededSkills(U.s,pinned)):'Recipe ready or needs parent/rosette'}</small></div>`:''}
     ${C.nests.page()}`;
 }
 function eggPicker(a,b){

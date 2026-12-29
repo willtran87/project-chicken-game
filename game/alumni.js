@@ -182,7 +182,7 @@ function render(s,o=view){
   const items=list(s);
   if(!items.length){
     const d=s?.day||1,ph=s?.phase||'yard',nx=[2,5,8].find(x=>x>d||(x===d&&['yard','lineup','results'].includes(ph)));
-    return `<section class="alWrap alEmpty"><div class="alEmb">${ico('gavel',26)}${ico('feather',24)}</div><h3>No flock alumni yet</h3><p>Chickens you sell at auction or to the County Co-op stay here to track their farms, trophies, replays and rematches.</p><small class="alWhen">${esc(ph==='sell'?'The sell desk is open now.':nx?`Next auction opens after Day ${nx}.`:'Next auction opens next season.')}</small>${btn('tab:market',ico('gavel',16)+' Visit Market','gold wide')}</section>`;
+    return `<section class="alWrap alEmpty"><div class="alRoom" data-bird="${s?.owners?.[0]?.roster?.[0]??''}"><canvas class="alScene" aria-hidden="true"></canvas></div><h3>No flock alumni yet</h3><p>Chickens you sell at auction or to the County Co-op stay here to track their farms, trophies, replays and rematches.</p><small class="alWhen">${esc(ph==='sell'?'The sell desk is open now.':nx?`Next auction opens after Day ${nx}.`:'Next auction opens next season.')}</small>${btn('tab:market',ico('gavel',16)+' Visit Market','gold wide')}</section>`;
   }
   const {g,fl,cur}=resolve(items,o),nonEmpty=GROUPS.map(x=>({...x,n:items.filter(a=>a.groupId===x.id).length})).filter(x=>x.n),vis=nonEmpty.filter(x=>!g||x.id===g);
   const idx=Math.max(0,fl.findIndex(a=>a.id===cur?.id))+1;

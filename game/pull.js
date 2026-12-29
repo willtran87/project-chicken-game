@@ -237,7 +237,7 @@ function nearly(s,m){
   }
   if(b&&b.run>=1&&b.run<5&&left>0&&!b.loan){
     const next=b.run+1;
-    if(b.run>=2||C.pots[next])return out('streak','One more win makes a '+C.pots[next]+'-coin streak.',b.run,next);
+    if(b.run>=2||C.pots[next])return out('streak','One more win makes the streak worth '+C.pots[next]+' coins.',b.run,next);
   }
   const near=o.roster.map(i=>s.birds[i]).flatMap(x=>(x?.podium?.xp||[]).map((xp,k)=>({x,k,xp})))
     .filter(t=>t.xp>=2&&t.xp<6).sort((x,y)=>y.xp-x.xp)[0];

@@ -3,7 +3,7 @@
 const C = CTL, U = C.ui;
 const {
   btn, ib, esc, icon, skillIcon, me, oname, coin, fixture,
-  title, versus, pip, named, birdPic, nicePct, backToDay, sex, qname, farmLink
+  title, versus, pip, named, birdPic, nicePct, backToDay, sex, qname, farmLink, crest
 } = U;
 
 // Replay timeline (10.5s total at 1x, 5.25s at 2x):
@@ -856,7 +856,7 @@ function heatStory(m){
 function nearLine(m){
   const s=U.s,b=s.birds[m.a===0?m.x:m.y],earned=b?.rosettes?.some(r=>r.season===s.season&&r.day===s.day);
   if(m.winner===0&&earned)return {key:'rosette',text:esc(b.name)+' earned the <span class="whole">All-Rounder</span> rosette!',have:3,need:3};
-  if(m.streak===5)return {key:'streak',text:'Five straight wins. Gold medal!',have:5,need:5};
+  if(m.winner===0&&m.streak===5)return {key:'streak',text:'Five straight wins. Gold medal!',have:5,need:5};
   const near=C.pull.nearly(s,m);
   return {...near,text:esc(near.text).replace('All-Rounder','<span class="whole">All-Rounder</span>')};
 }
@@ -1241,7 +1241,7 @@ function scoutingView() {
         ${riv >= 30 ? `<span class="match-pill pill-grudge">${icon('flame', 14)} ${riv >= 60 ? 'Grudge match' : 'Rival'} (${riv}/100)</span>` : ''}
       </div>
 
-      ${versus(0, oppId)}
+      ${startTent(myBird, oppId, oppRoster)}
 
       <div class="scout-beats" aria-label="Course heats and beats">
         ${c.heats.map((sk, i) => `<div class="scout-beat">${skillIcon(sk, 22)}<div><b>${i + 1}. ${esc(c.beats[i])}</b><small>${C.skills[sk]}</small></div></div>`).join('')}
@@ -1285,6 +1285,16 @@ function match() {
     return freshWin(last) ? winFirst(last) : scorecard(last);
   }
   return scoutingView();
+}
+
+// Your bird waits in front of the sheet. Their racer stays a shadow on it until
+// lineups lock. lamplit.js draws the tent behind these names.
+function startTent(mine, oppId, theirs) {
+  const club = (id, note) => `<button data-do="owner:${id}" class="tnClub" style="--word:${Math.max(...U.s.owners[id].farm.split(/\s+/).map(w => w.length))}">${crest(id)}<span><b>${oname(id)}</b><small>${note}</small></span></button>`;
+  return `<div class="tnRoom" data-bird="${mine?.id ?? ''}" data-rival="${oppId}"><canvas class="tnScene" aria-hidden="true"></canvas>
+    <div class="tnSide"><span class="tnYou"></span>${club(0, mine ? esc(mine.name) : 'No racer')}</div>
+    <div class="tnSheet">${theirs.length ? `<ul aria-label="Who ${esc(U.s.owners[oppId].farm)} may send" style="--fit:${theirs.length * Math.max(...theirs.map(b => b.name.length + 1))}">${theirs.map(b => `<li data-bird="${b.id}"><span>${esc(b.name)}</span></li>`).join('')}</ul>` : ''}${club(oppId, 'Racer hidden until lock')}</div>
+  </div>`;
 }
 
 window.advanceTime = ms => step(ms);
