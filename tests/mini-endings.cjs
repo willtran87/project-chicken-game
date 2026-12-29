@@ -87,6 +87,26 @@ const [url,engine='chromium']=process.argv.slice(2);
     r=await home([2,1,3,4],true);assert.match(r.text,/Silver/);assert.deepEqual(r.carrying.slice(0,2),r.teams[0]);
     assert.deepEqual(p.errors,[]);await p.close();
   };
+  // Rope Riot has two teams, so nobody in it comes third. Both a win and a loss turn up.
+  const sides=async()=>{
+    const p=await open({instant:true}),seen=new Set();
+    await p.evaluate(()=>press('carnival:tug'));
+    await p.locator('[data-cv="free:tug"]').click();await p.locator('[data-cv="auto:0"]').click();
+    for(let i=0;i<24&&seen.size<2;i++){
+      await p.locator('[data-cv="ready"]').click();await p.locator('[data-cv="skip"]').click();
+      await p.waitForFunction(()=>CTL.carried.describe()?.said);
+      const r=await p.evaluate(()=>({place:CTL.carried.describe().place,text:document.querySelector('.chWords').innerText.replace(/\s+/g,' '),rows:[...document.querySelectorAll('.cvStand .cvRow small:first-of-type')].map(e=>e.textContent.split(' · ')[0])}));
+      assert.doesNotMatch(r.text+r.rows,/2nd|3rd|4th/);
+      if(r.rows.includes('Drew'))assert.deepEqual(r.rows,['Drew','Drew','Drew','Drew']);
+      else{
+        assert.deepEqual(r.rows,['Won','Won','Lost','Lost']);
+        if(r.place===1)assert.match(r.text,/ & .* in Rope Riot/);else{assert.equal(r.place,2);assert.match(r.text,/ & .* beat your team in Rope Riot You lost by \d+ points?\./)}
+        seen.add(r.place);
+      }
+      await p.waitForTimeout(450);await p.locator('#carried .primary').click();await p.waitForFunction(()=>!CTL.carried.open());
+    }
+    assert.deepEqual([...seen].sort(),[1,2]);assert.deepEqual(p.errors,[]);await p.close();
+  };
   // Two pairs pull the bronze match. The loser of it carries the winner, whoever
   // else played that day. And the coached event names the farms in the gold match.
   const rope=async()=>{
@@ -123,7 +143,7 @@ const [url,engine='chromium']=process.argv.slice(2);
     assert.deepEqual(p.errors,[]);await p.close();
   };
   try{
-    await Promise.all([events({instant:true},'instant'),events({calm:true},'reduced motion'),events({},'in full'),guest(),words(),rope()]);
-    console.log('PASS',engine,'mini game endings: five events three ways, from the title screen, ties, pairs and the bronze match');
+    await Promise.all([events({instant:true},'instant'),events({calm:true},'reduced motion'),events({},'in full'),guest(),words(),sides(),rope()]);
+    console.log('PASS',engine,'mini game endings: five events three ways, from the title screen, ties, pairs, two teams and the bronze match');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

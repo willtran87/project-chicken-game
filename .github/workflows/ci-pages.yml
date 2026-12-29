@@ -38,6 +38,10 @@ jobs:
       - name: Run league checks
         run: node design/league-checks.mjs
 
+      # league-motion.cjs loads it for its helpers. The browser itself comes later.
+      - name: Install Playwright
+        run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1
+
       - name: Run rule and feature tests
         run: |
           node tests/traits.cjs
@@ -90,7 +94,6 @@ jobs:
 
       - name: Play the packaged game and verify offline upgrades
         run: |
-          npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1
           node node_modules/playwright/cli.js install --with-deps chromium
           python -m zipfile -e Chicken-League-Pages.zip "$RUNNER_TEMP/chicken"
           node tests/offline-browser.cjs "$RUNNER_TEMP/chicken" --smoke
