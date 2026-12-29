@@ -66,8 +66,9 @@ const [url,engine='chromium']=process.argv.slice(2);
       await p.close();
     };
     // An hour without its picture borrows noon, and the day can still be played.
+    // The packaged game's service worker would fetch the lost pictures itself, so it stays out.
     const lost=async()=>{
-      const {p,errors}=await open({},p=>p.route(/county-(dawn|gold|rain)[^/]*\.webp/,r=>r.abort()));
+      const {p,errors}=await open({serviceWorkers:'block'},p=>p.route(/county-(dawn|gold|rain)[^/]*\.webp/,r=>r.abort()));
       await go(p,1);await lit(p,'noon');
       await go(p,5);
       await p.waitForTimeout(1500);
