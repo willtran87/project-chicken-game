@@ -42,6 +42,7 @@
   function ui() { return C.ui || {}; }
   function getState(sOpt) { return sOpt || ui().s || null; }
 
+  const scored = x => C.ui?.scored?.(x) ?? esc(x);
   function esc(x) {
     if (ui().esc) return ui().esc(x);
     return String(x ?? '').replace(/[&<>"']/g, c => ({
@@ -544,15 +545,15 @@
     const ownerOk = Number.isInteger(n.owner) && n.owner >= 0 && s?.owners?.[n.owner];
     const action = match ? 'watch:' + match.id : (n.bird && s?.birds?.[n.bird] ? 'bird:' + n.bird : ownerOk ? 'owner:' + n.owner : 'league:paper');
     const starred = s?.savedNews?.some(t => t.id === n.id);
-    const body = `<span class="newscrest">${crest(s, n.owner ?? -1)}</span><span><b>${esc(n.title)}</b><small>Season ${n.season}, day ${n.day} · ${esc(n.text)}</small></span>${icon('chevron-right', 16)}`;
+    const body = `<span class="newscrest">${crest(s, n.owner ?? -1)}</span><span><b>${esc(n.title)}</b><small>Season ${n.season}, day ${n.day} · ${scored(n.text)}</small></span>${icon('chevron-right', 16)}`;
     return `<div class="storyRow">${btn(action, body, 'story')}${n.id ? btn('story:' + n.id, icon('star', 16), 'ib ' + (starred ? 'starred' : ''), false, starred ? 'Unstar story' : 'Save story') : ''}</div>`;
   }
 
-  function frontPage(news, sOpt) {
+  function frontPage(news, sOpt, most = Infinity) {
     const s = getState(sOpt);
     const items = Array.isArray(news) ? news : (s?.news || []);
     const lead = items[0] || null;
-    const rest = items.slice(1);
+    const rest = items.slice(1, most);
     const alumni = alumniList(s);
 
     let leadHtml = '';
@@ -565,15 +566,11 @@
       const ownerOk = Number.isInteger(lead.owner) && lead.owner >= 0 && s?.owners?.[lead.owner];
       const action = match ? 'watch:' + match.id : (leadBird ? 'bird:' + leadBird.id : ownerOk ? 'owner:' + lead.owner : 'league:paper');
       const starred = s?.savedNews?.some(t => t.id === lead.id);
-      leadHtml = `<article class="ctlLeadStory">
-        <div class="ctlLeadMedia">
-          ${pictured ? `<div class="ctlLeadPortrait">${birdPic(pictured)}</div>` : ''}
-          <div class="ctlLeadCrest">${crest(s, lead.owner ?? -1)}</div>
-        </div>
+      leadHtml = `<article class="ctlLeadStory" aria-label="Lead Story">
+        ${C.press ? C.press.photo(lead, s, pictured, match) : ''}
         <div class="ctlLeadBody">
-          <div class="ctlLeadKicker"><span>Lead Story</span><span>Season ${lead.season}, day ${lead.day}</span></div>
           <h3>${esc(lead.title)}</h3>
-          <p>${esc(lead.text)}</p>
+          <p>${scored(lead.text)}</p>
           <div class="ctlLeadActions">
             ${btn(action, (match ? 'Watch replay' : leadBird ? 'Open profile' : 'Visit farm') + ' ' + icon('arrow-right', 15), 'gold')}
             ${lead.id ? btn('story:' + lead.id, icon('star', 16) + (starred ? ' Saved' : ' Save'), 'outline ' + (starred ? 'starred' : ''), false, starred ? 'Unstar story' : 'Save story') : ''}
@@ -603,8 +600,9 @@
         : `<p class="ctlStoryMuted">Sell or trade a homebred chicken to follow its next chapter across the county.</p>`}
     </section>`;
 
-    return `<section class="ctlFrontPage" aria-label="The Daily Cluck">
-      ${leadHtml}
+    return `<section class="ctlFrontPage press" aria-label="The Daily Cluck">
+      ${s && C.press ? C.press.masthead(s) : ''}
+      <div class="prTop">${leadHtml}${s && C.press ? C.press.results(s) : ''}</div>
       ${rest.length ? `<div class="ctlMoreStories">${rest.map(n => renderNewsRow(n, s)).join('')}</div>` : ''}
       ${alumniHtml}
     </section>`;

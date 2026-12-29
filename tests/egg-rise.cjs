@@ -20,6 +20,8 @@ const all=engine==='chromium',sizes=all?[[1440,900],[1920,1080],[1024,768],[390,
       const C=CTL,s=C.ui.s,o=s.owners[0],start=JSON.stringify(s);
       window.reach=(step,{back,hatchLast}={})=>{
         const n=C.ui.s=JSON.parse(start),me=n.owners[0];
+        // Nobody gets this far in the first week, while places are still opening.
+        delete n.welcome;
         me.div=[6,4,4,2,0,0][hatchLast?step+1:step];
         if(step>=2&&!hatchLast)n.birds[me.roster.at(-1)].breeder=0;
         if(step===5){me.goldenEgg=me.golden=true;me.goldenBird=me.roster[0];n.milestones={...n.milestones,golden:{season:n.season,day:8,bird:me.roster[0]}}}

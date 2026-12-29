@@ -1,6 +1,6 @@
 svg.ico,svg.crest{shape-rendering:crispEdges}
-html :is(button,select,input,textarea,dialog,.panel,.tag,.sim,.notice,.pips i,.label,.crestpick label,.playercard){border-radius:0}
-#app :is(.timber,.sectionTitle small,.startHeat,.tactic,.moveIcon,.moveChosen,.match-pill,.contender,.cap-tag,.lineup-compare,.purse-bar,.heat-num,.resultBanner,.heatMedals span,.payout-bar,.payout-chip,.you-badge,.livebar,.arena-controls,.livebar-center,.heatlabel,.laneNo,.heat-pip,.stats,.subnav button,.panel,.ib,.gold,.green,.outline,.sim,.tactic-note-box,.scout-beat,.scout-pick,.scout-card,.scout-heat-cell,.scout-rival-note,.runner-cue,.still-card,.still-stamp,.still-photo-seal,.streak-callout,.heat-badge),
+html :is(button,select,input,textarea,dialog,.panel,.tag,.sim,.notice,.pips i,.label,.crestpick label){border-radius:0}
+#app :is(.timber,.sectionTitle small,.startHeat,.tactic,.match-pill,.contender,.cap-tag,.heat-num,.resultBanner,.heatMedals span,.payout-chip,.you-badge,.livebar,.arena-controls,.livebar-center,.heatlabel,.laneNo,.heat-pip,.stats,.subnav button,.panel,.ib,.gold,.green,.outline,.sim,.tactic-note-box,.scout-beat,.scout-pick,.scout-card,.scout-heat-cell,.scout-rival-note,.runner-cue,.still-card,.still-stamp,.still-photo-seal,.streak-callout,.heat-badge),
 #popup :is(button,.panel,.tag,.sim,.cup-banner,.cup-best-pill,.cup-step,.cup-fixture-box,.cup-bird-card,.cup-rival-card,.cup-bird-art,.cup-ground,.cup-result-card,.cup-heats,.portrait,.cup-check,.cup-compare,.cup-summary,.cup-replay-box,.modelView,.projected,.cup-notice-bar,.cup-soft-warn,.cup-live-wrap,.cup-still,.cup-rest-line,.cup-new-best,.cup-metric,.cup-best-row,.cup-error,.cup-shared-card,.cup-shared-badge,.cup-chip),
 #county :is(.birdTag,.yardPlace span),#popup,#toast{border-radius:0}
 
@@ -35,7 +35,6 @@ body:not(.atFarm) #app::before{background:var(--shade),linear-gradient(rgb(35 28
 dialog::backdrop{background:rgb(35 28 46/0.67);backdrop-filter:none}
 body:not(.atFarm) main.frame:not(:has(.arena-shell)),#popup{background:var(--fibre),var(--linen)}
 body:not(.atFarm) #app main .panel:not(.arena-shell){background:var(--fibre),var(--card);box-shadow:0 3px var(--drop)}
-body:not(.atFarm) #app .lineup-panel .callBox.panel{background:var(--fibre),var(--straw)}
 #app .arena-shell .arena-controls{background:var(--fibre),var(--straw)}
 #app .arena :is(.heatlabel,.cup-prize){background:var(--oak);box-shadow:0 0 0 2px var(--drop),0 4px rgb(35 28 46/0.46)}
 #app .arena .laneNo i,.laneNo{box-shadow:0 0 0 2px var(--drop),0 4px rgb(35 28 46/0.48)}
@@ -49,26 +48,15 @@ body:not(.atFarm) #app .lineup-panel .callBox.panel{background:var(--fibre),var(
 #popup .cup-banner{box-shadow:none;color:var(--linen)}
 #popup{color:var(--ink)}
 #app .panel :is(.contender h3,.callBox h3),.boardHeading h1,.sectionTitle h3{letter-spacing:0}
-@media(max-width:850px){
- .lineup-panel .contender .portrait{width:44px}
- .lineup-panel .compare-grid-row,.lineup-panel .compare-head{padding-block:3px}
- .lineup-panel .callBox .tactic{min-height:45px}
- .lineup-panel .callBox.panel,.lineup-panel .matchPreview{padding:7px}
- .lineup-panel .matchPreview{gap:4px}
- .lineup-panel .contender{padding-block:4px}
-}
 @media(max-width:680px){
  #app .callBox .startHeat{font-size:var(--t2)}
- .lineup-panel .forecast-strip b{font-size:var(--t2)}
- .lineup-panel .callBox .tactic{padding:4px 5px}
- .lineup-panel .contender-role{display:none}
 }
 
 /* Keep the small pixel labels on the screen at the edges of the pasture. */
 #county .birdTag b{max-width:max(62px,12cqw);line-height:1.28;padding-bottom:2px;margin-bottom:-2px}
 #county .walker .birdTag{font-weight:400}
 #county .birdTag b{font-weight:400}
-#app .payout-panel,#app .compare-grid-row,#popup .cup-live-pill,#popup .cup-streak{border-radius:0}
+#app .payout-panel,#popup .cup-live-pill,#popup .cup-streak{border-radius:0}
 main.league .panel:has(.standings)>.row label{white-space:nowrap;flex:none}
 main.league .panel:has(.standings)>.row select{width:auto}
 @media(max-width:680px){
@@ -111,18 +99,6 @@ main.league .panel:has(.standings)>.row select{width:auto}
 #popup .turnButtons{background:var(--fibre),var(--linen)}
 #app .nestPair{background:var(--fibre),var(--straw);border-block:2px solid var(--line);gap:2px;padding:0 4%}
 .nestPair .itemIcon{width:clamp(38px,4.5vw,62px)}
-.trophyShelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0;gap:4px}
-.trophyShelf{background:var(--oak);border:2px solid var(--ink);box-shadow:0 2px var(--drop);padding:8px 5px 5px}
-.trophyShelf>div{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;gap:6px;text-align:center;font:400 var(--t1)/1.12 var(--display);color:var(--linen)}
-.trophyShelf .itemIcon{width:min(58px,92%)}
-.trophyShelf .locked img{filter:brightness(.38) sepia(.9) drop-shadow(0 2px var(--drop))}
-.trophyShelf small{font-size:var(--t0);color:var(--pale)}
-.trophyShelf .earned small{color:var(--leaf)}
-@media(max-width:600px){
- .trophyShelf>div{font-size:var(--t0)}
- .trophyShelf small{font-size:var(--t0)}
- .trophyShelf small .ico{width:11px}
-}
 
 /* At high desktop resolutions, keep short boards in the middle of the
    playfield. The race camera and yard always handle their own scaling. */
@@ -151,8 +127,7 @@ select,input,button,textarea{font-family:inherit}
 input::placeholder,textarea::placeholder{color:var(--mute);opacity:1}
 @media(min-width:681px){
  
- .lineup-panel .compare-beat-cell small,.lineup-panel .moveName small,.lineup-panel .pep-readout,
- .lineup-panel .forecastHelp,.report .resultbirds small,.lineup-panel .match-pill{font-size:var(--t0)}
+ .report .resultbirds small{font-size:var(--t0)}
 }
 @media(max-width:680px){
  .yardgrid .versus strong{line-height:1.16}

@@ -601,7 +601,7 @@
       quote = templates[idx];
       source = `${style} · Reunion`;
     } else if (mem) {
-      const msg = String(mem.message);
+      const msg = String(mem.message).replace(/^Runback/, 'Rematch');
       const tag = mem.season && mem.day ? `Season ${mem.season}, day ${mem.day}` : '';
       quote = `${msg}${tag ? ' (' + tag + ')' : ''} — we have not forgotten.`;
       source = `${style} · Memory`;

@@ -126,7 +126,11 @@ for(let i=0;i<12;i++){
       if(why.fix){
         assert.equal(why.fix.ready,true);
         play('move',{bird:why.fix.bird,...(why.fix.swap?{swap:why.fix.swap}:{})});
-        if(!P.eggCheck(s))fixed++;
+        // A full coop can take a second press. After that nothing is in the way.
+        const then=P.eggCheck(s);
+        if(then?.fix)play('move',{bird:then.fix.bird,...(then.fix.swap?{swap:then.fix.swap}:{})});
+        assert.equal(P.eggCheck(s),null,'The button promised an egg');
+        if(!then)fixed++;
       }
     }
     play('hatch',{plan:(i+year)%4?C.aiFair(s,o):{}});
@@ -139,6 +143,23 @@ for(let i=0;i<12;i++){
 }
 for(const key of ['first','rosette','streak','rematch','fair'])assert.ok(seen.has(key),'Never saw a '+key+' goal');
 assert.ok(high>0&&rivals>0&&rematches>0&&cups>0&&blocked>0&&fixed>0&&noEgg>0);
+
+// --- The button on Fair night never leads nowhere ---
+{
+  // A hen in the coop, the only rooster out in the pasture, and coins for one but not both.
+  const s=C.create('Pull egg'),o=s.owners[0],[hen,roo]=o.roster;
+  s.day=8;s.phase='fair';C.spawn(s,0,'hen','extra');o.pasture=[roo];s.birds[roo].status='pasture';o.roster=o.roster.filter(id=>id!==roo);
+  const price=C.eggPrice(s,o,hen,roo),feed=2*C.bill(4,{pasture:[]});
+  o.slots=4;o.coins=price+feed-1;
+  let why=P.eggCheck(s);assert.deepEqual([why.kind,why.fix,why.text],['coins',null,'You are 1 coin short of an egg.']);
+  o.coins++;why=P.eggCheck(s);assert.equal(why.kind,'pair');assert.equal(why.fix.bird,roo);
+  C.transact(s,why.fix);assert.equal(P.eggCheck(s),null);
+}
+// A bird from the Hatchery says so, with its price.
+{
+  const s=C.create('Pull hatchery'),o=s.owners[0];o.coins=600;C.transact(s,{type:'recruit',index:0});
+  const b=s.birds[o.roster.at(-1)],t=P.tale(s,b).join(' ');assert.match(t,/^Came from the Hatchery for \d+ coins\./);assert.doesNotMatch(t,/from {2}|from for/);
+}
 
 // --- The first season is worth playing ---
 // The same farms, once with the best bird each day and once with only Mabel.

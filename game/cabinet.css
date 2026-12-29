@@ -1,0 +1,73 @@
+/* The trophy cabinet. The case behind is drawn to fit these plates, so sizes set
+   here decide how big the shelves and the trophies come out. */
+#app main #counter.cabinetry{
+  position:fixed;inset:0;z-index:4;zoom:1;display:grid;grid:auto auto minmax(0,1fr) auto/minmax(0,1fr) clamp(430px,32vw,560px);
+  width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:var(--bar,76px) 0 0;box-sizing:border-box;place-self:stretch;
+  border:0;background:#150b1a;box-shadow:none;animation:none;overflow:hidden
+}
+.cabinetry:before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:var(--bar,76px);background:var(--grain),var(--ink)}
+.cabinetry>.counterTop{grid-area:1/2}
+.cabinetry>.counterTabs{grid-area:2/2}
+.cabinetry>.counterFoot{grid-area:4/2}
+.cbPages{display:contents}
+#app .cabinetry .counterBody{grid-area:3/2;max-height:none;margin:0;overflow:hidden auto}
+.cbRoom{grid-area:1/1/5/2;min-width:0;min-height:0;overflow:hidden auto;scrollbar-width:thin}
+.cbStage{position:relative;display:grid;justify-items:center;height:100%;min-height:calc(820px*var(--type,1) - 180px);padding:44px 24px 26px;box-sizing:border-box;overflow:hidden}
+.cbScene{position:absolute;left:0;top:0;image-rendering:pixelated;opacity:0;transition:opacity .25s}
+.set .cbScene{opacity:1}
+.calm .cbScene,.steady .cbScene{transition:none}
+.cbCase{
+  position:relative;display:grid;grid:minmax(0,1.32fr) minmax(0,1.06fr) minmax(0,1.12fr)/minmax(0,5fr) minmax(0,3.2fr);
+  width:min(100%,1180px);height:100%;max-height:980px;padding:calc(100%*.048) calc(100%*.021) calc(100%*.03);box-sizing:border-box
+}
+.cbShelf{display:grid;grid:minmax(0,1fr) auto/repeat(5,minmax(0,1fr));min-width:0;min-height:0;margin:0;padding:0 1%;list-style:none}
+.cbShelf:is(.s0,.s1){grid-column:1/3}
+.cbShelf.s0{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr)}
+.cbShelf.s1{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cbShelf.s3{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}
+.cbShelf li,#app .cbPlace{grid-row:1/3;display:grid;grid-template-rows:subgrid;min-width:0;min-height:0}
+#app .cbPlace{grid-template-columns:minmax(0,1fr);place-content:stretch;place-items:stretch center;margin:0;padding:0 3px 7px;border:0;background:none;box-shadow:none;color:inherit;cursor:pointer}
+.cbPlate{
+  grid-row:2;display:grid;align-content:center;gap:1px;width:100%;max-width:250px;min-height:46px;padding:4px 7px 6px;box-sizing:border-box;border:2px solid var(--ink);
+  background:#3a1c26;color:#d9c3a4;text-align:center;font:400 var(--t1)/1.08 var(--display);text-wrap:balance
+}
+.s2 .cbPlate{padding-inline:1px;letter-spacing:-.4px}
+#app .s2 .cbPlace{padding-inline:1px}
+.cbPlate small{font:400 var(--t0)/1.14 var(--display);color:inherit}
+.cbPlate b{font-weight:400;color:var(--linen)}
+.won .cbPlate{background:var(--gold);color:var(--ink);box-shadow:inset 0 2px #ffe9a0,inset 0 -2px #c4852a}
+.won .cbPlate b{color:inherit}
+#app .cbPlace:active{transform:none}
+#app .cbPlace:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+@media(hover:hover){.cbPlace:hover .cbPlate{background:#5a2c33;color:var(--linen)}.cbPlace.won:hover .cbPlate{background:var(--straw)}}
+.cabinetry:not(.set) .cbCase{background:#2c1722}
+
+/* A narrow window: the names of the pages stay put, and the cabinet scrolls away above the records. */
+@media(max-width:1180px),(max-aspect-ratio:1/1){
+  #app main #counter.cabinetry{display:flex;flex-direction:column}
+  .cbPages{display:block;flex:1;min-height:0;overflow:hidden auto;scrollbar-width:thin}
+  #app .cabinetry .counterBody{overflow:visible}
+  .cbRoom{overflow:visible}
+  .cbStage{height:clamp(480px + 160px*var(--type,1),76vw,900px);padding:38px 8px 14px}
+}
+@media(max-width:700px){
+  .cbStage{height:auto;padding:30px 4px 10px}
+  .cbCase{display:flex;flex-direction:column;height:auto;max-height:none;padding:24px 9px 12px}
+  .cbShelf{height:calc(130px + 42px*var(--type,1))}
+  .cbShelf.s0{height:calc(160px + 50px*var(--type,1))}
+  .cbShelf.s2{height:calc(96px + 74px*var(--type,1));padding:0}
+  .cbPlate{padding-block:4px 5px;padding-inline:0;font-size:var(--t0)}
+  .cbPlate b{font-size:var(--t0)}
+  .s2 .cbPlate :is(b,small){font-size:min(var(--t0),3.8vw)}
+  #app .cbPlace{padding-inline:1px}
+}
+/* A phone on its side keeps the names of the pages down the left, as the other counters do. */
+@media(max-height:540px) and (min-width:500px){
+  #app main #counter.cabinetry{display:grid;grid:auto minmax(0,1fr) auto/clamp(148px,25%,232px) minmax(0,1fr)}
+  .cabinetry>.counterTop{grid-area:1/1}
+  .cabinetry>.counterFoot{grid-area:3/1}
+  .cbPages{grid-area:1/2/4/3}
+  .cbStage{height:calc(480px + 280px*var(--type,1));min-height:0}
+  .cbCase{grid:minmax(0,1.32fr) minmax(0,1.06fr) minmax(0,1fr) minmax(0,1.06fr)/minmax(0,1fr)}
+  #app .cbShelf{grid-column:1}
+}

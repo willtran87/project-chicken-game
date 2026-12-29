@@ -90,6 +90,8 @@
     const entry = dialogOpeners.get(dialogEl);
     dialogOpeners.delete(dialogEl);
     if (!entry) return false;
+    // Whatever the button did next may have moved the focus already.
+    if (typeof document !== 'undefined' && document.activeElement?.closest?.('dialog[open]')) return true;
     if (safeFocus(entry.el)) return true;
     if (entry.doKey && typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
       const replacement = Array.from(document.querySelectorAll('[data-do]')).find(

@@ -186,6 +186,37 @@ assert.ok(r3Html.includes('Highest Auction Sale'));
 assert.ok(r3Html.includes('Biggest Upset'));
 assert.equal(JSON.stringify(recState), recBefore, 'records must never mutate state');
 
+// 5. Records are your own, and never shrink
+{
+  const s = C.create('RecOwn'), o = s.owners[0], star = s.birds[s.owners[5].roster[0]];
+  Object.assign(star, { best: 5, golds: 1, wins: 9, upset: { odds: 11, other: 3, season: 1, day: 1, match: 'x' } });
+  // Bought after it made its name elsewhere.
+  s.owners[5].roster.shift();
+  star.owner = 0;
+  star.transfers = [{ from: 5, to: 0, price: 150, season: 1, day: 2 }];
+  o.roster.push(star.id);
+  let r = C.plannerUI.computeRecords(s);
+  assert.equal(r.longestStreak, null, 'a run for another farm is not yours');
+  // What it wins for you does count.
+  s.milestones.run = { season: 1, day: 6, bird: star.id, wins: 3 };
+  r = C.plannerUI.computeRecords(s);
+  assert.deepEqual([r.longestStreak.wins, r.longestStreak.birdId], [3, star.id]);
+}
+{
+  const s = C.create('RecSale'), seen = { sale: 0, run: 0 };
+  let sales = 0;
+  for (let i = 0; i < 6; i++) {
+    simulateSeasons(s, 1);
+    const r = C.plannerUI.computeRecords(s);
+    sales = Math.max(sales, s.marketLog.length);
+    assert.ok((r.highestSale?.price || 0) >= seen.sale, 'the dearest sale stays on record');
+    assert.ok((r.longestStreak?.wins || 0) >= seen.run, 'the longest run stays on record');
+    Object.assign(seen, { sale: r.highestSale?.price || 0, run: r.longestStreak?.wins || 0 });
+  }
+  assert.equal(sales, 50, 'the log was full, so old sales were dropped');
+  C.storage.validate(JSON.parse(JSON.stringify(s)));
+}
+
 console.log('PASS planner-ui:', {
   daysChecked: [d1.length, d7.length, d8.length],
   ghostUnlocked: ghostRes.unlocked,

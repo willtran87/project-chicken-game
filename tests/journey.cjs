@@ -395,6 +395,34 @@ runDialogTest(xssState);
 assert.equal(JSON.stringify(xssState), xssSnap, 'open() & internal clicks must not mutate state');
 runDialogTest(champ);
 
+// 6. Badges are earned on your farm, and advice points at places that are open
+{
+  const s = C.create('Bought-1'), o = s.owners[0], star = s.birds[s.owners[5].roster.shift()];
+  const badge = id => C.journey.analyze(s).badges.find(b => b.id === id).earned;
+  assert.equal(C.journey.analyze(s).postWin.find(g => g.id === 'pw-wealth').done, false, 'a tie on opening day is not a lead');
+  Object.assign(star, { best: 5, golds: 1, wins: 9, owner: 0, transfers: [{ from: 5, to: 0, price: 150, season: 1, day: 2 }] });
+  o.roster.push(star.id);
+  o.played = 1;
+  assert.equal(badge('streak-gold'), false, 'nobody buys Five in a Row');
+  assert.equal(badge('first-win'), false, 'nor a first win');
+  s.milestones.band = { season: 1, day: 7, bird: star.id };
+  assert.equal(badge('streak-gold'), true);
+}
+for (const mode of ['struggling', 'crown']) {
+  const s = C.create('Start-' + mode);
+  C.modes.applyStart(s, mode);
+  assert.equal(C.journey.analyze(s).stages.find(x => x.id === 'market').detail, 'Racing in Market or higher.', mode);
+}
+{
+  // The Desk, Nest and Olympics open later in a new farm's first week.
+  const s = C.create('Shut-1');
+  s.welcome = true;
+  const was = C.ui;
+  C.ui = { s, shut: act => (['desk', 'olympics', 'book'].includes(act) ? 'Not open yet.' : '') };
+  for (const step of C.journey.analyze(s).nextSteps.slice(1)) assert.doesNotMatch(step.do, /^(desk|olympics|book)/, step.title);
+  C.ui = was;
+}
+
 console.log('PASS journey:', JSON.stringify({
   modesTested: 4,
   badges: 12,

@@ -96,11 +96,6 @@
   #popup .pastureView h3{font-size:var(--t1)}
   #popup .pastureView small{font-size:var(--t0)}
   #popup .pastureView button{font-size:var(--t1);min-height:30px;margin-top:4px;padding:4px}
-  #app .lineup-panel .matchPreview .pair{margin-block:2px}
-  #app .lineup-panel .matchPreview .match-pills{margin-block:1px}
-  #app .lineup-panel .forecastHelp{display:none}
-  #app .lineup-panel .callBox h3{margin-block:0}
-  #app .lineup-panel .callBox{padding-block:5px}
 }
 @media(max-width:365px){
   #popup .farmBook .bookNav button{font-size:var(--t1)}
@@ -130,14 +125,9 @@
 #app .counterBody .nestPlan .notice{margin-block:4px}
 #app .counterBody .nestPlan .nestTools{margin:5px 0}
 #app .nestPlan .eggChoice small{margin-block:1px}
-#app .moreMatch{display:none}
 #app .report details:not([open]){padding:0;margin:4px 0 0}
 #app .report details summary{padding:6px 5px;font:400 var(--t1)/1.1 var(--display)}
 #app .report .foot{margin-block:7px}
-#app .match .lineup-panel .matchPreview .contender-meta{gap:3px}
-#app .lineup-panel .contender-meta .pep-readout{white-space:nowrap}
-#app .lineup-panel .pep-readout .pips{margin-block:3px}
-#app .match .lineup-panel .contender .cap-tag{padding-block:1px}
 @media(min-width:720px){
  #app .report .podium .resultBanner{padding-block:9px}
  #app .report .resultbirds .portrait{width:82px;margin:0 auto}
@@ -148,18 +138,6 @@
  #app .report .foot button{padding-block:7px;min-height:35px}
 }
 @media(max-width:719px){
- #app .match .lineup-panel .matchPreview .pair{gap:2px}
- #app .match .lineup-panel .matchPreview .contender{padding:3px;gap:0}
- #app .match .lineup-panel .matchPreview .contender h3{margin-block:0}
- #app .match .lineup-panel .matchPreview .contender small{margin-block:0}
- #app .match .lineup-panel .matchPreview .match-pills{gap:2px}
- #app .match .lineup-panel .matchPreview .match-pill{padding:2px 4px;line-height:1.1}
- #app .match .lineup-panel .contender .cap-tag{font-size:var(--t0)}
- #app .match .lineup-panel .contender .pips{max-width:55px}
- #app .match .lineup-panel .matchPreview{gap:3px}
- #app .match .lineup-panel .purse-bar{padding-block:4px}
- #app .match .lineup-panel .forecast-strip{margin-block:3px}
- #app .match .lineup-panel .matchNotes summary{padding:6px;line-height:1.1}
  #app .report .resultbirds{margin-bottom:4px}
  #app .report .resultbirds .portrait{width:62px;margin:0 auto}
  #app .report .raceReview{margin-block:5px}
@@ -168,15 +146,6 @@
  #app .report .foot .primary{width:auto}
 }
 @media(max-width:719px) and (max-height:780px), (max-width:360px){
- #app .match .lineup-panel .moreMatch{display:flex;padding:4px;font-size:var(--t1);min-height:31px}
- #app .match .lineup-panel .matchPreview:not(.showBirds) :is(.match-pills,.pair){display:none}
- #app .match .lineup-panel .matchPreview.showBirds .moreMatch .ico{transform:rotate(90deg)}
- #app .match .lineup-panel .callBox h3{display:none}
- #app .match .lineup-panel .callBox .tactic{min-height:39px;padding:2px 4px}
- #app .match .lineup-panel .matchPreview .compare-skill-cell{padding-block:2px}
- #app .match .lineup-panel .matchPreview .compare-head{padding-block:2px}
- #app .match .lineup-panel .callBox .tactics{gap:4px}
- #app .match .lineup-panel .callBox .raceChoices button{min-height:38px;padding:6px}
  #app .match .report{display:flex;flex-direction:column}
  #app .match .report .foot{order:1}
  #app .match .report .raceReview{order:2}
@@ -194,83 +163,13 @@
 #app #pairBreed{padding:3px 28px 3px 6px;min-height:30px;border:2px solid var(--line);font-size:var(--t1);background-color:var(--linen);color:var(--ink);max-width:47%;min-width:0}
 
 /* Each selectable heat and the matching whistle use one selection state. */
-.matchPreview button.compare-grid-row{width:100%;position:relative}
-.matchPreview button.compare-grid-row:is(:hover,:focus-visible){background-color:var(--straw)}
-.matchPreview button.compare-grid-row.is-boosted{background:var(--mint)}
-.matchPreview button.compare-grid-row.is-boosted .heat-num{background:var(--green);color:var(--linen)}
-.lineup-panel .compare-skill-cell.mine{padding-left:4px}
-.lineup-panel .compare-grid-row .compare-odds-cell{padding-right:3px}
 .planForecast{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;margin:3px 0 6px}
-#app .planForecast :is(.forecast-strip,.coastLine){
- display:grid;grid-template-columns:80px minmax(30px,1fr) 108px;gap:6px;align-items:center;
- text-align:left;font-size:var(--t1);margin:0;line-height:1.1
-}
-#app .planForecast .coastLine{color:var(--mute);font-size:var(--t0);margin-top:4px;--fill:var(--plum);--stripe:var(--gold)}
-#app .planForecast .forecast-strip b{font-size:var(--t1)}
-.planForecast :is(.forecast-strip,.coastLine)>:last-child{text-align:right;white-space:nowrap}
-.chanceTrack{
- display:block;height:12px;border:1px solid var(--line);
- background:linear-gradient(to right,var(--fill,var(--green)) var(--low),transparent var(--low) var(--high),var(--linen) var(--high)),
- repeating-linear-gradient(135deg,var(--fill,var(--green)) 0 3px,var(--stripe,var(--green)) 3px 6px);
- box-shadow:none
-}
 .pepPlan{display:flex;align-items:center;justify-content:space-between;gap:4px;color:var(--ink);font-size:var(--t0);margin-top:5px}
 .pepPlan span:last-child{text-align:right}
-.lineup-panel .forecastHelp[hidden]{display:none}
-.lineup-panel .forecastHelp{margin:0 0 6px}
 @media(max-width:400px),(min-width:851px) and (max-width:1130px){
- #app .planForecast :is(.forecast-strip,.coastLine){grid-template-columns:72px minmax(24px,1fr) 96px;gap:4px;font-size:var(--t0)}
- #app .planForecast .forecast-strip b{font-size:var(--t1)}
  .pepPlan{font-size:var(--t0)}
 }
-@media(min-width:851px) and (max-height:770px){
- #app .lineup-panel .callBox .tactic{min-height:42px;padding-block:2px}
- #app .lineup-panel .callBox .tactics{margin-block:5px;gap:5px}
- #app .lineup-panel .callBox h3{font-size:var(--t2)}
- #app .lineup-panel .callBox.panel{padding-block:6px}
- #app .lineup-panel .forecastHelp{display:none}
-}
-@media(min-width:851px) and (max-height:690px){
- #app .lineup-panel{align-items:start}
- #app main.match:has(.lineup-panel) .titleRow{padding-block:6px;margin-bottom:7px}
- #app .lineup-panel .matchPreview .contender{flex-direction:row}
- #app .lineup-panel .callBox .tactics{grid-template-columns:repeat(2,minmax(0,1fr))}
- #app .lineup-panel .callBox .tactic{grid-template-columns:minmax(0,1fr) auto;padding:8px 5px;gap:4px}
- #app .lineup-panel .moveName{display:contents}
- #app .lineup-panel .moveIcon{width:18px;height:18px;background:none;grid-area:1/2}
- #app .lineup-panel .moveChosen{display:none}
- #app .lineup-panel .moveName b{font-size:var(--t0)}
- #app .lineup-panel .moveCost{font-size:var(--t0)}
- #app .lineup-panel .matchPreview{gap:3px;padding-block:6px}
- #app .lineup-panel .contender{gap:3px;padding:3px}
- #app .lineup-panel .compare-grid-row{padding-block:2px}
- #app .lineup-panel .matchPreview .purse-bar{padding:4px 7px}
- #app .lineup-panel .matchPreview .contender .portrait{width:44px}
- #app .lineup-panel .matchPreview .contender .contender-meta{gap:2px}
- #app .lineup-panel .matchPreview .contender .cap-tag{padding:1px 3px}
-}
 @media(max-width:719px) and (max-height:880px){
- #app main.match:has(.lineup-panel) .titleRow{padding-block:5px;margin-bottom:5px}
- #app .match .lineup-panel{gap:6px}
- #app .match .lineup-panel .matchPreview{gap:3px}
- #app .match .lineup-panel .matchPreview .compare-grid-row{padding-block:2px}
- #app .match .lineup-panel .matchPreview .purse-bar{padding:3px 5px}
  .planForecast{margin-block:3px 5px}
  .planForecast .pepPlan{margin-top:2px}
-}
-@media(max-width:719px) and (max-height:780px){
- #app .match .lineup-panel .matchPreview .compare-beat-title{line-height:1.08}
-}
-@media(max-width:719px) and (max-height:630px){
- #app .match .matchPreview:not(.showBirds) .purse-bar{display:none}
- #app main.match:has(.lineup-panel) .titleRow{padding-block:1px;margin-bottom:3px}
- #app main.match:has(.lineup-panel) .boardHeading .label{display:none}
- #app main.match:has(.lineup-panel) .titleRow .ib{height:32px;min-height:32px}
- #app .match .lineup-panel .matchPreview{padding-block:3px}
- #app .match .lineup-panel .matchPreview .compare-beat-title{gap:2px}
- #app .match .lineup-panel .matchPreview .lineup-compare{padding-block:0}
- #app .match .lineup-panel .matchPreview .compare-grid-row{padding-block:1px}
- #app .match .lineup-panel .matchPreview .compare-grid-row .compare-beat-title{font-size:var(--t0)}
- #app .match .lineup-panel .matchPreview .compare-grid-row .compare-beat-title .ico{display:none}
- #app .match .lineup-panel .matchPreview .compare-grid-row .compare-beat-title .heat-num{display:inline-block}
 }

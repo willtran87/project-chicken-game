@@ -105,6 +105,7 @@ function tale(s,b){
       return names.length===2?'Chick of '+names.join(' and ')+'.':'Hatched at '+farm(s,b.breeder)+'.';
     }
     const bought=(b.transfers||[]).filter(t=>t.to===0).at(-1);
+    if(own&&bought&&bought.from<0)return 'Came from the Hatchery for '+bought.price+' coins.';
     if(own&&bought)return 'Bought from '+farm(s,bought.from)+' for '+bought.price+' coins.';
     if(own)return b.id<129?'Here since the very first day.':'Came from the Hatchery.';
     if(gone)return b.playerOwned?'Raced for your farm.':'Retired from racing.';
@@ -137,6 +138,26 @@ function tale(s,b){
 // --- The egg on Fair night ---
 // Null when a pair can hatch tonight. Otherwise what is in the way, with the
 // one press that fixes it when there is one.
+// The farm as it would stand after one move, leaving the save alone.
+function moved(s,id,swap){
+  const o={...mine(s)},birds={...s.birds},out=o.roster.includes(id),gone=out?id:swap;
+  o.roster=o.roster.filter(k=>k!==gone);o.pasture=(o.pasture||[]).filter(k=>k!==id);
+  if(gone!=null){
+    o.coins+=C.pots[birds[gone].run]||0;o.pasture.push(gone);
+    birds[gone]={...birds[gone],status:'pasture'};
+  }
+  if(!out){
+    o.roster.push(id);birds[id]={...birds[id],status:'active'};
+    const loan=o.roster.find(k=>birds[k].loan);
+    if(loan!=null&&!swap&&(o.roster.filter(k=>!birds[k].loan).length>=3||o.roster.length>o.slots))o.roster=o.roster.filter(k=>k!==loan);
+  }
+  return {...s,birds,owners:[o,...s.owners.slice(1)]};
+}
+// Coins still missing for this pair, with two days of feed kept back.
+const missing=(s,pair,ret)=>{
+  const o=mine(s),n=Math.max(2,C.afterHatch(s,o,new Set(ret)));
+  return C.eggPrice(s,o,...pair)+2*C.bill(n,o)-o.coins;
+};
 function eggCheck(s,retire=[]){
   const o=mine(s),birds=o.roster.map(id=>s.birds[id]).filter(Boolean);
   const ret=Array.isArray(retire)?retire:[];
@@ -154,18 +175,18 @@ function eggCheck(s,retire=[]){
     if(!best||kind==='full'&&(best.kind==='coins'||cost<best.cost))best={kind,pair,spare,cost};
   }
   const canMove=['yard','sell','fair'].includes(s.phase);
+  // Nothing more can be earned once the fair has begun.
+  const poor=(pair,n)=>({kind:'coins',pair,fix:null,
+    text:s.phase==='fair'?'You are '+n+(n===1?' coin':' coins')+' short of an egg.':'Save '+n+' more '+(n===1?'coin':'coins')+' for an egg.'});
   if(best?.kind==='full'){
     const {spare}=best,room=spare&&birds.length>2&&(o.pasture||[]).length<15;
-    if(room){
-      const price=C.eggPrice(s,o,...best.pair),avail=C.spendable(o,Math.max(2,birds.length-1));
-      if(avail<price)return {kind:'coins',pair:best.pair,text:'Save '+Math.max(1,price-avail)+' more coins for an egg.',fix:null};
-    }
+    const need=missing(room?moved(s,spare.id):s,best.pair,ret);
+    if(room&&need>0)return poor(best.pair,need);
     return {kind:'full',pair:best.pair,text:'No free perch for an egg.',
       fix:room?{type:'move',bird:spare.id,label:'Rest '+spare.name+' in the pasture',ready:canMove}:null};
   }
   if(best?.kind==='coins'){
-    const price=C.eggPrice(s,o,...best.pair),short=price-C.spendable(o);
-    return {kind:'coins',pair:best.pair,text:'Save '+Math.max(1,short)+' more coins for an egg.',fix:null};
+    return poor(best.pair,missing(s,best.pair,ret));
   }
   // Nobody on the roster can pair. A bird resting in the pasture might.
   for(const id of o.pasture||[]){
@@ -175,7 +196,15 @@ function eggCheck(s,retire=[]){
     if(!mate)continue;
     const out=birds.filter(x=>x!==mate&&!x.loan).sort((x,y)=>C.value(x)-C.value(y))[0];
     const free=birds.length<o.slots||birds.some(x=>x.loan);
-    if(free||out)return {kind:'pair',pair:[mate.id,id],text:'You have no pair for an egg.',
+    if(!free&&!out)continue;
+    // A full coop needs a second press to make room for the chick.
+    let then=moved(s,id,free?undefined:out.id);
+    const pair=mate.sex==='H'?[mate.id,id]:[id,mate.id],rest=/perch/.test(C.pairError(then,mine(then),...pair,ret))&&
+      mine(then).roster.map(k=>s.birds[k]).filter(x=>!pair.includes(x.id)&&!x.loan&&x.age<5).sort((x,y)=>C.value(x)-C.value(y))[0];
+    if(rest)then=moved(then,rest.id);
+    const need=missing(then,pair,ret);
+    if(need>0)return poor(pair,need);
+    return {kind:'pair',pair,text:'You have no pair for an egg.',
       fix:{type:'move',bird:id,...(free?{}:{swap:out.id}),label:'Bring '+b.name+' in from the pasture',ready:canMove}};
   }
   return {kind:'pair',pair:null,text:'You have no pair for an egg.',fix:null};

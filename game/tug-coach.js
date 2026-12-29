@@ -131,10 +131,15 @@ function paint(v){
   v.ticker.textContent=settled?(t.end?verdict(t):gain(t)):
     (phase<.34?['Anchor digs in','Pull together','Lead winds up']:['Hold the line','Pull together','Heave!'])[t.a];
 }
+// The last call ends the event, whether or not anybody watched it happen.
+function ride(v){
+  if(v.replay||!v.r.places)return;
+  if(v.r.places[0]===1)C.soundscape?.stinger('milestone-chime');
+  const m=v.r.matches.at(-1);
+  U.coachHome('tug',v.e,v.r.places,null,[m.winner,m.loser].map(i=>U.s.owners[v.e.field[i].owner].farm).join(' beat ')+' in the gold match.');
+}
 function finish(v){
-  if(!v.replay&&v.r.places?.[0]===1)C.soundscape?.stinger('milestone-chime');
-  show(v.e);
-  if(!v.replay&&v.r.places){const m=v.r.matches.at(-1);U.coachHome('tug',v.e,v.r.places,null,[m.winner,m.loser].map(i=>U.s.owners[v.e.field[i].owner].farm).join(' beat ')+' in the gold match.')}
+  show(v.e);ride(v);
   if(v.replay){
     const log=popup.querySelector('.twLog');
     log.open=true;log.querySelector('[data-do="tugReplay:'+v.r.history.indexOf(v.turn)+'"]').focus();
@@ -175,7 +180,7 @@ async function act(action,key,commit){
     if(!active(v))return;
     next=U.s.board.tug;
   }
-  if(U.prefs.instant||U.prefs.calm)return show(next);
+  if(U.prefs.instant||U.prefs.calm){show(next);return ride(view)}
   show(next,{play:fields.round});
 }
 function describe(){

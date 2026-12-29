@@ -36,7 +36,7 @@ function renderCurtain(){
       <h3>Pass to ${T[t]}</h3><p>${T[o]}, look away. ${T[t]}, choose your bird and call in secret.</p>
       <small>${avail.length}/${pool.length||6} guests ready${used.length?' · Used: '+esc(used.join(', ')):''}</small>
       ${btn('duoPass',`${icon('eye',18)} I’m ${T[t]} · Choose`,'gold wide primary')}
-    </div><details class="duRules"><summary>How to play</summary><p>Win two races to take the cup. Both barns can choose the same bird. Each barn must pick a fresh bird every race. Whistle adds 3 to one heat. Sprint adds 4, then costs 1 in the next heat. Focus adds 2 now and 1 in the next heat. It’s available in heats 1 and 2.</p></details></section>`);
+    </div><details class="duRules"><summary>How to play</summary><p>Win two races to take the cup. Both barns can choose the same bird. Each barn must pick a fresh bird every race. Whistle adds ${R.whistle} to one heat. Sprint adds ${R.sprint}, then costs ${-R.tired} in the next heat. Focus adds ${R.focus} now and ${R.carry} in the next heat. It’s available in heats 1 and 2.</p></details></section>`);
   q('#popup [data-do="duoPass"]')?.focus({preventScroll:true});
 }
 function tipHtml(b,c,call,sig){
@@ -127,7 +127,7 @@ function result(m){
     U.ending={win:[star],beaten:of(1-ci).reverse(),medals:false,title:farms[ci]+' wins',line:'The series ends '+Math.max(...w)+' – '+Math.min(...w),
       note:(m.names?.[ci]||star.name)+' won the last race, on '+c.name+'.',next:['Rematch',()=>q('[data-do=duoNew]')?.click()],more:['See the races']};
   }
-  const ctrls=`<div class="duActions">${!done?btn('duoNext',`Next round ${icon('arrow-right',17)}`,'gold primary'):btn('duoNew',`${icon('rotate-ccw',17)} Rematch`,'gold primary')}${!U.prefs?.calm?btn('duoReplay',`${icon('circle-play',17)} Replay`,'outline'):''}${!done?btn('duoNew',`${icon('rotate-ccw',16)} New series`,'outline'):''}${btn('continue',U.quickGuest?'Title screen':'Back to league','green')}</div>`;
+  const ctrls=`<div class="duActions">${!done?btn('duoNext',`Next round ${icon('arrow-right',17)}`,'gold primary'):btn('duoNew',`${icon('rotate-ccw',17)} Rematch`,'gold primary')}${!U.prefs?.calm?btn('duoReplay',`${icon('circle-play',17)} Replay`,'outline'):''}${!done?btn('duoNew',`${icon('rotate-ccw',16)} New series`,'outline'):''}${btn('continue',U.quickGuest?'Title screen':'Back to the farm','green')}</div>`;
   return `<section class="duBox duRes" aria-label="Pass and Play result"><div class="duWin du${done?ci:wi}">${icon(done?'crown':'trophy',32)}<div><h2>${title}</h2><small>${sub}</small></div></div>${scoreBar(w,r-1,done,done?ci:wi)}${scene}${heats}${next}${log}${ctrls}</section>`;
 }
 const toCurtain=()=>{locked1=false;draft=null;stage='curtain';renderCurtain()};

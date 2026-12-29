@@ -51,7 +51,7 @@
     }
     let bestStreak = { birdName: '—', wins: 0 };
     for (const b of Object.values(s?.birds || {})) {
-      if (b && (b.best || 0) > bestStreak.wins) bestStreak = { birdName: b.name, wins: b.best };
+      if (b && !C.wellTravelled?.(b) && (b.best || 0) > bestStreak.wins) bestStreak = { birdName: b.name, wins: b.best };
     }
     const topSale = (s?.marketLog || []).slice().sort((a, b) => (b.price || 0) - (a.price || 0))[0] || null;
     return {
@@ -220,7 +220,7 @@
       <div class="stat"><small>Longest Streak</small><b>${rec.longestStreak ? esc(rec.longestStreak.birdName + ' (' + (rec.longestStreak.wins ?? rec.longestStreak.streak) + 'W)') : '—'}</b></div>
       <div class="stat"><small>Fastest Golden Egg</small><b>${(rec.fastestGoldenEgg?.season ?? rec.goldenSeason) != null ? 'Season ' + esc(rec.fastestGoldenEgg?.season ?? rec.goldenSeason) : 'Open'}</b></div>
       <div class="stat"><small>Highest Sale</small><b>${rec.highestSale ? esc(rec.highestSale.price) + '¢ (' + esc(rec.highestSale.birdName ?? rec.highestSale.name) + ')' : '—'}</b></div>
-      <div class="stat"><small>Career Ledger</small><b>+${esc(fin.income)} / −${esc(fin.upkeep + fin.spend)}</b></div>
+      <div class="stat"><small>${(s.ledger || []).length >= 160 ? 'Last 160 Ledger Entries' : 'Career Ledger'}</small><b>+${esc(fin.income)} / −${esc(fin.upkeep + fin.spend)}</b></div>
     </div>
   </section>
 

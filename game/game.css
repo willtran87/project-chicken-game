@@ -30,7 +30,7 @@ main.league{max-width:1030px}
 .row>*{min-width:0;overflow-wrap:anywhere}
 .row.compact{justify-content:flex-start;gap:10px}
 .titleRow{margin:10px 0 24px}
-.label,.eyebrow,.dashlabel,.sim,.ticketHead,th,.brand small{font:800 var(--t1)/1.13 CoopText,system-ui,sans-serif;letter-spacing:.02em;text-transform:uppercase}
+.label,.eyebrow,.sim,th,.brand small{font:800 var(--t1)/1.13 CoopText,system-ui,sans-serif;letter-spacing:.02em;text-transform:uppercase}
 .label{margin-bottom:6px}
 .ib{width:38px;height:38px;border-radius:50%;flex-shrink:0;color:var(--muted)}
 .link{color:var(--green);text-align:left;overflow-wrap:anywhere}
@@ -67,38 +67,26 @@ nav button.prompt::before{content:"";width:7px;height:7px;background:var(--gold)
 .coinval{display:inline-flex;vertical-align:middle;align-items:center;gap:.33em;font-weight:950;white-space:nowrap}
 .coin{display:inline-flex;align-items:center;justify-content:center;background:var(--gold);color:var(--mute);font:400 1em/1 var(--display);border-radius:50%;width:1.16em;height:1.16em;box-shadow:0 1px 0 1px var(--line)}
 .hero{position:relative;isolation:isolate;display:flex;align-items:center;background:linear-gradient(90deg,var(--ink),rgb(35 28 46/0.65) 29%,rgb(35 28 46/0.00) 64%),var(--farm,none) center 52%/cover no-repeat;min-height:188px;border-radius:21px;overflow:hidden;color:var(--linen);box-shadow:var(--shadow)}
-.heroData{padding:23px 36px;max-width:82%}
 .hero h1{font-size:var(--t5);margin:9px 0 13px}
 .hero h1 .ib{vertical-align:middle;color:var(--linen);background:rgb(255 249 236/0.13);border:1px solid rgb(255 249 236/0.38);width:34px;height:34px}
-.eyebrow,.heroInfo,.heroInfo button,.decor{display:flex;align-items:center}
+.eyebrow,.decor{display:flex;align-items:center}
 .eyebrow{color:var(--gold);gap:9px;font-size:var(--t2)}
 .eyebrow i{height:5px;width:5px;background:currentColor;border-radius:50%}
-.heroInfo{gap:15px}
-.heroInfo span{height:14px;width:1px;background:rgb(255 249 236/0.53)}
-.heroInfo .ico{color:var(--gold)}
 .decor{position:absolute;right:18px;bottom:18px;gap:6px}
 .decor .ico{color:var(--gold);background:var(--ink);padding:7px;width:42px;height:42px;border:2px solid;border-radius:50%}
 .yardgrid{display:grid;grid-template-columns:minmax(0,1.88fr) minmax(348px,1fr);gap:24px;margin-top:24px;align-items:start}
 .sectionTitle{margin-bottom:14px}
 .sectionTitle small{display:inline-block;vertical-align:middle;border-radius:20px;background:var(--linen);padding:4px 10px;font:900 var(--t1) CoopText,system-ui,sans-serif;margin-left:3px}
-.cards,.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.panel,.playercard,dialog{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);min-width:0}
-.playercard{position:relative;isolation:isolate;overflow:hidden;padding:17px 20px 19px;border:2px solid var(--line)}
-.playercard.picked{border-color:var(--green);box-shadow:0 2px 0 var(--drop),0 5px 12px rgb(35 28 46/0.07)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.panel,dialog{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);min-width:0}
 .drilling{border-color:var(--gold)}
-.cardtop{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:1;pointer-events:none}
-.cardtop button{pointer-events:auto}
-.cardtop h3{font-size:var(--t3)}
-.birdtype{font-size:var(--t1);color:var(--team);margin-top:2px}
-.birdtype span{margin:0 3px}
-.cardtop .ib{margin:-4px -7px 0 0;color:var(--team)}
 .showbird{display:block;width:calc(100% + 40px);margin:-70px -20px 0;height:212px;position:relative}
 .portrait{position:relative;display:grid;place-items:center;isolation:isolate}
 .portrait .chicken{position:relative;display:block;width:100%;height:100%;max-width:100%;min-width:0}
 .showbird .portrait{height:100%;overflow:hidden;background:var(--meadow) center bottom/100% 100% no-repeat var(--linen);image-rendering:pixelated}
 .showbird .chicken{transition:transform .2s}
 .showbird:hover .chicken{transform:translateY(-2px)}
-.pep,.stats,.stats>div,.actions,.pips,.heats,.heats span,.ticketHead,.ticketHead>*{display:flex;align-items:center}
+.pep,.stats,.stats>div,.actions,.pips,.heats,.heats span{display:flex;align-items:center}
 .pep{gap:10px;font-size:var(--t1);padding:12px 0 9px}
 .pips{gap:5px;flex:1}
 .pips i{display:block;width:18px;flex:1;height:10px;border-radius:3px;background:var(--linen);transform:skew(-9deg)}
@@ -110,11 +98,6 @@ nav button.prompt::before{content:"";width:7px;height:7px;background:var(--gold)
 .skill0{color:var(--team)}.skill1{color:var(--mute)}.skill2{color:var(--mute)}
 .actions{gap:10px;margin-top:10px}
 .bank{font-size:var(--t1);border:1px dashed var(--line);background:var(--linen);border-radius:10px;margin-top:12px;padding:8px;width:100%}
-.ticketHead{background:var(--ink);color:var(--linen);justify-content:space-between;font-size:var(--t2);padding:14px 21px}
-.ticketHead>*{gap:9px}
-.ticketHead small{color:var(--gold);font-size:var(--t1);font-family:CoopText,system-ui,sans-serif;letter-spacing:0;text-transform:none}
-.ticketBody{padding:21px 24px 19px}
-.ticketBody h2{text-align:center;font-size:var(--t3)}
 .versus,.pair,.resultbirds,.livebar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;justify-items:center;gap:12px;margin:17px 0}
 .versus{align-items:start}
 .versus button{flex-direction:column;width:100%;gap:5px;font-size:var(--t1)}
@@ -126,17 +109,10 @@ svg.crest{width:100%;height:100%}
 .versus span.crest{width:66px;height:66px}
 em{font:italic 800 var(--t3) CoopText,system-ui,sans-serif;color:var(--pale)}
 .versus em{margin-top:20px}
-.dashlabel{display:flex;align-items:center;gap:13px;color:var(--muted);font-size:var(--t1);margin-top:16px}
-.dashlabel:before,.dashlabel:after{content:"";flex:1;border-top:1px dashed var(--line)}
 .heats{justify-content:space-evenly;gap:5px;padding:12px 0 17px}
 .heats span{font-size:var(--t1);gap:5px;font-weight:850}
 .heats>.ico{color:var(--pale)}
-.receiptLine{border-top:1px solid var(--line);padding:13px 0;display:flex;justify-content:space-between;font-size:var(--t1);gap:10px}
-.receiptLine span:first-child{font-weight:900;overflow-wrap:anywhere}
-.receiptLine span+span{white-space:nowrap}
-.receiptLine small{display:inline}
 .risk{color:var(--rust);margin-bottom:12px;font-size:var(--t1);font-weight:850}
-.ticketBody>.muted{margin-top:13px;font-size:var(--t0)}
 .paper,.extras{padding:19px 22px}
 .paper h3 .ico{margin-right:5px;color:var(--rust)}
 .extras .row+.row{border-top:1px dashed var(--line);padding-top:10px;margin-top:10px;font-size:var(--t1)}
@@ -152,14 +128,10 @@ main{min-height:0}
 .showbird .portrait{padding-top:72px}
 .showbird .chicken{height:169px}
 
-.cardtop{height:53px}
-.cardtop h3 .link{display:block;white-space:nowrap;text-overflow:ellipsis;max-width:100%;overflow:hidden}
-.cardtop>div{min-width:0}
 .positive{color:var(--green)}
 .rust{color:var(--rust)}
 .pad,dialog{padding:26px 30px}
-.grid2{align-items:start}
-.grid2+.panel,.panel+.panel,.panel+.grid2{margin-top:20px}
+.panel+.panel{margin-top:20px}
 .pad>.versus{max-width:500px;margin:15px auto}
 .pad>.heats{max-width:510px;margin:auto}
 .item{border-top:1px solid var(--line);padding:14px 0}
@@ -248,7 +220,6 @@ dialog .row h3{margin:0}
  .hero{min-height:228px}
  .showbird{height:273px}
  .showbird .chicken{height:192px}
- .ticketBody{padding:25px 32px}
  .versus span.crest{width:82px;height:82px}
 }
 @media(max-width:1160px){
@@ -256,7 +227,6 @@ dialog .row h3{margin:0}
  nav button{padding:0 8px}
  .mast,nav{gap:4px}
  .yardgrid{gap:17px}
- .playercard{padding-inline:15px}
  .showbird{width:calc(100% + 30px);margin-inline:-15px}
  .cards{gap:12px}
 }
@@ -268,12 +238,9 @@ dialog .row h3{margin:0}
  .mast{height:72px}
  .tools{gap:1px}
  .yardgrid{grid-template-columns:minmax(0,1fr) 310px}
- .ticketBody{padding-inline:13px}
  .portrait .chicken{max-height:100%}
- .ticketBody h2{font-size:var(--t3)}
  .versus button{font-size:var(--t1)}
  .heats span{font-size:var(--t1)}
- .playercard .stats>div{font-size:var(--t2)}
  .story{font-size:var(--t1)}
  .pad{padding:21px}
  .actions .wide{padding-inline:5px}
@@ -288,14 +255,7 @@ dialog .row h3{margin:0}
  .mast{height:62px}
  main{padding-top:16px}
  .hero{min-height:158px}
- .heroData{padding:20px}
  .yardgrid{grid-template-columns:1fr}
- .ticketBody{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:25px;padding:18px}
- .ticketBody .versus{grid-area:2/1/6/2}
- .ticketBody .dashlabel{grid-area:1/2/2/3;margin:0}
- .ticketBody>:not(.versus,h2){grid-column:2}
- .ticketBody .heats{padding:6px 0}
- .grid2{grid-template-columns:1fr}
  .showbird{height:215px}
  .showbird .chicken{height:143px}
  .tactics{gap:6px}
@@ -319,14 +279,10 @@ dialog .row h3{margin:0}
  main{padding-top:14px}
  .hero{min-height:134px;border-radius:14px;background-position:63% center}
  .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgb(35 28 46/0.68),transparent 76%);z-index:-1}
- .heroData{padding:16px 14px;max-width:100%}
  .hero h1{font-size:var(--t4);margin:7px 0 11px}
  .hero h1 .ib{width:28px;height:28px}
  .hero h1 .ib svg{width:15px}
  .eyebrow{font-size:var(--t1)}
- .heroInfo{gap:7px}
- .heroInfo button{gap:4px;font-size:var(--t0)}
- .heroInfo .ico{width:14px}
  .decor{right:8px;bottom:auto;top:6px}
  .decor svg.ico{width:25px;height:25px;padding:4px}
  h1{font-size:var(--t4)}
@@ -336,20 +292,9 @@ dialog .row h3{margin:0}
  .sectionTitle small{font-size:var(--t0)}
  .yardgrid{margin-top:15px;gap:16px}
  .cards{gap:8px}
- .playercard{border-radius:13px;padding:10px 9px 12px}
- .cardtop{height:46px}
- .cardtop h3{font-size:var(--t2)}
- .birdtype{font-size:var(--t0);letter-spacing:-.02em;white-space:nowrap}
- .birdtype span{margin:0}
- .cardtop .ib{width:25px;height:27px;margin:-2px -4px 0 0}
- .cardtop .ib svg{width:16px}
  .showbird{height:167px;width:calc(100% + 18px);margin:-56px -9px 0}
  .showbird .portrait{padding-top:56px;background-size:cover}
  .showbird .chicken{height:111px}
- .playercard .stats{padding:2px 0}
- .playercard .stats>div{gap:2px;font-size:var(--t1)}
- .playercard .stats .ico{width:15px}
- .playercard .stats small{font-size:var(--t0)}
  .pep{padding:9px 0 6px;gap:6px;font-size:var(--t0)}
  .pips{gap:3px}
  .pips i{height:8px}
@@ -358,16 +303,6 @@ dialog .row h3{margin:0}
  .actions .ib{width:36px}
  .hot{font-size:var(--t0);bottom:4px;right:4px;padding:3px 5px}
  .bank{flex-wrap:wrap;gap:3px;font-size:var(--t0)}
- .ticketHead{padding:10px 16px;font-size:var(--t1)}
- .ticketBody{display:flex;flex-direction:column;align-items:stretch;padding:13px 16px}
- .ticketBody h2{font-size:var(--t3)}
- .ticketBody .versus{margin:10px 0;gap:8px}
- .ticketBody .versus button{display:grid;grid-template-columns:40px 1fr;gap:2px;text-align:left;line-height:1.1;font-size:var(--t0)}
- .ticketBody .versus span.crest{width:38px;height:38px;grid-row:span 2}
- .ticketBody .versus em{margin-top:4px}
- .ticketBody .dashlabel{display:none}
- .ticketBody .heats{padding:8px 0}
- .receiptLine{padding:8px 0;font-size:var(--t1)}
  .primary{min-height:45px;font-size:var(--t1);padding:9px 14px}
  .paper,.pad,.extras,dialog{padding:16px}
  .paper h3{font-size:var(--t2)}
@@ -418,24 +353,14 @@ dialog .row h3{margin:0}
  footer.row{font-size:var(--t0);flex-direction:column}
 }
 @media(max-width:370px){
- .cardtop .ib{display:none}
  .actions .wide .ico{display:none}
- .playercard .stats small{font-size:var(--t0)}
  .actions .wide{font-size:var(--t0)}
- .cardtop h3{font-size:var(--t2)}
  .brand{font-size:var(--t2)}
- .brand small,.birdtype{font-size:var(--t0)}
+ .brand small{font-size:var(--t0)}
  .brand img{width:33px}
  .tools .ib{width:31px}
  .wallet{margin:0;padding:6px 8px}
- .heroInfo{gap:4px}
- .heroInfo button{font-size:var(--t0)}
- .heroInfo .ico{width:12px}
- .pad,.paper,.ticketBody{padding:12px}
- .ticketBody .versus button{font-size:var(--t0)}
- .ticketBody .versus{gap:2px}
- .ticketBody .heats span{font-size:var(--t0)}
- .ticketBody .heats svg{width:15px}
+ .pad,.paper{padding:12px}
  .row .outline{padding:8px}
  .birdlink+.stats{min-width:112px}
  .birdlink .portrait{width:42px}
@@ -448,19 +373,11 @@ dialog .row h3{margin:0}
 [hidden]{display:none !important}
 .yardgrid>.panel{margin-top:0}
 @media(max-width:640px){
- .ticketBody .versus button{grid-template-columns:34px 1fr}
- .ticketBody .versus span.crest{width:32px}
- .ticketBody .versus{margin-bottom:2px}
- .ticketBody .heats{padding-block:6px}
- .ticketBody .receiptLine{padding-block:6px}
  .hero{min-height:117px}
- .heroData{padding-block:12px}
  .hero h1{margin:4px 0 7px}
- .ticketBody{padding-block:10px}
  .showbird{height:155px}
  .showbird .chicken{height:99px}
  .yardgrid{gap:13px;margin-top:12px}
- .ticketBody .primary{min-height:41px}
  .match .titleRow{margin-bottom:10px}
  .contender .portrait{width:min(108px,100%)}
  .match .pair{margin-bottom:10px}
@@ -471,7 +388,6 @@ dialog .row h3{margin:0}
 }
 @media(min-width:1011px) and (max-height:810px){
  .hero{min-height:162px}
- .heroData{padding-block:15px}
  .mast{height:70px}
  .yardgrid{margin-top:18px}
  main{padding-top:19px}
@@ -481,36 +397,20 @@ dialog .row h3{margin:0}
 }
 
 
-.quirkmod{display:inline-flex;align-items:center;gap:3px;font-weight:950;margin-left:8px;font-size:var(--t0);vertical-align:middle}
-.quirkmod svg{color:currentColor}
 @media(max-width:640px){
- .quirkmod{position:absolute;top:49px;left:-4px;background:rgb(255 249 236/0.80);padding:3px 4px;border-radius:6px;font-size:var(--t0);margin:0}
- .quirkmod svg{width:12px}
- .birdtype{overflow:hidden;text-overflow:ellipsis}
  .pep.rust .pips{min-width:20px}
  .showbird .chicken{max-width:82%}
 }
 
 
-@media(max-width:640px) and (max-height:855px){
- .ticketBody .receiptLine{order:1;border:0;padding:10px 0 0}
- .ticketBody .muted{order:2;margin-top:4px}
- .ticketBody .heats{padding-block:9px}
- .ticketBody .versus button{font-size:var(--t0)}
-}
 
-.simNote{font-size:var(--t0);margin-top:4px}
-.ticketBody .simNote{order:3}
-@media(max-width:640px){.hot{font-size:var(--t0)}.hot .ico{width:12px}.ticketBody .simNote{font-size:var(--t0)}}
+@media(max-width:640px){.hot{font-size:var(--t0)}.hot .ico{width:12px}}
 
-.birdtype .quirkmod{margin-left:8px}
 @media(max-width:640px){
- .birdtype .quirkmod{margin-left:0}
  .hero:after{background:linear-gradient(0deg,var(--ink),rgb(35 28 46/0.19) 72%,transparent)}
 }
 @media(max-width:640px) and (max-height:835px){
  .hero{min-height:108px}
- .ticketHead{padding-block:8px}
 }
 
 

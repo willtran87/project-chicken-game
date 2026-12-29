@@ -126,7 +126,7 @@ function result(m){
     'Move your call or try another bird. The targets stay the same.';
   if(clear&&m.unlocked&&!rode.has(m)){
     rode.add(m);
-    U.ending={win:[m.guestBirds[0]],beaten:D.stages.slice(Math.max(0,m.stage-2),m.stage+1).reverse().map(x=>x.ghost),medals:false,title,
+    U.ending={win:[m.guestBirds[0]],beaten:D.stages.slice(Math.max(0,m.stage-2),m.stage+1).reverse().map(x=>x.ghost).filter(b=>b.id!==m.guestBirds[0].id),medals:false,title,
       line:m.names[0]+' beats '+m.names[1]+' '+m.score+' – '+(3-m.score),note:m.names[1]+' joins your Circuit team.',next:['See the result']};
   }
   return '<section class="lcResult">'+

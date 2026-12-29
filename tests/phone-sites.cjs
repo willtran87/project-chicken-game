@@ -41,8 +41,8 @@ const [url=pathToFileURL(require('node:path').resolve('index.html')).href,engine
               const r=el.getBoundingClientRect(),b=el.closest('button'),name=b?.dataset.do||el.className;
               // On a low screen the auction takes the whole height.
               if(el.matches('.strip')&&innerHeight<=540)continue;
-              // The league table fills the window on purpose.
-              if(el.matches('.supper'))continue;
+              // The league table and the trophy cabinet fill the window on purpose.
+              if(el.matches('.supper,.cabinetry'))continue;
               if(r.left<x+half&&r.right>x-half&&r.top<bottom&&r.bottom>top)problems.push(name+' over landmark');
               if(r.left<-.5||r.right>innerWidth+.5||r.top<hud.bottom-.5||r.bottom>dock.top+.5)problems.push(name+' clipped');
               if(b&&hit(r.left+r.width/2,r.top+r.height/2)!==b)problems.push(name+' blocked');

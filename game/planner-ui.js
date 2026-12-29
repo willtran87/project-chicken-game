@@ -308,16 +308,20 @@ function computeRecords(s) {
 
   // Longest win streak across player's birds
   let longestStreak = null;
-  for (let i = 0; i < ownBirds.length; i++) {
-    const b = ownBirds[i];
-    const best = b.best || 0;
-    if (best > 0 && (!longestStreak || best > longestStreak.wins || (best === longestStreak.wins && b.id < longestStreak.birdId))) {
+  const runs = new Map();
+  const ran = (id, wins) => { if (wins > (runs.get(id) || 0)) runs.set(id, wins); };
+  if (s.milestones?.run) ran(s.milestones.run.bird, s.milestones.run.wins || 0);
+  for (const m of s.matches || []) if (m && m.winner === 0) ran(m.a === 0 ? m.x : m.y, m.streak || 0);
+  for (const b of ownBirds) ran(b.id, C.wellTravelled(b) ? 0 : b.best || 0);
+  for (const [id, best] of runs) {
+    const b = s.birds[id];
+    if (b && (!longestStreak || best > longestStreak.wins || (best === longestStreak.wins && b.id < longestStreak.birdId))) {
       longestStreak = { wins: best, birdId: b.id, birdName: b.name || `B${b.id}`, active: b.status === 'active' && b.owner === 0 };
     }
   }
 
   // Highest auction sale (prefer marketLog; county-wide highest)
-  let highestSale = null;
+  let highestSale = null; // The log keeps the dearest sale when it drops old ones.
   const log = Array.isArray(s.marketLog) ? s.marketLog : [];
   for (let i = 0; i < log.length; i++) {
     const t = log[i];
@@ -354,7 +358,13 @@ function computeRecords(s) {
     }
     return best;
   };
-  const biggestUpset = findUpset(ownBirds) || findUpset(allBirds);
+  // Whose colors the bird wore that day. A sale comes after the day's race.
+  const wore = b => {
+    let farm = b.transfers?.length ? b.transfers[0].from : b.owner;
+    for (const t of b.transfers || []) if (t.season < b.upset.season || t.season === b.upset.season && t.day < b.upset.day) farm = t.to;
+    return farm;
+  };
+  const biggestUpset = findUpset(ownBirds.filter(b => b.upset && wore(b) <= 0)) || findUpset(allBirds);
 
   // Win rate by skill & terrain from recorded player matches
   const matches = Array.isArray(s.matches) ? s.matches : [];
@@ -443,7 +453,7 @@ function records(s) {
     <div class="ctl-rec-head"><h3>Hall of Records</h3><small>Chicken League career ledger &amp; county highs</small></div>
     <div class="ctl-rec-grid">
       ${tile('Fastest Golden Egg', r.fastestGoldenEgg ? `Season ${r.fastestGoldenEgg.season}` : 'Unclaimed', r.fastestGoldenEgg ? `${r.fastestGoldenEgg.birdName} · Day ${r.fastestGoldenEgg.day}` : 'Win Crown final with a homebred bird')}
-      ${tile('Longest Win Streak', r.longestStreak ? `${r.longestStreak.wins} wins` : 'None yet', r.longestStreak ? `${r.longestStreak.birdName}${r.longestStreak.active ? ' (active flock)' : ''}` : 'Chain consecutive match wins')}
+      ${tile('Longest Win Streak', r.longestStreak ? r.longestStreak.wins + (r.longestStreak.wins === 1 ? ' win' : ' wins') : 'None yet', r.longestStreak ? `${r.longestStreak.birdName}${r.longestStreak.active ? ' (active flock)' : ''}` : 'Chain consecutive match wins')}
       ${tile('Highest Auction Sale', r.highestSale ? `${r.highestSale.price.toLocaleString('en-US')}¢` : 'No sales', r.highestSale ? `${r.highestSale.birdName} · Season ${r.highestSale.season}, day ${r.highestSale.day}` : 'Auctions open after Day 2')}
       ${tile('Biggest Upset', r.biggestUpset ? `${pct(r.biggestUpset.odds)} odds` : 'None yet', r.biggestUpset ? `${r.biggestUpset.birdName} · Season ${r.biggestUpset.season}, day ${r.biggestUpset.day}` : 'Beat a heavy favorite')}
     </div>
@@ -457,6 +467,7 @@ function records(s) {
       <span>Drills / bids / builds <b>−${fin.spend.toLocaleString('en-US')}¢</b></span>
       <span>Net <b class="${fin.net >= 0 ? 'is-pos' : 'is-neg'}">${fin.net >= 0 ? '+' : '−'}${Math.abs(fin.net).toLocaleString('en-US')}¢</b></span>
     </div>
+    <small class="ctl-rec-note">Win rates cover this season and last.</small>
     ${fin.ledgerRows >= 160 ? '<small class="ctl-rec-note">Financial totals reflect the latest 160 ledger entries.</small>' : ''}
   </section>`;
 }

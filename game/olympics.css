@@ -89,11 +89,6 @@
   .olyCard .olyRanking small{font-size:var(--t0)}
   #popup .olyCard .olyFinish button{font-size:var(--t1)}
 }
-.olympicsKey .pendingCount{
-  position:absolute;right:-6px;top:-7px;display:grid;place-items:center;width:23px;height:23px;pointer-events:none;
-  border:2px solid var(--ink);background:var(--red);color:var(--linen);box-shadow:0 2px var(--drop);
-  font:400 var(--t1)/1 var(--display)
-}
 #popup:has(.olyDeadline){width:min(96vw,510px)}
 .olyDeadline p{margin-block:9px 13px;line-height:1.3}
 #popup .olyDeadline>button{
@@ -109,7 +104,6 @@
   .olyDeadline>button .ico{grid-row:span 2}
   .olyDeadline>button small{grid-column:2;grid-row:2}
   #popup .olyDeadline .foot button{font-size:var(--t1);flex:1;padding-inline:3px}
-  .olympicsKey .pendingCount{width:18px;height:18px;font-size:var(--t0);right:-5px;top:-5px}
 }
 #popup:has(.olyBoard){width:min(780px,96vw);max-height:96dvh;padding-bottom:8px}
 #popup:has(.olyBoard) .dialogHead{margin-bottom:9px}

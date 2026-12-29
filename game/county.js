@@ -301,7 +301,7 @@ function project(){
   root.classList.toggle('roaming',mode==='free');
   const blocked=U.tab==='match'&&!U.trackOnly&&mode==='focus';
   const drawer=document.getElementById('counter');
-  const covered=blocked||!!(mode==='focus'&&drawer&&(drawer.matches('.strip,.supper')||getComputedStyle(drawer).position==='absolute'));
+  const covered=blocked||!!(mode==='focus'&&drawer&&(drawer.matches('.strip,.supper,.cabinetry')||getComputedStyle(drawer).position==='absolute'));
   root.inert=covered;
   function place(el,id){
     const t=towns[id],c=at(t.x,t.y);
@@ -398,7 +398,7 @@ function arrive(){
 }
 // The start line and the league table fill the window, so nothing of the map
 // shows behind them.
-const covered=()=>!!C.carried?.open()||!!document.querySelector('main :is(.racePlan.hung,.supper)');
+const covered=()=>!!C.carried?.open()||!!document.querySelector('main :is(.racePlan.hung,.supper,.cabinetry)');
 function move(to,animate=true){
   stop();
   if(!cam||!animate||U.prefs.calm||document.hidden){

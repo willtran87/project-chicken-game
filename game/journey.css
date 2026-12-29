@@ -571,6 +571,7 @@
   color: var(--green)
 }
 
+#popup .jrnShut { align-self: center; color: var(--mute); }
 #popup .jrnBadgeLink {
   font: 850 var(--t0)/1.2 CoopText, system-ui, sans-serif;
   min-height: 28px;

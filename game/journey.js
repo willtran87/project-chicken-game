@@ -488,7 +488,7 @@
     // Career wins (safe fallback for older saves)
     const matchWins = matches.filter(m => m && m.winner === 0).length;
     const archiveWins = archive.reduce((sum, r) => sum + (Number(r?.wins) || 0), 0);
-    const birdWins = ownBirds.reduce((sum, b) => sum + (b.breeder === 0 || b.owner === 0 ? (Number(b.wins) || 0) : 0), 0);
+    const birdWins = ownBirds.reduce((sum, b) => sum + ((b.breeder === 0 || b.owner === 0) && !C.wellTravelled(b) ? (Number(b.wins) || 0) : 0), 0);
     const careerWins = Math.max(Number(o.career) || 0, Number(o.wins) || 0, matchWins, archiveWins, birdWins > 0 && (o.played || 0) > 0 ? 1 : 0);
 
     // Auction activity (sale or winning bid)
@@ -540,11 +540,15 @@
     }
 
     // 5-win streak gold medal
-    let bestStreak = 0;
+    let bestStreak = Number(milestones.run?.wins) || 0;
     let goldStreaks = 0;
+    for (const m of matches) if (m && m.winner === 0) bestStreak = Math.max(bestStreak, Number(m.streak) || 0);
     for (let i = 0; i < ownBirds.length; i++) {
       const b = ownBirds[i];
-      bestStreak = Math.max(bestStreak, Number(b.best) || 0, Number(b.run) || 0);
+      if (b.owner === 0) bestStreak = Math.max(bestStreak, Number(b.run) || 0);
+      // Wins for a farm it came from, or went to, are not yours.
+      if (C.wellTravelled(b)) continue;
+      bestStreak = Math.max(bestStreak, Number(b.best) || 0);
       goldStreaks += Number(b.golds) || 0;
     }
     const hasFiveWinGold = Boolean(milestones.band || goldStreaks > 0 || bestStreak >= 5);
@@ -596,6 +600,8 @@
       if (allWorths[i] > myWorth) betterWorthCount++;
     }
     const wealthRank = betterWorthCount + 1;
+    // On opening day every farm is worth the same, and nobody leads.
+    const wealthLead = wealthRank === 1 && allWorths.filter(w => w === myWorth).length === 1 && o.played > 0;
 
     // Prestige & Hall of Fame
     const prestige = Number(o.prestige) || 0;
@@ -621,7 +627,7 @@
         short: 'Promote',
         done: reachedMarket,
         detail: reachedMarket
-          ? (curTierIdx > 2 ? 'Reached Market earlier — climb back from Backyard.' : 'Promoted out of Backyard.')
+          ? (curTierIdx > 2 ? 'Reached Market earlier — climb back from Backyard.' : hasPromoted ? 'Promoted out of Backyard.' : 'Racing in Market or higher.')
           : `Finish top 2 in ${divName(curDiv)} (currently #${curRank}) to reach Market.`,
         action: reachedMarket ? null : { do: 'league:division', label: 'Standings' }
       },
@@ -819,7 +825,7 @@
         id: 'pw-wealth',
         name: 'Wealth Leader',
         desc: 'Hold #1 on the 64-farm county Wealth table.',
-        done: wealthRank === 1,
+        done: wealthLead,
         progress: `#${wealthRank} of ${s.owners.length} · ${fmtNum(myWorth)}¢`,
         action: { do: 'league:wealth', label: 'Wealth' }
       },
@@ -923,7 +929,7 @@
       } else if (day === 8) {
         objTitle = curRank <= 2 ? `Seal promotion to ${nextTier}` : `Finish Fair Day in ${divName(curDiv)}`;
         objDetail = curRank <= 2
-          ? `Ranked #${curRank} — promotion locked. Race the fair and plan tonight's egg.`
+          ? `Ranked #${curRank} — promotion locked. ${phase === 'yard' || phase === 'lineup' ? 'Race the fair and plan' : 'Plan'} tonight's egg.`
           : `Ranked #${curRank} in ${divName(curDiv)}. Finish Day 8 and strengthen your flock for Season ${season + 1}.`;
       } else if (curRank <= 2) {
         objTitle = `Hold top 2 for ${nextTier}`;
@@ -940,6 +946,9 @@
     const nextSteps = [];
     const pushStep = step => {
       if (!step || nextSteps.length >= 3) return;
+      // No signposts to somewhere that has not opened yet.
+      const [act, key] = String(step.do).split(':');
+      if (nextSteps.length && C.ui?.s === s && C.ui.shut?.(act, key)) return;
       if (nextSteps.some(x => x.do === step.do && x.title === step.title)) return;
       nextSteps.push(step);
     };
@@ -970,7 +979,7 @@
           title: 'Recruit an unrelated mate',
           detail: 'You need an unrelated Hen & Rooster aged 1–4 to hatch a homebred heir.',
           do: 'visit:market:0',
-          label: 'Market Pairs',
+          label: 'Find egg mates',
           tone: 'green'
         });
       } else if (day >= 6 || phase === 'fair') {
@@ -1034,7 +1043,7 @@
     }
 
     // Close to All-Rounder rosette
-    if (nextSteps.length < 3 && closeRosetteBird) {
+    if (nextSteps.length < 3 && closeRosetteBird && day < 8) {
       pushStep({
         tag: 'All-Rounder',
         title: `${closeRosetteBird.bird.name} is 1 heat from a rosette`,
@@ -1211,7 +1220,7 @@
       ? { title: goal.title, detail: goal.detail, button: `<button type="button" class="gold" data-do="${esc(goal.do)}">${esc(goal.label)}</button>` }
       : selIdx === 4 && won
         ? { title: 'The Golden Egg is yours', detail: selected.detail, button: `<button type="button" class="gold" data-do="${esc(selected.action.do)}">${esc(selected.action.label)}</button>` }
-        : { title: selected.label, detail: selected.detail, button: selected.action ? `<button type="button" class="outline" data-do="${esc(selected.action.do)}">${esc(selected.action.label)}</button>` : '' };
+        : { title: selected.label, detail: selected.detail, button: selected.action ? door(selected.action, 'outline') : '' };
     const side = (won ? [goal, ...others] : others).slice(0, 2).map(step => `<section class="egNext">
         <div><b>${esc(step.title)}</b><span>${esc(step.detail)}</span></div>
         <button type="button" class="outline" data-do="${esc(step.do)}">${esc(step.label)}</button>
@@ -1250,7 +1259,7 @@
             <small class="jrnBadgeDesc">${esc(b.desc)}</small>
             <div class="jrnBadgeFoot">
               <span class="jrnBadgeProg">${esc(b.progress)}</span>
-              ${b.action && (!b.earned || b.id === 'golden-egg') ? `<button type="button" class="link jrnBadgeLink" data-do="${esc(b.action.do)}">${esc(b.action.label)} →</button>` : ''}
+              ${b.action && (!b.earned || b.id === 'golden-egg') ? door(b.action, 'link jrnBadgeLink', ' →') : ''}
             </div>
           </div>
         </article>`).join('')}</div>`
@@ -1299,7 +1308,7 @@
         <small class="jrnBadgeDesc">${esc(g.desc)}</small>
         <div class="jrnBadgeFoot">
           <span class="jrnBadgeProg">${esc(g.progress)}</span>
-          <button type="button" class="link jrnBadgeLink" data-do="${esc(g.action.do)}">${esc(g.action.label)} →</button>
+          ${door(g.action, 'link jrnBadgeLink', ' →')}
         </div>
       </div>
     </article>`).join('');
@@ -1325,6 +1334,12 @@
       <div class="jrnBadgeGrid">${cards}</div>
       ${footerActions}
     </div>`;
+  }
+
+  // A button, or the day its place opens.
+  function door(action, cls, tail = '') {
+    const [act, key] = String(action.do).split(':'), shut = C.ui?.shut?.(act, key);
+    return shut ? `<small class="jrnShut">${esc(shut)}</small>` : `<button type="button" class="${cls}" data-do="${esc(action.do)}">${esc(action.label)}${tail}</button>`;
   }
 
   function renderBody(data) {
