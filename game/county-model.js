@@ -34,7 +34,7 @@ const crowd={frames:A.crowdFrames,columns:5,w:348,h:186,tiles:[
   [96,-338,120,92,0,0],[640,-152,228,138,120,0],
   [356,-2,68,48,120,138],[424,43,116,90,0,92],[800,69,88,48,188,138]
 ]};
-const routes=[
+const survey=[
   [-246,-228,-137,-173,16],[-137,-173,-92,-198,15],[-92,-198,143,-81,16],
   [-90,-198,27,-257,14],[27,-257,178,-181,14],[178,-181,298,-241,15],
   [-248,-228,-364,-171,14],[-364,-171,-192,-85,14],[-192,-85,-74,-26,16],
@@ -47,10 +47,17 @@ const routes=[
   [374,171,516,242,17],[516,242,561,180,16],[561,180,610,161,16],[610,161,690,155,16],[516,242,336,332,17],
   [516,242,541,267,13],
   [373,171,476,119,18],[-262,-62,-455,34,13],[-455,34,-360,81,13]
-].map(([x,y,b,c,r])=>({x,y:y*2,u:b-x,v:2*(c-y),d:(b-x)**2+4*(c-y)**2,r}));
-function road(x,z){
+];
+// The fork below the southern bridge has moved to the end of its deck, and the
+// lane through the western fields meets a road at both ends. The woods were
+// planted round the first survey. They keep their places, and only give way
+// where a new lane runs.
+const relaid=[[42,337,166,399]],added=[[80,318,110,352,15],[110,352,166,399,15],[-205,-91,-262,-62,13],[-360,81,-255,133.5,13]];
+const lay=list=>list.map(([x,y,b,c,r])=>({x,y:y*2,u:b-x,v:2*(c-y),d:(b-x)**2+4*(c-y)**2,r}));
+const surveyed=lay(survey),routes=lay([...survey.filter(a=>!relaid.some(b=>b.every((n,i)=>n===a[i]))),...added]);
+function road(x,z,lanes=routes){
   let d=80;
-  for(const p of routes){
+  for(const p of lanes){
     const dx=x-p.x,dz=z-p.y;
     const k=max(0,min(1,(dx*p.u+dz*p.v)/p.d));
     d=min(d,Math.sqrt((dx-k*p.u)**2+(dz-k*p.v)**2)-p.r);
@@ -89,18 +96,20 @@ function beach(x,z){
 // Dawn mist thins out over the open sea.
 const mist=(x,z)=>max(0,min(1,(coast(x,z)+70)/90));
 const onSand=(x,y,pad=0)=>shore(x,y*2)<beach(x,y*2)+pad;
-// Roads used by travellers, end to end, and the start of each bridge deck.
+// Roads used by travellers, end to end, and the start, heading and number of
+// planks of each bridge. Both ends of a deck rest on a bank and on a road.
 const tours=[
-  [[-246,-228],[-137,-173],[-91,-198],[-5,-241],[20,-258],[74,-231],[178,-181],[290,-236]],
+  // In a square, keep clear of the two visitors who forage there.
+  [[-246,-228],[-212,-222],[-172,-201],[-154,-191],[-150,-180],[-137,-173],[-91,-198],[27,-257],[36,-252.5],[126.5,-207.2],[181,-184],[193,-193],[198,-203],[196,-214],[209,-224],[269,-226],[290,-236]],
   [[120,73],[198,33],[277,-6],[335,-34],[330,-82],[372,-112],[440,-130],[526,-141],[493,-189],[415,-228],[312,-238]],
-  [[-246,310],[-72,394],[-33,390],[46,350],[166,399],[320,326]],
+  [[-246,310],[-196,316],[-166,332],[-153,345],[-150,355],[-72,394],[-24,370],[72,322],[80,318],[110,352],[166,399],[236,362],[244,351],[256,340],[296,338],[320,326]],
   [[374,171],[516,242],[561,180],[610,161],[690,155]],
-  [[-98,55],[-310,161],[-498,255],[-400,305],[-246,312]],
-  [[-248,-228],[-364,-171],[-192,-85],[-84,-31]],
-  [[-192,-97],[-262,-62],[-455,34],[-360,81]],
+  [[-98,55],[-310,161],[-498,255],[-400,305],[-372,321],[-342,332],[-318,323],[-246,312]],
+  [[-248,-228],[-298,-222],[-329,-206],[-340,-190],[-344,-180],[-364,-171],[-192,-85],[-84,-31]],
+  [[-205,-91],[-262,-62],[-455,34],[-360,81],[-255,133.5],[-310,161],[-160,236]],
   [[-92,-198],[95,-105]]
 ];
-const bridges=[[-5,-271,-Q],[116,-145,-Q],[-33,390,Q],[198,33,Q]];
+const bridges=[[36,-252.5,-Q,16],[-24,370,Q,17],[198,33,Q,14]];
 const harbour={x:-478,y:372,yaw:-3*Q},beacon={x:880,y:-262};
 const plots=[[-434,-123,7,7,1],[-396,-55,20,18,0],
   [-494,110,6,6,2],[-450,96,10,9,0],[111,-368,10,9,0],[-105,-376,7,6,1],
@@ -112,14 +121,25 @@ function rail(x,z){
   return Math.sqrt(max(0,abs(u)-116)**2+v*v);
 }
 // Unified physical-clearance check used by county-model, pasture, village, league-art, landscape & ambience.
-function ok(x,y,padShore=8,padRoad=5){
+// The farmyard's own trails taper into the county road on their way out west.
+// Where two lanes run side by side they become one, with no thread of grass
+// left in between.
+function lane(x,z){
+  const y=z/2,d=road(x,z);
+  if(abs(x)>222||y<-162||y>138)return d;
+  const trail=C.farmArt.trail(x+272,z+320)+max(0,-x-190)**2*.05,near=max(0,1-abs(d-trail)/36);
+  return min(d,trail)-near*near*11;
+}
+function free(x,y,padShore,padRoad,lanes){
   if(C.groundsArt.inside(x,y))return false;
   if(shore(x,y*2)<padShore)return false;
-  if(road(x,y*2)<padRoad)return false;
+  if(road(x,y*2,lanes)<padRoad)return false;
   if(abs(x)<222&&y>-154&&y<138&&C.farmArt.trail(x+272,(y+160)*2)<padRoad)return false;
   if(x>292&&abs(y)<179&&abs(rail(x,y*2)-104)<48+padRoad)return false;
   return true;
 }
+// Nothing grows up where a lane used to be, either.
+const ok=(x,y,padShore=8,padRoad=5)=>free(x,y,padShore,padRoad,surveyed)&&free(x,y,padShore,padRoad,routes)&&lane(x,y*2)>1;
 function build(crowdFrame,overview,fair){
   // Keep woodland placement independent of the crops it surrounds.
   const crops=makeRng(10581),rng=makeRng(3988525705),grounds=[];
@@ -152,10 +172,8 @@ function build(crowdFrame,overview,fair){
       if(town.road(u,v)<-1)return town.ground(u,v,100,0);
     }
     const broad=noise(x,z,34,11),fine=noise(x,z,7,47);
-    let dist=road(x,z);
+    let dist=lane(x,z);
     if(nearTrack)dist=min(dist,abs(rail(x,z)-196)-10);
-    // The farmyard trail tapers into the county road on its way out west.
-    if(abs(x)<222&&y>-154&&y<138)dist=min(dist,C.farmArt.trail(x+272,z+320)+max(0,-x-190)**2*.05);
     dist+=(fine-.5)*8+(broad-.5)*9;
     // Sunny hay meadows and cooler hollows vary the green over long distances.
     const meadow=(noise(x,z,190,301)-.5)*2.5+(noise(x,z,71,302)-.5)*1.3;
@@ -165,13 +183,17 @@ function build(crowdFrame,overview,fair){
   }
   const g=world(width,height,{ground,shore,beach,scale:iso.density,elevation:iso.elevation});
   const {at}=g;
-  const size=id=>overview===id?landmarks[id].scale:landmarks[id].focus;
+  const size=id=>overview===id||overview===true?landmarks[id].scale:landmarks[id].focus;
+  // Leave out a tree whose crown would hide a bridge or somebody's towel.
+  const shown=towels().map(b=>[b.x,b.y]);
+  for(const [x,y,yaw,planks] of bridges)for(let l=0;l<=planks*8;l+=8)shown.push([x+l*cos(yaw),y-l*sin(yaw)/2]);
+  const hides=(x,y)=>shown.some(([u,v])=>abs(u-x)<42&&y>v&&y-v<88);
   function region(x,y,id){
     return {
       at:(u,v,...args)=>at(x+u,y+v,...args),
       list:g.list,crowdFrame,landmark:size(id),
       ok:(lx,ly,ps,pr)=>ok(x+lx,y+ly,ps,pr),
-      okWorld:(wx,wy,ps,pr)=>ok(wx,wy,ps,pr),
+      okWorld:(wx,wy,ps,pr)=>ok(wx,wy,ps,pr),hides,
       shore:(lx,ly)=>shore(x+lx,(y+ly)*2)
     };
   }
@@ -181,9 +203,8 @@ function build(crowdFrame,overview,fair){
     const {x,y}=towns[id];
     grounds.push({x,y,...C.village.square(id,false,region(x,y,id))});
   }
-  for(const [x,y,dir] of [[35,-251,-1],[156,-125,-1],[7,370,1]]){
-    C.farmArt.bridge(at(x-40,y+20*dir,dir*Q));
-  }
+  // The farm draws its own bridge.
+  for(const [x,y,yaw,planks] of bridges.slice(0,2))C.farmArt.bridge(at(x,y,yaw),planks);
   C.groundsArt.build(at,size('grounds'));
   for(const [x,y,n,m,kind] of plots){
     C.farmArt.garden(at(x,y,Q),n,m,kind,crops);
@@ -205,14 +226,14 @@ function build(crowdFrame,overview,fair){
   const grove=[];
   for(let i=0;i<1200;i++){
     const x=left+width*rng(),y=top+height*rng();
-    if(clearing(x,y)||!ok(x,y,14,10)||planted(x,y))continue;
+    if(clearing(x,y)||!free(x,y,14,10,surveyed)||planted(x,y))continue;
     if(grove.some(([u,v])=>abs(u-x)+abs(v-y)*1.6<30))continue;
     grove.push([x,y]);
     const size=rng();
-    if(x>524&&x<941&&y>140&&y<416)continue;
+    if(!ok(x,y,14,10)||x>524&&x<941&&y>140&&y<416)continue;
     if(onSand(x,y,9)||abs(x-beacon.x+16)<58&&abs(y-beacon.y)<30||abs(x-harbour.x)<40&&abs(y-harbour.y)<26)continue;
     if(i%4===1)hedge(at(x,y,0,.8+size*.8),129+i);
-    else tree(at(x,y,0,.9+size*.64),i+7,i%3===0||y<-346,i%5===0);
+    else if(!hides(x,y))tree(at(x,y,0,.9+size*.64),i+7,i%3===0||y<-346,i%5===0);
   }
   for(let j=0;j<4240;j++){
     const x=left+width*rng(),y=top+height*rng(),bank=shore(x,2*y);
@@ -223,11 +244,13 @@ function build(crowdFrame,overview,fair){
       s.drum(P.moss,0,0,0,1,5);
       if(j%8)for(let i=0;i<6;i++)s.ball(P.pink,2*cos(i),2,2*sin(i),1.8,1.7,1.5,1);
     }
-    if(!ok(x,y,5,4)||planted(x,y)||grounds.some(t=>abs(x-t.x)<217&&abs(y-t.y)<100&&t.road(x-t.x,(y-t.y)*2)<3))continue;
+    if(!free(x,y,5,4,surveyed)||planted(x,y)||grounds.some(t=>abs(x-t.x)<217&&abs(y-t.y)<100&&t.road(x-t.x,(y-t.y)*2)<3))continue;
     const s=at(x,y,0,.58+rng()*.61);
     if(onSand(x,y,1))continue;
+    const before=g.list.length;
     if(j%4===0)flower(s.sub(0,0,0,0,.25+rng()*.15),j%8?P.pink:P.white);
     else for(let k=-1;k<2;k++)s.ball(j%2?P.moss:P.lime,k*1.45,1,0,.64,1.4+rng()*1.5,.61,.87,-k*.53);
+    if(!ok(x,y,5,4))g.list.length=before;
   }
   if(fair)lanterns(at);
   coastline(at,planted,(x,y)=>grounds.some(t=>abs(x-t.x)<217&&abs(y-t.y)<100&&t.road(x-t.x,(y-t.y)*2)<3));
@@ -265,31 +288,67 @@ function coastline(at,planted,paved){
       flower(at(u,v,0,k),mat);
     }
   }
-  const coves=[];
-  for(let i=0;i<2600;i++){
-    const x=left+width*rng(),y=top+height*rng(),z=y*2,bank=shore(x,z),turn=rng()*6.28,size=rng();
-    if(coast(x,z)>60||abs(x-harbour.x)<150&&y>harbour.y-34)continue;
-    const lip=beach(x,z);
-    if(bank<-7&&bank>-30&&lip<9&&i%3===0)S.rock(at(x,y,0,.3+size*.62,-6.5),i);
-    if(lip<26||bank<11||bank>lip-7||coves.some(([u,v])=>hypot(u-x,(v-y)*2)<74))continue;
-    coves.push([x,y]);
-    const s=at(x,y,0,1,-7*(1-bank/lip)),n=coves.length;
+  strand(rng,(x,y,size,i)=>S.rock(at(x,y,0,.3+size*.62,-6.5),i),(x,y,sink,turn,n)=>{
+    const s=at(x,y,0,1,-sink);
     if(n%4===1){
+      // The bird that lies here is alive. See `towels`.
       S.parasol(s,[P.tile,P.teal,P.pink][n%3]);
       S.towel(s.sub(-13,0,7,.5,.9),n%3?P.wine:P.teal);
-      S.skipper(s.sub(-13,1,7,.4,.27),n+3);
     }else if(n%4===2)S.rowboat(s.sub(0,1,0,turn,.86),n%8===2?P.teal:P.wine,false);
     else if(n%4===3){S.castle(s.sub(0,0,0,.4,.8));S.towel(s.sub(16,0,3,.9,.8),P.pumpkin)}
     else{
       s.beam(P.wood,[-9,1.4,2],[10,2,-3],2.6,2.6,1.1);s.beam(P.wood,[1,2,-1],[5,6,3],1.6,1.6,.7);
       S.rock(s.sub(14,0,4,0,.4),n);
     }
-  }
+  });
   S.lighthouse(at(beacon.x,beacon.y));
   const quay=at(harbour.x,harbour.y,harbour.yaw);
   S.pier(quay,9);
   S.trawler(quay.sub(58,-6.6,-25,.05),P.teal,0);
   S.rowboat(quay.sub(62,-6.6,20,.1,.9),P.pumpkin);
+}
+// Rocks in the surf, and every cove with room to sit down.
+function strand(rng,rock,cove){
+  const coves=[];
+  for(let i=0;i<2600;i++){
+    const x=left+width*rng(),y=top+height*rng(),z=y*2,bank=shore(x,z),turn=rng()*6.28,size=rng();
+    if(coast(x,z)>60||abs(x-harbour.x)<150&&y>harbour.y-34)continue;
+    const lip=beach(x,z);
+    if(bank<-7&&bank>-30&&lip<9&&i%3===0)rock(x,y,size,i);
+    if(lip<26||bank<11||bank>lip-7||coves.some(([u,v])=>hypot(u-x,(v-y)*2)<74))continue;
+    coves.push([x,y]);
+    // The Nest's wheat grows over the first one, so use the sand to the north.
+    const [u,v]=coves.length>1?[x,y]:[-467,-372];
+    cove(u,v,7*(1-shore(u,v*2)/beach(u,v*2)),turn,coves.length);
+  }
+}
+// How far the sand has dropped below the grass.
+const sink=(x,y)=>{const lip=beach(x,y*2);return lip>7?7*max(0,min(1,1-shore(x,y*2)/lip)):0};
+// Where somebody lies on a towel beside a parasol, for the live birds.
+// A straight way over the sand to where it is wet, about a dozen steps off. It
+// does not pass behind the parasol, which stands to the right of the towel.
+function paddle(x,y){
+  let best=null;
+  for(let i=0;i<24;i++){
+    const a=i*PI/12,u=cos(a),v=sin(a)/2;
+    for(let d=4;d<=52;d+=2){
+      const px=x+u*d,py=y+v*d,bank=shore(px,py*2);
+      if(abs(px-x-13)<20&&py<y-2.5||bank<2||bank>beach(px,py*2)+4)break;
+      if(d<14||bank>6)continue;
+      const cost=abs(d-28)+bank;
+      if(!best||cost<best.cost)best={u,v,length:d,cost};
+    }
+  }
+  return best;
+}
+let laid=null;
+function towels(){
+  if(laid)return laid;
+  const rng=makeRng(77120);laid=[];
+  // The wildflowers in `coastline` come first in this sequence.
+  for(let i=0;i<46*80;i++)rng();
+  strand(rng,()=>{},(x,y,drop,turn,n)=>{if(n%4===1)laid.push({x:x-13,y:y+3.5,drop:drop-1,walk:paddle(x-13,y+3.5)})});
+  return laid;
 }
 function draw(view){return build().draw({origin:[left+width/2,0,top*2+height],...view})}
 let extras;
@@ -504,5 +563,5 @@ function decor(owner,tier,day,flags=0,line=[],hour=null,hall=[],then){
   },'next',hour))keep(C.daylight.within(hour,()=>dress(...args)));
   return extras?.farmId===farmId?extras.image:null;
 }
-C.countyModel={sea,beach,coast,mist,harbour,beacon,tours,bridges,decor,dress,towns,villages,landmarks,mapSheet,width,height,left,top,build,draw,crowd,shore,riverX,plots,road,ok};
+C.countyModel={sea,beach,coast,mist,harbour,beacon,tours,bridges,sink,towels,decor,dress,towns,villages,landmarks,mapSheet,width,height,left,top,build,draw,crowd,shore,riverX,plots,road,ok};
 })();

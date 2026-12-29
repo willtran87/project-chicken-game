@@ -177,9 +177,9 @@ function sails(ctx,angle){
   turns.soon(...at((i+1)%32));
   if(blades)ctx.drawImage(blades,Math.round(hubX)-55,Math.round(hubY)-51,110,102);
 }
-function bridge(s){
-  const height=i=>1+6*sin(i*PI/14);
-  for(let j=0;j<14;j++){
+function bridge(s,planks=14){
+  const height=i=>1+6*sin(i*PI/planks);
+  for(let j=0;j<planks;j++){
     const h=height(j),v=height(j+1),x=j*8;
     s.box(P.wood,x+4,(h+v)/2,0,7.9,3.1,36,.45,Math.atan2(v-h,8),0,0,(j%3)*.53-.4);
     for(const side of [-1,1]){

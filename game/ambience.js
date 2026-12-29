@@ -82,7 +82,15 @@ function roofDetails(level){
 }
 const details=roofDetails('focus'),mapDetails=roofDetails('scale');
 const MARKET_SPOTS=[[-433,196.4],[-59,196.4],[-246,290],[-195,280],[-297,280]];
-const BRIDGES=[[249.8,22.3],[34.6,-249.5],[155.6,-123.5],[6.6,371.9]];
+// Where the creek comes out from under each bridge.
+const BRIDGES=M.bridges.map(([x,y,yaw,planks])=>{
+  let best=[1e9];
+  for(let l=0;l<=planks*8;l+=2){
+    const u=x+l*Math.cos(yaw),v=y-l*Math.sin(yaw)/2,d=Math.abs(u-riverX(v));
+    if(d<best[0])best=[d,u,v+11];
+  }
+  return best.slice(1);
+});
 // Project the pier's posts onto the lower water plane.
 const posts=[];
 for(let i=1;i<=9;i++)for(const z of [-8,8]){
@@ -785,6 +793,8 @@ function paint(cam,w,h,scale,srcImage){
   ctx.imageSmoothingEnabled=false;
   if(isCalm()){
     if(map)paintLandmarks(k*scale);
+    const near=(x,y,m)=>abs(x-cam.x)<w/2/k+m&&abs(y-cam.y)<h/2/k+m;
+    C.studio.exact(()=>L.beachgoers(ctx,null,k,near,null,map));
     return;
   }
   const live=init(),S=sprites(),SA=getSoftAssets(),t=time;
@@ -1010,7 +1020,8 @@ function paint(cam,w,h,scale,srcImage){
     if(sin(t*29+i)>0){ctx.fillStyle='#ffffff';ctx.fillRect(snap(bx),snap(by-1),2,1)}
   }
 
-  L.roads(ctx,t,k,inView);
+  L.roads(ctx,t,k,inView,map);
+  L.beachgoers(ctx,t,k,inView,drawRing,map);
 
   // 6. 3D-shaded wildlife: Barn cat, garden rabbits, songbirds, butterflies & soaring gulls.
   const cat=live.cat;

@@ -74,7 +74,7 @@ function model(key,ids){
   }
   const guest=C.pull.visitor(U.s);
   if(guest)birds.push({id:guest.id,guest:true,...lookout,yaw:-.5,targetYaw:-.5,action:'idle',time:0,until:3,dir:'SW',goal:null,travel:0,marks:[]});
-  return {key,rng,birds,time:0,grain:null,last,scenes:[]};
+  return {key,rng,birds,time:0,piles:[],last,scenes:[]};
 }
 function crowded(state,b,x,y){
   return state.birds.some(other=>other!==b&&!other.guest&&sq((other.x-x)/59,(other.y-y)/66)<1);
@@ -84,7 +84,6 @@ function rest(state,b,eat){
   b.time=0;b.goal=null;b.until=eat ? .69 : .85+state.rng()*1.65;
   if(!eat&&state.last?.id===b.id&&state.rng()<.36){b.action=state.last.won?'cheer':'mope';b.until=state.last.won?1.5:3.4}
   else if(!eat&&C.county.hour==='rain'&&state.rng()<.3){b.action='shake';b.until=.95}
-  if(eat&&state.grain&&Math.hypot(b.x-state.grain.x,b.y-state.grain.y)<50)b.targetYaw=heading(b,state.grain);
 }
 function visit(b,goal){
   b.goal=goal;b.action='walk';b.time=0;
@@ -104,7 +103,7 @@ function seek(state,b,mate){
   return false;
 }
 function meet(state,b,mate){
-  if(!mate||mate.goal||sq(b.x-mate.x,2*(b.y-mate.y))>4900)return rest(state,b,false);
+  if(!mate||mate.goal||mate.meal||sq(b.x-mate.x,2*(b.y-mate.y))>4900)return rest(state,b,false);
   const one=U.s.birds[b.id],two=U.s.birds[mate.id],sad=mate.action==='mope';
   const kind=sad?'comfort':cross(one,two)?'squabble':'greet';
   state.scenes.push({kind,x:(b.x+mate.x)/2,y:(b.y+mate.y)/2,time:0});
@@ -124,7 +123,7 @@ function settle(state,b){
 }
 function ramble(state,b){
   b.home=false;
-  const free=state.birds.filter(o=>o!==b&&!o.guest&&!o.goal&&o.action!=='nap'),friend=b.kind&&free.find(o=>o.id===b.kind);
+  const free=state.birds.filter(o=>o!==b&&!o.guest&&!o.goal&&!o.meal&&o.action!=='nap'),friend=b.kind&&free.find(o=>o.id===b.kind);
   b.kind=0;
   if(friend&&seek(state,b,friend))return;
   if(free.length&&state.rng()<.26&&seek(state,b,free[Math.floor(state.rng()*free.length)]))return;
@@ -154,10 +153,12 @@ function move(state,b,dt){
   if(Math.abs(turn)>.5)return;
   b.time+=dt;
   if(!b.goal){
+    if(b.meal)return peck(state,b);
     if(b.time>=b.until){
       if(b.next){
         [b.action,b.until]=b.next;b.time=0;b.next=null;
-      }else if(b.action!=='idle'&&b.action!=='nap')rest(state,b,false);
+      }else if(state.piles.some(fresh)&&dine(state,b))return;
+      else if(b.action!=='idle'&&b.action!=='nap')rest(state,b,false);
       else if(b.travel>0&&state.rng()<.22)rest(state,b,true);
       else ramble(state,b);
     }
@@ -167,7 +168,11 @@ function move(state,b,dt){
   const step=Math.min(remaining,dt*(b.goal.food?47:23+(b.id%5)*1.6));
   const k=step/(remaining||1),x=b.x+dx*k,y=b.y+dy*k;
   if(!inside(x,y)||crowded(state,b,x,y)){
-    rest(state,b,!!b.goal.food);return;
+    // Somebody is in the way of the food. Wait a moment and look again.
+    const hungry=b.goal.food;
+    b.meal=null;rest(state,b,false);
+    if(hungry){b.action='idle';b.until=.45}
+    return;
   }
   const previous=b.travel,oldX=b.x,oldY=b.y;
   b.x=x;b.y=y;b.travel+=step;
@@ -183,45 +188,82 @@ function move(state,b,dt){
       b.targetYaw=heading(b,b.goal.face);b.goal=null;b.action='cheer';b.time=0;b.until=2.4+state.rng();
       return;
     }
-    const facing=b.goal.facing;
-    rest(state,b,b.goal.food||state.rng()<.64);
-    if(facing){b.targetYaw=facing==='SE'?Math.PI/2:-Math.PI/2;b.until=1.34}
+    if(b.goal.food){
+      b.targetYaw=heading(b,b.goal.food);b.goal=null;b.action='interact';b.time=0;b.pecks=0;
+      return;
+    }
+    rest(state,b,state.rng()<.64);
   }
 }
+// Every handful stays where it was thrown until the flock has eaten it. A bird
+// clears the grain in front of its beak, then steps round to what is left.
+const handful=28,most=6,stale=20,mouth=26;
+const fresh=pile=>pile.time<stale&&pile.grains.length>0;
+const beak=b=>({x:b.x+Math.sin(b.yaw)*18,y:b.y+Math.cos(b.yaw)*9});
+const gap=(a,b)=>Math.hypot(a.x-b.x,2*(a.y-b.y));
 function scatter(state,x,y){
-  const p=constrain(x,y);
-  state.grain={...p,time:0};
-  for(const b of state.birds)b.next=null;
+  const p=constrain(x,y),turn=state.rng()*6.28;
+  // Grain lands in a loose heap that is thickest in the middle.
+  const grains=Array.from({length:handful},(_,i)=>{
+    const a=turn+i*2.4,r=Math.sqrt((i+.5)/handful)*(.86+state.rng()*.28);
+    return {x:p.x+Math.cos(a)*r*22,y:p.y+Math.sin(a)*r*11,lift:8+i%20,late:state.rng()};
+  });
+  state.piles.push({...p,time:0,grains});
+  // Too many handfuls at once, and the sparrows help themselves to the oldest.
+  for(const old of state.piles.filter(fresh).slice(0,-most))old.time=stale;
   C.ambience?.burst?.(p.x-272,p.y-160);
-  // Two birds can approach opposite sides of one pile. Assign the nearer lane
-  // first so both beaks reach the kernels without crossing the other bird.
-  const flock=state.birds.filter(b=>!b.guest);
-  if(flock.length===2){
-    const center=constrain(x,y);
-    center.y=clamp(center.y,158,257);
-    const half=Math.min(113,146-2*Math.abs(center.y-194));
-    center.x=clamp(center.x,264-half,264+half);
-    Object.assign(state.grain,center);
-    flock.sort((a,b)=>a.x-b.x).forEach((b,i)=>visit(b,{
-      x:center.x+(i?31:-31),y:center.y,food:true,facing:i?'SW':'SE'
-    }));
-    return;
+  for(const b of state.birds.filter(b=>!b.guest).sort((a,b)=>gap(a,p)-gap(b,p))){
+    b.next=null;
+    if(b.meal&&!b.goal&&within(b).length)continue;
+    if(!dine(state,b)&&b.action!=='walk'){b.meal=null;b.time=0;b.until=Math.min(b.until,.4)}
   }
-  const targets=[];
-  const distance=b=>sq(b.x-p.x,(b.y-p.y)*2);
-  for(const b of state.birds.filter(b=>!b.guest).sort((a,z)=>distance(a)-distance(z))){
-    const a=Math.atan2((b.y-p.y)*2,b.x-p.x);
-    for(let n=0;n<24;n++){
-      const theta=a+Math.ceil(n/2)*(n%2?-1:1)*.55;
-      const radius=n>11?80:16+targets.length*12;
-      const pos=constrain(p.x+Math.cos(theta)*radius,p.y+Math.sin(theta)*radius*.5);
-      if(targets.some(t=>sq((t.x-pos.x)/62,(t.y-pos.y)/70)<1))continue;
-      targets.push(pos);
-      if(distance(b)<600)rest(state,b,true);
-      else visit(b,{...pos,food:true});
-      break;
+}
+const within=(b,reach=mouth)=>{
+  const m=beak(b);
+  return b.meal&&fresh(b.meal)?b.meal.grains.filter(g=>gap(g,m)<reach).sort((a,z)=>gap(a,m)-gap(z,m)):[];
+};
+// A straight walk that stays on the grass and does not run into anybody.
+function clear(state,b,x,y){
+  const n=Math.ceil(Math.hypot(x-b.x,y-b.y)/9);
+  for(let i=1;i<=n;i++){
+    const u=b.x+(x-b.x)*i/n,v=b.y+(y-b.y)*i/n;
+    if(!inside(u,v)||state.birds.some(o=>o!==b&&!o.guest&&!o.goal&&sq((o.x-u)/59,(o.y-v)/66)<1))return false;
+  }
+  return true;
+}
+// Pick a place at the nearest handful. Two birds fit side by side, one at each
+// end, and whoever is left over tries another or waits for a turn.
+function dine(state,b){
+  let best=null;
+  for(const pile of state.piles){
+    if(!fresh(pile))continue;
+    const near=pile.grains.reduce((a,g)=>gap(g,b)<gap(a,b)?g:a),again=b.meal===pile;
+    const guests=state.birds.filter(o=>o!==b&&o.meal===pile).length;
+    for(let i=0;i<16;i++)for(const r of again?[20,31]:[31,42]){
+      const a=i*Math.PI/8,aim=again?near:pile,x=aim.x+Math.cos(a)*r,y=aim.y+Math.sin(a)*r*.5;
+      const cost=gap(b,{x,y})+r+Math.abs(Math.sin(a))*34+guests*45;
+      if(best&&cost>=best.cost||!inside(x,y))continue;
+      if(state.birds.some(o=>o!==b&&!o.guest&&sq(((o.goal||o).x-x)/62,((o.goal||o).y-y)/70)<1)||!clear(state,b,x,y))continue;
+      best={x,y,cost,pile,aim};
     }
   }
+  if(!best){b.meal=null;return false}
+  b.meal=best.pile;b.home=false;b.next=null;b.pecks=0;
+  visit(b,{x:best.x,y:best.y,food:best.aim});
+  return true;
+}
+// One dip of the head takes the three grains nearest the beak.
+function peck(state,b){
+  const dips=Math.floor((b.time*8.6+3)/6);
+  if(dips<=b.pecks)return;
+  b.pecks=dips;
+  // With nowhere to step, a bird stretches for the last few.
+  const pile=b.meal,close=within(b,mouth*1.5);
+  if(!close.length&&dine(state,b))return;
+  b.meal=pile;
+  const eaten=(close.length?close:within(b,mouth*2.4)).slice(0,3);
+  if(eaten.length)pile.grains=pile.grains.filter(g=>!eaten.includes(g));
+  else{b.meal=null;rest(state,b,false)}
 }
 // `slot` names whoever is on screen, so they can hold a pose for a moment.
 function sprite(b,actor,night=false,slot,wait){
@@ -325,14 +367,16 @@ function paint(view){
     const b=U.s.birds[actor.id];
     if(b?.breed&&actor.marks.length)C.yardFX.paint(ctx,b,actor,t);
   }
-  if(state.grain){
-    const p=state.grain;
-    for(let i=0;i<28;i++){
-      const a=i*7.11,k=Math.min(1,p.time*2.8);
-      const x=Math.round(p.x+Math.cos(a)*k*(i%9+4)*1.85),y=Math.round(p.y+Math.sin(a)*k*(i%7+7)-Math.sin(k*Math.PI)*(i%20+8));
+  for(const p of state.piles){
+    const k=Math.min(1,p.time*2.8);
+    for(const g of p.grains){
+      // Whatever nobody wanted is gone a grain at a time.
+      ctx.globalAlpha=clamp((stale+g.late*2-p.time)*3,0,1);
+      const x=Math.round(p.x+(g.x-p.x)*k),y=Math.round(p.y+(g.y-p.y)*k-Math.sin(k*Math.PI)*g.lift);
       ctx.drawImage(detail(2),x-7.5,y-7.5,15,15);
     }
   }
+  ctx.globalAlpha=1;
   if(!view.paused)for(const q of state.scenes)if(q.kind==='squabble')scuffle(ctx,q);
   for(const actor of [...state.birds].sort((a,b)=>a.y-b.y)){
     const b=U.s.birds[actor.id];
@@ -397,7 +441,8 @@ function paint(view){
 }
 function advance(view,seconds){
   const {state}=view;
-  if(state.grain&&(state.grain.time+=seconds)>5)state.grain=null;
+  for(const p of state.piles)p.time+=seconds;
+  state.piles=state.piles.filter(p=>p.grains.length&&p.time<stale+2.4);
   for(const q of state.scenes)q.time+=seconds;
   state.scenes=state.scenes.filter(q=>q.time<2.2);
   while(seconds>0){
@@ -475,7 +520,13 @@ function mount(){
     const x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
     if(!view.paused&&inside(x,y))grain(x,y);
   };
-  view.treat=()=>grain(263+Math.sin(state.time*2)*62,199+Math.sin(state.time)*20);
+  // From the menu, each handful goes where there is the most room.
+  view.treat=()=>{
+    const spots=Array.from({length:9},()=>({x:200+state.rng()*128,y:182+state.rng()*36}));
+    const room=p=>Math.min(200,...state.piles.map(q=>gap(p,q)));
+    const p=spots.reduce((a,p)=>room(p)>room(a)?p:a);
+    grain(p.x,p.y);
+  };
   paint(view);
   if(view.paused)return;
   view.last=performance.now();
@@ -507,7 +558,7 @@ document.addEventListener('visibilitychange',()=>{
 function describe(){
   if(!run)return null;
   return {coordinates:'Feet in a 544 × 320 isometric pasture, x right, y down',motion:!run.paused,
-    grain:run.state.grain,actors:run.state.birds.map(a=>({id:a.id,x:Math.round(a.x),y:Math.round(a.y),facing:a.dir,yaw:(Math.round(a.yaw*180/Math.PI)%360+360)%360,action:run.paused?'still':a.action,footsteps:a.marks.length}))};
+    grain:run.state.piles.at(-1)||null,piles:run.state.piles.map(p=>({x:Math.round(p.x),y:Math.round(p.y),left:p.grains.length})),actors:run.state.birds.map(a=>({id:a.id,x:Math.round(a.x),y:Math.round(a.y),facing:a.dir,yaw:(Math.round(a.yaw*180/Math.PI)%360+360)%360,action:run.paused?'still':a.action,footsteps:a.marks.length}))};
 }
 const matchTime=window.advanceTime;
 window.advanceTime=ms=>{

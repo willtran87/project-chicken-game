@@ -6,9 +6,13 @@
 const C=CTL,A=C.countyArt,{P,iso,world,makeRng,noise,hash,tree,hedge,fence,flower,
   barrel,hay,bunting,windowPane}=A,{garden,bridge}=C.farmArt;
 const {sin,cos,abs,PI,hypot,floor,max,min,atan2}=Math,Q=PI/4,signs=[-1,1];
-const wide={width:840,height:500,fit:[424,232],sites:[[0,-25],[-153,34],[153,34]],walk:[52,81]};
-const tall={width:468,height:620,fit:[272,384],sites:[[0,-90],[-64,65],[63,136]],walk:[34,-4]};
-const layout=(portrait,id)=>id==='league'?C.leagueArt.layout(portrait):portrait?tall:wide;
+// Two birds forage in each square. `walk` is how far to each side, how far down
+// and how long a stroll. They stay clear of the traffic and of each other's name.
+const wide={width:840,height:500,fit:[424,232],sites:[[0,-25],[-153,34],[153,34]],walk:[48,86,14]};
+// In the overview, the barn's roof reaches the near edge of the Nest's square.
+const nest={...wide,walk:[46,78,12]};
+const tall={width:468,height:620,fit:[272,384],sites:[[0,-90],[-64,65],[63,136]],walk:[34,-4,18]};
+const layout=(portrait,id)=>id==='league'?C.leagueArt.layout(portrait):portrait?tall:id==='nest'?nest:wide;
 function lamp(s){
   s.drum(P.slate,0,3,0,6,3.5,2);
   s.drum(P.night,0,15,0,26,1.3);
@@ -430,7 +434,9 @@ function square(id,portrait,county){
   const bank=(x,z)=>abs(z-edge*2-.22*x-13*sin(x*.027))-34+(noise(x,z,19,23)-.5)*12;
   const roads=league?(portrait?
     [[0,-105,0,155],[-98,1,111,100],[95,11,-108,111],[0,159,-180,248]]:
-    [[-172,13,0,97],[172,13,0,97],[0,-34,0,100],[-161,12,162,12],[0,97,151,173],[0,97,-83,133]]):portrait?[[0,-74,0,20],[-62,60,92,-17],[-67,61,80,135],[55,130,-188,252],[0,-73,-196,25]]:
+    [[-172,13,0,97],[172,13,0,97],[0,-34,0,100],[-161,12,162,12],
+      // On the map the county's roads take over at the ring.
+      ...(county?[]:[[0,97,151,173],[0,97,-83,133]])]):portrait?[[0,-74,0,20],[-62,60,92,-17],[-67,61,80,135],[55,130,-188,252],[0,-73,-196,25]]:
     [[-170,34,-34,102],[170,34,34,102],[-194,138,196,-57],[266,174,-196,-57],[0,-58,0,52]];
   function road(x,z){
     let d=league?hypot(x,z-(portrait?150:98))-(portrait?98:119):hypot(x*.93,z-2*center)-(portrait?58:91);
@@ -480,7 +486,8 @@ function square(id,portrait,county){
     const pt=s.point(0,0,0);
     return county.okWorld(pt[0],pt[2]*.5,ps,pr);
   };
-  const safeTree=(s,sd,p,f)=>{if(canPlace(s,9,6))tree(s,sd,p,f)};
+  const hidden=s=>{const pt=s.point(0,0,0);return !!county?.hides(pt[0],pt[2]*.5)};
+  const safeTree=(s,sd,p,f)=>{if(canPlace(s,9,6)&&!hidden(s))tree(s,sd,p,f)};
   const safeHedge=(s,sd,m)=>{if(canPlace(s,8,5))hedge(s,sd,m)};
   const safeFlower=(s,c)=>{if(canPlace(s,5,4))flower(s,c)};
   function border(x,y,yaw,n){

@@ -5,8 +5,8 @@
 'use strict';
 const C=CTL,A=C.countyArt,{P,iso,world,windowPane,bunting}=A;
 const {sin,cos,PI}=Math,sides=[-1,1],Q=PI/4;
-const panorama={width:928,height:684,fit:[428,260],sites:[[0,-32],[-151,13],[151,13],[0,97]],walk:[72,84]};
-const portrait={width:550,height:750,fit:[276,412],sites:[[0,-106],[-66,20],[66,32],[0,163]],walk:[62,111]};
+const panorama={width:928,height:684,fit:[428,260],sites:[[0,-32],[-151,13],[151,13],[0,97]],walk:[58,86,11]};
+const portrait={width:550,height:750,fit:[276,412],sites:[[0,-106],[-66,20],[66,32],[0,163]],walk:[62,111,11]};
 const layout=vertical=>vertical?portrait:panorama;
 function flag(s,color,dir){
   s.drum(P.night,0,21,0,42,1);
@@ -240,7 +240,8 @@ function build(g,vertical,props){
         [k*203,93,1.18,763+k,false,true]
       ]){
         const ts=at(tx,ty,0,sz);
-        if(canPlace(ts,9,6))A.tree(ts,sd,pine,fr);
+        const pt=ts.point(0,0,0);
+        if(canPlace(ts,9,6)&&!props.county?.hides(pt[0],pt[2]*.5))A.tree(ts,sd,pine,fr);
       }
       for(let j=0;j<4;j++){const hs=at(k*(141+j*17),88+j*3,0,1.12);if(canPlace(hs,8,5))A.hedge(hs,409+j)}
       for(let i=0;i<5;i++){const fs=at(k*(145+i*9),97+i*2,0,.83);if(canPlace(fs,5,4))A.flower(fs,c)}

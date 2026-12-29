@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 const C=CTL,M=C.countyModel,S=C.seaside,{P,makeRng,hash,noise}=C.countyArt;
-const {left,top,width,height,tours,bridges,coast,riverX,beach,harbour,beacon}=M;
+const {left,top,width,height,tours,bridges,coast,riverX,beach,harbour,beacon,shore,sink}=M;
 const {birdView,footX,footY,density}=C.farmArt;
 const {sin,cos,PI,abs,min,max,floor,round,hypot,atan2}=Math,TAU=PI*2;
 const snap=n=>round(n*density)/density,cap=(x,a,b)=>max(a,min(b,x));
@@ -61,9 +61,9 @@ function along(road,s){
 }
 // The bridge decks rise between their two banks.
 function lift(x,y){
-  for(const [u,v,yaw] of bridges){
-    const a=x-u,b=(y-v)*2,l=a*cos(yaw)-b*sin(yaw),side=a*sin(yaw)+b*cos(yaw);
-    if(l>-5&&l<117&&abs(side)<26)return (2.6+6*max(0,sin(l/8*PI/14)))*.866*min(1,(l+5)/9,(117-l)/9);
+  for(const [u,v,yaw,planks] of bridges){
+    const a=x-u,b=(y-v)*2,l=a*cos(yaw)-b*sin(yaw),side=a*sin(yaw)+b*cos(yaw),end=planks*8+5;
+    if(l>-5&&l<end&&abs(side)<26)return (2.6+6*max(0,sin(l/8*PI/planks)))*.866*min(1,(l+5)/9,(end-l)/9);
   }
   return 0;
 }
@@ -143,7 +143,7 @@ function prepare(SA){
     if(cloud<3)puff(cloud++);
     else{
       made=0;
-      balloons(blank,0,.5,all,false,SA);boats(blank,0,all,false);roads(blank,0,.5,all);
+      balloons(blank,0,.5,all,false,SA);boats(blank,0,all,false);roads(blank,0,.5,all);beachgoers(blank,0,.5,all,()=>{});
       if(!made)return;
     }
     later(next);
@@ -162,7 +162,8 @@ function waterOnly(ctx){
 // and the near rail of each bridge. One pass keeps the graphics card from
 // having to finish each traveller before it can start on the next.
 const lane=document.createElement('canvas'),lctx=lane.getContext('2d');
-function onRoads(ctx,list){
+// Buildings stand taller in the overview, so it has a mask of its own.
+function onRoads(ctx,list,map){
   if(!list.length)return;
   if(!covered||!lctx){
     for(const [img,x,y,w,h] of list)ctx.drawImage(img,x,y,w,h);
@@ -194,7 +195,7 @@ function onRoads(ctx,list){
     lctx.setTransform(1,0,0,1,0,0);
     lctx.beginPath();lctx.rect(x0,y0,x1-x0,y1-y0);lctx.clip();
     lctx.setTransform(m);lctx.globalCompositeOperation='destination-out';
-    lctx.drawImage(cover,0,0,width,height,left,top,width,height);
+    lctx.drawImage(cover,0,map?height*3:0,width,height,left,top,width,height);
     lctx.restore();
   }
   ctx.save();ctx.setTransform(1,0,0,1,0,0);
@@ -247,7 +248,7 @@ function portrait(v,skip){
   const step=v.walking?floor(v.t*7+v.j)%2:0;
   return sprite(v.id,'chick',v.yaw,step);
 }
-function roads(ctx,t,k,inView){
+function roads(ctx,t,k,inView,map){
   const list=[];
   for(const v of travellers(t,inView)){
     const img=portrait(v,k<1?2:1),y=v.y-lift(v.x,v.y);
@@ -259,7 +260,70 @@ function roads(ctx,t,k,inView){
     const size=.76;
     list.push([img,snap(v.x-x0*size),snap(y-y0*size),img.width*size/density,img.height*size/density]);
   }
-  onRoads(ctx,list);
+  onRoads(ctx,list,map);
+}
+
+// ---- On the beach ----------------------------------------------------------
+// Whoever has a towel dozes on it, and now and then goes down for a paddle.
+// Out on the islets there is less room, so they stay where they are.
+let lounging=null;
+function bathers(){
+  if(lounging)return lounging;
+  lounging=M.towels().map((b,i)=>({...b,look:i*2%6}));
+  for(const [kind,x,y] of S.isles){
+    if(kind==='palms')lounging.push({x:x+8,y:y+11,drop:0,look:4,islet:true});
+    if(kind==='pines')lounging.push({x:x+7,y:y+14,drop:0,look:1,islet:true});
+  }
+  lounging.forEach((b,i)=>{
+    b.at=i*8.3;
+    const trip=b.walk?b.walk.length/13:0;
+    const go=trip?[['walk',trip,0,1],['interact',2.1,1,1],['cheer',1,1,1],['shake',.95,1,1],['walk',trip,1,0]]:[['interact',1.4,0,0],['cheer',1,0,0]];
+    b.day=[['idle',2.4,0,0],...go,['shake',.95,0,0],['nap',4+i%3,0,0],['emote',2,0,0]];
+    b.cycle=b.day.reduce((n,a)=>n+a[1],0);
+  });
+  return lounging;
+}
+function basking(b,t){
+  let s=wrap(t+b.at,b.cycle),i=0;
+  while(s>=b.day[i][1]&&i<b.day.length-1)s-=b.day[i++][1];
+  const [action,time,from,to]=b.day[i],d=b.walk?(from+(to-from)*s/time)*b.walk.length:0;
+  const x=b.x+(b.walk?b.walk.u*d:0),y=b.y+(b.walk?b.walk.v*d:0);
+  const out=b.walk&&(to>from||from===1&&to===1),way=out?1:-1;
+  return {x,y,action,s,wet:from===1&&to===1,drop:d?sink(x,y):b.drop,
+    yaw:b.walk&&(d||action==='walk')?yawIndex(b.walk.u*way,b.walk.v*way):1,
+    travel:from===to?0:out?d:b.walk.length-d};
+}
+// With no time given, everyone is asleep on their towel.
+function beachgoers(ctx,t,k,inView,ring,map){
+  const list=[],asleep=[];
+  for(const [i,b] of bathers().entries()){
+    if(b.islet&&!C.county.islands||!inView(b.x,b.y,60))continue;
+    const p=t===null?{...b,action:'nap',yaw:1}:basking(b,t),every=k<1?2:1;
+    let frame=p.action==='walk'?floor(p.travel*10/11.52)%10:p.action==='interact'?floor(p.s*8.6)%6:p.action==='shake'?floor(p.s*8)%2:p.action==='nap'?0:floor(p.s*4)%8;
+    if(p.action!=='shake')frame-=frame%every;
+    const img=sprite('towel'+i,'bird',b.look,p.yaw,p.action,frame);
+    if(!img)continue;
+    const size=.76,y=p.y+p.drop*.866;
+    if(p.wet)for(let j=0;j<2;j++){
+      const f=(t*.8+j*.5)%1;
+      ctx.globalAlpha=(1-f)*.6;ring(p.x,y+1,3+f*8,'#e2fbf7');
+    }
+    ctx.globalAlpha=1;
+    list.push([img,snap(p.x-footX*size),snap(y-footY*size),img.width*size/density,img.height*size/density]);
+    if(p.action==='nap'&&t!==null&&k>=1.2)asleep.push([p.x,y]);
+  }
+  onRoads(ctx,list,map);
+  for(const [x,y] of asleep){
+    for(let j=0;j<3;j++){
+      const f=(t*.34+j*.33)%1,zx=snap(x+11+f*6+sin(f*7)*1.5),zy=snap(y-13-f*20),u=(1+(f>.5))/density;
+      ctx.globalAlpha=min(1,(1-f)*2.2);
+      for(const [ink,rim] of [['#3b2a4a',u],['#fffbe6',0]]){
+        ctx.fillStyle=ink;
+        for(const [cx,cy,w] of [[0,0,5],[3,1,1],[2,2,1],[1,3,1],[0,4,5]])ctx.fillRect(zx+cx*u-rim,zy+cy*u-rim,w*u+2*rim,u+2*rim);
+      }
+    }
+    ctx.globalAlpha=1;
+  }
 }
 
 // ---- Coast and open water --------------------------------------------------
@@ -775,5 +839,5 @@ function fireworks(ctx,t,inView){
   }
   ctx.globalAlpha=1;
 }
-C.countyLife={model:(name,args)=>models[name](...args),prepare,masked:()=>covered,waterOnly,openSea,shape,surf,reflections,boats,wildlife,glints,roads,travellers,swash,shade,clouds,balloons,beam,fireworks};
+C.countyLife={model:(name,args)=>models[name](...args),prepare,masked:()=>covered,waterOnly,openSea,shape,surf,reflections,boats,wildlife,glints,roads,travellers,beachgoers,bathers,basking,swash,shade,clouds,balloons,beam,fireworks};
 })();

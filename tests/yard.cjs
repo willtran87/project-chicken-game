@@ -39,10 +39,31 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     const moved=await game();
     assert.ok(moved.yard.actors.some((a,i)=>a.x!==start.yard.actors[i].x||a.y!==start.yard.actors[i].y));
     assert.ok(moved.yard.actors.every(a=>a.footsteps===0));
+    // A second handful leaves the first where it is, and the birds eat both,
+    // a few grains at a time. Nothing vanishes at once.
     await hit('grain');
     assert.ok((await game()).yard.grain);
-    await skip(6000);
-    assert.equal((await game()).yard.grain,null);
+    await skip(400);
+    await hit('grain');
+    const fed=(await game()).yard.piles;
+    assert.equal(fed.length,2,'The first handful went when the second was thrown');
+    assert.ok(Math.hypot(fed[0].x-fed[1].x,2*(fed[0].y-fed[1].y))>20,'Both handfuls landed in one place');
+    const eaten=await pg.evaluate(()=>{
+      const left=()=>CTL.yardScene.describe().piles.reduce((n,p)=>n+p.left,0);
+      const out={most:0,start:left(),time:0};
+      for(let was=out.start;was&&out.time<24;out.time+=.1){
+        advanceTime(100);const now=left();out.most=Math.max(out.most,was-now);was=now;
+      }
+      return out;
+    });
+    assert.ok(eaten.start>40&&eaten.most<=6,'Grain vanished: '+JSON.stringify(eaten));
+    assert.ok(eaten.time<20,'The flock left its food: '+JSON.stringify(eaten));
+    await skip(300);assert.equal((await game()).yard.grain,null);
+    // However fast it is thrown, it never piles up.
+    for(let i=0;i<12;i++)await pg.evaluate(()=>CTL.yardScene.treat());
+    assert.ok((await game()).yard.piles.length<=12);
+    await skip(3000);assert.ok((await game()).yard.piles.length<=6);
+    await skip(30000);await skip(4000);assert.equal((await game()).yard.piles.length,0);
     const initialZoom=(await game()).county.zoom;
     await pg.keyboard.press('+');assert.ok((await game()).county.zoom>initialZoom);
     await pg.keyboard.press('-');
@@ -119,7 +140,8 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
         const actors=CTL.yardScene.describe().actors;
         for(const a of actors){
           moves.add(a.action);
-          if(a.footsteps>4)throw Error('Excess marks '+a.footsteps);
+          // At a hungry walk, the prints that last longest overlap five deep.
+          if(a.footsteps>5)throw Error('Excess marks '+a.footsteps);
           if(a.footsteps)seen.add(s.birds[a.id].breed);
           if(a.x<110||a.x>411||a.y<140||a.y>268||Math.abs(a.x-264)+Math.abs(a.y-194)*2>185)throw Error('Left pasture');
           for(const b of actors)if(a.id<b.id&&Math.hypot((a.x-b.x)/59,(a.y-b.y)/66)<.96)collisions.push(t);
@@ -147,6 +169,6 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     await skip(3000);assert.ok((await game()).yard.actors.every(a=>!a.footsteps&&a.action==='still'));
     assert.ok(await pg.evaluate(()=>window.layersChecked>2000));
     assert.deepEqual(errors,[]);
-    console.log('PASS native pixel alignment, movement, grain, touch selection and inspection, zoom, Nest and Market, save isolation, reduced motion, five-bird enclosure, all 15 walking effects and trail expiry');
+    console.log('PASS native pixel alignment, movement, two handfuls eaten a little at a time, touch selection and inspection, zoom, Nest and Market, save isolation, reduced motion, five-bird enclosure, all 15 walking effects and trail expiry');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
