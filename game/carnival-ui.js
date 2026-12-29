@@ -432,7 +432,8 @@ function results(){
   const caption=final?(s.free?event(s.key).title:leaders.length===1?'Carnival champion':'Carnival champions'):'Round '+(s.round+1)+' complete';
   const standings=s.players.slice().sort((a,b)=>b.total-a.total||a.id-b.id);
   const scores=standings.map(p=>{
-    const r=rows[p.id],place=['1st','2nd','3rd','4th'][r.rank-1];
+    // Two teams have no third place, whatever the board race pays for losing.
+    const r=rows[p.id],drawn=rows.every(x=>x.rank===1),place=s.key==='tug'?drawn?'Drew':r.rank===1?'Won':'Lost':['1st','2nd','3rd','4th'][r.rank-1];
     const delta='+'+(5-r.rank)+(r.boost?' · Boost +2':'')+(r.bounce?' · Spring +2':r.pickup?' · +1 feather':'');
     return '<div class="cvRow'+(p.total===top?' leading':'')+'" '+tint(p.id)+'>'+face(p)+avatar(p.bird)+
       '<div><b>'+esc(p.name)+'</b><small>'+place+' · '+r.score+' pts'+(s.key==='tug'?' team':'')+'</small><small>'+r.detail+'</small></div>'+
@@ -457,13 +458,13 @@ function results(){
 // The party's winner is carried home by everyone they beat.
 function rideHome(standings,leaders){
   const birds=p=>p.partner?[p.bird,p.partner]:[p.bird],losers=standings.filter(p=>!leaders.includes(p)),what=s.free?event(s.key).title:'the board race';
-  const me=s.players[0],solo=s.humans===1&&!leaders.includes(me);
+  const me=s.players[0],solo=s.humans===1&&!leaders.includes(me),teams=s.key==='tug'&&s.free;
   if(solo)losers.sort((a,b)=>(b===me)-(a===me));
   const next=losers[0],gap=next&&leaders[0].total-next.total,unit=s.free?'point':'space';
   C.carried.show({win:leaders.flatMap(birds).slice(0,4),beaten:losers.flatMap(birds),medals:false,
-    place:solo?standings.indexOf(me)+1:1,plain:true,title:leaders.length>1?'Shared win':leaders[0].name+' wins',
-    line:solo?'You come '+['2nd','3rd','4th'][standings.indexOf(me)-1]+' in '+what:leaders.length>1?leaders.map(p=>p.name).join(' & ')+' in '+what:leaders[0].bird.name===leaders[0].name?'First in '+what:'With '+birds(leaders[0]).map(b=>b.name).join(' & ')+' in '+what,
-    note:next?(solo?'You':next.name)+(s.key==='tug'&&s.free?' lost by ':solo?' were ':' was ')+gap+' '+unit+(gap===1?'':'s')+(s.key==='tug'&&s.free?'.':' behind.'):'',
+    place:!solo?1:teams?2:standings.indexOf(me)+1,plain:true,title:leaders.length>1?'Shared win':leaders[0].name+' wins',
+    line:solo&&teams?leaders.map(p=>p.name).join(' & ')+' beat your team in '+what:solo?'You come '+['2nd','3rd','4th'][standings.indexOf(me)-1]+' in '+what:leaders.length>1?leaders.map(p=>p.name).join(' & ')+' in '+what:leaders[0].bird.name===leaders[0].name?'First in '+what:'With '+birds(leaders[0]).map(b=>b.name).join(' & ')+' in '+what,
+    note:next?(solo?'You':next.name)+(teams?' lost by ':solo?' were ':' was ')+gap+' '+unit+(gap===1?'':'s')+(teams?'.':' behind.'):'',
     next:['Rematch',()=>find('[data-cv="again"]')?.click()],more:['See the scores']});
 }
 function gamepads(){
