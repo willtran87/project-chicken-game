@@ -84,6 +84,8 @@ const [url,engine='chromium']=process.argv.slice(2);
       const {p,errors}=await open({reducedMotion:'reduce'});
       await go(p,3,true);await lit(p,'rain');
       await p.waitForTimeout(3000);
+      // On a slow computer a bird can still be on its way. It would look like movement.
+      await p.waitForFunction(()=>CTL.studio.describe().waiting===0);
       await p.evaluate(()=>{const t=document.getElementById('toast');if(t)t.style.visibility='hidden'});
       const first=await p.screenshot();
       await p.waitForTimeout(900);
