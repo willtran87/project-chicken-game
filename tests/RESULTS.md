@@ -21,6 +21,19 @@ Build `1dd62435a65e` contains 130 files, 23,262,098 bytes unpacked and 21,119,38
 - Browsers now draw on the graphics card, which halved the light browser tests. Sixteen tests compare pixels and still draw on the processor. [olympic-playback.cjs](./olympic-playback.cjs) showed why: on the card it failed two times in three, because the browser moves a picture from the card to the processor after a few readings and the two round colors differently.
 - Every wait in a browser test gets three times as long, because a busy PC can stall a page for seconds. The speed tests get no such help.
 
+## Mini games that start, build, end and are won
+
+[Before and after](../design/mini-weight-before-after.png)
+
+A mini game used to open on a small number, play under the map's music in the same light throughout, and cut to the result. Now it has an opening, a falling light, a finish that carries into the win, and 12 pieces of music that follow it. Rules, scores, odds and rewards are the same. Old saves open as before.
+
+- [mini-weight.cjs](./mini-weight.cjs) is new. It plays in real time with the sound on. Each part has its own piece, in order, and the music is never out of step with the game for more than 1.5 seconds, even when a busy computer stalls the page. Pausing silences it, it carries on from the same place, and leaving gives the location its music back. Any key skips the name, and later the finish. Reduced motion and instant results see neither the opening nor the finish. Birds that are level show the same number, and none counts past the winner.
+- The fields for the opening were painted in advance and then lost, because the queue for pictures forgets the oldest past 64 and the birds' poses pushed them out. The game then waited a second on an empty field. Fields now stay in the queue and go first. The wheat moves 0.15 to 0.25 seconds after **Start** at three window sizes, on a PC with a graphics card.
+- In the final scores, two birds side by side first showed different numbers, because close scores are drawn further apart than they are. The number now belongs to the place in the field.
+- The falling light and the red edge of the last three seconds were first blended afresh on every frame. Drawn without a graphics card, in Firefox, the end of a game fell to 10 frames per second. The light is now painted once per step of the sun, and the end runs at 20 to 31. The old version ran at 24 to 52 there. With a graphics card, Chromium stays at 56 to 60.
+- [mini-endings.cjs](./mini-endings.cjs) expected a chime for every win. A win now has its own tune, and the chime is for playing without music.
+- The 12 pieces take 3.0 MB. They load when a game is near, never at the start.
+
 ## A family at roost, nesting boxes, a winning photograph and phones put right
 
 [Family tree before and after](../design/family-tree-before-after.png) · [Nest boxes before and after](../design/nest-boxes-before-after.png) · [Winning photograph before and after](../design/winning-photograph-before-after.png) · [Phones before and after](../design/phone-buttons-before-after.png)

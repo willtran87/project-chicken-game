@@ -226,6 +226,8 @@ function paint(cv,s){
   const me=s.players[0];
   f.show({cheer:me.good&&s.tick-me.flash<60&&s.tick>me.flash,calm:still()});
 }
+// Its field, before it is wanted.
+const soon=(cv,s)=>{M.have(cv,place(cv,s).land)};
 // The count gives the art workers time to get everybody's poses ready.
 function warm(cv,s){
   const {l,play}=place(cv,s);
@@ -282,5 +284,5 @@ function board(cv,s,age){
     for(let i=0;i<46;i++)rect(g,(i*69+7*sin(i+age*.004))%520,(i*53+age*(.04+i%5*.013))%260,4,6,[gold,paper,'#65ffe9','#ff7771'][i%4]);
   }
 }
-C.carnivalArt={board,paint,warm,colors};
+C.carnivalArt={board,paint,warm,soon,colors};
 })();

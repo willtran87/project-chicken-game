@@ -96,7 +96,8 @@ function show(e,{select=false,pick,play,replay=false,whistle=false}={}){
   const headline=select?'Pairs':final?'Podium':(replay?'Replay · ':e.practice?'Practice · ':'')+R.legs[n]+' · '+(n+1)+' / 4';
   v.canvas=U.mownDialog({cls:'relayRace',mode:select?'pick':final?'done':turn?'play':'coach',key:'relayRace',headline,
     label:'Relay Race · '+headline+' · Your pair runs on the outside of the loop',
-    field:select||final?'':coaching(v),sheet:select?selection(v):final?result(v):'',more:turn?'':(select?'':log(v))+guide()});
+    field:select||final?'':coaching(v),sheet:select?selection(v):final?result(v):'',more:turn?'':(select?'':log(v))+guide(),entry:e,at:n,of:4,replay});
+  if(turn&&!replay&&r.done)v.ending=()=>U.tallyRows(e,r.places,i=>[U.clockShare(r.times,i),seconds(r.times[i])]);
   if(turn){
     v.ticker=popup.querySelector('.wwSkip span');
     v.first=Math.min(...turn.before);v.span=Math.max(...turn.totals)-v.first;
@@ -120,7 +121,6 @@ function paint(v){
 // The last call ends the event, whether or not anybody watched it happen.
 function ride(v){
   if(v.replay||!v.r.done)return;
-  if(v.r.places[0]===1)C.soundscape?.stinger('milestone-chime');
   U.coachHome('relayRace',v.e,v.r.places,i=>seconds(Math.abs(v.r.times[i]-v.r.times[0])));
 }
 function finish(v){

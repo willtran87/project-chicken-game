@@ -22,6 +22,7 @@ entries.extend(root / name for name in sorted(scene_sheets))
 for scene in ('title', 'yard', 'match', 'race', 'market', 'nest', 'league', 'club', 'grounds'):
     entries.extend(root / 'assets' / f'{kind}-{scene}.mp3' for kind in ('music', 'ambience'))
 # Media-only browsers use the same sounds rendered by the preview exporters.
+entries.extend(sorted((root / 'assets').glob('music-game-*.mp3')))
 entries.extend(sorted((root / 'assets' / 'olympics').glob('*.mp3')))
 for breed in range(1, 16):
     entries.extend(root / 'assets' / f'{kind}-{breed}.mp3' for kind in ('power', 'footstep', 'hatch'))

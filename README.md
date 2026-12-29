@@ -67,9 +67,21 @@ For a first try, pick Sorrel for Worm Rush or Rope Riot, Garnet for Hay Hop, Vel
 
 Press **Esc** or **Pause** for a break. Switching windows also pauses the action. Review the standings between rounds or choose **Rematch** after the finish. Leaving the party clears its scores. Your career keeps its Pep, coins and calendar day.
 
+### From standing wheat to sunset
+
+Every mini game and coached Olympic event is an afternoon in one field, with music of its own from the first cut to the ride home.
+
+- **It starts in standing wheat.** Two birds mow the event's name into the field, then the whole flock runs through and the course is behind them. Press **Space**, **Enter** or the field to go straight to the countdown.
+- **It builds.** The light turns from afternoon to sunset and the shadows grow as the time or the calls run out. In the games, whoever leads wears a gold score card, and the last three seconds are counted out. In the coached events, the band fills out as the last call comes nearer.
+- **It ends with the scores being mown.** Time is called, and each bird cuts a strip as long as its score. One of them does not stop. It runs on into the sun, and that light opens on the winner. Close scores are drawn further apart than they were. The numbers beside them are exact. Press any key or the field to go straight to the winner.
+
+With reduced motion or instant results you go straight from the countdown to the game and from the game to the result. The music still changes.
+
+![Worm Rush before and after: the start, the last seconds, the end and the win](./design/mini-weight-before-after.png)
+
 ### Carried home
 
-Every mini game ends the same way. The bell goes, everyone runs on, and the birds the winner beat carry them home on a bale at sunset. **Come second and you do the carrying.** Second and third still get their medal, and a winning pair rides together. The place, the prize and the button for what's next come up as the winner lands. The full scores are underneath. Press **Skip** or **Esc** to go straight to the result. With reduced motion, the scene is a still picture.
+The birds the winner beat carry them home on a bale at sunset, and cheer each time they throw them up. **Come second and you do the carrying.** Second and third still get their medal, and a winning pair rides together. The place, the prize and the button for what's next come up as the winner lands. The full scores are underneath. Press **Skip** or **Esc** to go straight to the result. With reduced motion, the scene is a still picture.
 
 It ends the Olympic events, Coop Carnival, Pass & Play, Mabel's Return, the Daily Cup and the first win of each Circuit stage. League races keep their own finish.
 
@@ -106,6 +118,8 @@ Each slot keeps up to two rolling backups. If a save is missing or damaged, **Ca
 | Olympic Grounds | [Parade by the Sea](./assets/music-grounds.mp3) | [Beach wash, fluttering flags and the crowd](./assets/ambience-grounds.mp3) |
 | Racetrack | [Before the Bell](./assets/music-match.mp3) | Fluttering pennants and the starting gate |
 | Race | [Breakaway](./assets/music-race.mp3) | Grandstand cheers and running feet |
+
+The mini games have a suite of their own, the County Reel. It has an [opening](./assets/music-game-open.mp3), a run for each game ([Worm Rush](./assets/music-game-run-worms.mp3), [Cloud Cruise](./assets/music-game-run-flight.mp3), [Hay Hop](./assets/music-game-run-obstacles.mp3), [Baton Blitz](./assets/music-game-run-relayRace.mp3), [Rope Riot](./assets/music-game-run-tug.mp3)), three layers for the coached events ([early](./assets/music-game-wait-0.mp3), [halfway](./assets/music-game-wait-1.mp3), [last call](./assets/music-game-wait-2.mp3)), the [final score](./assets/music-game-tally.mp3) and the ride home, [won](./assets/music-game-win.mp3) or [carrying](./assets/music-game-carry.mp3). Every hit falls on something you see, and the music follows the game's clock through a pause or double speed. `node design/mix-games.cjs` composes and renders it with FFmpeg.
 
 Open **Settings** to switch Music or Ambience on or off. **Sound levels** in a career has separate sliders for both, plus the opening film, interface, chickens and crowd. The speaker mutes the game. If your browser requires a gesture, select **Play sound** on the title.
 
@@ -526,6 +540,7 @@ Saves use IndexedDB with a local storage fallback. A warning appears when only t
 - **One set of sizes and colors** (`game/pennants.css`): every screen takes its text size from `--t0` to `--t5` and its colors and spacing from the same list. No text is under 16 px on a computer. **Larger text** in Settings raises them all by a fifth through `--type`. This file also holds the yard, top bar, race planning and auction layouts.
 - **Shared finish** (`game/finish.css`): one style for tabs, notes, fields, switches, unavailable buttons and empty boards. A new panel gets the look by using the same class names.
 - **Storytelling** (`game/story.js`, `game/story.css`): open **Nest → Family tree** or any bird’s **Family tree** button. [The Roost](./design/family-tree.png) (`game/roost.js`, `game/roost.css`, `game/roost-art.js`) shows the family at night in the coop: grandparents on the top perch, parents below, your bird by the lamp and its chicks in the straw. Whoever has retired is asleep. Press a relative to see its own family. High-stakes fixtures display a pre-match marquee banner (Day-8 Tier Finals, former-owner reunions, grudges, or 3+ win streaks). **The Daily Cluck** is printed as a front page by `game/press.js`: a photograph of the two birds in the lead story, your league's results with each race a press away, and your next race. It tracks Alumni Watch and includes a **Season Almanac** (MVP, biggest upset, record auction sale, top breeder). Use **Save card** on a bird profile to export a 540×760 PNG Champion Trading Card.
+- **How a mini game begins and ends** is in `game/bout.js`: the name in the wheat, the flock, and the final scores. The playable games and the coached events both use it. `C.score.stage(piece, seconds)` plays the music for a part, from any point in it.
 - **Audio and race feedback** use `game/score.js` for music and location tracks (with `hasAmbience()` and smooth `duck()` dips on big moments), `game/soundscape.js` for procedural details and event cues (skipping duplicate procedural ambient beds when recorded MP3 ambience is active), and `game/ambience.js` for a purely cosmetic 4-season weather cycle (Spring blossoms, Summer fireflies, Autumn leaves, Winter snow). Race banners and the yard cheer respect reduced motion.
 - **Ceremonies & rival identity** (`game/ceremony.js`, `game/ceremony.css`): the season’s ending (an egg held to the light, then your best bird’s shadow on the barn wall, drawn by `game/finale.js` and `game/finale-art.js`), the Golden Egg family’s photograph (`game/photo.js` and `game/photo-art.js`), the auction by lantern light (drawn by `game/sale.js` and `game/sale-art.js`), 6 distinct pixel-art rival archetype badges with grounded banter quotes, and Daily Cluck dynasty headlines.
 - **Strategic planning** (`game/planner-ui.js`, `game/planner-ui.css`): 3-day look ahead in the calendar, pure What-If Breeding Simulator in the Nest (`0→1→2→0` drill cycle without spending coins), Clubhouse Hall of Records, and contextual attention pips.
@@ -740,6 +755,7 @@ node tests/egg-rise.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/long-table.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/carried.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/mini-endings.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/mini-weight.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/trophy-cabinet.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/front-page.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/family-photo.cjs http://127.0.0.1:8563/project-chicken-game/

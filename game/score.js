@@ -14,9 +14,14 @@ const names={
   league:'Pennant Hall',
   grounds:'Parade by the Sea'
 };
+// A mini game brings its own music and says where in it the game has got to. A
+// piece plays once, however long it is here. The ones to wait to go round.
+const pieces={open:5.9,run:12.4,tally:4.6,win:20.4,carry:20.4,wait:Infinity};
+const isPiece=key=>key.startsWith('music-game-'),isWait=key=>!!key?.startsWith('music-game-wait');
 const channels=['music','ambience'].map(kind=>({kind,key:null,active:null,deferred:false}));
-const positions=new Map(),loops=new Map(),effects=new Map(),retiring=new Set();
-let locationId='silent',air='silent',absent=false,context=null,duckTimer=0;
+const positions=new Map(),loops=new Map(),effects=new Map(),tracks=new Map(),retiring=new Set();
+tracks.limit=8;
+let locationId='silent',air='silent',absent=false,context=null,duckTimer=0,piece=null,ending=0;
 const isRunning=ac=>Boolean(ac&&(!ac.state||ac.state==='running'));
 // A career deep link can paint the yard before a user gesture permits sound.
 // Wait to download its loops until the first interaction.
@@ -104,7 +109,7 @@ function load(key,cache=loops){
     return null;
   });
   cache.set(key,entry);
-  if(cache.size>5)cache.delete(cache.keys().next().value);
+  if(cache.size>(cache.limit||5))cache.delete(cache.keys().next().value);
   return entry;
 }
 function disconnectNodes(v){
@@ -200,8 +205,7 @@ function nativePlay(v){
     }
   });
 }
-function voice(key,buf,loop=true,side=0){
-  const offset=loop?positions.get(key)||0:0;
+function voice(key,buf,loop=true,side=0,offset=loop?positions.get(key)||0:0){
   const ac=buf?audioContext():null;
   if(!buf||!ac||ac.state==='closed'){
     if(typeof Audio==='undefined')return null;
@@ -231,12 +235,18 @@ function voice(key,buf,loop=true,side=0){
   source.start(0,start);
   return {key,source,gain,pan,started:ac.currentTime-start};
 }
+// Every version of the waiting music is the same eight bars, so one takes over
+// from another without missing a beat.
+const reached=channel=>piece.loop?isWait(channel.active?.key)?voiceTime(channel.active):0:Math.max(0,(performance.now()-piece.began)/1000);
 async function change(channel,key,duration){
-  const job=load(key);
+  const mini=isPiece(key),job=load(key,mini?tracks:loops);
   const buf=job?await job:null;
   // A pan or mute can complete while a download is in progress.
   if(channel.key!==key||inactive()||channel.active?.key===key)return;
-  const next=voice(key,buf);
+  const at=mini?reached(channel):undefined;
+  // It took so long to arrive that it is over.
+  if(mini&&at>piece.length-.4)return;
+  const next=mini?voice(key,buf,piece.loop,0,at):voice(key,buf);
   if(!next){
     const ac=buf?audioContext():null;
     if(ac&&ac.state!=='closed'&&!isRunning(ac)){
@@ -250,7 +260,8 @@ async function change(channel,key,duration){
   if(channel.kind==='music'){clearTimeout(duckTimer);duckTimer=0}
   retire(channel.active,duration);
   channel.active=next;
-  fade(next,volume(channel.kind),duration);
+  // A piece that starts at its beginning starts with a bang.
+  fade(next,volume(channel.kind),mini&&!piece.loop?.012:duration);
   if(channel.kind==='ambience')C.soundscape?.sync?.();
 }
 // One short venue sound at a time. A new selection takes priority over
@@ -304,18 +315,18 @@ function sync(){
     for(const v of Array.from(retiring))dispose(v,immediate);
   }
   for(const ch of channels){
-    const gain=volume(ch.kind),key=gain?ch.kind+'-'+locationId:null;
+    const gain=volume(ch.kind),mini=ch.kind==='music'&&piece,key=!gain||mini&&!mini.id?null:mini?'music-game-'+mini.id:ch.kind+'-'+locationId;
     if(!key){
       if(ch.kind==='music'){clearTimeout(duckTimer);duckTimer=0}
       ch.key=null;ch.deferred=false;
       for(const v of Array.from(retiring))if(v.key.startsWith(ch.kind+'-'))dispose(v,immediate);
-      retire(ch.active,0,immediate);ch.active=null;
+      retire(ch.active,mini&&!off?.16:0,immediate);ch.active=null;
     }else if(ch.active?.key===key){
       ch.key=key;ch.deferred=false;fade(ch.active,gain,.10);
     }else if(ch.key!==key||(ch.deferred&&isRunning(audioContext()))){
       ch.key=key;ch.deferred=false;
-      const short=locationId==='race'||ch.active?.key.endsWith('-race');
-      change(ch,key,short?.18:.8);
+      const short=mini?isWait(ch.active?.key)&&mini.loop?.7:.14:ch.kind==='music'&&isPiece(ch.active?.key||'')?1.4:locationId==='race'||ch.active?.key.endsWith('-race')?.18:.8;
+      change(ch,key,short);
     }
   }
   if(!off&&locationId==='grounds'&&(cueLevel(false)||cueLevel(true))){
@@ -336,9 +347,27 @@ function select(next,ambient=next){
     positions.set('music-race',second?12:0);
     positions.set('ambience-race',0);
   }
-  if(locationId!==key)movedAt=performance.now();
+  if(locationId!==key){movedAt=performance.now();if(!piece)tracks.clear()}
   locationId=key;air=ambient;
   sync();
+}
+// Which piece a mini game is on, and how many seconds into it the game is. Say so
+// as often as you like: it only moves the music when the two have come apart.
+// Nothing hands the tune back to the place you are in. '' is a silence.
+function stage(id=null,at=0){
+  const began=performance.now()-at*1000,same=piece&&piece.id===id;
+  if(id===null&&!piece||same&&(!id||piece.loop||Math.abs(began-piece.began)<170))return;
+  clearTimeout(ending);
+  const length=id?pieces[id.split('-')[0]]:0,ch=channels[0];
+  piece=id===null?null:{id,began,length,loop:length===Infinity};
+  if(same&&ch.active){retire(ch.active,.1);ch.active=ch.key=null}
+  if(id&&!piece.loop)ending=setTimeout(()=>{piece=null;sync()},Math.max(0,length-at)*1000);
+  sync();
+}
+// Fetch what is about to be wanted, so that it can start on the beat.
+function ready(...ids){
+  if(waitingForInput||!volume('music'))return;
+  for(const id of ids)load('music-game-'+id,tracks);
 }
 function unlock(event){
   if(!U.prefs||event?.target?.closest?.('.wakeAudio'))return;
@@ -354,7 +383,7 @@ function unlock(event){
   for(const ch of channels)if(ch.active?.media?.paused&&!ch.active.failed)nativePlay(ch.active);
 }
 function describe(){
-  const status={scene:locationId,title:names[locationId],ambientScene:air};
+  const status={scene:locationId,title:!piece?.id?names[locationId]:/^(win|carry)/.test(piece.id)?'Carried Home':'The County Reel',piece:piece?.id,ambientScene:air};
   if(cue?.voice)status.venue={id:cue.id,practice:cue.ambient,volume:cue.voice.target};
   for(const {active:v,kind} of channels){
     const ac=v?.source?.context||context;
@@ -412,5 +441,5 @@ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
   window.addEventListener('pagehide',()=>{absent=true;sync()});
   window.addEventListener('pageshow',e=>{if(e.persisted){absent=false;sync()}});
 }
-if(C)C.score={select,sync,describe,unlock,needsGesture,hasAmbience,duck,venueCue,silenceVenue};
+if(C)C.score={select,sync,describe,unlock,needsGesture,hasAmbience,duck,venueCue,silenceVenue,stage,ready,audible:()=>volume('music')>0};
 })();

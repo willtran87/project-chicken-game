@@ -1,7 +1,7 @@
 // Both formats share the season board and one entry per event.
 (() => {
 'use strict';
-const C=CTL,U=C.ui,{btn,esc,icon}=U,popup=document.getElementById('popup');
+const C=CTL,U=C.ui,B=C.bout,{btn,esc,icon}=U,popup=document.getElementById('popup');
 const events=U.olympicEvents=[
   {key:'worms',action:'wormWars',coach:U.wormCoach,symbol:'wheat',title:'Worm Wars'},
   {key:'flight',action:'flight',coach:U.flightCoach,symbol:'feather',title:'Flight School'},
@@ -39,14 +39,40 @@ U.olympicDialog=body=>U.dialog('Chicken Olympics',body,'<span class="olySeason">
   btn('olympicBoard',icon('medal',17)+'All events','gold olyBack'));
 // Every event is played out in one wheat field that fills the window. Calls sit
 // on the field. Choosing birds and reading results happen on a sheet of linen.
-U.mownDialog=({cls,mode,key,headline,label,field='',sheet='',more=''})=>{
+// `entry` is who is in it, `at` and `of` say how far along it is, and `match` is
+// for an event with more than one.
+U.mownDialog=({cls,mode,key,headline,label,field='',sheet='',more='',entry,at=0,of=1,match='',replay=false})=>{
+  B.stop();B.drop();
   U.olympicDialog('<section class="mown '+cls+'" data-mode="'+mode+'"><canvas class="mwScene" aria-label="'+label+'"></canvas>'+
     '<div class="mwWords" aria-hidden="true"></div>'+
     '<div class="wwTitle">'+U.olympicTitle(key)+'<div>'+headline.replace(/^Practice( · | )/,'<span class="mwDry">$&</span>')+'</div></div>'+field+
     (sheet?'<div class="ocPanel mwSheet">'+sheet+(more?'<div class="mwMore">'+more+'</div>':'')+'</div>':more?'<div class="mwMore">'+more+'</div>':'')+'</section>');
   if(mode==='play')C.carried.warm();
-  return popup.querySelector('.mwScene');
+  const canvas=popup.querySelector('.mwScene');
+  setTheScene(canvas,{mode,key,entry,at,of,match,replay});
+  return canvas;
 };
+// Going from choosing a bird to the first call, the field is mown for the event.
+// After that the light goes and the music fills out as the calls run out.
+let was={},along={at:0,of:1};
+const crew=entry=>entry.field.flatMap(team=>C.medals.members(team)).map(b=>U.s.birds[b.id]);
+function setTheScene(canvas,{mode,key,entry,at,of,match,replay}){
+  const live=mode==='coach'||mode==='play',{title}=events.find(e=>e.action===key),name=was.key===key&&was.match&&was.match!==match?match:title;
+  const opens=mode==='coach'&&!at&&!replay&&(was.mode==='pick'||was.key!==key||was.match!==match),wait=!live||replay?null:'wait-'+(at>=of-1?2:at*3>=of?1:0);
+  was={mode,key,match:live?match:''};along={at,of,done:mode==='done',live};
+  if(mode==='pick'){C.score.ready('open','wait-0','wait-1');if(B.moves()){B.ready(canvas,title,crew(entry));B.ready(canvas,C.medals.event(events.find(e=>e.action===key).key).title)}}
+  if(live&&at>=of-2)C.score.ready('tally','win','carry');
+  if(live&&at>=of-1&&B.moves())B.soon(canvas,4);
+  if(opens&&B.begin(canvas,{name,note:name===title?match:'',birds:crew(entry),root:canvas.parentElement,then:()=>C.score.stage('wait-0')}))return;
+  if(!B.lit())C.score.stage(wait);
+}
+function leaveField(){B.stop();B.drop();was={};C.mown.dusk(0);if(!B.lit())C.score.stage()}
+// What the coach's own events run out at the end: [how far, from 0 to 1, what to
+// say when they stop, or as they go] for each farm.
+U.tallyRows=(entry,places,each)=>entry.field.map((team,i)=>{
+  const birds=C.medals.members(team).map(b=>U.s.birds[b.id]),[share,text]=each(i);
+  return {birds,name:both(birds),won:places[i]===1,share,text:typeof text==='function'?text:f=>f<1?'':text};
+});
 // The clock so far: you on the left, whoever else is out there on the right.
 U.mownClock=({who,meter='',note='',rivals,times,seconds,route=''})=>{
   const lead=Math.min(...times),begun=times.some(Boolean),gap=i=>times[i]===lead?'':'+'+seconds(times[i]-lead);
@@ -100,6 +126,8 @@ function liveReport(key){
     ids:C.medals.members(e.field[0]).map(b=>b.id),earned:e.live.earned,result:r,
     prize:r?C.medals.payout(key,r.place):null};
 }
+// Against the clock, whoever took longest gets the least far.
+U.clockShare=(times,i)=>{const best=Math.min(...times),worst=Math.max(...times);return worst===best?1:1-.62*(times[i]-best)/(worst-best)*Math.min(1,(worst-best)/best*5+.3)};
 // ---- How an event ends: carried home by the birds you beat, or doing the
 // carrying. `gap` says how far apart you and farm `i` were.
 const both=birds=>birds.map(b=>b.name).join(' & '),listed=names=>names.length<2?names.join(''):names.slice(0,-1).join(', ')+' and '+names.at(-1);
@@ -115,9 +143,13 @@ function home({title,field,places,ride,carry,metal,gap,got='',said='',note='',ne
 }
 const {many}=U;
 // The coach's own events hand over their final places.
-U.coachHome=(key,e,places,gap,note)=>home({title:events.find(x=>x.key===key).title+(e.practice?' practice':''),field:e.field,places,gap,note,
+U.coachHome=(key,e,places,gap,note)=>{
+  // Winning has a tune of its own. Without the music there is still a chime.
+  if(places[0]===1&&!C.score.audible())C.soundscape?.stinger('milestone-chime');
+  home({title:events.find(x=>x.key===key).title+(e.practice?' practice':''),field:e.field,places,gap,note,
   got:!e.practice&&places[0]<4?'<span>+'+C[key].awards[places[0]-1]+' prestige</span>':'',
   next:['All events',()=>U.olympics.board()],more:['Scores and replays']});
+};
 function rideHome(key){
   const e=U.s.board[key],{result:r,prize}=liveReport(key),{title}=C.medals.event(key),{heats}=e.live,last=heats.at(-1),press=q=>()=>popup.querySelector(q)?.click();
   const next=report().rows,onward=next.find(row=>row.state==='active')||next.find(row=>row.state==='open'),xp='+'+prize.xp+' '+C.skills[prize.skill]+' XP';
@@ -136,6 +168,7 @@ function rideHome(key){
   home({...spec,places:last.scores.map(n=>1+last.scores.filter(x=>x>n).length),gap:i=>many(Math.abs(last.scores[i]-last.scores[0]),'point')});
 }
 function scorecard(key,celebrate=false){
+  leaveField();
   const s=U.s,e=s.board[key],game=C.medals.event(key);
   const {ids,result:r,prize,heats,earned}=liveReport(key);
   const athletes=ids.map(id=>s.birds[id]),last=heats.at(-1);
@@ -234,6 +267,7 @@ function report(){
     completed:rows.filter(r=>r.state==='finished').length,rows};
 }
 function board(){
+  leaveField();
   const r=report();
   const complete=r.completed===events.length;
   const tally=r.medals.map((n,i)=>'<span class="olyMedal place'+(i+1)+(n?'':' empty')+'">'+icon('medal',23)+places[i]+' '+n+'</span>').join('');
@@ -323,19 +357,26 @@ U.playClip=(key,v,duration,paint,finish,idleDelay)=>{
   const speed=()=>!playing?1:half ? .5 : U.prefs.speed;
   function render(){
     v.phase=v.still?1:playing?Math.min(1,v.elapsed/duration):0;
+    if(along.live||along.done)C.mown.dusk(along.done?1:(along.at+(playing?v.phase:0))/along.of);
     if(seek){
       const percent=Math.round(100*v.phase);
       seek.value=percent;
       seek.style.setProperty('--progress',percent+'%');
       seek.setAttribute('aria-valuetext',(v.elapsed/1000).toFixed(1)+' of '+(duration/1000).toFixed(1)+' seconds');
     }
-    paint(v);
+    B.over(v.canvas,()=>paint(v));
     if(!paused)sound?.sync(v.elapsed,speed());
   }
   function advance(ms){
     if(paused||!connected()||U.prefs.calm||!Number.isFinite(ms))return;
     v.elapsed+=Math.max(ms,0);
-    if(playing&&v.elapsed>=duration){stop();return finish(v)}
+    // A clock that is wound by hand has nobody watching the beginning or the end.
+    if(C.studio.strict())B.skip();else B.tick(v.canvas,ms);
+    if(playing&&v.elapsed>=duration){
+      stop();
+      if(!v.ending||!B.moves())return finish(v);
+      return B.finish(v.canvas,{rows:v.ending(),shout:({obstacles:'Final times',relayRace:'Final times',tug:'All over!'})[key]||'Final score',root:v.canvas.parentElement},()=>finish(v));
+    }
     render();
   }
   function tick(now){
@@ -344,7 +385,7 @@ U.playClip=(key,v,duration,paint,finish,idleDelay)=>{
     if(document.hidden){then=undefined;return}
     then??=now;
     const dt=now-then;
-    if(dt>=(playing?15:idleDelay)){
+    if(dt>=(playing||B.opening(v.canvas)?15:idleDelay)){
       then=now;advance(Math.min(100,dt)*speed());
     }
     if(connected()&&!paused&&!document.hidden)clip.raf=requestAnimationFrame(tick);
@@ -408,7 +449,9 @@ function stop(){
   film.sound?.stop();
   film=null;
 }
-popup.addEventListener('close',()=>{if(!popup.open)stop()});
+popup.addEventListener('close',()=>{if(!popup.open){stop();if(!U.carnival?.active()&&!C.carried.open())leaveField()}});
+// Pressing anywhere on a field that is still being mown gets straight to it.
+popup.addEventListener('pointerdown',e=>{if(e.target.closest?.('.mown.opening'))B.skip()});
 document.addEventListener('visibilitychange',()=>{
   if(!film)return;
   if(document.hidden){

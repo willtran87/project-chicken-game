@@ -115,7 +115,8 @@ function show(e,mode,plan,attempt,index=0,replay=false,focus){
   const headline=lobbyOpen?'Four farms':final?'Podium':(replay?'Replay · Jump ':e.practice?'Practice · Jump ':'Jump ')+(n+1)+' / '+F.rounds;
   v.canvas=U.mownDialog({cls:'flightSchool',mode:lobbyOpen?'pick':final?'done':playing?'play':'coach',key:'flight',headline,
     label:'Flight School · '+headline+' · Seen from above. The dotted line shows where the bird’s shadow runs. The further it is from the bird, the higher the flight',
-    field:lobbyOpen||final?'':coaching(v),sheet:lobbyOpen?lobby(e):final?results(v):'',more:playing?'':(lobbyOpen?'':log(v))+guide()});
+    field:lobbyOpen||final?'':coaching(v),sheet:lobbyOpen?lobby(e):final?results(v):'',more:playing?'':(lobbyOpen?'':log(v))+guide(),entry:e,at:n,of:F.rounds,replay});
+  if(mode==='air'&&!replay&&r.done)v.ending=()=>U.tallyRows(e,r.places,i=>[r.best[i]/Math.max(1,...r.best),f=>metres(Math.round(r.best[i]*f))]);
   for(const b of popup.querySelectorAll('.fsPlan .mwPick,.wwPick button')){
     const [action,key]=b.dataset.do.split(':');
     b.setAttribute('aria-pressed',b.classList.contains('gold')||action==='flightPace'&&(key==='sprint')===plan.sprint||action==='flightAngle'&&+key===plan.angle);
@@ -148,7 +149,6 @@ function paint(v){
 // The last call ends the event, whether or not anybody watched it happen.
 function ride(v){
   if(v.replay||!v.r.done)return;
-  if(v.r.places[0]===1)C.soundscape?.stinger('milestone-chime');
   U.coachHome('flight',v.e,v.r.places,i=>metres(Math.abs(v.r.best[i]-v.r.best[0])));
 }
 function finish(v){

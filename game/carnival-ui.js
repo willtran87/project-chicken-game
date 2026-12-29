@@ -1,7 +1,7 @@
 // A separate modal keeps the active league, draft and guest screens intact underneath.
 (()=>{
 'use strict';
-const C=CTL,U=C.ui,D=C.carnival,A=C.carnivalArt,{esc,icon}=U;
+const C=CTL,U=C.ui,D=C.carnival,A=C.carnivalArt,B=C.bout,{esc,icon}=U;
 const dialog=document.getElementById('carnival'),find=s=>dialog.querySelector(s);
 const cfg={humans:1,length:5,level:1,picks:[],names:['','','',''],auto:[false,false,false,false],free:false};
 let flock=[],pool=[],picker=0,slot,autoNext=false,rate=1,featured;
@@ -96,7 +96,7 @@ function modeButton(i){
 }
 function setup(focus){
   const scroll=focus?dialog.scrollTop:0;
-  stop();release();s=null;stage='setup';paused=false;rate=1;C.score.silenceVenue();
+  stop();release();s=null;stage='setup';paused=false;rate=1;C.score.silenceVenue();C.score.stage();
   const seats=cfg.picks.map((_,i)=>{
     const b=getBird(i),key=D.keys[cfg.humans][i],who=key?tag(i)+' · '+(cfg.auto[i]?'Auto':keyArt(key)):'CPU '+(i+1);
     return '<div class="cvSeat" '+tint(i)+'>'+
@@ -131,12 +131,13 @@ function open(key,ids){
   C.a11y?.bind?.(dialog);
   setup();dialog.showModal();dialog.scrollTop=0;
   find('[data-cv="humans:'+cfg.humans+'"]')?.focus({preventScroll:true});
+  if(B.moves())B.standing(document.createElement('canvas'));
 }
 function quit(){
   stop();release();s=null;stage='setup';paused=false;
   if(active())dialog.close();
   dialog.replaceChildren();
-  C.score.silenceVenue();U.syncScene();
+  C.score.silenceVenue();if(!B.lit())C.score.stage();U.syncScene();
 }
 function official(key,auto,pace=1){
   if(document.hidden)return;
@@ -147,13 +148,20 @@ function official(key,auto,pace=1){
   if(!active())dialog.showModal();
   begin();
 }
-async function submit(){
-  const game=s;
-  stop();release();stage='saving';
-  wrap('<div class="cvBody"><h3 id="cvTitle" role="status">Saving Olympic result…</h3></div>');
-  try{await U.finishMedal(game)}
-  catch(error){
-    if(game!==s)return;
+async function submit(tallied){
+  const game=s,saving=()=>{stop();B.dim();stage='saving';wrap('<div class="cvBody"><h3 id="cvTitle" role="status">Saving Olympic result…</h3></div>')};
+  release();
+  if(!tallied)saving();
+  try{
+    const saved=U.finishMedal(game);
+    // It is saved while the scores are being run out on the field.
+    if(tallied){
+      saved.catch(()=>{});await tallied;
+      const slow=setTimeout(()=>{if(game===s)saving()},700);
+      try{await saved}finally{clearTimeout(slow)}
+    }else await saved;
+  }catch(error){
+    if(game!==s)return;stop();B.dim();C.score.stage();
     stage='retry';
     const stale=U.stale||U.readonly||U.s!==game.origin;
     wrap('<div class="cvBody"><h3 id="cvTitle" role="alert">Result not saved</h3><p>'+
@@ -163,6 +171,7 @@ async function submit(){
   }
   if(game!==s)return;
   const key=game.key,passive=watching(),pace=rate;
+  stop();
   if(!C[key].result(U.s)&&passive&&!document.hidden){
     U.olympics.scorecard(key,true);
     official(key,Array(game.humans).fill(true),pace);
@@ -209,25 +218,41 @@ function brief(focus){
     (!s.free&&s.players.some(p=>p.key&&p.feathers)?'<small class="cvHint">Optional · Choose your card to spend a feather for +2 spaces this round.</small>':'')+
     btn('ready',(watching()?'Watch':'Ready')+' · '+e.title+' '+icon('arrow-right',18),'green wide primary')+'</div>',focus||'ready',at);
   const board=find('.cvMap canvas');if(board)A.board(board,s,0);
+  prepare(document.createElement('canvas'));
 }
+const cast=()=>s.players.flatMap(p=>p.partner?[p.bird,p.partner]:[p.bird]);
+const lastRound=()=>s.official?s.key!=='tug'||s.roundIndex===1:s.free||s.round===s.order.length-1;
+// The fields and the music it is about to need. A canvas that is nowhere yet is
+// as big as the window, which is how big the game will be.
+function prepare(on){
+  const end=lastRound();
+  C.score.ready('open','run-'+s.key,'tally',...(end?['win','carry']:[]));
+  if(!B.moves())return;
+  // The last one asked for is painted first, and it opens on the wheat.
+  B.soon(on,s.key==='tug'?2:4);A.soon(on,s);B.ready(on,event(s.key).title,cast());
+}
+const LEAD=Math.round(B.LEAD*D.TICKS),COUNT=3*D.TICKS;
 function countIn(){
   if(cv)A.warm(cv,s);
+  prompt.hidden=remaining>COUNT;
+  if(prompt.hidden)return;
   const n=Math.ceil(remaining/D.TICKS);
-  if(!s.official){prompt.textContent=n;return}
+  prompt.dataset.beat=n;
   const keys=s.players.filter(p=>p.key&&!p.auto).map(keyArt);
   const hint=keys.length?keys.join(' + ')+' · '+event(s.key).verb:'Watching · '+rate+'×';
   const semi=s.key==='tug'&&s.roundIndex===1&&U.s?.board?.tug?.live?.heats?.[0];
   const context=semi?'Semi '+(semi.won?'won':'lost')+' '+semi.detail+' · ':'';
+  if(paused)return;
   prompt.innerHTML='<div class="cvCountdown"><b>'+n+'</b><span>'+context+hint+'</span></div>';
 }
 function begin(){
-  if(s.official||s.free||s.round===s.order.length-1)C.carried.warm();
+  if(lastRound())C.carried.warm();
   stop();autoNext=false;
-  stage='count';remaining=3*D.TICKS;paused=false;age=0;fraction=0;release();
+  stage='count';remaining=COUNT;paused=false;age=0;fraction=0;release();
   const e=event(s.key);
   wrap(header(e.title,'pause','Pause')+'<div class="cvBody'+(s.official?' cvOfficial':'')+'"><div class="cvReadout">'+
     (s.official?'<span class="cvPilot"></span>':'')+'<b>'+title()+'</b><div><i></i></div><b class="cvClock">12s</b></div>'+
-    '<div class="cvScene mown"><canvas class="mwScene" aria-label="'+e.title+' playfield"></canvas><div class="mwWords" aria-hidden="true"></div><div class="cvCall">3</div></div>'+
+    '<div class="cvScene mown"><canvas class="mwScene" aria-label="'+e.title+' playfield"></canvas><div class="mwWords" aria-hidden="true"></div><div class="cvCall" hidden></div></div>'+
     '<div class="cvGrid"></div><p class="cvInstructions"></p><div class="cvPads"></div>'+
     '<div class="cvChoice cvWatch">'+btn('speed','','outline')+btn('skip','Finish round','green')+'</div></div>',null);
   cv=find('.cvScene canvas');timer=find('.cvClock');bar=find('.cvReadout i');prompt=find('.cvCall');
@@ -257,9 +282,19 @@ function begin(){
     }
     return {box,button,action:button?.querySelector('b'),total,grip:box.querySelector('.cvGrip'),flash:-100};
   });
-  syncControls();
+  prepare(cv);
+  const semi=s.official&&s.key==='tug';
+  if(B.begin(cv,{name:semi&&s.roundIndex?(U.s?.board?.tug?.live?.heats?.[0]?.won?'Gold match':'Bronze match'):e.title,birds:cast(),root:find('.cvBody'),
+    note:s.official?semi&&!s.roundIndex?'Semifinal':semi?'':'For a medal':s.free?'':title()}))remaining+=LEAD;
+  else{C.score.stage('open',B.LEAD);C.score.venueCue(s.key);U.sfx('step')}
+  leader=-1;countIn();syncControls();
   if(s.official)focusGame();
-  C.score.venueCue(s.key);U.sfx('step');paint();last=now();raf=requestAnimationFrame(tick);
+  paint();last=now();raf=requestAnimationFrame(tick);
+}
+// Straight to the count.
+function hurry(){
+  if(stage!=='count'||remaining<=COUNT||paused)return;
+  B.drop();remaining=COUNT;C.score.stage('open',B.LEAD);U.sfx('step');countIn();paint();
 }
 function focusGame(){
   (pads.find(x=>x.button&&!x.button.hidden)?.button||pads[0].box).focus({preventScroll:true});
@@ -301,14 +336,37 @@ function standings(){
   const lead=points-Math.max(...rivals.map(p=>p.score));
   return ['1st','2nd','3rd','4th'][place-1]+(lead===0?' · Tie':lead>0?' · +'+lead:' · −'+(-lead));
 }
+let leader=-1;
+// Whoever is in front has a gold card. A tie has nobody in front.
+function lead(){
+  const points=s.players.map(p=>s.key==='tug'?D.teamScore(s,p.team):p.score),top=Math.max(...points),ahead=s.players.filter((p,i)=>points[i]===top);
+  const first=top&&(s.key==='tug'?new Set(ahead.map(p=>p.team)).size===1:ahead.length===1)?ahead[0].id:-1;
+  if(first===leader)return;
+  leader=first;
+  for(const p of s.players){
+    const {box}=pads[p.id],on=first>=0&&ahead.includes(p);
+    if(on&&!box.classList.contains('ahead')&&!U.prefs.calm)box.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-5px) scale(1.06)'},{transform:'none'}],{duration:300,easing:'ease-out'});
+    box.classList.toggle('ahead',on);
+  }
+}
+// The music is a piece of twelve seconds that ends on the bell. At twice the
+// speed, only the second half of it is needed.
+const follow=()=>{
+  if(stage==='play')C.score.stage('run-'+s.key,Math.max(0,D.seconds-(D.limit-s.tick)/D.TICKS/rate));
+  else if(stage==='count'&&remaining<=COUNT)C.score.stage('open',B.LEAD+(COUNT-remaining)/D.TICKS);
+};
 function paint(){
-  if(!cv?.isConnected||!s)return;
-  A.paint(cv,s);
+  if(!cv?.isConnected||!s||stage==='tally')return;
+  C.mown.dusk(s.tick/D.limit);
+  B.over(cv,()=>A.paint(cv,s));
   const secs=Math.ceil((D.limit-s.tick)/D.TICKS);
   if(timer.textContent!==secs+'s'){
     timer.textContent=secs+'s';
-    if(s.official)timer.parentNode.classList.toggle('closing',secs<=3);
+    timer.parentNode.classList.toggle('closing',secs<=3);
+    dialog.classList.toggle('closing',secs<=3&&stage==='play');
+    if(secs<=3&&secs>0&&stage==='play'&&s.tick)U.sfx('step');
   }
+  if(stage==='play')lead();
   if(s.official&&stage==='play'){
     const line=standings();
     if(position.textContent!==line)position.textContent=line;
@@ -335,24 +393,39 @@ function paint(){
     item.button?.classList.toggle('pressed',p.held);
   }
 }
-function stop(){cancelAnimationFrame(raf);raf=0;cv=null;pads=[];autoNext=false}
+function stop(){cancelAnimationFrame(raf);raf=0;cv=null;pads=[];autoNext=false;B.stop();B.drop();C.mown.dusk(0);dialog.classList.remove('closing')}
 function pause(){
   if(paused||!['play','count'].includes(stage))return;
-  release();paused=true;cancelAnimationFrame(raf);
-  prompt.hidden=false;prompt.innerHTML='<div>Paused</div>'+btn('resume','Resume','green')+btn('leave','Leave','outline');
+  release();paused=true;cancelAnimationFrame(raf);C.score.stage('');
+  prompt.hidden=false;delete prompt.dataset.beat;prompt.innerHTML='<div>Paused</div>'+btn('resume','Resume','green')+btn('leave','Leave','outline');
   find('[data-cv="pause"]').disabled=true;
   find('[data-cv="resume"]').focus({preventScroll:true});
 }
 function resume(){
   if(!paused)return;
-  paused=false;prompt.hidden=stage==='play';
-  if(prompt.hidden)prompt.textContent='';else countIn();
+  paused=false;prompt.hidden=stage==='play';prompt.textContent='';
+  if(!prompt.hidden)countIn();
+  follow();
   find('[data-cv="pause"]').disabled=false;if(s.official)focusGame();
   last=now();raf=requestAnimationFrame(tick);
 }
-function result(){
-  if(s.official){submit();return}
+// Time. Everybody runs out their score, unless the clock is being wound by hand.
+function result(quick){
+  release();
+  if(quick||!B.moves())return s.official?submit():results();
+  const tug=s.key==='tug',sides=tug?[0,1].map(t=>s.players.filter(p=>p.team===t)):s.players.map(p=>[p]);
+  const points=sides.map((ps,i)=>tug?D.teamScore(s,i):ps[0].score),top=Math.max(...points),game=s,field=cv;
+  cancelAnimationFrame(raf);stage='tally';dialog.dataset.screen=stage;prompt.hidden=true;dialog.classList.remove('closing');
+  const rows=sides.map((ps,i)=>({birds:tug?ps.map(p=>p.bird):ps[0].partner?[ps[0].bird,ps[0].partner]:[ps[0].bird],name:tug?i?'Them':'Us':ps[0].name,
+    won:points[i]===top,share:top?points[i]/top:0,text:f=>String(Math.round(points[i]*f))}));
+  const tally=then=>B.finish(field,{rows,root:find('.cvBody'),wash:lastRound()},then);
+  if(s.official)submit(new Promise(tally));
+  else tally(()=>{if(game===s)results()});
+}
+function results(){
   stop();release();stage=s.phase;age=0;
+  // The last notes of the finish ring on into whatever comes out of the light.
+  if(!B.lit())C.score.stage();
   const final=stage==='final',rows=s.history.at(-1).rows,top=Math.max(...s.players.map(p=>p.total));
   const leaders=s.players.filter(p=>p.total===top);
   const heading=leaders.length===1?esc(leaders[0].name)+(final?' wins!':' leads'):(final?'Shared win!':'Tied lead');
@@ -396,7 +469,13 @@ function rideHome(standings,leaders){
 function gamepads(){
   for(let i=0;i<s.humans;i++)initPress(i,'pad',!!C.pad?.seat(i));
 }
-function advance(ms){
+// The word at the whistle.
+function go(){
+  if(!B.moves())return;
+  const word=document.createElement('div');word.className='cvGo';word.textContent='Go!';word.setAttribute('aria-hidden','true');
+  word.onanimationend=()=>word.remove();find('.cvScene').append(word);B.shake(cv,6);
+}
+function advance(ms,quick=false){
   if(!active()||!s||paused||!Number.isFinite(ms)||ms<=0)return;
   age+=ms;
   if(stage==='result'||stage==='final'){
@@ -411,20 +490,31 @@ function advance(ms){
   fraction+=ms*D.TICKS/1000;
   let frames=Math.floor(fraction+1e-7);fraction-=frames;
   if(stage==='count'){
+    // A clock that is wound by hand has nobody watching the opening.
+    if(C.studio.strict())hurry();
+    if(remaining>COUNT){
+      B.tick(cv,frames*1000/D.TICKS);
+      const left=B.opening(cv)?COUNT+Math.max(1,Math.ceil(LEAD-B.describe().seconds*D.TICKS)):COUNT;
+      frames=0;remaining=left;
+      if(left===COUNT){C.score.venueCue(s.key);U.sfx('step');countIn()}
+      return paint();
+    }
     const prev=remaining;remaining=Math.max(0,remaining-frames);frames-=prev-remaining;
     if(remaining===0){
-      D.start(s);stage='play';dialog.dataset.screen=stage;prompt.hidden=true;U.sfx('whistle');
+      D.start(s);stage='play';dialog.dataset.screen=stage;prompt.hidden=true;U.sfx('whistle');go();
       // Only presses still held at the whistle enter the replay, at tick zero.
       for(let i=0;i<s.humans;i++)if(sources[i].size)D.input(s,i,true);
     }else if(Math.ceil(prev/60)!==Math.ceil(remaining/60)){
       countIn();U.sfx('step');
     }
+    follow();
   }
   if(stage==='play'){
     gamepads();
     const before=s.tick;
     D.advance(s,frames);
-    if(s.phase!=='play')return result();
+    if(s.phase!=='play')return result(quick||C.studio.strict());
+    follow();
     const cue=D.cue(s);
     if(s.key==='worms'&&before<=cue.show&&s.tick>cue.show)U.sfx('cluck');
     if(s.key==='tug'&&!D.surge(before)&&D.surge(s.tick))U.sfx('bell');
@@ -473,9 +563,10 @@ function click(act,key){
   if(act==='setup')return setup();
   if(act==='hold')return hold();
   if((act==='speed'||act==='skip')&&watching()&&!paused&&['play','count'].includes(stage)){
-    if(act==='speed'){rate=rate===1?2:1;return syncControls()}
+    if(act==='speed'){rate=rate===1?2:1;follow();return syncControls()}
+    hurry();
     // Finish with the same input and scoring logic as a frame-by-frame watch.
-    return advance((D.limit+remaining)*1000/D.TICKS);
+    return advance((D.limit+remaining)*1000/D.TICKS,true);
   }
   if(act==='leave')return leave();
   if(act==='pause')return pause();
@@ -519,6 +610,7 @@ dialog.addEventListener('click',e=>{
 });
 function escape(){
   if(stage==='saving')return;
+  if(stage==='tally')return B.enough();
   if(stage==='setup'||stage==='retry')quit();
   else if(stage==='choose')setup('pick:'+picker);
   else if(stage==='confirm')stay();
@@ -535,7 +627,12 @@ function keypress(e){
     if(e.type==='keydown'&&!e.repeat)escape();
     return;
   }
+  if(stage==='tally'&&e.type==='keydown'&&!e.repeat){e.preventDefault();return B.enough()}
   if((stage!=='play'&&stage!=='count')||paused||e.metaKey||e.altKey||e.ctrlKey)return;
+  if(stage==='count'&&remaining>COUNT){
+    if(e.type==='keydown'&&!e.repeat&&['Space','Enter'].includes(e.code)){e.preventDefault();hurry()}
+    return;
+  }
   // A focused menu button retains its native Space action. Always release a
   // gameplay key if the player moved focus while holding it.
   if(e.code==='Space'&&e.target.closest?.('button[data-cv],button[data-do]')&&
@@ -549,6 +646,7 @@ function keypress(e){
 for(const e of ['keydown','keyup'])window.addEventListener(e,keypress,true);
 dialog.addEventListener('cancel',e=>{e.preventDefault();escape()});
 dialog.addEventListener('pointerdown',e=>{
+  if(stage==='count'&&remaining>COUNT&&!e.target.closest('[data-cv],[data-do]'))return hurry();
   const b=e.target.closest('[data-pad]');
   if(!b||e.button!==0)return;
   e.preventDefault();b.setPointerCapture(e.pointerId);initPress(+b.dataset.pad,e.pointerId,true);

@@ -108,6 +108,22 @@
 .mown .mwSheet .mwMore{margin-top:4px}
 .mown .mwSheet .ocScores{grid-template-columns:repeat(2,minmax(0,1fr))}
 
+/* ---- Beginning and end: bout.js has the field to itself ---- */
+/* The blows shake the picture, never the page around it. */
+:is(.opening,.tallying){overflow:clip}
+:is(.opening,.tallying)>:not(.mwScene,.mwWords,.cvScene){opacity:0;pointer-events:none!important}
+:is(.opening,.tallying)>:not(.mwScene,.mwWords,.cvScene) *{pointer-events:none!important}
+.mown>:not(.mwScene,.mwWords),.cvBody>:not(.cvScene){transition:opacity .22s ease-out}
+.mwWord.btNote{color:#fff3c4;font-size:clamp(20px,calc(var(--u)*24),100px);-webkit-text-stroke-width:max(5px,calc(var(--u)*5));animation:btDrop .24s cubic-bezier(.2,.9,.3,1.2)}
+.mwWord.btShout{color:#ffe24a;font-size:min(calc(var(--u)*104),17vw);-webkit-text-stroke-width:max(9px,calc(var(--u)*13));animation:btDrop .18s cubic-bezier(.2,.9,.3,1.1)}
+.mwWord.btShout:not(:empty){margin-top:-.62em}
+.mwWord.btWho{font-size:clamp(17px,calc(var(--u)*15),64px)}
+.mwWord.btSum:not(:empty),.mwWord.btWho.left:not(:empty){translate:0 0}
+.mwWord.btSum{color:#fff3c4;font-size:clamp(24px,calc(var(--u)*32),130px);-webkit-text-stroke-width:max(5px,calc(var(--u)*5));font-variant-numeric:tabular-nums}
+.mwWord.btSum.won{color:#ffe24a}
+#popup:has(.tallying) .dialogHead{opacity:0}
+@keyframes btDrop{from{opacity:0;scale:1.7}60%{opacity:1;scale:.96}}
+
 /* ---- Words that follow the birds ---- */
 .mwWords{position:absolute;z-index:1;inset:0;overflow:hidden;pointer-events:none}
 .mwWord{position:absolute;left:0;top:0;white-space:nowrap;color:#fff6da;font:400 clamp(15px,calc(var(--u)*11),46px)/1 var(--display);
