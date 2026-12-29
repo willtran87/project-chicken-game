@@ -65,7 +65,7 @@ function dialog(name,body,controls=''){
     const target=C.a11y?.getFocusable?.(popup)?.[0]||$('dialog-title')||popup;
     target?.focus?.({preventScroll:true});
   }
-  popup.scrollTop=0;
+  popup.scrollTop=0;C.press.mount();
 }
 function confirmAction(name,description,label,fn){
   pending=fn;dialog(name,'<p>'+esc(description)+'</p><div class="row foot">'+btn('close','Cancel','outline')+btn('confirm',label,'gold')+'</div>');
@@ -84,8 +84,10 @@ const openRoute=()=>{const key=route();return key&&!U.shut('tab',key)?key:''};
 let lastScreen;
 function render(){
   if(U.quickGuest){
+    U.ending=null;
     app.innerHTML=U.quick.frame();
     U.polish(app);
+    if(U.ending)C.carried.show(U.ending);
     syncScene();
     return;
   }
@@ -113,7 +115,7 @@ function render(){
   if(app.querySelector('.winFirst'))U.paintWin();
   if(app.querySelector('.racePlan'))U.paintPlan();
   if(U.ending)C.carried.show(U.ending);
-  C.supper.mount();
+  C.supper.mount();C.cabinet.mount();C.press.mount();
   if(inside){const cb=app.querySelector('.counterBody');if(cb)cb.scrollTop=inside;}
   if(focus&&!popup.open)Array.from(app.querySelectorAll('[data-do]')).find(b=>b.dataset.do===focus)?.focus({preventScroll:true});
   syncScene();
@@ -368,21 +370,21 @@ function help(){
   ${btn('journey',icon('trophy')+'Road to the Golden Egg','green wide item')}
   ${btn('circuit',icon('flag')+'Legends Circuit · Practice your calls','gold wide item')}
   <div class="guide"><h3>Explore the county</h3><p class="byPad">${C.pad?.glyph('view')} opens the whole island. Look around with ${C.pad?.glyph('rs')} and zoom with ${C.pad?.glyph('lt')} ${C.pad?.glyph('rt')}. ${C.pad?.glyph('b')} returns to the last place. Open a building to use it or choose the racetrack to plan a race.</p><p class="byHand">Drag the landscape or use the arrow keys to pan. Pinch, scroll or use + and − to zoom. Use Map or M to see the island and choose a destination. Home returns to the last place. You can also travel using the miniature map. Open a building to use it or tap the racetrack to plan a race.</p>
-  <h3>Pick for the course</h3><p>Choose a chicken in the pasture to select it. Choose it again to inspect it. Scatter grain on the grass to call the flock over for free. The barn opens the Nest and the windmill opens the Market. In the village, choose a building or its sign to visit a counter. In League Square, open the clock tower for standings or the scoreboard for fixtures. The scoreboard counts wins and losses from the seven regular matches. Choose a visiting bird to inspect it. Close the counter with × to explore. Choose a bird whose skills match today’s three heats. Win two heats to win the fixture. Choose a name to see how its quirk handles mud or dry ground. Use the dumbbell to train one reserve for ${C.drillCost(me())} coins.</p>
+  <h3>Pick for the course</h3><p>Choose a chicken in the pasture to select it. Choose it again to inspect it. Scatter grain on the grass to call the flock over for free. The barn opens the Nest and the windmill opens the Market. In the village, choose a building or its sign to visit a counter. In League Square, open the clock tower for standings or the scoreboard for fixtures. The scoreboard counts wins and losses from the seven regular matches. Choose a visiting bird to inspect it. Close the counter with × to explore. Choose a bird whose skills match today’s three heats. Win two heats to win the fixture. Choose a name to see how its quirk handles mud or dry ground. To train one reserve for ${C.drillCost(me())} coins, open it from the i on its card and choose Train.</p>
   <h3>Time your whistle</h3><p>Normally, coasting costs 2 Pep and whistling costs 3 to boost one heat by 6 skill points. A miss costs 4 Pep. Bold and Patient birds can save 1 Pep. Below 2 Pep, skills lose a point unless the chicken is a Phoenix or Eclipse Phoenix. Rest normally restores 2 Pep, and Tide restores an extra +1 Pep on rest.</p>
   <h3>Coach live</h3><p>Counter gives +9 when both whistle together and +3 otherwise. If the rival has already whistled, use another call.</p><p>After locking your lineup, choose Coach live if your entrant has at least 3 Pep. Hold to run one heat and decide again, or whistle for +6 skill now and let the race finish. A rival’s call stays hidden until the heat runs. Choose More calls for Sprint, Pace, Focus, Counter or a special ability. The race waits for you at each gate. A held heat is saved and cannot be changed.</p>
   <h3>Read the scorecard</h3><p>Each heat shows your odds when coasting and how your call changed them. The diamond marks your roll. You win when it lands at or below your odds. Choose Compare calls to try another plan against the same rival call and rolls. Check the change in overall race odds and Pep spent before Care. The saved result stays the same.</p>
-  <h3>Earn an All-Rounder rosette</h3><p>Win a Dash, Forage and Flair heat with the same bird in one season. Even a lost fixture can earn a new mark. Gold marks on the yard card follow that chicken through the season. Yard ratings include ground and fatigue. The scorecard suggests a starter by comparing all three of tomorrow’s heats and momentum. You can change the pick before locking in.</p>
+  <h3>Earn an All-Rounder rosette</h3><p>Win a Dash, Forage and Flair heat with the same bird in one season. Even a lost fixture can earn a new mark. The chicken’s own page shows which heats it still needs. Yard ratings include ground and fatigue. The scorecard suggests a starter by comparing all three of tomorrow’s heats and momentum. You can change the pick before locking in.</p>
   <h3>Risk a streak</h3><p>Consecutive wins by the same bird build a purse. Bank it before a match or carry it for a small odds boost. A loss wipes it out. Five wins or the end of day eight banks it automatically.</p>
   <div class="row item">${[2,3,4,5].map(n=>'<b>'+n+'W '+coin(C.pots[n])+'</b>').join('')}</div>
-  <h3>Chicken Olympics</h3><p>Open Olympics in the yard or visit the Olympic Grounds. Pick an event and your birds. Play or Watch for medals, coins, prestige and XP. Choose your score to switch. Each bird can earn a permanent +1 per skill at 6 XP. Enter once per event per season for 1 Pep per bird before day 8’s lineup lock. See the Pavilion for results.</p>
+  <h3>Chicken Olympics</h3><p>Open Olympics from the menu or visit the Olympic Grounds. Pick an event and your birds. Play or Watch for medals, coins, prestige and XP. Choose your score to switch. Each bird can earn a permanent +1 per skill at 6 XP. Enter once per event per season for 1 Pep per bird before day 8’s lineup lock. See the Pavilion for results.</p>
   <p>Coach for medals and prestige. In Worm Wars, bank worms to protect them from thieves. In Flight School, set the run-up and launch angle, then read the wind and call a flap. Your best of three jumps counts.</p>
   <p>In Obstacle Course, pick a tactic at each checkpoint. Recover stamina on an easier section or spend it on a fast route. Each stumble adds two seconds. The lowest total time over five stages wins.</p>
   <p>In Relay Race, two birds alternate over four legs. Put Flair on the bends and Dash on the straights. Choose the opening pace, then coach each baton pass. Use your whistle once to steady a risky handoff.</p>
   <p>In Tug of War, put Dash at the front and Forage at the anchor. Read the other pair’s likely moves and call a brace, steady pull or big heave. Move the ribbon three marks left or lead after five pulls. A tied match goes to one deciding pull.</p>
-  <h3>Farm book</h3><p>Open Farm book beside Your flock to equip racing builds, see breeding recipes and improve your farm. A chicken develops a personality after repeating a race tactic or training. A rematch costs 1 Pep once per season. Win it for a pennant and 3 prestige.</p>
-  <h3>Farm desk</h3><p>Open Desk from Your flock to assign a shift, sign a season contract or enter the Harvest Cup before lock. Hatchery recruits rotate daily. Put extra birds in pasture and bring breeders back for the fair. Complete the goals under Work to choose a chick’s sex.</p>
-  <h3>Market Stars &amp; Heritage</h3><p>From season 3, use Pairs at auction to find a compatible mate and save a recipe when you win. Win a league race with that recruit and breed it with an active partner by the end of the following season. Your first qualifying egg costs 20 less and earns 5 prestige. One award per purchase and one per egg.</p><p>A Heritage hatch at the breeding lab uses a retired parent once and costs 70 extra. Afterward, only active parents can breed for the next two fairs.</p>
+  <h3>Farm book</h3><p>Open Farm book from the menu to equip racing builds, see breeding recipes and improve your farm. A chicken develops a personality after repeating a race tactic or training. A rematch costs 1 Pep once per season. Win it for a pennant and 3 prestige.</p>
+  <h3>Farm desk</h3><p>Open Farm desk from the menu to assign a shift, sign a season contract or enter the Harvest Cup before lock. Hatchery recruits rotate daily. Put extra birds in pasture and bring breeders back for the fair. Complete the season goals under Today to choose a chick’s sex.</p>
+  <h3>Market Stars &amp; Heritage</h3><p>From season 3, sort the auction by Egg mates to find a compatible mate and save a recipe when you win. Win a league race with that recruit and breed it with an active partner by the end of the following season. Your first qualifying egg costs 20 less and earns 5 prestige. One award per purchase and one per egg.</p><p>A Heritage hatch at the breeding lab uses a retired parent once and costs 70 extra. Afterward, only active parents can breed for the next two fairs.</p>
   <h3>Build a dynasty</h3><p>Auctions follow days 2, 5 and 8. Budget for feed and keep one perch and ${C.eggCost(me())} coins free to hatch an egg at the fair. The top two in each division move up and the bottom two move down where possible. Day eight pits equal ranks against each other for bragging rights and a tier cup for the division winners.</p>
   </div>${btn('close','Got it','gold wide')}`);
 }
@@ -392,7 +394,7 @@ function wallet(){
   dialog('Farm ledger',`<div class="purse"><div><small>Wallet</small><b>${coin(o.coins)}</b></div><div><small>Spendable</small><b>${coin(C.spendable(o))}</b></div></div>
     <div class="ledgerLines">${line('Held for two days of feed',o.coins-C.spendable(o))}${line('Today’s feed','−'+bill,'rust')}${line('Race win / loss','+54 / +30','positive')}${line('Fair night dues','20% above 500')}</div>
     <p>Daily upkeep is 30 for two racers, 4 per extra racer and 1 per group of three in pasture. A feed mill saves 2.</p>${btn('desk:5','Season investments','green wide')}
-    <div class="cashList">${U.s.ledger.map(t=>'<div class="row item"><span>'+esc(t.reason)+'<small>Season '+t.season+' · Day '+t.day+' · Balance '+t.balance+'</small></span><b class="'+(t.delta>0?'positive':'rust')+'">'+(t.delta>0?'+':'')+t.delta+'</b></div>').join('')||'<p class="notice">Starting grant · 320 coins</p>'}</div>`);
+    <div class="cashList">${U.s.ledger.map(t=>'<div class="row item"><span>'+esc(t.reason)+'<small>Season '+t.season+' · Day '+t.day+' · Balance '+t.balance+'</small></span><b class="'+(t.delta>0?'positive':'rust')+'">'+(t.delta>0?'+':'')+t.delta+'</b></div>').join('')||'<p class="notice">Starting grant · '+o.coins+' coins</p>'}</div>`);
 }
 function rename(id){
   if(id&&!U.s.birds[id])return;
@@ -453,7 +455,7 @@ async function settings(){
     ${profiles.map((s,i)=>repairSlots.has(i+1)?btn('safeSlot:'+(i+1),'Recover slot '+(i+1),'outline wide item'):slot(s,i)).join('')}
     <div class="actionGrid">${btn('export',icon('download')+'Export','outline')}${btn('import',icon('upload')+'Import','outline')}${btn('fullscreen','Fullscreen','outline')}</div>
     <details><summary>More</summary><p>League seed: ${esc(U.s.seed)}</p><div class="actionGrid">${desk?'':btn('cacheAudio','Save the farm for offline play', 'outline', !navigator.serviceWorker?.controller, navigator.serviceWorker?.controller?'Download every hour of the farm and all sounds':'Offline play requires an installed web host')}${C.hotkeys?.legendHtml?btn('hotkeys','Controls','outline'):''}${C.social?.challengeUrl?btn('copyChallenge','Copy challenge link','outline'):''}</div></details>
-    <details><summary>Restore slot ${U.slot} · ${backups.length} snapshots</summary>${backups.map((s,i)=>'<div class="row item">'+description(s)+btn('restore:'+i,'Restore','outline')+'</div>').join('')}</details>
+    <details><summary>Restore slot ${U.slot} · ${U.many(backups.length,'snapshot')}</summary>${backups.map((s,i)=>'<div class="row item">'+description(s)+btn('restore:'+i,'Restore','outline')+'</div>').join('')}</details>
     <div class="actionGrid">${btn('help',icon('circle-help')+'Game guide','outline')}${btn('toTitle',icon('warehouse')+'Title screen','outline')}</div>`);
 }
 function newFarm(id,prefill=null){
@@ -959,7 +961,7 @@ async function action(el){
     case 'pin':
       await commit('pin',{id});
       if(popup.open)dialog(U.s.owners[id].farm,U.owner(id));
-      toast(U.s.pins.includes(id)?'Following '+U.s.owners[id].farm:'Unpinned farm');return;
+      toast(U.s.pins.includes(id)?'Following '+U.s.owners[id].farm:'No longer following '+U.s.owners[id].farm);return;
     case 'rename':return rename(id);
     case 'listId':
       if(!s.birds[id])return;

@@ -115,16 +115,16 @@ Sound generated the original music and location recordings. The development scri
 
 ## Run a season
 
-Open **Desk** beside **Farm book** on the lineup panel. All six pages use your current career.
+Open **Menu → Farm desk**. It has four tabs, **Today**, **Flock**, **Hatchery** and **Season**, and all of them use your current career.
 
-- **Work** assigns the best available reserve or pasture bird automatically. Forage rewards Forage skill. Egg gathering rewards Flair and gives hens an advantage. Care restores 1 Pep to your entrant. A bird that races or drills cannot work that day. Shifts repeat through day eight and pay when the league race settles.
-- **Contracts** are under Work. Sign one per season. Deliver three shifts and win three corresponding heats, or take a sponsor order for five heat wins. Only progress after signing counts. Forage pairs with Forage, eggs with Flair and care with Dash.
+- **Today** assigns the best available reserve or pasture bird automatically. Forage rewards Forage skill. Egg gathering rewards Flair and gives hens an advantage. Care restores 1 Pep to your entrant. A bird that races or drills cannot work that day. Shifts repeat through day eight and pay when the league race settles.
+- **Contracts** are under Today. Sign one per season. Deliver three shifts and win three corresponding heats, or take a sponsor order for five heat wins. Only progress after signing counts. Forage pairs with Forage, eggs with Flair and care with Dash.
 - **Pasture** holds 15 permanent chickens. Move or swap before lock, before auction bids or at the fair. Keep at least two active racers. Moving a chicken out banks its streak. Pasture chickens rest, work and age. Bring them back to train, race or breed. Retired birds remain available to visit.
 - **Hatchery** offers both sexes of Classic for 115 and a rotating Dragon, Bloom or Frost for 155. One purchase is available per day before lock or during listings. New birds replace a loan first. At the market, sell one eligible bird directly to the co-op for 40% of its appraisal rounded down to five, or list for competitive bids.
 - **Lineage** follows parents, grandparents and offspring and tracks both legendary recipes. Start two different birds, train a reserve and win four fixtures to earn a breeding stamp. One stamp guarantees a hen or rooster on a successful hatch. Stamps carry over. The lab filters the normal inheritance possibilities for the highest roll in your chosen skill.
 - **Cup** enters an eight-farm Harvest Cup. Win three knockout rounds before the season ends. Play one round per day before lineup lock. A round costs 1 Pep and leaves the league table and streaks alone. Victories pay 6, 10 and 20 coins plus prestige. The separate Daily Cup is still a shared-seed challenge.
 
-Two active chickens cost 30 coins per day. Each extra racer costs 4. Every three pasture birds, rounded up, cost 1. The game protects two days of feed on purchases. An extra perch costs 105 or 155. If something would block your egg on fair night, such as a full coop, the yard says so days ahead. When one move solves it, the button beside the warning makes that move.
+Two active chickens cost 30 coins per day. Each extra racer costs 4. Every three pasture birds, rounded up, cost 1. The game protects two days of feed on purchases. An extra perch costs 105 or 155. If something would block your egg on fair night, such as a full coop, the yard says so days ahead. When moving birds solves it, the button beside the warning makes the move, and it only appears when an egg can hatch afterward.
 
 ### Season investments
 
@@ -201,11 +201,11 @@ Open [Compare calls](./design/compare-calls.png) to try a different plan from th
 
 ## Build your flock
 
-Choose **Farm book** beside **Your flock**. It opens the racing builds, [chicken types](./design/type-grid.png), [rivals](./design/rival-preview.png) and [farm projects](./design/upgraded-farm.png).
+Open **Menu → Farm book**. It opens the racing builds, [chicken types](./design/type-grid.png), [rivals](./design/rival-preview.png) and [farm projects](./design/upgraded-farm.png).
 
 ### Hatch your first Dragon
 
-1. Use the dumbbell to train a reserve in **Dash**. Race the other starter to commit the drill. The reserve learns Sprinter.
+1. Open a reserve from the **i** on its card and train it in **Dash**. Race the other starter to commit the drill. The reserve learns Sprinter.
 2. Go to **Nest → Breeding pair**. Pick the trained bird and an unrelated partner of the opposite sex. Both must be permanent chickens aged 1–4.
 3. Tap **Dragon** to save that pair and egg type. The choice carries through reloads and ordinary day changes. Selling or releasing a parent clears the plan.
 4. Leave a free perch. After day eight’s auction, confirm the [egg](./design/dragon-egg.png). The chosen type is guaranteed. The [hatchling](./design/dragon-hatch.png) can [race next season](./design/dragon-race.png).
@@ -331,10 +331,10 @@ Tap open ground or use **Scatter grain** to call chickens over. They finish one 
 
 Select a building or its sign to open its controls. On [small phones](./design/phone-landmarks.png), the signs sit below the scene in portrait and along the sides in [landscape](./design/grounds-landscape.png). The main building stays in view when you [open a counter](./design/nest-mobile.png). Click a visiting chicken to inspect it. Use **×** or Escape to close the counter and pan the map again. Keyboard users can Tab between the buildings and press Enter to visit.
 
-- [League Square](./design/league-preview.png) — Visit the clock tower for the [league standings](./design/league-standings.png), where all eight farms sit down to supper in the order they stand. There's a pie for every win, grand chairs for the farms going up, and hardly any seat for the ones going down. Your place has the gold cloth. Choose any farm to see its profile, or use the menu for the other leagues, the richest farms and the most prestige. Visit the grandstand for rival farms, the newspaper office for the Daily Cluck and saved stories, or the scoreboard for fixtures and results. The board tracks your regular-season wins and losses. Tap the two visiting chickens to inspect their profiles. After lineup lock, they are the actual entrants. See the [phone layout](./design/league-mobile.png).
+- [League Square](./design/league-preview.png) — Visit the clock tower for the [league standings](./design/league-standings.png), where all eight farms sit down to supper in the order they stand. There's a pie for every win, grand chairs for the farms going up, and hardly any seat for the ones going down. Your place has the gold cloth. Choose any farm to see its profile, or use the menu for the other leagues, the richest farms and the most prestige. Visit the grandstand for rival farms, the newspaper office for the [Daily Cluck](./design/daily-cluck.png) and saved stories, or the scoreboard for fixtures and results. The board tracks your regular-season wins and losses. Tap the two visiting chickens to inspect their profiles. After lineup lock, they are the actual entrants. See the [phone layout](./design/league-mobile.png).
 - [Market](./design/market-preview.png) — Bid at [the auction](./design/auction-preview.png) in the striped pavilion, three birds at a time. Each card shows a bird's three skills and says where it beats your best. Open the teal stall for the **Coop**, with perches, feed and decorations, and the noticeboard for the birds you're watching and recent sales. Purchases and rehoming open during the listing step on days 2, 5 and 8.
 - [Nest](./design/nest-preview.png) — Choose a pair in the round hatchery to see those birds in the square. Check their ancestry under the flowering tree and visit the porch for retirements. Hatch one egg or skip the egg on fair night.
-- [Clubhouse](./design/clubhouse-preview.png) — See trophies in the lodge, follow retired birds and alumni at the gold rooster, and watch pinned races or enter the Daily Cup at the outdoor cinema.
+- [Clubhouse](./design/clubhouse-preview.png) — Everything you have won stands under its own lamp in the [trophy cabinet](./design/trophy-cabinet.png). What you haven't won yet is an outline on the back board, with the way to win it on the plate. Press a place to go there. Follow retired birds and alumni at the gold rooster, and watch pinned races or enter the Daily Cup at the outdoor cinema.
 
 | League Square | Market |
 | --- | --- |
@@ -352,13 +352,13 @@ The active counter opens automatically at auction time, fair night and the seaso
 
 [Watch a full lap](./design/race-lap.gif) or see the [mobile view](./design/race-mobile.png). The blue number 1 marks the inside lane and red number 2 marks the outside lane. Each heat covers one section of the oval. Both runners start the next heat together at the timing line. The checkered stripe ends the third heat. The winner takes two or more heats.
 
-1. Look for the skill used twice on today’s course. Yard ratings already include the ground effect and tiredness. Use the dumbbell to drill a reserve in place of its rest.
+1. Look for the skill used twice on today’s course. Yard ratings already include the ground effect and tiredness. Open a reserve from the **i** on its card to drill it in place of its rest.
 2. Lock your entrant to reveal the rival and [plan your race](./design/start-line.png). Choose Coast or a whistle heat for a quick race. With at least 3 Pep, you can also choose [Coach live](./design/coach-preview.png) on [desktop or phone](./design/coach-mobile.png).
 3. **Hold** runs one heat and saves the result. The game waits at the next gate. **Whistle** adds six skill points to this heat and runs the rest of the race. Your rival’s order stays hidden until used. Odds ranges cover both possibilities. Base costs are 2 Pep to coast and 3 Pep to whistle, or 4 if you miss. Personalities can reduce the cost. Below 2 Pep, most birds lose one point in every skill until rested.
 4. The [scorecard](./design/scorecard-preview.png) shows whether your call changed the result. Choose the suggested starter to advance to tomorrow’s yard with that chicken selected. You can still change your mind. A benched bird keeps its streak. Bank it before lock or risk it for a larger purse.
 5. Auctions follow days 2, 5 and 8. Leave a spare perch, an eligible unrelated pair and 60 spendable coins for fair night, or 45 with the Sun incubator.
 
-**Season challenge** — Win at least one Dash, Forage and Flair heat with a single chicken to earn its All-Rounder rosette. Gold skills on the yard card show progress. Each heat counts even in a lost fixture. Rosettes stay with the bird after a sale, and the farm that earned one keeps the credit in its Clubhouse. Try earning one with each starter.
+**Season challenge** — Win at least one Dash, Forage and Flair heat with a single chicken to earn its All-Rounder rosette. The chicken's own page shows which heats it still needs. Each heat counts even in a lost fixture. Rosettes stay with the bird after a sale, and the farm that earned one keeps the credit in its Clubhouse. Try earning one with each starter.
 
 **Try a comeback** — In an empty career slot, use league seed `Willow-13`. Lock Mabel, choose **Coach live** and hold twice. The last heat starts at 1–1. Try a whistle and check the same roll against the coasting odds on the scorecard.
 
@@ -382,7 +382,7 @@ The practice birds take turns making sounds as you explore. Adjust **Ambience** 
 
 ### Enter a career minigame
 
-Open **Yard → Olympics**, [pick a minigame](./design/olympic-program.png) and [choose your chicken or pair](./design/olympic-entry.png). You can also enter through **Desk → Work** or the Clubhouse trophy cabinet. You face three farms from your division. Your birds compete with the skills they had at entry, including training, fatigue and ground effects.
+Open **Menu → Olympics**, [pick a minigame](./design/olympic-program.png) and [choose your chicken or pair](./design/olympic-entry.png). You can also enter through **Farm desk → Today** or the medals in the [trophy cabinet](#explore-the-village). You face three farms from your division. Your birds compete with the skills they had at entry, including training, fatigue and ground effects.
 
 Open [**Rewards**](./design/olympic-prizes.png) under Play and Watch to check your birds’ XP and the prize for each place before entering. The [season board](./design/olympic-season.png) adds up your Olympic coins, prestige and XP as you finish. Flock XP counts each bird’s individual award, including both partners in the pair events.
 
@@ -523,13 +523,13 @@ Saves use IndexedDB with a local storage fallback. A warning appears when only t
 
 - **One set of sizes and colors** (`game/pennants.css`): every screen takes its text size from `--t0` to `--t5` and its colors and spacing from the same list. No text is under 16 px on a computer. **Larger text** in Settings raises them all by a fifth through `--type`. This file also holds the yard, top bar, race planning and auction layouts.
 - **Shared finish** (`game/finish.css`): one style for tabs, notes, fields, switches, unavailable buttons and empty boards. A new panel gets the look by using the same class names.
-- **Storytelling** (`game/story.js`, `game/story.css`): open **Nest → Family tree** or any bird’s **Family tree** button for a 3-generation pedigree with ownership trail and breed/honor tags. High-stakes fixtures display a pre-match marquee banner (Day-8 Tier Finals, former-owner reunions, grudges, or 3+ win streaks). **The Daily Cluck** tracks Alumni Watch and includes a **Season Almanac** (MVP, biggest upset, record auction sale, top breeder). Use **Save card** on a bird profile to export a 540×760 PNG Champion Trading Card.
+- **Storytelling** (`game/story.js`, `game/story.css`): open **Nest → Family tree** or any bird’s **Family tree** button for a 3-generation pedigree with ownership trail and breed/honor tags. High-stakes fixtures display a pre-match marquee banner (Day-8 Tier Finals, former-owner reunions, grudges, or 3+ win streaks). **The Daily Cluck** is printed as a front page by `game/press.js`: a photograph of the two birds in the lead story, your league's results with each race a press away, and your next race. It tracks Alumni Watch and includes a **Season Almanac** (MVP, biggest upset, record auction sale, top breeder). Use **Save card** on a bird profile to export a 540×760 PNG Champion Trading Card.
 - **Audio and race feedback** use `game/score.js` for music and location tracks (with `hasAmbience()` and smooth `duck()` dips on big moments), `game/soundscape.js` for procedural details and event cues (skipping duplicate procedural ambient beds when recorded MP3 ambience is active), and `game/ambience.js` for a purely cosmetic 4-season weather cycle (Spring blossoms, Summer fireflies, Autumn leaves, Winter snow). Race banners and the yard cheer respect reduced motion.
 - **Ceremonies & rival identity** (`game/ceremony.js`, `game/ceremony.css`): the season’s ending (an egg held to the light, then your best bird’s shadow on the barn wall, drawn by `game/finale.js` and `game/finale-art.js`), the auction by lantern light (drawn by `game/sale.js` and `game/sale-art.js`), 6 distinct pixel-art rival archetype badges with grounded banter quotes, and Daily Cluck dynasty headlines.
 - **Strategic planning** (`game/planner-ui.js`, `game/planner-ui.css`): 3-day look ahead in the calendar, pure What-If Breeding Simulator in the Nest (`0→1→2→0` drill cycle without spending coins), Clubhouse Hall of Records, and contextual attention pips.
 - **Async social, oval replays & hotkeys** (`game/social.js`, `game/social.css`, `game/hotkeys.js`, `game/a11y.js`): checksummed `CLB1` Champion Codes with deterministic zero-stakes Exhibition Spar, `CLR1` single-match replay codes, live 3D isometric **Watch on the oval** playback for both spars and imported replays, shareable `#/?seed=&mode=` challenge links, desktop power hotkeys (`1–5` flock, `b` Farm book, `d` Desk, `?` legend, `h`/`w`/`c` live coaching gates), and modal focus trapping with polite `aria-live` status announcements.
 - **Commentary, Chronicle & Crown AI** (`game/commentary.js`, `game/chronicle.js`, `game/planner.js`): deterministic trait-aware heat commentary (quirks, builds, moods, all 15 breed signatures, dual collisions, Counter/rival signals), style-specific auction outbid banter, **Export Dynasty Book** print-friendly offline HTML keepsake in the Clubhouse, and tier-scaled County/Crown rival signals (`C.aiSignal`: `Focus`, `Sprint`, `Counter`, `Signature`; Backyard/Market stay `0`).
-- **Onboarding & recipe tracking** (`game/guide.js`, `game/guide.css`): collapsible, dismissible Season-1 Day 1–8 coach banner, one-time Season-3 and advanced-breed milestones, and a pinned breed target tracker in **Farm book → Types** that highlights needed drill skills during training and matching auction **Pairs**.
+- **Onboarding & recipe tracking** (`game/guide.js`, `game/guide.css`): collapsible, dismissible Season-1 Day 1–8 coach banner, one-time Season-3 and advanced-breed milestones, and a pinned breed target tracker in **Farm book → Types** that highlights needed drill skills during training and matching auction **Egg mates**.
 - **Career modes & customization** (`game/modes.js`, `game/modes.css`): choose among four starting presets when creating a new farm — **Founding Farm** (`standard`), **Struggling Coop** (`struggling`), **Breeder’s Ironman** (`ironman`, fixed-price Hatchery closed), and **Crown Survival** (`crown`). Pick an 8-color team scarf in farm rename, toggle **Fast graphics** in Settings to cap portrait render resolution at 128 px, view deterministic **Daily Cup** theme headers, and display a pinned Hall of Fame legend badge in the pasture.
 
 ## Play with a controller
@@ -735,6 +735,9 @@ node tests/start-line.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/egg-rise.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/long-table.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/carried.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/mini-endings.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/trophy-cabinet.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/front-page.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/whole-league.cjs
 node tests/controller.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/controller-tour.cjs http://127.0.0.1:8563/project-chicken-game/

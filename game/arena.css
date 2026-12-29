@@ -3,7 +3,6 @@
 
 .num,
 .compare .row b,
-.odds-badge,
 .scout-odds,
 .stills-roll,
 .payout-chip,
@@ -67,11 +66,6 @@
   color: var(--red)
 }
 
-.match-pill.pill-home {
-  background: var(--linen);
-  border-color: var(--line);
-  color: var(--green)
-}
 
 .you-badge {
   display: inline-block;
@@ -86,47 +80,18 @@
 }
 
 /* --- Lineup Reveal enhancements --- */
-.lineup-panel,
 .report {
   padding-bottom: 14px
 }
 
-.lineup-panel .matchNotes,
 .report .heatSummary {
   margin-bottom: 4px
 }
 
-.lineup-panel .pair {
-  align-items: stretch;
-  max-width: 100%;
-  margin: 0 0 18px
-}
 
-.lineup-panel .contender {
-  background: var(--linen);
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
-  padding: 12px 14px;
-  gap: 12px
-}
 
-.lineup-panel .contender.is-human {
-  border-color: var(--line);
-  background: var(--linen)
-}
 
-.lineup-panel .contender .portrait {
-  width: 112px;
-  flex-shrink: 0
-}
 
-.contender-role {
-  font: 800 var(--t0)/1.1 CoopText,system-ui,sans-serif;
-  letter-spacing:.02em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 3px
-}
 
 .contender-meta {
   display: flex;
@@ -184,81 +149,16 @@
   color: var(--ink)
 }
 
-.compare.lineup-compare {
-  padding: 10px 16px;
-  margin-bottom: 18px;
-  border: 1px solid var(--line)
-}
 
-.compare-head {
-  display: grid;
-  grid-template-columns: minmax(68px, 1fr) minmax(130px, 2.2fr) minmax(68px, 1fr) minmax(72px, 1.1fr);
-  gap: 8px;
-  align-items: center;
-  padding: 4px 6px 8px;
-  border-bottom: 1px dashed var(--line);
-  font: 800 var(--t0)/1.15 CoopText,system-ui,sans-serif;
-  letter-spacing:.02em;
-  text-transform: uppercase;
-  color: var(--muted);
-  text-align: center
-}
 
-.compare-head span:first-child {
-  text-align: left
-}
 
-.compare-head span:last-child {
-  text-align: right
-}
 
-.compare-grid-row {
-  display: grid;
-  grid-template-columns: minmax(68px, 1fr) minmax(130px, 2.2fr) minmax(68px, 1fr) minmax(72px, 1.1fr);
-  gap: 8px;
-  align-items: center;
-  padding: 9px 6px;
-  border-top: 1px solid var(--line);
-  text-align: center
-}
 
-.compare-grid-row:first-of-type {
-  border-top: 0
-}
 
-.compare-grid-row.is-boosted {
-  background: var(--linen);
-  border-radius: 10px;
-  margin-inline: -6px;
-  padding-inline: 12px
-}
 
-.compare-skill-cell {
-  font-size: var(--t2);
-  font-weight: 900;
-  white-space: nowrap
-}
 
-.compare-skill-cell.mine {
-  text-align: left
-}
 
-.compare-beat-cell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  line-height: 1.25
-}
 
-.compare-beat-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-weight: 850;
-  font-size: var(--t1);
-  color: var(--ink)
-}
 
 .heat-num {
   display: inline-flex;
@@ -273,32 +173,9 @@
   flex-shrink: 0
 }
 
-.compare-odds-cell {
-  text-align: right;
-  font-size: var(--t1);
-  font-weight: 900;
-  color: var(--ink)
-}
 
-.compare-odds-cell small {
-  font-size:var(--t0);
-  color: var(--muted);
-  font-weight: 800
-}
 
-.forecast-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px
-}
 
-.forecast-strip .soft {
-  font-size: var(--t1);
-  font-weight: 850
-}
 
 .tactics[role="group"] {
   margin: 12px 0 14px
@@ -310,22 +187,8 @@
   gap: 4px
 }
 
-.tactic .tactic-sub {
-  font-size: var(--t0);
-  font-weight: 750;
-  color: var(--muted)
-}
 
-.tactic.chosen .tactic-sub {
-  color: var(--green)
-}
 
-.tactic-notes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 12px 0 6px
-}
 
 .tactic-note-box {
   background: var(--fibre), var(--card);
@@ -348,35 +211,9 @@
   font-family: CoopText,system-ui,sans-serif
 }
 
-.purse-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: var(--linen);
-  border: 1px solid var(--line);
-  font-size: var(--t1);
-  margin-top: 12px
-}
 
-.purse-bar .risk-inline {
-  color: var(--red);
-  font-weight: 900
-}
 
 /* --- Pre-Match Scouting --- */
-.scout-head-card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 16px
-}
 
 .scout-beats {
   display: grid;
@@ -938,44 +775,22 @@ main.match .foot button {
 
 /* --- Responsive breakpoints --- */
 @media (max-width: 870px) {
-  .lineup-panel .contender .portrait {
-    width: min(124px, 100%)}
 
-  .lineup-panel .contender .contender-meta,
-  .lineup-panel .contender:last-child .contender-meta {
-    justify-content: center}
 
   .scout-grid {
     grid-template-columns: 1fr}
 
-  .tactic-notes {
-    grid-template-columns: 1fr}
 
   .stills-grid {
     grid-template-columns: 1fr}
 }
 
 @media (max-width: 640px) {
-  .lineup-panel .contender {
-    padding: 10px 8px}
 
-  .compare.lineup-compare {
-    padding: 8px}
 
-  .compare-head,
-  .compare-grid-row {
-    grid-template-columns: minmax(46px, 0.8fr) minmax(100px, 2fr) minmax(46px, 0.8fr) minmax(56px, 1fr);
-    gap: 4px;
-    padding: 7px 3px}
 
-  .compare-skill-cell {
-    font-size: var(--t1)}
 
-  .compare-beat-title {
-    font-size: var(--t0)}
 
-  .compare-odds-cell {
-    font-size: var(--t0)}
 
   .scout-beats {
     grid-template-columns: 1fr;
@@ -1027,8 +842,6 @@ main.match .foot button {
 
 
 
-  .compare-head {
-    font-size:var(--t0)}
 
   .heat-num {
     display: none}

@@ -102,18 +102,18 @@ function liveReport(key){
 }
 // ---- How an event ends: carried home by the birds you beat, or doing the
 // carrying. `gap` says how far apart you and farm `i` were.
-const both=birds=>birds.map(b=>b.name).join(' & ');
+const both=birds=>birds.map(b=>b.name).join(' & '),listed=names=>names.length<2?names.join(''):names.slice(0,-1).join(', ')+' and '+names.at(-1);
 function home({title,field,places,ride,metal,gap,got='',said='',note='',next,more}){
   const teams=field.map(team=>C.medals.members(team).map(b=>U.s.birds[b.id])),[mine]=teams,[place]=places,pair=mine.length>1;
   const order=[1,2,3].sort((a,b)=>places[a]-places[b]),top=ride||(place===1?[0]:[]).concat(order.filter(i=>places[i]===1));
-  const up=top.includes(0),rest=(up?[]:[0]).concat(order.filter(i=>!top.includes(i))),joint=place===1&&top.length>1,who=both(mine);
-  C.carried.show({win:top.flatMap(i=>teams[i]).slice(0,4),beaten:rest.flatMap(i=>teams[i]),place,metal,
+  const up=top.includes(0),rest=(up?[]:[0]).concat(order.filter(i=>!top.includes(i))),joint=place===1&&top.length>1,who=both(mine),won=listed(top.map(i=>both(teams[i])));
+  C.carried.show({win:top.flatMap(i=>teams[i]).slice(0,4),beaten:rest.flatMap(i=>teams[i]),place,metal,team:mine.length,
     title:joint?'Joint gold':C.medals.labels[place-1],
-    line:joint?who+' and '+both(teams[top[1]])+' share '+title:place===1?who+(pair?' win ':' wins ')+title:who+(pair?' come ':' comes ')+U.ordinal(place)+' in '+title,
-    note:note||(joint||!gap?'':place===1?both(teams[order[0]])+(pair?' were ':' was ')+gap(order[0])+' behind.':both(teams[top[0]])+' won, '+gap(top[0])+' ahead of you.'),
+    line:joint?won+' share '+title:place===1?who+(pair?' win ':' wins ')+title:who+(pair?' come ':' comes ')+U.ordinal(place)+' in '+title,
+    note:note||(joint||!gap?'':place===1?both(teams[order[0]])+(pair?' were ':' was ')+gap(order[0])+' behind.':won+(top.length>1?' shared the win, ':' won, ')+gap(top[0])+' ahead of you.'),
     got,said,next,more});
 }
-const many=(n,word)=>n+' '+word+(n===1?'':'s');
+const {many}=U;
 // The coach's own events hand over their final places.
 U.coachHome=(key,e,places,gap,note)=>home({title:events.find(x=>x.key===key).title+(e.practice?' practice':''),field:e.field,places,gap,note,
   got:!e.practice&&places[0]<4?'<span>+'+C[key].awards[places[0]-1]+' prestige</span>':'',

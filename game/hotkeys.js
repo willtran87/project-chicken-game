@@ -15,6 +15,9 @@
         Object.freeze(['1–3', 'Whistle a heat while planning']),
         Object.freeze(['B', 'Open Farm Book']),
         Object.freeze(['D', 'Open Farm Desk']),
+        Object.freeze(['M', 'Open the map']),
+        Object.freeze(['F', 'Fullscreen']),
+        Object.freeze(['Esc', 'Close or go back']),
         Object.freeze(['?', 'Toggle keyboard shortcuts'])
       ])
     }),

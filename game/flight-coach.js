@@ -145,6 +145,12 @@ function paint(v){
     if(words.textContent!==says)words.textContent=says;
   }
 }
+// The last call ends the event, whether or not anybody watched it happen.
+function ride(v){
+  if(v.replay||!v.r.done)return;
+  if(v.r.places[0]===1)C.soundscape?.stinger('milestone-chime');
+  U.coachHome('flight',v.e,v.r.places,i=>metres(Math.abs(v.r.best[i]-v.r.best[0])));
+}
 function finish(v){
   if(v.replay){
     show(v.e,undefined,v.previousPlan);
@@ -153,9 +159,7 @@ function finish(v){
     log.querySelector('[data-do="flightReplay:'+v.n+'-'+v.index+'"]').focus();
     return;
   }
-  if(v.r.done&&!v.replay&&v.r.places[0]===1)C.soundscape?.stinger('milestone-chime');
-  show(v.e);
-  if(v.r.done&&!v.replay)U.coachHome('flight',v.e,v.r.places,i=>metres(Math.abs(v.r.best[i]-v.r.best[0])));
+  show(v.e);ride(v);
 }
 function open(id){
   const s=U.s,o=U.me();
@@ -202,7 +206,7 @@ async function act(action,key,commit){
     if(!alive(v))return;
     next=U.s.board.flight;
   }
-  if(U.prefs.instant||U.prefs.calm)return show(next);
+  if(U.prefs.instant||U.prefs.calm){show(next);return ride(view)}
   show(next,running?'run':'air',null,r.round);
 }
 function describe(){

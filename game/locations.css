@@ -77,7 +77,6 @@ body.atLocation #app main.frame{
 #counter .item>.portrait{width:25%;max-width:100px}
 #counter .item>.portrait+div{flex:1}
 #counter .item .birdlink .portrait{width:60px}
-#counter .trophyShelf>div{font-size:var(--t1)}
 @media(max-width:1019px){
  #counter{position:absolute;right:0;max-height:calc(100% - 14px);width:min(500px,95%);margin-right:2.5%}
 }
@@ -110,7 +109,6 @@ body.atLocation #app main.frame{
  #counter .pad{padding:10px}
  #counter .item .birdlink .portrait{width:42px}
  #counter .row{gap:6px;font-size:var(--t1)}
- #counter .trophyShelf>div{font-size:var(--t0)}
  #counter .outline,#counter .gold{font-size:var(--t1);padding:8px 10px}
 }
 @media(max-height:540px){
@@ -160,7 +158,6 @@ body.atLocation #app main.frame{
 .league #counter .storyRow small{font-size:var(--t0)}
 @container (max-width:590px){
  .league #counter .standings :is(th,td):nth-child(6){display:none}
- .league #counter .standings .underFarm{display:block}
  .league #counter .standings :is(th,td){padding-inline:3px}
  .league #counter .standings .crest{display:none}
  .league #counter .standings .link{display:inline}

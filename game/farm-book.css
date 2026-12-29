@@ -91,7 +91,6 @@
 #popup .plumeGrid img{width:100%;height:auto;image-rendering:pixelated}
 #popup .plumeActions{gap:8px;flex-wrap:wrap;margin:14px 0 1px}
 #popup .plumeActions button{overflow-wrap:anywhere;white-space:normal;max-width:100%}
-#popup .breedTile .seeEffect{font:400 var(--t1)/1.1 var(--display);padding:4px 7px;min-height:29px;margin-top:4px}
 #app .effectNote{display:block;font-size:var(--t0);line-height:1.2;color:var(--green);white-space:normal}
 @media(max-width:480px){
  #popup .plumeGrid{gap:4px}

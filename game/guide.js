@@ -103,7 +103,7 @@ function coachStep(s) {
       return {
         tag: 'Day 1 · Post-Match',
         title: 'Check the heat breakdown',
-        body: 'See which heat decided the match, then advance to Day 2 for live Hold & Counter calls.'
+        body: 'See which heat decided the match, then advance to Day 2 for the first auction.'
       };
     }
     return {
@@ -116,8 +116,8 @@ function coachStep(s) {
     if (phase === 'sell' || phase === 'bid' || phase === 'receipt') {
       return {
         tag: 'Day 2 · First Auction',
-        title: 'Check Pairs before you bid',
-        body: 'The first market is open! Keep two days of feed in reserve and look for Pairs tags that unlock new breeding lines.'
+        title: 'Check egg mates before you bid',
+        body: 'The first market is open! Keep two days of feed in reserve and sort by Egg mates to find birds that open new breeding lines.'
       };
     }
     if (phase === 'lineup') {
@@ -129,8 +129,8 @@ function coachStep(s) {
     }
     return {
       tag: 'Day 2 · Auction Day',
-      title: 'Plan for live calls & Pairs',
-      body: 'Save 3+ Pep for live Hold/Counter decisions today. After results, the County Auction opens with its first lots and Pairs.'
+      title: 'Plan for live calls and egg mates',
+      body: 'Save 3+ Pep for live Hold/Counter decisions today. After results, the County Auction opens with its first lots.'
     };
   }
   if (d >= 3 && d <= 7) {
@@ -151,7 +151,7 @@ function coachStep(s) {
     return {
       tag: `Day ${d} · Mid-Season`,
       title: 'Chase All-Rounder & Desk shifts',
-      body: 'Win one heat each in Dash, Forage, and Flair for an All-Rounder rosette. Assign a reserve on Farm Desk → Work for extra coin or care.'
+      body: 'Win one heat each in Dash, Forage, and Flair for an All-Rounder rosette. Assign a reserve on Farm desk → Today for extra coin or care.'
     };
   }
   // Day 8
@@ -165,14 +165,14 @@ function coachStep(s) {
   if (phase === 'recap') {
     return {
       tag: 'Day 8 · Season Recap',
-      title: 'Open Season 2 with your new chick',
-      body: 'Review promotion, titles, and earnings — then begin the next county season with your upgraded flock.'
+      title: s.seasonReport?.chick ? 'Open Season 2 with your new chick' : 'On to Season 2',
+      body: 'Review promotion, titles and earnings, then begin the next county season.'
     };
   }
   return {
     tag: 'Day 8 · Fair Day',
     title: 'Fair Night plans',
-    body: 'Race the County Medley finale, browse the Day 8 auction, and set your pairing tonight to hatch a Season 2 chick.'
+    body: (['yard', 'lineup'].includes(phase) ? 'Race the County Medley finale, browse' : 'Browse')+' the Day 8 auction, and set your pairing tonight to hatch a Season 2 chick.'
   };
 }
 
@@ -277,7 +277,7 @@ function milestoneBanner(s) {
       <div class="ctl-milestone-copy">
         <span class="ctl-milestone-tag">Season 3 Unlocked</span>
         <strong>Desk → Season investments are now open</strong>
-        <p>Enter the <b>Relay Shield</b> by Day 2, heal tired racers at the <b>Sports clinic</b>, or breed a retiree with a <b>Heritage egg</b>.</p>
+        <p>${s.season === 3 && s.day <= 2 ? 'Enter the <b>Relay Shield</b> by Day 2, heal' : 'Enter the <b>Relay Shield</b> on Day 1 or 2 of a season, heal'} tired racers at the <b>Sports clinic</b>, or breed a retiree with a <b>Heritage egg</b>.</p>
       </div>
       <div class="ctl-milestone-actions">
         <button type="button" class="ctl-guide-btn" data-do="desk:5">Open Season desk</button>

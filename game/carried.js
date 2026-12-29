@@ -282,11 +282,12 @@ function fit(){
 function medals({cast,spec}){
   if(spec.medals===false)return;
   cast.stars.forEach(a=>a.medal=String(spec.metal||0));
-  if(!spec.metal&&spec.place>1&&spec.place<4&&cast.bearers[0])cast.bearers[0].medal=String(spec.place-1);
+  if(!spec.metal&&spec.place>1&&spec.place<4)cast.bearers.slice(0,spec.team||1).forEach(a=>a.medal=String(spec.place-1));
 }
 const esc=v=>U.esc(v);
 // win: the birds on the bale. beaten: the birds under it, best first, and yours
-// first of all if you were beaten. place: where you came, from 1. Next is the
+// first of all if you were beaten. team: how many of them are yours. place: where
+// you came, from 1. Next is the
 // button that moves on, and more is the one that shows the results.
 function show(spec){
   if(live)close();

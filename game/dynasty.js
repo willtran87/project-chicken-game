@@ -171,7 +171,7 @@ function recordDuel(s,m,challenge=false,backfill=false){
   r.last={season:m.season,day:m.day,score,won,course:m.course,challenge,star:m.names[ours?1:0]};
   if(backfill)return;
   const points=challenge?32:score===1||score===2?12:6;
-  C.grudge(s,id,0,points,(challenge?'Runback':'League')+' · '+m.names[ours?0:1]+' '+score+'–'+(3-score)+' vs '+r.last.star);
+  C.grudge(s,id,0,points,(challenge?'Rematch':'League')+' · '+m.names[ours?0:1]+' '+score+'–'+(3-score)+' vs '+r.last.star);
   if(flag){
     s.owners[0].prestige+=3;
     m.pennant=true;

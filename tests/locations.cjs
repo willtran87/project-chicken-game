@@ -26,7 +26,9 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
         for(const el of document.querySelectorAll('.landmark span,.guest span,#counter,.counterBody,.counterTabs button')){
           if(!el.getClientRects().length||el.closest('[inert]'))continue;
           const r=rect(el),key=el.className||el.textContent;
-          if(r.left<-1||r.right>innerWidth+1||r.top<hud.bottom-1||r.bottom>dock.top+1)fail.push(key+' clipped');
+          // The cabinet fills the window behind the bar, and in a narrow one its records scroll on below it.
+          const tall=el.matches('.cabinetry,.cabinetry .counterBody');
+          if(r.left<-1||r.right>innerWidth+1||!tall&&(r.top<hud.bottom-1||r.bottom>dock.top+1))fail.push(key+' clipped');
           if(el.matches('.counterBody')&&el.scrollWidth>el.clientWidth+1)fail.push('counter overflow');
           if(el.matches('.landmark span,.guest span')){
             const at=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);

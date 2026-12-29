@@ -1,0 +1,92 @@
+// node tests/mini-endings.cjs <URL> [chromium|webkit|firefox]
+// However a mini game is played, it ends the same way: every coached event brings
+// the winner home with and without motion, so do games started from the title
+// screen, and the words name everyone who shared a place.
+'use strict';
+const assert=require('node:assert/strict');
+const [url,engine='chromium']=process.argv.slice(2);
+(async()=>{
+  const browser=await require('playwright')[engine].launch();
+  const open=async(prefs={},hash='#/play')=>{
+    const p=await browser.newPage({viewport:{width:1280,height:800}});
+    p.setDefaultTimeout(25000);p.errors=[];p.on('pageerror',e=>p.errors.push(e.stack||e.message));
+    await p.route(/\.(mp3|wav)$/,r=>r.abort());
+    await p.addInitScript(prefs=>localStorage.setItem('ctl-settings-1',JSON.stringify({openAll:true,opened:true,...prefs})),prefs);
+    await p.goto(url+hash);
+    await p.waitForFunction(hash=>hash==='#/title'?window.CTL?.opening?.active?.():window.CTL?.ui?.s&&!CTL.ui.busy,hash);
+    await p.evaluate(()=>{
+      window.press=key=>{const b=document.createElement('button');b.dataset.do=key;(document.querySelector('#popup[open]')||document.body).append(b);b.click();b.remove()};
+      window.chimes=0;const play=CTL.soundscape.stinger;CTL.soundscape.stinger=function(name,...r){if(name==='milestone-chime')chimes++;return play.call(this,name,...r)};
+    });
+    return p;
+  };
+  const idle=p=>p.waitForFunction(()=>!CTL.ui.busy);
+  // Plays the open event with the first call it offers, skipping what it can.
+  const play=async p=>{
+    for(let i=0;i<16&&!await p.evaluate(()=>CTL.carried.open());i++){
+      await p.evaluate(()=>{const q=s=>[...document.querySelectorAll('#popup '+s)].find(b=>!b.disabled);
+        (q('[data-do$="Skip"]')||q('[data-do^="flightCue:"]')||q('[data-do="flightRun"]')||q('[data-do^="obstacleCall:"]')||q('[data-do^="relayRaceCall:"]')||q('[data-do="tugCall:1"]')||q('[data-do^="wormCall:"]'))?.click()});
+      await idle(p);await p.evaluate(()=>document.querySelector('#popup [data-do$="Skip"]')?.click());await idle(p);
+    }
+  };
+  const events=async(prefs,label)=>{
+    const p=await open(prefs);
+    for(const key of ['obstacles','tug','relayRace','flight','wormWars']){
+      await p.evaluate(key=>{chimes=0;press(key)},key);await idle(p);
+      await p.evaluate(()=>[...document.querySelectorAll('#popup [data-do]')].find(b=>/Practice/.test(b.dataset.do)&&!b.disabled).click());await idle(p);
+      await play(p);
+      const end=await p.evaluate(()=>({open:CTL.carried.open(),scenes:document.querySelectorAll('#carried').length,place:CTL.carried.describe()?.place,chimes}));
+      assert.deepEqual([end.open,end.scenes],[true,1],label+' '+key);
+      assert.equal(end.chimes,end.place===1?1:0,label+' '+key+' chime');
+      // The next thing takes the keyboard, and the scene is not shown twice.
+      await p.waitForFunction(()=>CTL.carried.describe().said);await p.waitForTimeout(450);
+      await p.locator('#carried .primary').click();await p.waitForFunction(()=>!CTL.carried.open());await idle(p);
+      assert.equal(await p.evaluate(()=>document.activeElement.matches('dialog[open] *')&&!document.activeElement.matches('[data-do="close"]')),true,label+' '+key+' focus: '+await p.evaluate(()=>document.activeElement.outerHTML.slice(0,90)));
+      await p.evaluate(()=>document.querySelector('#popup').close());
+    }
+    assert.deepEqual(p.errors,[]);await p.close();
+  };
+  // A game started from the title screen ends no differently from one in a career.
+  const guest=async()=>{
+    const p=await open({instant:true},'#/title');
+    await p.waitForTimeout(1200);await p.evaluate(()=>press('quick'));await idle(p);
+    assert.equal(await p.evaluate(()=>!!CTL.ui.quickGuest),true);
+    await p.evaluate(()=>press('playDuel'));await idle(p);
+    for(let i=0;i<30&&!await p.evaluate(()=>CTL.carried.open());i++){
+      await p.evaluate(()=>{const q=s=>[...document.querySelectorAll(s)].find(b=>!b.disabled);(q('[data-do="skip"]')||q('#popup[open] [data-do="duoPass"]')||q('#popup[open] [data-do="duoLock"]')||q('[data-do="duoNext"]'))?.click()});
+      await idle(p);await p.waitForTimeout(40);
+    }
+    assert.equal(await p.evaluate(()=>CTL.carried.open()),true,'Pass & Play from the title screen');
+    await p.evaluate(()=>{CTL.carried.close();press('quick')});await idle(p);await p.evaluate(()=>press('homecoming'));await idle(p);
+    for(const key of ['hcOffer:0','hcTravel','hcPick:','hcRun:-1']){await p.evaluate(k=>document.querySelector('#popup [data-do^="'+k+'"]').click(),key);await idle(p)}
+    await p.waitForTimeout(100);await p.evaluate(()=>document.querySelector('[data-do="skip"]')?.click());await idle(p);
+    await p.waitForFunction(()=>CTL.carried.open());
+    assert.match(await p.evaluate(()=>document.querySelector('#carried').getAttribute('aria-label')),/Mabel|Chestnut/);
+    assert.deepEqual(p.errors,[]);await p.close();
+  };
+  // Three farms on the same score, two farms ahead of you, and a pair in second.
+  const words=async()=>{
+    const p=await open({instant:true});
+    const home=async(places,pair)=>{
+      await p.evaluate(([places,pair])=>{
+        CTL.carried.close();const s=CTL.ui.s;let runners=s.owners.slice(0,4).map(o=>o.roster.map(id=>({id})));
+        window.teams=runners.map(t=>t.slice(0,pair?2:1).map(r=>s.birds[r.id].name));
+        const field=runners.map((r,owner)=>pair?{owner,runners:r.slice(0,2)}:{owner,id:r[0].id});
+        CTL.ui.coachHome(pair?'relayRace':'worms',{practice:1,field},places,()=>'2 points');
+      },[places,pair]);
+      await p.waitForFunction(()=>CTL.carried.describe()?.said);
+      return p.evaluate(()=>({text:document.querySelector('.chWords').innerText.replace(/\s+/g,' '),teams,...CTL.carried.describe()}));
+    };
+    let r=await home([1,1,4,1]);
+    assert.ok(r.text.includes(r.teams[0][0]+', '+r.teams[1][0]+' and '+r.teams[3][0]+' share'),r.text);assert.equal(r.riding.length,3);
+    r=await home([4,1,3,1]);
+    assert.ok(r.text.includes(r.teams[1][0]+' and '+r.teams[3][0]+' shared the win, 2 points ahead of you.'),r.text);
+    r=await home([1,2,3,4]);assert.match(r.text,/Gold/);assert.doesNotMatch(r.text,/shared?\b/);
+    r=await home([2,1,3,4],true);assert.match(r.text,/Silver/);assert.deepEqual(r.carrying.slice(0,2),r.teams[0]);
+    assert.deepEqual(p.errors,[]);await p.close();
+  };
+  try{
+    await Promise.all([events({instant:true},'instant'),events({calm:true},'reduced motion'),events({},'in full'),guest(),words()]);
+    console.log('PASS',engine,'mini game endings: five events three ways, from the title screen, ties and pairs');
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -152,7 +152,7 @@ function seriesRow(id,showButton=true){
   const can=U.s.phase==='yard'&&U.s.runback?.season!==U.s.season;
   return `<div class="bookRow duel"><div><b>${U.farmLink(id)} · ${r.wins}–${r.losses}</b>
     <small>Season ${l.season}, day ${l.day} · ${l.challenge?'Rematch':'League'} ${l.score}–${3-l.score} vs ${esc(l.star)}</small>
-    <small>${r.flags} pennants${!l.won?' · Beat them next time for a pennant':''}</small></div>
+    <small>${U.many(r.flags,'pennant')}${!l.won?' · Beat them next time for a pennant':''}</small></div>
     ${can&&showButton?btn('challenge:'+id,'Rematch','green'):crest(id)}</div>`;
 }
 function rivalsPage(){
@@ -161,7 +161,7 @@ function rivalsPage(){
     const x=s.series[a].last,y=s.series[b].last;
     return y.season-x.season||y.day-x.day;
   });
-  return `<h3>${icon('flag',20)} ${C.pennants(s)} pennants</h3>
+  return `<h3>${icon('flag',20)} ${U.many(C.pennants(s),'pennant')}</h3>
     <p>Beat a farm after losing to them or win an exhibition rematch. Each pennant adds 3 prestige and the first unlocks the Rest pavilion.</p>
     <div class="notice">${last?.season===s.season?'Rematch used this season.':s.phase==='yard'?'One rematch available this season · Costs 1 Pep.':'Challenge a past opponent in the yard before lineup lock.'}
     ${last?btn('duelResult','Last rematch','link'):''}</div>

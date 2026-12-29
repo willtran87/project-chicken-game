@@ -66,16 +66,7 @@
 
 /* --- 3. Daily Cluck Front Page + Alumni Watch --- */
 .ctlFrontPage{display:grid;gap:12px;min-width:0}
-.ctlLeadStory{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center;background:var(--fibre),var(--linen);border:3px solid var(--ink);box-shadow:0 3px var(--drop);padding:12px;color:var(--ink)}
-.ctlLeadMedia{position:relative;display:grid;place-items:center;min-height:92px}
-.ctlLeadPortrait .portrait{width:96px;height:96px}
-.ctlLeadCrest .crest{width:46px;height:46px}
-.ctlLeadPortrait+.ctlLeadCrest{position:absolute;right:0;bottom:0;background:var(--linen);border:2px solid var(--ink);padding:1px}
-.ctlLeadPortrait+.ctlLeadCrest .crest{width:30px;height:30px}
 .ctlLeadBody{min-width:0}
-.ctlLeadKicker{display:flex;justify-content:space-between;gap:8px;font:800 var(--t0)/1.2 CoopText,system-ui,sans-serif;text-transform:uppercase;color:var(--red);letter-spacing:.04em}
-.ctlLeadBody h3{margin:3px 0 4px;font:400 var(--t3)/1.1 var(--display);color:var(--ink)}
-.ctlLeadBody p{margin:0 0 8px;color:var(--ink);font-size:var(--t1);line-height:1.35;overflow-wrap:anywhere}
 .ctlLeadActions{display:flex;flex-wrap:wrap;gap:7px}
 .ctlLeadActions button{min-height:44px;padding:8px 14px}
 .ctlMoreStories{display:grid;gap:4px}
@@ -94,10 +85,10 @@
 
 /* --- 4. Season Almanac Awards --- */
 .ctlAlmanac{background:var(--fibre),var(--linen);border:3px solid var(--ink);box-shadow:0 3px var(--drop);padding:12px;color:var(--ink)}
-.ctlAwardGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.ctlAwardCard{background:var(--linen);border:2px solid var(--line);padding:9px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.ctlAwardEmpty{background:var(--linen);color:var(--mute);justify-content:space-between}
-.ctlAwardHead{display:flex;align-items:center;gap:6px;font:800 var(--t0)/1.1 CoopText,system-ui,sans-serif;text-transform:uppercase;color:var(--mute);letter-spacing:.03em}
+.ctlAwardGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:0 20px}
+.ctlAwardCard{border-top:1px solid var(--line);padding:9px 0 10px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.ctlAwardEmpty{color:var(--mute)}
+.ctlAwardHead{display:flex;align-items:center;gap:6px;font:400 var(--t1)/1.1 var(--display);color:var(--mute)}
 .ctlAwardBody{display:flex;align-items:center;gap:8px;min-width:0}
 .ctlAwardBody .portrait,.ctlAwardBody .crest{width:44px;height:44px;flex:none}
 .ctlAwardBody>div{min-width:0;overflow-wrap:anywhere}
@@ -112,7 +103,7 @@
 .ctlCardActions button{min-height:44px;padding:9px 18px}
 
 @media(hover:hover){
-  .ctlPedNode:has(.ctlPedBtn:hover),.ctlAlumniRow:hover,.ctlAwardCard:has(button:hover){border-color:var(--ink);background:var(--linen)}
+  .ctlPedNode:has(.ctlPedBtn:hover),.ctlAlumniRow:hover{border-color:var(--ink);background:var(--linen)}
 }
 
 /* Reduced motion & calm preference */
@@ -124,18 +115,12 @@ body.calm :is(.ctlPedBtn,.ctlLeadActions button,.ctlCardActions button){transiti
 
 /* Responsive layout down to 320px */
 @media(max-width:600px){
-  .ctlLeadStory{grid-template-columns:1fr;text-align:left}
-  .ctlLeadMedia{justify-content:flex-start;display:flex;align-items:center;gap:8px;min-height:0}
-  .ctlLeadPortrait .portrait{width:72px;height:72px}
-  .ctlLeadPortrait+.ctlLeadCrest{position:static;border:0;background:none;padding:0}
-  .ctlAwardGrid{grid-template-columns:1fr}
   .ctlPedRow{grid-template-columns:1fr}
   .ctlAlumniGrid{grid-template-columns:1fr}
   .ctlAlumniRow{flex-direction:column;align-items:stretch}
   .ctlAlumniFarm{flex-direction:row;align-items:center;justify-content:space-between}
 }
 @media(max-width:380px){
-  .ctlPedigree,.ctlAlmanac,.ctlLeadStory,.ctlAlumni,.ctlMarquee{padding:8px}
-  .ctlLeadBody h3{font-size:var(--t2)}
+  .ctlPedigree,.ctlAlmanac,.ctlAlumni,.ctlMarquee{padding:8px}
   .ctlMarqueeKicker{font-size:var(--t1)}
 }

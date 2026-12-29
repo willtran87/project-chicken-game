@@ -58,7 +58,6 @@ button.yardPlace:active{transform:none}
  body.atFarm{background:var(--ink)}
  main.frame.yard{padding-bottom:calc(var(--dock) + 24px + env(safe-area-inset-bottom))}
  .yardgrid .pasture{position:relative;height:clamp(342px,calc(100dvh - var(--plan-size,294px) - var(--dock) - 13px - env(safe-area-inset-bottom)),756px)}
- .yardgrid.farmWide .pasture{height:calc(100svh - var(--dock) - 15px)}
  .yardgrid .versus button{font-size:var(--t0)}
  .yardgrid .versus span.crest{width:31px;height:35px}
 }

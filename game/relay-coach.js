@@ -117,10 +117,14 @@ function paint(v){
     signal?'Whistle!':action==='pass'?(v.actors[0].recovered?'Picked up':'Handoff!'):
     v.clock<v.turn.before[0]?name(v.e.field[0],v.n-1)+' is on the way':seconds(Math.floor(v.clock));
 }
+// The last call ends the event, whether or not anybody watched it happen.
+function ride(v){
+  if(v.replay||!v.r.done)return;
+  if(v.r.places[0]===1)C.soundscape?.stinger('milestone-chime');
+  U.coachHome('relayRace',v.e,v.r.places,i=>seconds(Math.abs(v.r.times[i]-v.r.times[0])));
+}
 function finish(v){
-  if(!v.replay&&v.r.done&&v.r.places[0]===1)C.soundscape?.stinger('milestone-chime');
-  show(v.e,{whistle:v.whistle});
-  if(!v.replay&&v.r.done)U.coachHome('relayRace',v.e,v.r.places,i=>seconds(Math.abs(v.r.times[i]-v.r.times[0])));
+  show(v.e,{whistle:v.whistle});ride(v);
   if(v.replay){
     const log=popup.querySelector('.rrLog');
     log.open=true;log.querySelector('[data-do="relayReplay:'+v.n+'"]').focus();
@@ -165,7 +169,7 @@ async function act(action,key,commit){
     if(!alive(v))return;
     next=U.s.board.relayRace;
   }
-  if(U.prefs.instant||U.prefs.calm)return show(next);
+  if(U.prefs.instant||U.prefs.calm){show(next);return ride(view)}
   show(next,{play:v.n});
 }
 function describe(){

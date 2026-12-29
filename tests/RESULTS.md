@@ -21,6 +21,40 @@ Build `1dd62435a65e` contains 130 files, 23,262,098 bytes unpacked and 21,119,38
 - Browsers now draw on the graphics card, which halved the light browser tests. Sixteen tests compare pixels and still draw on the processor. [olympic-playback.cjs](./olympic-playback.cjs) showed why: on the card it failed two times in three, because the browser moves a picture from the card to the processor after a few readings and the two round colors differently.
 - Every wait in a browser test gets three times as long, because a busy PC can stall a page for seconds. The speed tests get no such help.
 
+## A lamplit trophy cabinet, a printed Daily Cluck and a round of fixes
+
+[Cabinet before and after](../design/trophy-cabinet-before-after.png) · [Daily Cluck before and after](../design/front-page-before-after.png)
+
+Two screens were redrawn, and three reviews of the rules, the screens and the latest merge turned up the faults below. Odds, prices, rewards and rules are the same. Old saves open as before.
+
+**The new screens**
+
+- [trophy-cabinet.cjs](./trophy-cabinet.cjs) is new. The cabinet shows what the career has won and nothing else, every place leads somewhere, looking changes nothing, and it holds still in reduced motion. On eight window sizes from 320 × 568 to 1920 × 1080, with normal and larger text, no plate spills, overlaps or can't be pressed. It caught two plates too narrow for their words.
+- [front-page.cjs](./front-page.cjs) is new. The results and the next race match the career's own records on five days of a season, a race in the results plays, and nothing leaves the page or breaks a score over two lines on six window sizes. It caught the close button sitting on the paper's name at 320 pixels.
+
+**Faults that were fixed**
+
+- A coached event ended without its win scene or chime when Instant results or reduced motion was on, and so did Pass & Play and Mabel's Return started from the title screen. [mini-endings.cjs](./mini-endings.cjs) is new, plays all five events three ways and both title screen games, and fails on the old code.
+- On a tie, the win scene named only one of the farms that shared the place. In a pair event, only one of your two birds got the silver or bronze medal. In the Circuit, the winner could also be one of the birds carrying its own bale.
+- On Fair night, the button beside the egg warning could move a bird and still leave no egg. Over 640 scripted fair nights, 99 of the 317 buttons offered did that. Now it is offered 227 times and works every time. The warning also counts the feed for the chick.
+- Buying a bird that had won five in a row for its old farm earned you the Five in a Row badge, and its run and upset went into your records. Both now count only what a bird did for you.
+- The highest auction sale could go down, because only the last 50 sales were kept. In scripted careers it read too low on 1,940 of 5,120 days. The dearest sale now stays.
+- Wealth Leader was earned on the first day, when every farm is worth the same.
+- Pass & Play's rules gave the wrong numbers for Whistle, Sprint and Focus. They now come from the rules themselves.
+- How to play, the coach, the README and the Road to the Golden Egg pointed at buttons that had moved, at races already run, and at places a new farm had not opened yet. Closed places now say which day they open.
+- A Hatchery bird's story read "Bought from  for 115 coins", the ledger said every farm started with 320 coins, and counts read "1 wins".
+
+**Runs**
+
+- The light suite passes, 37 of 37, on the finished code, and so do 39 more tests in Chromium, including all five events, the Circuit, the title screen games, the county places, the desks and playing offline.
+- The three new tests also pass in Firefox and WebKit.
+- Four older tests were changed with the game: `phone-sites` and `locations` allow the cabinet to fill the window, as the league table does, `modes-guide` expects "egg mates", and `egg-rise` no longer reaches the last step in a farm's first week, when some places are still shut.
+- The same 100 scripted careers were played on the old and new code, 400 seasons and 3,200 days across all four starts. Every save matched, apart from the two records that now keep more and retired birds nobody owns.
+- First load to a playable yard on a limited connection: 2,508 ms and 2,091,173 bytes. The limits are 3 seconds and 2,097,152 bytes, so 5,979 bytes are left.
+- 26 KB of styles for an older line-up panel were removed. A browser read the stylesheets before and after, and all 5,298 rules that can still apply are the same, in the same order.
+- Not changed, because it would shift the odds of an opening win: a Struggling or Crown start opens on a course that suits neither starter in about three careers of ten. The usual start always suits one.
+- Not tested: a real phone, a physical controller or Safari itself. The ZIP and Windows version in the project were built before this change.
+
 ## Mini game wins: Carried Home, and fuller races: The Whole League
 
 [Wins before and after](../design/mini-game-wins-before-after.png) · [Races before and after](../design/fuller-races-before-after.png) · [Concepts](../design/bigger-wins-concepts/README.md)

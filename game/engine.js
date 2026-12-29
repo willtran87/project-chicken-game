@@ -38,6 +38,8 @@
   }
   // Shared housing makes a third starter practical. Three pasture birds share a feed unit.
   const bill=(n,o)=>12+9*Math.min(2,n)+4*Math.max(0,n-2)+Math.ceil((o?.pasture?.length||0)/3)-(o?.projects?.includes(4)?2:0);
+  // Raced for another farm at some time, so its record is not all yours.
+  const wellTravelled=b=>Boolean(b.transfers?.some(t=>t&&(t.from>0||t.to>0)));
   const spendable=(o,n=o.roster.length)=>Math.max(0,o.coins-2*bill(n,o));
   function money(s,o,delta,reason){
     check(Number.isSafeInteger(delta)&&o.coins+delta>=0,'Not enough coins.');
@@ -354,6 +356,8 @@
     win.prestige+=mult(win);win.career++;
     star.wins++;star.run++;star.best=Math.max(star.best,star.run);fallen.run=0;
     record.streak=star.run;
+    // A run is banked when a bird is sold, so this one was all run for you.
+    if(!win.id&&star.run>(s.milestones?.run?.wins||0)){s.milestones??={};s.milestones.run={season:s.season,day:s.day,bird:star.id,wins:star.run}}
     if(star.run===5)bank(s,win,star);
     for(const [o,bird,w,sig] of [[A,x,wa,sa],[B,y,wb,sb]]){
       o.played++;bird.starts++;
@@ -613,7 +617,10 @@
         s.phase='receipt';
         trackPrice(s);
         for(const t of s.sales)if(t.winner>=0)s.marketLog.unshift({bird:t.bird,name:s.birds[t.bird].name,winner:t.winner,seller:t.seller,price:t.price,season:s.season,day:s.day});
+        // The last fifty sales, and always the dearest one there has been.
+        const top=s.marketLog.reduce((a,b)=>b.price>a.price?b:a,s.marketLog[0]);
         s.marketLog.length=Math.min(s.marketLog.length,50);
+        if(top&&!s.marketLog.includes(top))s.marketLog[49]=top;
         break;
       }
       case 'leave':
@@ -668,7 +675,7 @@
     s.revision++;
     return s;
   }
-  Object.assign(C,{courses,courseNames:courses.map(c=>c.name),tiers,styles,skills,tier,division,pots,awards,int,shuffle,bill,spendable,money,bank,grudge,total,skill,heatChance,chances,majority,tactics,forecast,callRules,rulesOf,RULES,standings,matchOf,opponent,recordFor,liveRace,alongside,callImpact,seasonMarks,awardRosettes,create,transact});
+  Object.assign(C,{courses,courseNames:courses.map(c=>c.name),tiers,styles,skills,tier,division,pots,awards,int,shuffle,bill,spendable,wellTravelled,money,bank,grudge,total,skill,heatChance,chances,majority,tactics,forecast,callRules,rulesOf,RULES,standings,matchOf,opponent,recordFor,liveRace,alongside,callImpact,seasonMarks,awardRosettes,create,transact});
 })();
 // Browser scripts are deferred in index order. Headless seasons load the same rules.
 if(typeof module!=='undefined'&&module.exports){

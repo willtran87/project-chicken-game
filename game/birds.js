@@ -379,6 +379,13 @@
     return { error: '', set };
   }
 
+  // How many will need a perch once the egg hatches. The old and the retiring
+  // leave, and a loan goes home when two birds are left without it.
+  function afterHatch(s, o, retiring) {
+    const stay = o.roster.map(id => s.birds[id]).filter(b => b && b.age < 5 && !retiring.has(b.id));
+    return stay.length + 1 - (stay.length >= 2 && stay.some(b => b.loan) ? 1 : 0);
+  }
+
   function pairError(s, o, motherId, fatherId, retireIds = []) {
     assertOwner(s, o);
     if (!Number.isInteger(motherId) || !Number.isInteger(fatherId)) {
@@ -422,18 +429,7 @@
     const ret = validateRetireList(s, o, retireIds);
     if (ret.error) return ret.error;
 
-    let survivorCount = 0;
-    let loanCount = 0;
-    for (let i = 0; i < o.roster.length; i++) {
-      const id = o.roster[i];
-      const b = s.birds[id];
-      if (!b) continue;
-      if (b.age >= 5 || ret.set.has(id)) continue;
-      survivorCount++;
-      if (b.loan) loanCount++;
-    }
-    const loanReturned = loanCount > 0 && survivorCount >= 2;
-    const postHatchCount = survivorCount + 1 - (loanReturned ? 1 : 0);
+    const postHatchCount = C.afterHatch(s, o, ret.set);
     if (postHatchCount > o.slots) {
       return 'No free perch for egg';
     }
@@ -633,6 +629,7 @@
     spawn,
     offspringOptions,
     pairError,
+    afterHatch,
     rollFlock,
     rehome,
     returnLoan

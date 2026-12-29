@@ -181,7 +181,7 @@ for (const [day, phase, mustMatch] of [
   [1, 'results', /heat breakdown/i],
   [2, 'yard', /Hold\/Counter|Hold & Counter|auction/i],
   [2, 'lineup', /Counter/i],
-  [2, 'sell', /Pairs/i],
+  [2, 'sell', /egg mates/i],
   [3, 'yard', /All-Rounder|Desk/i],
   [5, 'sell', /Market/i],
   [7, 'yard', /Fair Eve/i],

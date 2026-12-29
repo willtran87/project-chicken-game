@@ -15,7 +15,6 @@
   image-rendering: pixelated
 }
 
-.ctl-wa-head,
 .ctl-sim-head,
 .ctl-rec-head {
   display: flex;
@@ -26,7 +25,6 @@
   margin-bottom: 8px
 }
 
-.ctl-wa-head > span,
 .ctl-sim-head h3,
 .ctl-rec-head h3 {
   margin: 0;
@@ -37,7 +35,6 @@
   color: var(--ink)
 }
 
-.ctl-wa-head small,
 .ctl-sim-head small,
 .ctl-rec-head small {
   font-size: var(--t0);
@@ -425,18 +422,6 @@
 }
 
 /* --- Contextual attention pip (crisp pixel diamond) --- */
-.ctl-pip {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 0;
-  background: var(--gold);
-  border: 1.5px solid var(--ink);
-  box-shadow: 0 1px var(--drop);
-  transform: rotate(45deg);
-  vertical-align: middle;
-  margin-left: 5px
-}
 
 @media (max-width: 640px) {
   .ctl-wa-grid {

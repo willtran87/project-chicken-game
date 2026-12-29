@@ -170,10 +170,14 @@ function paint(v){
   v.actors=G.paint(v.canvas,{field:v.event.field,value:v.value,turn,phase,time:v.elapsed/1000,places:v.state.done&&!v.playing?v.state.places:null,
     table:v.state.table,select:v.lobbyOpen,plan:v.choices&&v.state.plan,peek:v.peek,options:v.choices?.all});
 }
+// The last call ends the event, whether or not anybody watched it happen.
+function ride(v){
+  if(v.replay||!v.state.done)return;
+  if(v.state.places[0]===1)C.soundscape?.stinger('milestone-chime');
+  U.coachHome('worms',v.event,v.state.places,i=>{const n=Math.abs(v.state.table[i].bank-v.state.table[0].bank);return n+(n===1?' point':' points')});
+}
 function finish(v){
-  if(!v.replay&&v.state.done&&v.state.places[0]===1)C.soundscape?.stinger('milestone-chime');
-  show(v.entry);
-  if(!v.replay&&v.state.done)U.coachHome('worms',v.event,v.state.places,i=>{const n=Math.abs(v.state.table[i].bank-v.state.table[0].bank);return n+(n===1?' point':' points')});
+  show(v.entry);ride(v);
   if(v.replay){
     const log=popup.querySelector('.wwLog');
     log.open=true;
@@ -200,10 +204,11 @@ async function act(action,key,commit){
   }
   const e=v.event;
   if(!v.state.plan?.legal.includes(key)||v.playing||v.lobbyOpen)return;
-  if(e.practice)return show({...e,orders:[...e.orders,key]},false,true);
+  const called=entry=>{show(entry,false,true);if(!view.playing)ride(view)};
+  if(e.practice)return called({...e,orders:[...e.orders,key]});
   if(U.s.phase!=='yard'||U.readonly||U.stale)return;
   await commit('wormCall',{call:key,round:e.orders.length});
-  if(alive(v))show(U.s.board.worms,false,true);
+  if(alive(v))called(U.s.board.worms);
 }
 function describe(){
   const v=view;

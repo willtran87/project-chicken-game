@@ -840,10 +840,10 @@ function readGameFile(rel) {
   // =========================================================================
   // 6. CSS-INFRA REGRESSIONS
   // =========================================================================
-  await runCase('css-infra', 'all 44 game/*.css balanced syntax, existing relative url(...) assets, and critical a11y/layout rules', () => {
+  await runCase('css-infra', 'all 46 game/*.css balanced syntax, existing relative url(...) assets, and critical a11y/layout rules', () => {
     const cssDir = path.join(root, 'game');
     const cssFiles = fs.readdirSync(cssDir).filter(f => f.endsWith('.css')).sort();
-    assert.equal(cssFiles.length, 44, `Expected 44 CSS files, found ${cssFiles.length}`);
+    assert.equal(cssFiles.length, 46, `Expected 46 CSS files, found ${cssFiles.length}`);
 
     for (const file of cssFiles) {
       const text = fs.readFileSync(path.join(cssDir, file), 'utf8');
@@ -983,7 +983,8 @@ function readGameFile(rel) {
     const extraP = C2.spawn(sPoor, 0, 'hen', 'extra-poor');
     const [hId, rId] = oP.roster;
     const price = C2.eggPrice(sPoor, oP, hId, rId);
-    const feed2 = 2 * C2.bill(2, oP); // feed reserve after moving 1 bird to pasture (leaving 2 birds)
+    // Two racers and the chick to feed, with the third bird out in the pasture.
+    const feed2 = 2 * C2.bill(3, { pasture: [0] });
     // Case A: coins too low even after freeing 1 perch -> kind: 'coins', fix: null
     oP.coins = feed2 + price - 10;
     const poorRes = C2.pull.eggCheck(sPoor);
@@ -994,6 +995,9 @@ function readGameFile(rel) {
     const roomRes = C2.pull.eggCheck(sPoor);
     assert.equal(roomRes?.kind, 'full', 'Sufficient coins after freeing perch should keep kind=full');
     assert.ok(roomRes?.fix && roomRes.fix.type === 'move', 'Should offer one-press pasture fix when coins suffice');
+    // The press it offers has to leave an egg that can hatch.
+    C2.transact(sPoor, roomRes.fix);
+    assert.equal(C2.pull.eggCheck(sPoor), null, 'The one-press fix must clear the way for the egg');
 
     // 3. rivalBird strictly filters to m.season >= s.season - 1
     const sRiv = C2.create('Pull-Rival-Window');

@@ -107,7 +107,7 @@ function dates(){
 }
 function newspaper(){
   const extras=C.ceremony?.dynastyHeadlines?C.ceremony.dynastyHeadlines(U.s).filter(n=>!U.s.news.some(x=>x.id===n.id)):[];
-  const front=C.story?.frontPage?C.story.frontPage(U.s.news):U.s.news.slice(0,4).map(story).join('');
+  const front=C.story?.frontPage?C.story.frontPage(U.s.news,U.s,7):U.s.news.slice(0,4).map(story).join('');
   return front+(extras.length?'<h3>Around the County</h3>'+extras.slice(0,3).map(story).join(''):'')+btn('league:paper','All news '+icon('arrow-right',16),'green wide item');
 }
 // The bird that keeps beating you comes to the back fence to look you over.
@@ -182,7 +182,7 @@ function shut(act,key){
   const at=act==='desk'||act==='book'?'club':act==='simBreed'?'nest':['olympics','venue','circuit','daily'].includes(act)?'grounds':['fly','tab','visit'].includes(act)?key:'';
   if(!at||!C.pull.places[at]||isOpen(at)||U.where()===at)return '';
   const name=act==='book'?'The Farm Book':act==='desk'?'The Farm Desk':act==='circuit'?'Legends Circuit':act==='daily'?'Daily Cup':at==='club'?'The Clubhouse':C.pull.places[at][1];
-  return name+' opens on day '+C.pull.places[at][0]+'.';
+  return name+(name.endsWith('Grounds')?' open':' opens')+' on day '+C.pull.places[at][0]+'.';
 }
 function roster(){
   const s=U.s,o=me(),free=s.phase==='yard',birds=o.roster.map(id=>s.birds[id]);
@@ -263,11 +263,15 @@ function ticket(){
 function story(n){
   const m=n.match&&C.recordFor(U.s,n.match),starred=U.s.savedNews?.some(t=>t.id===n.id);
   const action=m?'watch:'+m.id:n.bird&&U.s.birds[n.bird]?'bird:'+n.bird:n.owner>=0&&U.s.owners[n.owner]?'owner:'+n.owner:'league:paper';
-  const body='<span class="newscrest">'+crest(n.owner)+'</span><span><b>'+esc(n.title)+'</b><small>Season '+n.season+', day '+n.day+' · '+esc(n.text)+'</small></span>'+icon('chevron-right');
+  const body='<span class="newscrest">'+crest(n.owner)+'</span><span><b>'+esc(n.title)+'</b><small>Season '+n.season+', day '+n.day+' · '+U.scored(n.text)+'</small></span>'+icon('chevron-right');
   return '<div class="storyRow">'+btn(action,body,'story')+(n.id?ib('story:'+n.id,'star',starred?'Unstar story':'Save story',starred?'starred':''):'')+'</div>';
 }
 function yard(){
   return '<div class="yardgrid">'+pasture()+'<div class="yardDeck">'+roster()+ticket()+'</div></div>';
 }
+// One win, two wins.
+U.many=(n,one,more=one+'s')=>n+' '+(n===1?one:more);
+// Text with its scores kept on one line.
+U.scored=x=>esc(x).replace(/\d–\d/g,'<span class="prScore">$&</span>');
 Object.assign(U,{esc,icon,btn,ib,coin,pip,band,sex,crest,birdPic,skillIcon,stats,qname,nicePct,me,fixture,rival,where,phaseText,backToDay,title,oname,farmLink,listRow,named,ordinal,head,menu,dates,newspaper,heats,versus,story,courseView,yard,yardObjects,shut,isOpen});
 })();

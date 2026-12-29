@@ -126,10 +126,14 @@ function paint(v){
   v.ticker.textContent=elapsed>=own.duration?seconds(own.duration)+' · '+(own.stumble?'With a slip':'Clean'):
     v.actors[0]?.action==='stumble'?'Slip! +2 s':seconds(Math.floor(elapsed));
 }
+// The last call ends the event, whether or not anybody watched it happen.
+function ride(v){
+  if(v.replay||!v.r.done)return;
+  if(v.r.places[0]===1)C.soundscape?.stinger('milestone-chime');
+  U.coachHome('obstacles',v.e,v.r.places,i=>seconds(Math.abs(v.r.times[i]-v.r.times[0])));
+}
 function finish(v){
-  if(!v.replay&&v.r.done&&v.r.places[0]===1)C.soundscape?.stinger('milestone-chime');
-  show(v.e);
-  if(!v.replay&&v.r.done)U.coachHome('obstacles',v.e,v.r.places,i=>seconds(Math.abs(v.r.times[i]-v.r.times[0])));
+  show(v.e);ride(v);
   if(v.replay){
     const panel=popup.querySelector('.ocLog');
     panel.open=true;panel.querySelector('[data-do="obstacleReplay:'+v.n+'"]').focus();
@@ -170,7 +174,7 @@ async function act(action,key,commit){
     if(!alive(v))return;
     next=U.s.board.obstacles;
   }
-  if(U.prefs.instant||U.prefs.calm)return show(next);
+  if(U.prefs.instant||U.prefs.calm){show(next);return ride(view)}
   show(next,{play:v.n});
 }
 function describe(){
