@@ -103,7 +103,7 @@ function topic(s,L,v){
         const [best]=[1,2].map(i=>C.shift(s,v.bird,v.drill,i)).filter(Boolean).sort((a,b)=>b.coins-a.coins),name=best&&s.birds[best.worker].name;
         return best?go('job',name+' stays home today. Let '+name+(best.job===1?' forage':' gather eggs')+' for '+best.coins+' coins, and still get a rest.','[data-do="job:'+best.job+'"]'):null;
       }
-      return home?go('desk','The Farm Desk is open. Whoever stays home can do a small job there for coins.','[data-do="newPlace:club"]','[data-do="desk:0"]','[data-do="menu"]'):null;
+      return home?go('desk','The Farm desk is open. Whoever stays home can do a small job there for coins.','[data-do="newPlace:club"]','[data-do="desk:0"]','[data-do="menu"]'):null;
     }
     case 'games':{
       const who=athlete(s,v.bird),e=v.event;
