@@ -1,7 +1,7 @@
 'use strict';
 // Temporary Playwright profile, populated with a real in-game auction and fixture history.
 const assert=require('node:assert/strict');
-const reach=require('./lib/open-menu.cjs');
+const reach=require('./lib/open-menu.cjs'),rideHome=require('./lib/ride-home.cjs');
 const [url,engine='chromium',size='390',height='844']=process.argv.slice(2),width=+size;
 (async()=>{
   const browser=await require('playwright')[engine].launch();
@@ -14,6 +14,8 @@ const [url,engine='chromium',size='390',height='844']=process.argv.slice(2),widt
     const btn=p.locator('[data-do="'+key+'"]:visible').last();
     if(width<650)await btn.tap();else await btn.click();
     await p.waitForFunction(()=>!CTL.ui.busy);assert.deepEqual(errors,[]);
+    // The winner is carried home on top of the story's last page.
+    await rideHome(p);
   };
   const shot=async name=>{
     if(process.env.CTL_SHOTS)await p.screenshot({path:process.env.CTL_SHOTS+'/'+name+'-'+width+'.png'});

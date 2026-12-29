@@ -129,15 +129,16 @@
     s.lineups=[];s.openCoins=s.owners[0].coins;
     s.window=null;
   }
+  // Two Dash or two Flair heats, so one of a new farm's starters clearly suits the day.
+  const suitsStarter=c=>courses[c].heats.filter(k=>k!==1).length>1;
   function calendar(s){
     s.day=1;
     s.schedule=Array.from({length:7},()=>[]);
     s.divisions=s.divisions.map((ids,d)=>{
       let seats=shuffle(s,ids,'seats',d), circle=seats.slice();
       const cards=shuffle(s,[0,1,2,3,4,5],'cards',d).concat(int(s,6,'repeat',d));
-      // A new farm opens on two Dash or two Flair heats, so one starter clearly suits the day.
       if(s.season===1&&ids.includes(0)){
-        const first=cards.findIndex(c=>courses[c].heats.filter(k=>k!==1).length>1);
+        const first=cards.findIndex(suitsStarter);
         [cards[0],cards[first]]=[cards[first],cards[0]];
       }
       for(let j=0;j<7;j++){
@@ -536,7 +537,8 @@
       ...(s.watchlist||[]),...(s.savedNews||[]).flatMap(n=>n.replay?[n.replay.x,n.replay.y]:[n.bird]),
       ...s.honors.flatMap(h=>h.match?[h.match.x,h.match.y]:[h.bird]),
       ...(s.goldenMatch?[s.goldenMatch.x,s.goldenMatch.y]:[]),...s.sales.map(t=>t.bird), ...s.marketLog.map(t=>t.bird), ...s.lots.map(t=>t.bird)]);
-    for(const b of Object.values(s.birds))if(b.owner===0||b.breeder===0||b.playerOwned||b.transfers?.some(t=>!t.from||!t.to))keep.add(b.id);
+    // A loan bird that won for you keeps its page: the record books and the cabinet count from it.
+    for(const b of Object.values(s.birds))if(b.owner===0||b.breeder===0||b.playerOwned||b.loan&&b.wins||b.transfers?.some(t=>!t.from||!t.to))keep.add(b.id);
     for(const id of keep)for(const p of s.birds[id]?.parents||[])keep.add(p);
     for(const b of Object.values(s.birds)){
       if(!keep.has(b.id)&&b.status!=='active'){delete s.birds[b.id];continue}
@@ -675,7 +677,7 @@
     s.revision++;
     return s;
   }
-  Object.assign(C,{courses,courseNames:courses.map(c=>c.name),tiers,styles,skills,tier,division,pots,awards,int,shuffle,bill,spendable,wellTravelled,money,bank,grudge,total,skill,heatChance,chances,majority,tactics,forecast,callRules,rulesOf,RULES,standings,matchOf,opponent,recordFor,liveRace,alongside,callImpact,seasonMarks,awardRosettes,create,transact});
+  Object.assign(C,{courses,courseNames:courses.map(c=>c.name),tiers,styles,skills,tier,division,pots,awards,int,shuffle,bill,spendable,suitsStarter,wellTravelled,money,bank,grudge,total,skill,heatChance,chances,majority,tactics,forecast,callRules,rulesOf,RULES,standings,matchOf,opponent,recordFor,liveRace,alongside,callImpact,seasonMarks,awardRosettes,create,transact});
 })();
 // Browser scripts are deferred in index order. Headless seasons load the same rules.
 if(typeof module!=='undefined'&&module.exports){

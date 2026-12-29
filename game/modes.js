@@ -101,7 +101,20 @@ function swapOwnerDiv(s, targetDiv) {
   if (s.fixtures !== s.schedule[0]) {
     for (let i = 0; i < s.fixtures.length; i++) swapPair(s.fixtures[i]);
   }
+  suitOpening(s);
   refreshOpeningNews(s);
+}
+
+// The division you were moved to may open on a day that suits neither starter.
+// Trade that day's course for the first later one that does, for all eight farms.
+function suitOpening(s) {
+  const div = s.owners[0].div, mine = f => s.owners[f.a].div === div;
+  const from = s.schedule.findIndex(day => C.suitsStarter(day.find(mine).course));
+  if (from < 1) return;
+  const days = [[...s.schedule[0], ...s.fixtures], s.schedule[from]].map(day => day.filter(mine));
+  const [opening, later] = days.map(day => day[0].course);
+  days[0].forEach(f => { f.course = later; });
+  days[1].forEach(f => { f.course = opening; });
 }
 
 function refreshOpeningNews(s) {
@@ -237,12 +250,15 @@ function cupTheme(courses) {
 
   const maxSkill = Math.max(skillCounts[0], skillCounts[1], skillCounts[2]);
   const topSkill = skillCounts.indexOf(maxSkill);
+  // One skill has more heats than either of the others.
+  const leads = skillCounts.filter(n => n === maxSkill).length === 1;
+  const skillTip = (maxSkill >= 5 ? 'Flair decides most heats.' : 'Flair has more heats than any other skill.') + ' Save your best Flair bird for a course that asks for it twice.';
 
   if (skillCounts[2] >= 5) {
     return {
       id: 'flair-showcase',
       label: 'Flair Showcase',
-      tip: 'Heavy Flair bill — pack a Showbird or Splash Queen to steal the judges.',
+      tip: skillTip,
       groundMix: groundCounts,
       skillCounts
     };
@@ -251,7 +267,7 @@ function cupTheme(courses) {
     return {
       id: 'forage-trial',
       label: 'Forage Circuit',
-      tip: 'Forage-heavy slate — Curious birds and Rooters pick up free edges.',
+      tip: 'Forage decides most heats. Keep your best forager fresh for them.',
       groundMix: groundCounts,
       skillCounts
     };
@@ -260,7 +276,7 @@ function cupTheme(courses) {
     return {
       id: 'dry-sprint',
       label: 'Dry Sprint',
-      tip: 'All three stops run dry — favor Roadrunners, Dragons, and crisp Dash.',
+      tip: 'Dry ground all the way. Check which birds like it before you pick.',
       groundMix: groundCounts,
       skillCounts
     };
@@ -269,16 +285,16 @@ function cupTheme(courses) {
     return {
       id: 'mud-classic',
       label: 'Mud Classic',
-      tip: 'Wall-to-wall mud — Mudlarks, Bloom, Frost, and Mushroom shine all cup.',
+      tip: 'Mud all the way. Check which birds like it before you pick.',
       groundMix: groundCounts,
       skillCounts
     };
   }
-  if (skillCounts[2] >= 4 && maxSkill === skillCounts[2] && groundCounts.Mud >= 1) {
+  if (skillCounts[2] >= 4 && topSkill === 2 && leads && groundCounts.Mud >= 1) {
     return {
       id: 'flair-showcase',
       label: 'Flair Showcase',
-      tip: 'Heavy Flair bill — pack a Showbird or Splash Queen to steal the judges.',
+      tip: skillTip,
       groundMix: groundCounts,
       skillCounts
     };
@@ -287,7 +303,7 @@ function cupTheme(courses) {
     return {
       id: 'county-gauntlet',
       label: 'County Gauntlet',
-      tip: 'Mixed turf and Medley heats — rotate Pep carefully and target All-Rounders.',
+      tip: 'The ground changes from race to race. Share the work and match each bird to its course.',
       groundMix: groundCounts,
       skillCounts
     };
@@ -296,25 +312,25 @@ function cupTheme(courses) {
     return {
       id: 'mud-classic',
       label: 'Mud Classic',
-      tip: 'Two muddy tracks reward mud-loving quirks and sturdy Forage reserves.',
+      tip: 'Two muddy tracks. Check which birds like mud before you pick.',
       groundMix: groundCounts,
       skillCounts
     };
   }
-  if (groundCounts.Dry >= 2 && topSkill === 0) {
+  if (groundCounts.Dry >= 2 && topSkill === 0 && leads) {
     return {
       id: 'dry-sprint',
       label: 'Dry Sprint',
-      tip: 'Fast dry tracks favor Dash bursts — time your whistles on the opener.',
+      tip: 'Fast dry tracks favor Dash. Save the whistle for a close heat.',
       groundMix: groundCounts,
       skillCounts
     };
   }
-  if (groundCounts.Dry >= 2 && topSkill === 1) {
+  if (groundCounts.Dry >= 2 && topSkill === 1 && leads) {
     return {
       id: 'forage-trial',
       label: 'Forage Circuit',
-      tip: 'Dry Forage-heavy slate — Curious birds and Rooters pick up free edges.',
+      tip: 'Dry tracks that ask for Forage. Keep your best forager fresh for them.',
       groundMix: groundCounts,
       skillCounts
     };
@@ -322,7 +338,7 @@ function cupTheme(courses) {
   return {
     id: 'county-gauntlet',
     label: 'County Gauntlet',
-    tip: 'Varied courses ahead — match each runner to its strongest ground and skill.',
+    tip: 'Three different tests. Match each bird to its best ground and skill.',
     groundMix: groundCounts,
     skillCounts
   };

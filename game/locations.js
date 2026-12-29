@@ -189,7 +189,7 @@ function mount(){
       button.style.cssText='--site-x:'+(272+x-w/2)/544*100+'%;--site-y:'+(160+y+b-h)/320*100+'%;--site-w:'+w/544*100+'%;--site-h:'+h/320*100+'%';
       if(board){
         const [wins,losses]=C.leagueArt.record(U.s,U.me());
-        button.setAttribute('aria-label','Fixtures and results · '+wins+' wins, '+losses+' losses');
+        button.setAttribute('aria-label','Fixtures and results · '+U.many(wins,'win')+', '+U.many(losses,'loss','losses'));
       }
     }
     const shelf=field.querySelector('.savedShelf');

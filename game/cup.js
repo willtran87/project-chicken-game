@@ -711,17 +711,19 @@
 
   function renderBanner() {
     const today = utcDate();
-    const activeDate = viewMode === 'replay' && replayResult ? replayResult.date : session.date;
-    const best = getBest(session.date);
+    // A code from another day brings its own date, courses and best score.
+    const checked = viewMode === 'replay' && replayResult;
+    const activeDate = checked ? replayResult.date : session.date;
+    const best = getBest(activeDate);
     const rolledOver = viewMode === 'play' && session.date !== today;
-    const theme = C.modes?.cupTheme?.((session.trial?.fixtures || []).map(fx => fx.course));
+    const theme = C.modes?.cupTheme?.(((checked ? replayResult.trial : session.trial)?.fixtures || []).map(fx => fx.course));
     return `<div class="cup-banner">
       <div class="cup-banner-main">
         <div class="cup-eyebrow">${icon('calendar-days', 15)} <span>${esc(niceDate(activeDate))}</span><span>New cup at midnight UTC</span></div>
         <h3>${theme ? esc(theme.label) : 'Three-fixture trial'}</h3>
         <small>${theme ? esc(theme.tip) + ' ' : ''}Three fixtures, kept apart from your career.</small>
       </div>
-      <div class="cup-best-pill" title="Local personal best for ${esc(session.date)}">
+      <div class="cup-best-pill" title="Local personal best for ${esc(activeDate)}">
         ${icon('trophy', 15)}<span>${best ? 'Best ' + scoreLabel(best) : 'No best yet'}</span>
       </div>
     </div>
@@ -1129,6 +1131,7 @@
 
   function draw(preserveScroll = false) {
     ensureSession();
+    if (!anim && session.stage === 'result') tally();
     const popup = document.getElementById('popup');
     const prevScroll = preserveScroll && popup && popup.open ? popup.scrollTop : 0;
     const activeDo = popup && popup.contains(document.activeElement)
@@ -1151,7 +1154,9 @@
       if (preserveScroll) popup.scrollTop = prevScroll;
       if (activeDo && !anim) {
         const match = Array.from(popup.querySelectorAll('[data-do]')).find(el => el.dataset.do === activeDo);
-        if (match && !match.disabled) match.focus({ preventScroll: true });
+        // The button you pressed may be gone. Move on to the one that comes next.
+        const next = match && !match.disabled ? match : activeDo.startsWith('cup:') && popup.querySelector('.cup-root .gold:not(:disabled)');
+        if (next) next.focus({ preventScroll: true });
       }
     }
   }
@@ -1320,7 +1325,9 @@
       next: ['See the scorecard'] });
   }
 
-  function finalizeSession() {
+  // A cup counts once its third race is over, whatever you press next.
+  function tally() {
+    if (session.summary || session.results.length < 3) return;
     const score = {
       wins: session.results.filter(m => m.won).length,
       heats: session.results.reduce((sum, m) => sum + m.score, 0),
@@ -1342,7 +1349,6 @@
     const rec = recordBest(session.date, score, code);
     session.summary = run;
     session.isNewBest = rec.isNewBest;
-    session.stage = 'summary';
   }
 
   function openCup() {
@@ -1429,7 +1435,8 @@
           session.tactic = -1;
           session.stage = 'pick';
         } else {
-          finalizeSession();
+          tally();
+          session.stage = 'summary';
           draw(false);
           rideHome();
           return;

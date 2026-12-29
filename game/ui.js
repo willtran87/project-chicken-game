@@ -173,7 +173,7 @@ function yardNote(s){
   const key=P.opensToday(s);
   if(key&&s.phase==='yard'&&!U.prefs.openAll&&U.prefs.seenPlace!==U.slot+'/'+s.seed+'/'+key)
     return key==='market'?'<div class="eggNote cap" role="status">'+C.itemIcon('market')+'<span>Your first auction is tonight, after the race.</span></div>':
-      btn('newPlace:'+key,C.itemIcon(key)+'<span>'+P.places[key][1]+' is open</span>'+icon('arrow-right',18),'newPlace gold');
+      btn('newPlace:'+key,C.itemIcon(key)+'<span>'+P.places[key][1]+(P.places[key][1].endsWith('Grounds')?' are':' is')+' open</span>'+icon('arrow-right',18),'newPlace gold');
   return '';
 }
 const isOpen=key=>U.prefs.openAll||C.pull.isOpen(U.s,key);
@@ -271,6 +271,7 @@ function yard(){
 }
 // One win, two wins.
 U.many=(n,one,more=one+'s')=>n+' '+(n===1?one:more);
+U.a=name=>(/^[aeiou]/i.test(name)?'an ':'a ')+name;
 // Text with its scores kept on one line.
 U.scored=x=>esc(x).replace(/\d–\d/g,'<span class="prScore">$&</span>');
 Object.assign(U,{esc,icon,btn,ib,coin,pip,band,sex,crest,birdPic,skillIcon,stats,qname,nicePct,me,fixture,rival,where,phaseText,backToDay,title,oname,farmLink,listRow,named,ordinal,head,menu,dates,newspaper,heats,versus,story,courseView,yard,yardObjects,shut,isOpen});

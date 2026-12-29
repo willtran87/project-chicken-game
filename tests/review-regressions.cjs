@@ -840,10 +840,10 @@ function readGameFile(rel) {
   // =========================================================================
   // 6. CSS-INFRA REGRESSIONS
   // =========================================================================
-  await runCase('css-infra', 'all 46 game/*.css balanced syntax, existing relative url(...) assets, and critical a11y/layout rules', () => {
+  await runCase('css-infra', 'all 49 game/*.css balanced syntax, existing relative url(...) assets, and critical a11y/layout rules', () => {
     const cssDir = path.join(root, 'game');
     const cssFiles = fs.readdirSync(cssDir).filter(f => f.endsWith('.css')).sort();
-    assert.equal(cssFiles.length, 46, `Expected 46 CSS files, found ${cssFiles.length}`);
+    assert.equal(cssFiles.length, 49, `Expected 49 CSS files, found ${cssFiles.length}`);
 
     for (const file of cssFiles) {
       const text = fs.readFileSync(path.join(cssDir, file), 'utf8');
@@ -1607,6 +1607,17 @@ function readGameFile(rel) {
     sb.CTL.ui.s = s;
     sb.CTL.ui.prefs = { openAll: false };
     assert.equal(sb.CTL.ui.shut('simBreed'), 'The Nest opens on day 5.');
+  });
+
+  // The second of two buttons with one name would do what the first one does.
+  await runCase('ui-routing', 'every button name is handled in one place', () => {
+    const src = readGameFile('game/app.js'), start = src.indexOf('async function action(el)'), seen = new Set(), twice = [];
+    for (const m of src.slice(start, src.indexOf("document.addEventListener('click'", start)).matchAll(/^    case '([^']+)'/gm)) {
+      if (seen.has(m[1])) twice.push(m[1]);
+      seen.add(m[1]);
+    }
+    assert.ok(seen.size > 150, 'Only ' + seen.size + ' names found.');
+    assert.deepEqual(twice, []);
   });
 
   await runCase('render-world', 'Review #4 bitmaps, GPU restore, hidden-tab pause, podium guards, suspended AudioContext, opening-art LRU, opening idle rAF, and SW 206 Range caching', async () => {

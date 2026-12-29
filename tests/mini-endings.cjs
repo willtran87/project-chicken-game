@@ -85,8 +85,43 @@ const [url,engine='chromium']=process.argv.slice(2);
     r=await home([2,1,3,4],true);assert.match(r.text,/Silver/);assert.deepEqual(r.carrying.slice(0,2),r.teams[0]);
     assert.deepEqual(p.errors,[]);await p.close();
   };
+  // Two pairs pull the bronze match. The loser of it carries the winner, whoever
+  // else played that day. And the coached event names the farms in the gold match.
+  const rope=async()=>{
+    const p=await open({instant:true});
+    const seen=await p.evaluate(()=>{
+      const C=CTL,D=C.carnival,out={bronze:[],fourth:[],gold:[]},was=C.ui.s;
+      for(let n=0;n<80&&(out.bronze.length<2||out.fourth.length<2);n++){
+        const s=C.create('rope'+n);C.transact(s,{type:'medalEnter',season:1,key:'tug',ids:[1,2]});
+        for(let r=0;r<2;r++){const g=C.medals.game(s,'tug',[true]);D.start(g);D.advance(g,D.limit);C.transact(s,{type:'medalFinish',season:1,key:'tug',round:r,tape:g.tape})}
+        const e=s.board.tug,place=C.tug.result(s).place,list=out[place===3?'bronze':'fourth'];
+        if(place<3||list.length>=2)continue;
+        C.ui.s=s;C.ui.olympics.scorecard('tug',true);
+        const names=i=>e.field[i].runners.map(b=>s.birds[b.id].name),{riding,carrying}=C.carried.describe();
+        list.push({riding,carrying,mine:names(0),rival:names(e.live.heats[0].next),winner:names(1)});
+        C.carried.close();document.getElementById('popup').close();
+      }
+      C.ui.s=was;return out;
+    });
+    assert.deepEqual([seen.bronze.length,seen.fourth.length],[2,2]);
+    for(const [list,up,down] of [[seen.bronze,'mine','rival'],[seen.fourth,'rival','mine']])for(const r of list){
+      assert.deepEqual(r.riding,r[up]);assert.deepEqual(r.carrying.slice(0,2),r[down]);
+      assert.ok(!r.winner.some(n=>r.carrying.includes(n)),'The pair in the gold match is not here. '+JSON.stringify(r));
+    }
+    // Coached, on to the final: the note is about the two farms that met for gold.
+    for(let i=0,finals=0;i<12&&finals<2;i++){
+      await p.evaluate(()=>press('tug'));await idle(p);
+      await p.evaluate(()=>[...document.querySelectorAll('#popup [data-do]')].find(b=>/Practice/.test(b.dataset.do)&&!b.disabled).click());await idle(p);
+      await play(p);await p.waitForFunction(()=>CTL.carried.describe()?.said);
+      const r=await p.evaluate(()=>({place:CTL.carried.describe().place,note:document.querySelector('.chNote').textContent,farm:CTL.ui.s.owners[0].farm}));
+      const [won,lost]=r.note.split(' in the gold match')[0].split(' beat ');
+      assert.equal(won===r.farm,r.place===1,r.note);assert.equal(lost===r.farm,r.place===2,r.note);finals+=r.place<3;
+      await p.evaluate(()=>{CTL.carried.close();document.querySelector('#popup').close()});
+    }
+    assert.deepEqual(p.errors,[]);await p.close();
+  };
   try{
-    await Promise.all([events({instant:true},'instant'),events({calm:true},'reduced motion'),events({},'in full'),guest(),words()]);
-    console.log('PASS',engine,'mini game endings: five events three ways, from the title screen, ties and pairs');
+    await Promise.all([events({instant:true},'instant'),events({calm:true},'reduced motion'),events({},'in full'),guest(),words(),rope()]);
+    console.log('PASS',engine,'mini game endings: five events three ways, from the title screen, ties, pairs and the bronze match');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -122,12 +122,9 @@ function effects(i,id){
 function typesPage(){
   const found=U.s.discoveries||{},pinned=C.guide?.tracked?.();
   return `<div class="row item"><h3>Hatched · ${Object.keys(found).length}/${C.breeds.length-1}</h3>${btn('visit:nest:0','Plan a pair '+icon('arrow-right',15),'green')}</div>
-    <small>Pick a bird to see its recipe, colors and sounds. A check marks your own hatches.${pinned?' · Pinned: <b>'+esc(C.breeds[pinned][0])+'</b>':''}</small>
+    <small>Open a box for its recipe. Hatch one to fill it.${pinned?' · Pinned: <b>'+esc(C.breeds[pinned][0])+'</b>':''}</small>
     ${pinned?`<div class="row item compact">${C.guide.trackControl(pinned)}<small>${C.guide.neededSkills(U.s,pinned).length?'Drill '+C.guide.neededSkills(U.s,pinned).map(k=>C.skills[k]).join(' + '):'Recipe ready or needs parent/rosette'}</small></div>`:''}
-    <div class="typeGrid">${C.breeds.slice(1).map(([name,ability,recipe],j)=>{
-      const i=j+1,first=found[i];
-      return btn('effects:'+i,sample(i)+'<span>'+name+'</span>'+(first?'<b>✓</b>':pinned===i?'<b>★</b>':''),'typePick breed'+i,false,name+' · '+recipe);
-    }).join('')}</div>`;
+    ${C.nests.page()}`;
 }
 function eggPicker(a,b){
   const types=C.eggTypes(a,b);
@@ -221,6 +218,7 @@ function book(i=0,id){
   const idx=Number.isInteger(i)&&pages[i]?i:0;
   U.dialog('Farm book',`<div class="farmBook"><div class="bookNav">${names.map((n,k)=>btn('book:'+k,n,k===idx?'current':'')).join('')}</div>
     ${pages[idx](id)}</div>`);
+  if(idx===1)C.nests.mount();
 }
 function progressLine(m,b){
   const r=C.series(U.s,C.opponent(m)),first=me().played===1;

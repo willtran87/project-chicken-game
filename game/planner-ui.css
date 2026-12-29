@@ -444,7 +444,7 @@
 }
 
 /* Keep descenders visible on compact flock name tags. */
-.birdlink b,.ctlPedName,.ctlAlumniInfo strong{line-height:1.2}
+.birdlink b,.ctlAlumniInfo strong{line-height:1.2}
 @media (forced-colors: none) {
   #app .nestPlan .parentPick select {
     appearance: none;

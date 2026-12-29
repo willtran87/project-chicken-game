@@ -80,6 +80,35 @@ assert.equal(JSON.stringify(untouched), JSON.stringify(baseline), 'undefined mod
 C.modes.applyStart(untouched, 'unknown-mode');
 assert.equal(JSON.stringify(untouched), JSON.stringify(baseline), 'unknown mode must leave C.create() untouched');
 
+// Every start opens on a course that suits one of the two starters, whichever division it lands in.
+let traded = 0;
+for (let i = 0; i < 90; i++) {
+  const plain = C.create('First day ' + i);
+  const cards = (s, div) => s.schedule.map(day => {
+    const races = day.filter(f => s.owners[f.a].div === div);
+    assert.equal(races.length, 4);
+    assert.equal(new Set(races.map(f => f.course)).size, 1, 'A division races one course a day.');
+    return races[0].course;
+  });
+  for (const id of ['standard', 'struggling', 'ironman', 'crown']) {
+    const s = C.create('First day ' + i, 'Test Farm', id);
+    const race = C.matchOf(s.fixtures), heats = C.courses[race.course].heats, me = s.owners[0];
+    assert.ok([0, 2].some(k => heats.filter(x => x === k).length > 1), id + ' opens in the ' + C.courses[race.course].name);
+    assert.equal(race.course, cards(s, me.div)[0]);
+    assert.ok(s.news.find(n => n.id === '1/1/opener').text.includes('in the ' + C.courses[race.course].name), 'The paper names the right course.');
+    for (let div = 0; div < 8; div++) {
+      const was = cards(plain, div), now = cards(s, div);
+      if (div !== me.div) { assert.deepEqual(now, was, 'Other divisions keep their courses.'); continue; }
+      const moved = was.filter((c, d) => c !== now[d]).length;
+      assert.deepEqual(now.slice().sort(), was.slice().sort(), 'The same seven races, in another order.');
+      assert.ok(moved === 0 || moved === 2);
+      traded += moved / 2;
+    }
+  }
+}
+assert.ok(traded > 20, 'Some farms needed the trade: ' + traded);
+console.log('PASS every start opens on a course that suits a starter, ' + traded + ' of 180 after a trade');
+
 // 2. Validate all 4 career starts and simulate 2 full seasons each.
 assert.equal(C.modes.starts.length, 4);
 const startIds = C.modes.starts.map(x => x.id);
@@ -230,10 +259,12 @@ C.guide.dismissMilestone('breed-6');
 assert.equal(C.ui.prefs.milestoneOff['breed-6'], true);
 assert.equal(C.guide.milestoneBanner(ms), '');
 
-// Also test discovery-based advanced breed milestone (breed 4 Storm)
+// A type you have hatched is no news, and neither is one nobody here can lay.
+C.ui.prefs = {};
+ms.discoveries = { 6: { season: 1, bird: hId } };
+assert.equal(C.guide.milestoneBanner(ms), '');
 ms.discoveries = { 4: { season: 1, bird: hId } };
-const stormBanner = C.guide.milestoneBanner(ms);
-assert.ok(stormBanner.includes('Storm'));
+assert.ok(C.guide.milestoneBanner(ms).includes('Ghost'));
 
 // Confirm guide never mutated gs unexpectedly (restore test mutations before comparing with a fresh read-only run)
 const roState = C.create('GuideSeed');

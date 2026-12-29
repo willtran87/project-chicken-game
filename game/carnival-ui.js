@@ -198,7 +198,7 @@ function brief(focus){
     const can=p.key&&p.feathers>0;
     const body='<b>'+tag(p.id)+' · '+keyName(p)+'</b>'+avatar(p.bird,p.id>1)+'<strong>'+esc(p.name)+'</strong>'+
       abilities(p.skills,[e.primary,e.secondary])+
-      (s.free?'':'<small>'+p.total+' spaces</small><span>'+(p.boost?'Boost +2':!p.feathers?'Spent':icon('feather',14)+' ×'+p.feathers)+'</span>');
+      (s.free?'':'<small>'+U.many(p.total,'space')+'</small><span>'+(p.boost?'Boost +2':!p.feathers?'Spent':icon('feather',14)+' ×'+p.feathers)+'</span>');
     return '<div '+tint(p.id)+'>'+(can?btn('boost:'+p.id,body,'cvRunner '+(p.boost?'gold':'outline'),'aria-pressed="'+p.boost+'"'):
       '<div class="cvRunner">'+body+'</div>')+(p.key?modeButton(p.id):'')+'</div>';
   }).join('');

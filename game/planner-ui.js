@@ -210,8 +210,10 @@ function breedSim(s, henId, rooId, simDrills) {
   }
 
   const parentControls = (role, name, d) => {
+    // Whoever has retired is done with training.
+    const done = s.birds[role === 'hen' ? res.henId : res.rooId]?.status === 'retired';
     const btns = [0, 1, 2].map(k => {
-      const canAdd = d.total[k] < 2 && d.sum < 3;
+      const canAdd = !done && d.total[k] < 2 && d.sum < 3;
       const isAdded = d.added[k] > 0;
       const deltaTag = isAdded ? ` (+${d.added[k]})` : '';
       return `<button type="button" class="ctl-sim-drill${isAdded ? ' is-added' : ''}" data-do="simDrill:${role}:${k}" aria-pressed="${isAdded}" ${!canAdd && !isAdded ? 'disabled' : ''}>
@@ -219,7 +221,7 @@ function breedSim(s, henId, rooId, simDrills) {
       </button>`;
     }).join('');
     return `<div class="ctl-sim-parent">
-      <div class="ctl-sim-parent-head"><strong>${esc(name)}</strong><small>${d.sum}/3 drills</small></div>
+      <div class="ctl-sim-parent-head"><strong>${esc(name)}</strong><small>${done ? 'Retired · No more drills' : d.sum + '/3 drills'}</small></div>
       <div class="ctl-sim-drill-row">${btns}</div>
     </div>`;
   };
@@ -293,7 +295,7 @@ function computeRecords(s) {
 
   const me = s.owners[0];
   const allBirds = Object.values(s.birds || {});
-  const ownBirds = allBirds.filter(b => b && (b.owner === 0 || b.breeder === 0 || b.playerOwned));
+  const ownBirds = allBirds.filter(b => b && (b.owner === 0 || b.breeder === 0 || b.playerOwned || b.loan)); // only you borrow birds
 
   // Fastest Golden Egg
   const gm = s.milestones && s.milestones.golden;
@@ -339,12 +341,12 @@ function computeRecords(s) {
     }
   }
 
-  // Biggest upset (player birds first, fallback to county-wide recorded upsets)
+  // Biggest upset: the longest odds one of your birds has beaten. Winning as the favorite is not one.
   const findUpset = pool => {
     let best = null;
     for (let i = 0; i < pool.length; i++) {
       const b = pool[i];
-      if (!b || !b.upset || !Number.isFinite(b.upset.odds)) continue;
+      if (!b || !b.upset || !(b.upset.odds < 50)) continue;
       if (!best || b.upset.odds < best.odds) {
         best = {
           odds: b.upset.odds,
@@ -364,7 +366,7 @@ function computeRecords(s) {
     for (const t of b.transfers || []) if (t.season < b.upset.season || t.season === b.upset.season && t.day < b.upset.day) farm = t.to;
     return farm;
   };
-  const biggestUpset = findUpset(ownBirds.filter(b => b.upset && wore(b) <= 0)) || findUpset(allBirds);
+  const biggestUpset = findUpset(ownBirds.filter(b => b.upset && wore(b) <= 0));
 
   // Win rate by skill & terrain from recorded player matches
   const matches = Array.isArray(s.matches) ? s.matches : [];
@@ -402,7 +404,7 @@ function computeRecords(s) {
     if (row.delta > 0) income += row.delta;
     else if (row.delta < 0) {
       const amt = Math.abs(row.delta);
-      if (/feed|upkeep|dues/i.test(String(row.reason || ''))) upkeep += amt;
+      if (/^(Coop & feed|County dues)$/.test(String(row.reason || ''))) upkeep += amt;
       else spend += amt;
     }
   }
@@ -484,7 +486,7 @@ function pips(s) {
   const earlyDay1 = s.season === 1 && s.day === 1;
 
   // Unsigned season contract (quiet on Season 1 Day 1)
-  if (!earlyDay1 && s.phase === 'yard' && b.contract === -1) {
+  if (!earlyDay1 && s.phase === 'yard' && b.contract === -1 && s.day <= 6) {
     out.desk = true;
     out.hints.push({ target: 'desk', key: 'contract', label: 'Sign a season contract' });
   }
@@ -500,7 +502,7 @@ function pips(s) {
       if (!expiring) continue;
       out.nest = true;
       if (!entry.won) {
-        out.hints.push({ target: 'nest', key: 'market-star-' + id, label: `${bird.name}: win to earn Market Star before the season ${entry.season + 1} fair` });
+        out.hints.push({ target: 'nest', key: 'market-star-' + id, label: `${bird.name}: win to earn Market Star before the season ${Math.min(entry.season + 1, s.season + 4 - bird.age)} fair` });
       } else {
         out.hints.push({ target: 'nest', key: 'market-star-' + id, label: `${bird.name}: Market Star expires this fair` });
       }

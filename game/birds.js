@@ -112,12 +112,12 @@
     const len = pool.length;
     const start = C.int(s, len, 'name', tag, ownerId, key, id);
 
-    // Scan only active rosters and current lots so lookup stays O(active birds).
+    // Scan only rosters, pastures and current lots, so this stays quick in a long career.
     const activeNames = new Set();
     const owners = s.owners;
+    const kept = o => o && o.roster ? o.roster.concat(o.pasture || []) : [];
     for (let i = 0; i < owners.length; i++) {
-      const r = owners[i] && owners[i].roster;
-      if (!r) continue;
+      const r = kept(owners[i]);
       for (let j = 0; j < r.length; j++) {
         const b = s.birds[r[j]];
         if (b) activeNames.add(b.name);
@@ -134,9 +134,10 @@
       if (!activeNames.has(name)) return name;
     }
 
+    // The whole league can use up every name, but one farm never repeats its own.
     if (ownerId >= 0 && owners[ownerId] && Array.isArray(owners[ownerId].roster)) {
       const ownNames = new Set();
-      const r = owners[ownerId].roster;
+      const r = kept(owners[ownerId]);
       for (let j = 0; j < r.length; j++) {
         const b = s.birds[r[j]];
         if (b) ownNames.add(b.name);
@@ -621,6 +622,8 @@
     o.roster.splice(idx, 1);
     b.owner = -1;
     b.status = 'rehomed';
+    // Its wins stay in your records, however it left.
+    if (!o.id && !b.loan) b.playerOwned = true;
     return b;
   }
 

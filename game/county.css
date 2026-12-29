@@ -111,7 +111,7 @@ body.quickGuest #app{background:linear-gradient(rgb(35 28 46/0.26),rgb(35 28 46/
 /* Miniature of the actual terrain. The outline tracks the visible ground. */
 @media(max-width:919px),(max-height:540px){
   .mapPrompt{bottom:calc(min(var(--dock),70px) + 15px + env(safe-area-inset-bottom));right:10px}
-  .mapPrompt .gold{font-size:var(--t1);padding:6px 10px;min-height:38px}
+  .mapPrompt .gold{font-size:var(--t1);padding:6px 10px;min-height:44px}
   .mapPin{padding:6px;font-size:var(--t1);gap:3px}
   .mapPin img{width:23px;height:21px}
 }
@@ -126,6 +126,10 @@ body.quickGuest #app{background:linear-gradient(rgb(35 28 46/0.26),rgb(35 28 46/
   /* Keep both walking birds' names clear of the centre Fixtures sign. */
   #county.smallScale .league .visitor span{left:calc(50% - 8px)}
   #county.smallScale .league .siteSign+.visitor span{left:auto;right:calc(50% - 8px)}
+}
+@media(max-width:380px){
+  /* Above the zoom keys, which leave it no room beside them. */
+  .mapPrompt{bottom:calc(78px + env(safe-area-inset-bottom))}
 }
 @media(max-height:540px){
   .mapPrompt{right:7px;bottom:12px}

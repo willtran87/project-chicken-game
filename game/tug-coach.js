@@ -135,7 +135,7 @@ function paint(v){
 function ride(v){
   if(v.replay||!v.r.places)return;
   if(v.r.places[0]===1)C.soundscape?.stinger('milestone-chime');
-  const m=v.r.matches.at(-1);
+  const m=v.r.matches.find(m=>m.title==='Gold match');
   U.coachHome('tug',v.e,v.r.places,null,[m.winner,m.loser].map(i=>U.s.owners[v.e.field[i].owner].farm).join(' beat ')+' in the gold match.');
 }
 function finish(v){

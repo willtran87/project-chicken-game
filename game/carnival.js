@@ -199,7 +199,7 @@ function recap(key,p){
   if(key==='obstacles')return p.hits+'/9 cleared · '+aces;
   if(key==='flight')return (p.hits/TICKS).toFixed(1)+'s in lane · '+p.aces+'/8 rings';
   if(key==='relayRace')return p.hits+'/8 passed · '+aces;
-  return p.score+' personal · '+p.slips+' slips';
+  return p.score+' personal · '+p.slips+(p.slips===1?' slip':' slips');
 }
 function finish(g){
   const scores=g.players.map(p=>g.key==='tug'?teamScore(g,p.team):p.score);

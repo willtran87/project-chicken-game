@@ -40,12 +40,12 @@ function weakSkill(p){
 }
 function note(r,k){
   const h=r.actual.heats[k],c=r.coast.heats[k];
-  const own=h.mine<0?'Sprint fatigue −1':h.mine?(r.actual.call===k?r.actual.name:'Focus carry')+' '+signed(h.mine):'';
+  const own=h.mine<0?'Sprint fatigue '+signed(h.mine):h.mine?(r.actual.call===k?r.actual.name:'Focus carry')+' '+signed(h.mine):'';
   const other=h.rival?(h.rival<0?'fatigue':r.rivalAt===k?C.signals[r.rivalMode][0]:'Focus carry')+' '+signed(h.rival):'';
   const extras=[];
   if(h.power&&!c.power)extras.push(C.breeds[r.breed][0]+' +1');
   if(h.rivalPower&&!c.rivalPower)extras.push('Rival '+C.breeds[r.rivalBreed][0]+' +1');
-  if(h.mine===4&&r.actual.signal===5)extras.push('power included');
+  if(h.mine===C.callRules[r.rules].signature+1&&r.actual.signal===5)extras.push('power included');
   const calls=[own,other?'Rival '+other:'',...extras].filter(Boolean).join(' · ');
   let verdict;
   if(r.changes[k])verdict=r.changes[k]>0?'Turned a loss into a win':'Turned a win into a loss';

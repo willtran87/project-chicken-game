@@ -46,7 +46,7 @@
     for (const row of ledger) {
       if (!row || !row.delta) continue;
       if (row.delta > 0) income += row.delta;
-      else if (/feed|dues/i.test(row.reason || '')) upkeep += -row.delta;
+      else if (/^(Coop & feed|County dues)$/.test(row.reason || '')) upkeep += -row.delta;
       else spend += -row.delta;
     }
     let bestStreak = { birdName: '—', wins: 0 };
@@ -101,7 +101,7 @@
       .filter(b => b && b.status === 'retired' && (b.playerOwned || b.breeder === 0))
       .sort((a, b) => (b.titles || 0) - (a.titles || 0) || (b.wins || 0) - (a.wins || 0) || a.id - b.id);
     const rosettes = Object.values(s.birds || {})
-      .filter(b => b && Array.isArray(b.rosettes) && b.rosettes.some(r => r && r.owner === 0));
+      .reduce((n, b) => n + (Array.isArray(b?.rosettes) ? b.rosettes.filter(r => r && r.owner === 0).length : 0), 0);
     const honors = (s.honors || []).filter(h => h && (h.farm === 0 || s.birds?.[h.bird]?.breeder === 0));
     const rivals = Object.entries(s.series || {})
       .filter(([, r]) => r && r.last)
@@ -210,7 +210,7 @@
       <div class="stat"><small>Tier Titles</small><b>${esc(me.titles || 0)}</b></div>
       <div class="stat"><small>Harvest Cups</small><b>${esc(me.cups || 0)}</b></div>
       <div class="stat"><small>Relay Shields</small><b>${esc(me.shields || 0)}</b></div>
-      <div class="stat"><small>Rosettes</small><b>${esc(rosettes.length)}</b></div>
+      <div class="stat"><small>Rosettes</small><b>${esc(rosettes)}</b></div>
     </div>
   </section>
 

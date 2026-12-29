@@ -212,5 +212,5 @@ function room(w,h,u,box,rows){
 }
 const bulb=u=>etch(max(3,round(12*u)),max(2,round(6*u)),(x,y)=>{const a=(x+.5)/u-6,b=y/u;return abs(a)>6-b*.3?-1:b<2.4?0xcf7a1a:b<4?0xffd566:0xfffbe0});
 const paints={room,trophy,bulb};
-C.cabinetArt={draw:([kind,...args])=>paints[kind](...args)};
+C.cabinetArt={shells,tone,draw:([kind,...args])=>paints[kind](...args)};
 })();

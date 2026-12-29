@@ -153,6 +153,8 @@
     return `<div class="portrait tone${tone} ctlPortraitFallback" style="--accent:${accent}" aria-hidden="true"><span>${esc((b.name || '?').slice(0, 1))}</span></div>`;
   }
 
+  const firstFlock = b => Boolean((b.playerOwned || b.owner === 0) && !b.loan && !(b.breeder >= 0) && !b.transfers?.some(t => t && t.to === 0));
+
   function ownershipIds(b) {
     if (!b) return [];
     const seq = [];
@@ -160,7 +162,8 @@
       if (id == null || !Number.isInteger(id)) return;
       if (seq[seq.length - 1] !== id) seq.push(id);
     };
-    if (b.breeder != null) push(b.breeder);
+    // Your first two birds were on the farm before anybody kept a book.
+    push(firstFlock(b) ? 0 : b.breeder);
     if (Array.isArray(b.transfers)) {
       for (const t of b.transfers) {
         if (!t) continue;
@@ -176,8 +179,8 @@
   function ownershipTrail(b, s) {
     const ids = ownershipIds(b);
     if (!ids.length) return b?.loan ? 'County co-op' : 'Founding stock';
-    return ids.map(id => {
-      if (id < 0) return b?.loan ? 'County co-op' : 'Hatchery';
+    return ids.map((id, i) => {
+      if (id < 0) return b?.loan || i ? 'County co-op' : 'Hatchery';
       return farmNameRaw(s, id);
     }).join(' → ');
   }
@@ -191,7 +194,7 @@
         if (Number.isInteger(to) && to >= 0) return to;
       }
     }
-    return Number.isInteger(b.breeder) && b.breeder >= 0 ? b.breeder : -1;
+    return Number.isInteger(b.breeder) && b.breeder >= 0 ? b.breeder : firstFlock(b) ? 0 : -1;
   }
 
   function isHeritageBird(b, s) {
@@ -225,7 +228,7 @@
     if (isHeritageBird(b, s)) tags.push({ key: 'heritage', label: 'Heritage' });
     if (isMarketStar(b)) tags.push({ key: 'star', label: 'Market Star' });
     if (isCrownBird(b, s)) tags.push({ key: 'crown', label: 'Crown' });
-    if (b.raised) tags.push({ key: 'raised', label: 'Raised Here' });
+    if (b.raised && b.breeder === 0) tags.push({ key: 'raised', label: 'Raised Here' });
     if (b.loan) tags.push({ key: 'loan', label: 'Loan' });
     else if (!Array.isArray(b.parents) || !b.parents.length) tags.push({ key: 'founder', label: 'Founder' });
     return tags;
@@ -250,89 +253,50 @@
   // --- 1. Interactive multi-generation visual pedigree tree ---
 
   function buildAncestorTree(s, birdId, maxGen = 3) {
-    const seen = new Set();
-    function visit(id, gen, role) {
+    const above = new Set();
+    function visit(id, gen) {
       if (id == null) return null;
       const b = s?.birds?.[id];
-      if (!b) return { kind: 'missing', id, gen, role };
-      if (seen.has(id)) return { kind: 'cycle', id, name: b.name, gen, role };
-      seen.add(id);
-      const parents = [];
-      if (gen < maxGen && Array.isArray(b.parents) && b.parents.length) {
-        const roles = gen === 0 ? ['Dam', 'Sire'] : ['Ancestor', 'Ancestor'];
-        b.parents.slice(0, 2).forEach((pid, idx) => {
-          const child = visit(pid, gen + 1, roles[idx] || 'Ancestor');
-          if (child) parents.push(child);
-        });
-      }
-      seen.delete(id);
-      return { kind: 'bird', bird: b, gen, role, parents };
+      if (!b) return { kind: 'missing', id };
+      if (above.has(id)) return { kind: 'cycle', id, name: b.name };
+      above.add(id);
+      const parents = gen < maxGen && Array.isArray(b.parents) ? b.parents.slice(0, 2).map(pid => visit(pid, gen + 1)) : [];
+      above.delete(id);
+      return { kind: 'bird', bird: b, parents };
     }
-    return visit(birdId, 0, 'Subject');
+    return visit(birdId, 0);
   }
 
-  function renderPedigreeNode(node, s, compact = false) {
-    if (!node) return '';
-    if (node.kind === 'missing') {
-      return `<div class="ctlPedNode ctlPedMissing">
-        <span class="ctlPedRole">${esc(node.role)}</span>
-        <strong class="ctlPedBand">${esc(padBand(node.id))}</strong>
-        <small>Archived ancestor</small>
-      </div>`;
-    }
-    if (node.kind === 'cycle') {
-      return `<div class="ctlPedNode ctlPedMissing">
-        <span class="ctlPedRole">${esc(node.role)}</span>
-        <strong>${esc(node.name || padBand(node.id))}</strong>
-        <small>${esc(padBand(node.id))} · Listed above</small>
-      </div>`;
-    }
-    const b = node.bird;
-    const tags = birdTags(b, s);
-    const losses = Math.max(0, (b.starts || 0) - (b.wins || 0));
-    const statusText = b.status && b.status !== 'active' ? ` · ${b.status}` : '';
-    const trail = ownershipTrail(b, s);
-    const hasLineage = Array.isArray(b.parents) && b.parents.length > 0;
-    const btnBody = `${birdPic(b)}<span class="ctlPedMeta">
-      <span class="ctlPedTop"><span class="ctlPedRole">${esc(node.role)}</span></span>
-      <strong class="ctlPedName">${esc(b.name)}</strong>
-      <small>${esc(sexLabel(b))} · Age ${b.age ?? '?'}${esc(statusText)}</small>
-    </span>`;
-    return `<article class="ctlPedNode ${compact ? 'ctlPedCompact' : 'ctlPedSubject'} breed${b.breed || 0}" style="--accent:${BREED_ACCENTS[b.breed || 0] || BREED_ACCENTS[0]}">
-      ${btn('bird:' + b.id, btnBody, 'ctlPedBtn', false, 'Inspect ' + b.name)}
-      ${renderColorBadges(b)}
-      ${renderTags(tags)}
-      <div class="ctlPedStats">
-        <span>${totalSkill(b, 0)}/${totalSkill(b, 1)}/${totalSkill(b, 2)}</span>
-        <span>${b.wins || 0}W–${losses}L${b.titles ? ' · ' + b.titles + 'T' : ''}</span>
-      </div>
-      <small class="ctlPedTrail" title="${esc(trail)}">${esc(trail)}</small>
-      ${!compact && !hasLineage ? `<small class="ctlPedOrigin">${b.loan ? 'County cooperative loan bird' : 'Founding or hatchery stock — no recorded parents'}</small>` : ''}
-    </article>`;
+  // Where a bird is now, if it is not racing for somebody.
+  function whereabouts(b) {
+    return { lot: 'At auction', pasture: 'At pasture', retired: 'Retired', rehomed: b.loan ? 'Back at the co-op' : 'At the co-op' }[b.status] || '';
   }
 
-  function renderPedigreeLevels(rootNode, s) {
-    const levels = [[rootNode]];
-    let frontier = rootNode.parents || [];
-    let gen = 1;
-    while (frontier.length && gen <= 3) {
-      levels.push(frontier);
-      const next = [];
-      for (const n of frontier) {
-        if (n.kind === 'bird' && n.parents && n.parents.length) {
-          next.push(...n.parents);
-        }
-      }
-      frontier = next;
-      gen++;
+  const RELATIONS = { parents: ['Mother', 'Father'], elders: ['Grandma', 'Grandpa'], kids: ['Daughter', 'Son'] };
+
+  // Long words set how small a name has to be to stay in one piece.
+  const wordFit = name => `style="--word:${Math.max(6, ...String(name).split(/[\s-]+/).map(w => w.length))}"`;
+
+  // One place on a perch: a name card that game/roost.js draws its bird above.
+  function roostPlace(node, row) {
+    if (!node) return '<li aria-hidden="true"></li>';
+    if (node.kind !== 'bird') {
+      const seen = node.kind === 'cycle';
+      return `<li><span class="rsName gone" data-bird="${Number(node.id)}"><b>${esc(seen ? node.name || padBand(node.id) : padBand(node.id))}</b><small>${seen ? 'Listed above' : 'Page lost'}</small></span></li>`;
     }
-    const genLabels = ['Subject', 'Parents (Gen 1)', 'Grandparents (Gen 2)', 'Great-Grandparents (Gen 3)'];
-    return `<div class="ctlPedTree">${levels.map((nodes, idx) =>
-      `<div class="ctlPedGen ctlPedGen${idx}">
-        <h4 class="ctlPedGenTitle">${esc(genLabels[idx] || ('Generation ' + idx))}</h4>
-        <div class="ctlPedRow">${nodes.map(n => renderPedigreeNode(n, s, idx > 0)).join('')}</div>
-      </div>`
-    ).join('')}</div>`;
+    const b = node.bird, star = row === 'star', now = whereabouts(b);
+    const word = star ? [sexLabel(b), b.age ? 'Age ' + b.age : ''].filter(Boolean).join(' · ') : RELATIONS[row][b.sex === 'H' ? 0 : 1];
+    const label = star ? `Open ${b.name}’s page` : `${b.name} · ${word}${now ? ' · ' + now : ''} · Open family tree`;
+    return `<li><button type="button" class="rsName${star ? ' star' : ''}" ${wordFit(b.name)} data-do="${star ? 'bird' : 'pedigree'}:${b.id}" data-bird="${b.id}" aria-label="${esc(label)}"><b>${esc(b.name)}</b><small>${esc(word)}</small></button></li>`;
+  }
+
+  const roostRow = (row, nodes) => `<ul class="rsRow" data-row="${row}">${nodes.map(n => roostPlace(n, row)).join('')}</ul>`;
+
+  // Why nobody sits above this bird.
+  function noParents(b) {
+    if (b.loan) return `${b.name} is on loan. The co-op keeps its own book.`;
+    if (firstFlock(b)) return `${b.name} was here before anybody kept a book.`;
+    return `Nobody wrote down who ${b.name}’s parents were.`;
   }
 
   function pedigree(birdId, sOpt) {
@@ -340,32 +304,36 @@
     const id = Number(birdId);
     const root = s?.birds?.[id];
     if (!root) {
-      return `<section class="ctlPedigree" aria-label="Pedigree">
-        <div class="ctlStoryEmpty"><h3>Pedigree unavailable</h3><p>No bird record found for ${esc(padBand(birdId))}.</p></div>
+      return `<section class="roost" aria-label="Family tree">
+        <div class="ctlStoryEmpty"><h3>Family tree unavailable</h3><p>No bird record found for ${esc(padBand(birdId))}.</p></div>
       </section>`;
     }
     const tree = buildAncestorTree(s, id, 3);
-    const offspring = Object.values(s.birds)
+    // Mother on the left with her parents above her, and father on the right.
+    const seats = node => [0, 1].map(i => node?.parents?.[i] || null);
+    const parents = seats(tree), elders = parents.flatMap(seats), before = elders.flatMap(seats).filter(Boolean);
+    const kids = Object.values(s.birds)
       .filter(x => x && x.id !== id && Array.isArray(x.parents) && x.parents.includes(id))
-      .sort((a, b) => a.id - b.id);
+      .sort((a, b) => a.id - b.id)
+      .map(bird => ({ kind: 'bird', bird }));
+    const alone = !parents.some(Boolean), wins = root.wins || 0, losses = Math.max(0, (root.starts || 0) - wins);
+    const farBack = [...new Map(before.map(n => [n.id ?? n.bird.id, n])).values()].map(n => n.bird?.name || n.name || padBand(n.id) + ' (page lost)');
+    const skills = [0, 1, 2].map(k => `<span>${ui().skillIcon?.(k) || ''}${esc(skillName(k))} ${totalSkill(root, k)}</span>`).join('');
+    const now = whereabouts(root);
 
-    const offspringHtml = offspring.length
-      ? `<div class="ctlPedOffspring">
-          <h4>Direct Offspring (${offspring.length})</h4>
-          <div class="ctlPedRow">${offspring.map(x => renderPedigreeNode({ kind: 'bird', bird: x, gen: -1, role: 'Offspring', parents: [] }, s, true)).join('')}</div>
-        </div>`
-      : `<div class="ctlPedOffspring ctlPedOffspringEmpty">
-          <h4>Direct Offspring</h4>
-          <p class="ctlStoryMuted">No recorded offspring yet.</p>
-        </div>`;
-
-    return `<section class="ctlPedigree" aria-label="Pedigree tree for ${esc(root.name)}">
-      <div class="ctlSectionHead">
-        <h3>${icon('feather', 18)} Pedigree · ${esc(root.name)}</h3>
-        <small>Up to 3 ancestor generations &amp; direct offspring</small>
+    return `<section class="roost" aria-label="Family tree of ${esc(root.name)}">
+      <div class="rsRoom${alone ? ' rsAlone' : ''}"><canvas class="rsScene" aria-hidden="true"></canvas>
+        ${alone ? `<p class="rsNote">${esc(noParents(root))}</p>` : (elders.some(Boolean) ? roostRow('elders', elders) : '') + roostRow('parents', parents)}
+        ${roostRow('star', [tree])}
+        ${kids.length ? roostRow('kids', kids) : '<p class="rsEmpty">No chicks yet.</p>'}
       </div>
-      ${renderPedigreeLevels(tree, s)}
-      ${offspringHtml}
+      <div class="rsBook">
+        <div class="rsMarks">${renderColorBadges(root)}${renderTags(birdTags(root, s))}</div>
+        <div class="rsFacts">${skills}<span>${wins} ${wins === 1 ? 'win' : 'wins'}, ${losses} ${losses === 1 ? 'loss' : 'losses'}</span>${root.titles ? `<span>${root.titles} ${root.titles === 1 ? 'title' : 'titles'}</span>` : ''}</div>
+        <p>${now ? esc(now) + '. ' : ''}Lived at: ${esc(ownershipTrail(root, s))}</p>
+        ${farBack.length ? `<p>Further back: ${esc(farBack.join(', '))}</p>` : ''}
+        ${btn('bird:' + root.id, `${esc(root.name)}’s page ${icon('arrow-right', 18)}`, 'gold rsOpen')}
+      </div>
     </section>`;
   }
 
@@ -724,7 +692,7 @@
             ${mvpBird ? birdPic(mvpBird) : ''}
             <div>
               ${mvpBird ? btn('bird:' + mvpBird.id, esc(mvpBird.name), 'link ctlAwardName') : `<strong>${esc(data.mvp.name)}</strong>`}
-              <small>${data.mvp.wins}W · ${data.mvp.heats} heats · ${data.mvp.starts} starts${data.mvp.titles ? ' · Champion' : ''}</small>
+              <small>${data.mvp.wins}W · ${data.mvp.heats} ${data.mvp.heats === 1 ? 'heat' : 'heats'} · ${data.mvp.starts} ${data.mvp.starts === 1 ? 'start' : 'starts'}${data.mvp.titles ? ' · Champion' : ''}</small>
             </div>
           </div>
         </div>`
@@ -1145,6 +1113,7 @@
 
   C.story = {
     pedigree,
+    whereabouts,
     marquee,
     frontPage,
     almanac,

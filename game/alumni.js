@@ -13,6 +13,7 @@ const ico=(n,sz=15)=>U.icon?U.icon(n,sz):C.hudSymbol?C.hudSymbol(n,sz):'';
 const sIco=i=>U.skillIcon?U.skillIcon(i,14):ico(['wind','wheat','sparkles'][i],14);
 const btn=(d,b,cl='',dis=false,t='',ex='')=>`<button type="button" data-do="${esc(d)}"${cl?` class="${cl}"`:''}${dis?' disabled':''}${t?` aria-label="${esc(t)}" title="${esc(t)}"`:''}${ex}>${b}</button>`;
 const coin=n=>U.coin?U.coin(n):`<span class="coinval"><span class="coin" aria-hidden="true">¢</span>${Number(n||0).toLocaleString('en-US')}</span>`;
+const many=(n,one)=>n+' '+one+(n===1?'':'s');
 const farm=(s,id,neg='County Co-op')=>id<0?neg:s.owners?.[id]?.farm||'Farm #'+id;
 const div=d=>C.division?C.division(d):((C.tiers||['Crown','County','Market','Backyard'])[d>>1]||'Backyard')+' '+(d%2?'B':'A');
 const tag=(se,d)=>`Season ${se}, day ${d}`,after=(a,b)=>a.season>b.season||(a.season===b.season&&a.day>b.day);
@@ -125,7 +126,7 @@ function list(s){
       else if(m.isFinal&&m.won&&!m.homeRace)addE(1,m.season,m.day,1,7,'honor',`Won ${m.tier?m.tier+' ':''}final · ${res}`,`${farm(s,m.owner)} vs ${m.oppFarm}`,m);
       else addE(1,m.season,m.day,1,m.streak>=3?4:m.homeRace?3:2,'match',`${res} · ${m.courseName}`,`${m.homeRace?'Back for you':farm(s,m.owner)} vs ${m.oppFarm}`,m);
     }
-    if(b.status==='retired')addE(2,0,1,3,7,'status',`Retired · ${b.starts||0} starts`,`${b.wins||0} wins${b.titles?' · '+b.titles+' titles':''}`);
+    if(b.status==='retired')addE(2,0,1,3,7,'status',`Retired · ${many(b.starts||0,'start')}`,`${many(b.wins||0,'win')}${b.titles?' · '+many(b.titles,'title'):''}`);
     else if(b.status==='rehomed'&&!ls.coop)addE(2,0,1,3,6,'status','Later rehomed','Left active roster');
     ev.sort((x,y)=>(x.era-y.era)||(x.season-y.season)||(x.day-y.day)||(x.ord-y.ord));
     const tl=ev.length<=MAX_EV?ev:ev.map((x,i)=>({x,i})).sort((a,c)=>(c.x.pri-a.x.pri)||(c.i-a.i)).slice(0,MAX_EV).sort((a,c)=>a.i-c.i).map(v=>v.x);
@@ -137,7 +138,7 @@ function list(s){
       rem?(rem.today?(rem.resting?`${of} faces you today, resting ${b.name}.`:`${rem.lockedIn?'Locked in vs you today':of+' faces you today'} at ${rem.courseName}.`):`Circle ${tag(rem.season,rem.day)} — ${of} meets you at ${rem.courseName}.`):
       reu.length?`Met your farm ${reu.length} time${reu.length===1?'':'s'} since leaving.`:
       b.status==='active'&&b.owner>0?(b.run>=2?`Hot for ${of} on a ${b.run}-win streak.`:`Racing${od!=null?' in '+div(od):''} for ${of}${hb?' — homebred.':'.'}`):
-      b.status==='retired'?`Retired after ${b.starts||0} starts${b.wins?' and '+b.wins+' wins.':'.'}`:
+      b.status==='retired'?`Retired after ${many(b.starts||0,'start')}${b.wins?' and '+many(b.wins,'win')+'.':'.'}`:
       ls.coop?`Sold to Co-op in ${tag(ls.season,ls.day)} for ${ls.price}¢.`:`Later rehomed after ${tag(fs.season,fs.day)}.`;
 
     out.push({

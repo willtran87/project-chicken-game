@@ -1,0 +1,63 @@
+/* The winning photograph, on a page of the farm's album. The barn, the hay and
+   the birds are drawn to fit the name cards, so sizes set here decide how big
+   everybody comes out. It borrows the season finale's full window. */
+#popup[open]:has(.photo){animation:none}
+.photo{display:grid;grid:minmax(0,1fr) auto/minmax(0,1fr);gap:clamp(8px,2vh,26px);padding:clamp(10px,2.4vh,34px) clamp(10px,2.6vw,64px) clamp(12px,2.6vh,36px);box-sizing:border-box;background:var(--grain),#1a101f;text-align:left}
+.phPrint{position:relative;display:grid;grid:auto minmax(0,1fr)/minmax(0,1fr);min-width:0;min-height:0;margin:0;padding:clamp(20px,4.6vh,54px) clamp(14px,2.2vw,44px) clamp(16px,2.6vh,30px)}
+.phScene{position:absolute;left:0;top:0;image-rendering:pixelated}
+#popup .phSign{position:relative;justify-self:center;max-width:78%;margin-top:clamp(20px,4.4vh,52px);padding:.16em .7em .22em;font:400 clamp(19px,min(4.4vh,3.4vw),60px)/1.05 var(--display);color:#ffe9a8;text-align:center;overflow-wrap:anywhere}
+.phFamily{position:relative;display:grid;grid:auto-flow minmax(0,1fr)/minmax(0,1fr);min-height:0;margin:0;padding:0}
+.phFamily.g2{grid-template-rows:minmax(0,1fr) minmax(0,1.24fr)}
+.phFamily.g3{grid-template-rows:minmax(0,1.16fr) minmax(0,1fr) minmax(0,1.24fr)}
+.phRow{display:flex;justify-content:center;align-items:end;min-height:0;margin:0;padding:0;list-style:none}
+.phRow.r1 li{width:50%}
+.phRow.r2 li{width:25%}
+.phRow li{display:grid;justify-items:center;min-width:0;padding:0 2px 4px;box-sizing:border-box}
+.phRow.r0 li{max-width:100%}
+#popup .phName{
+  display:grid;gap:1px;min-width:min(100%,104px);max-width:min(100%,260px);min-height:44px;align-content:center;padding:3px 9px 5px;border:2px solid var(--ink);border-radius:0;background:#f8efd8;color:var(--ink);box-shadow:none;
+  font:400 var(--t1)/1.04 var(--display);text-align:center;overflow-wrap:anywhere;white-space:normal
+}
+#popup .phName b{font-weight:400}
+#popup .phName small{font:400 var(--t0)/1.1 var(--display);color:var(--mute)}
+#popup .phName.star{background:var(--gold)}
+#popup .phName.star small{color:var(--ink)}
+#popup .phName:active{transform:none}
+#popup .phName:focus-visible{outline:3px solid #fff6da;outline-offset:1px}
+@media(hover:hover){#popup .phName:hover{background:#fff}#popup .phName.star:hover{background:var(--straw)}}
+.phWords{position:relative;display:grid;grid:auto auto/minmax(0,1fr) auto;align-items:center;gap:0 clamp(16px,3vw,60px);min-height:clamp(86px,13vh,150px)}
+#popup .phWords h3{align-self:end;font-size:clamp(28px,min(6.4vh,4.6vw),84px);line-height:1;color:#ffe6a0}
+#popup .phWords p{align-self:start;margin-top:.35em;font-size:clamp(17px,min(2.7vh,2vw),36px);line-height:1.2;color:#fff6da;text-wrap:pretty}
+.phGo{grid-area:1/2/3/3;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 14px;max-width:min(46vw,900px)}
+#popup .phGo .gold{order:9;min-width:clamp(150px,14vw,300px)}
+/* Until the flash goes off, nobody is ready. */
+.phFamily,.phSign,.phDone{transition:opacity .35s .3s}
+.waiting :is(.phFamily,.phSign,.phDone){visibility:hidden;opacity:0;transition:none}
+.phHold{position:absolute;left:0;top:0}
+.photo:not(.waiting) .phHold{display:none}
+@media(max-aspect-ratio:1/1){
+  .photo{grid-template-rows:minmax(calc(230px + 140px*var(--type,1)),1fr) auto;padding:max(62px,7vh) 8px 14px;gap:14px;overflow:hidden auto}
+  .phPrint{padding:26px 14px 16px}
+  .phWords{display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:center}
+  #popup .phWords h3{align-self:center;font-size:min(9.4vw,5vh)}
+  #popup .phWords p{align-self:center;margin:0;font-size:clamp(16px,min(4.6vw,2.4vh),30px)}
+  .phGo{justify-content:center;max-width:none;margin-top:auto;gap:2px 4px}
+  #popup .phGo .gold{flex:1 0 70%}
+  #popup .phGo .finQuiet{padding:6px 7px;font-size:clamp(16px,min(4.2vw,2.4vh),28px)}
+  #popup .phName{padding-inline:3px;min-width:min(100%,72px)}
+  /* Four names across a small phone. */
+  #popup .r2 .phName{padding-inline:1px;font-size:min(var(--t1),5vw)}
+  #popup .r2 small{font-size:min(var(--t0),4.4vw)}
+}
+/* A phone on its side: the words go beside the picture. */
+@media(max-height:540px) and (min-aspect-ratio:1/1){
+  .photo{grid:minmax(0,1fr)/minmax(0,1fr) clamp(190px,29vw,300px);padding:8px 10px;gap:12px}
+  .phPrint{padding:14px 12px 10px}
+  #popup .phSign{margin-top:14px;font-size:18px}
+  .phWords{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:0 4px;overflow:hidden auto}
+  #popup .phWords h3{align-self:auto;padding-right:44px;font-size:clamp(20px,7vh,32px)}
+  #popup .phWords p{align-self:auto;margin:0;font-size:16px}
+  .phGo{justify-content:flex-start;max-width:none;gap:0 12px}
+  #popup .phGo .finQuiet{font-size:16px}
+  #popup .phName{min-height:34px;padding:1px 6px 3px;grid-auto-flow:column;gap:6px;align-items:baseline}
+}
