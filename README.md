@@ -583,7 +583,7 @@ On HTTPS or localhost the packaged game caches the core files for offline play. 
 
 Rebuild the archive from the project root with `python design/build-pages.py`. The script produces a deterministic ZIP, adds the manifest and service worker registration only to the packaged HTML, versions assets and checks local paths. The [CI workflow](./.github/workflows/ci-pages.yml) checks syntax, rules, simulations, packaging, browser play and offline upgrades on pushes and pull requests to `main` and `master`. It does not publish the site.
 
-The packager combines the deferred scripts in page order and preserves the stylesheet order. The sound bank loads on the first interaction. The [lossless terrain](./design/county-lossless.webp) ships only when it matches the recorded source and WebP hashes. A new terrain export automatically uses the current PNG. Enable gzip or Brotli for HTML, CSS and JavaScript when configuring a static server.
+The packager combines the deferred scripts in page order and preserves the stylesheet order. The sound bank loads on the first interaction. The [lossless terrain](./design/county-lossless.webp) ships only when it matches the recorded source and WebP hashes. A new terrain export automatically uses the current PNG, and the build prints a reminder to remake the lossless copy. Enable gzip or Brotli for HTML, CSS and JavaScript when configuring a static server.
 
 ## Procedural pixel art
 
