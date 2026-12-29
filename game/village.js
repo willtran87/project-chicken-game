@@ -486,10 +486,20 @@ function square(id,portrait,county){
     const pt=s.point(0,0,0);
     return county.okWorld(pt[0],pt[2]*.5,ps,pr);
   };
-  const hidden=s=>{const pt=s.point(0,0,0);return !!county?.hides(pt[0],pt[2]*.5)};
-  const safeTree=(s,sd,p,f)=>{if(canPlace(s,9,6)&&!hidden(s))tree(s,sd,p,f)};
-  const safeHedge=(s,sd,m)=>{if(canPlace(s,8,5))hedge(s,sd,m)};
-  const safeFlower=(s,c)=>{if(canPlace(s,5,4))flower(s,c)};
+  const hidden=(s,kind)=>{
+    const [x,y,z]=s.point(0,0,0);
+    return !!county?.hides(x,z*.5,s.point(0,1,0)[1]-y,kind);
+  };
+  // The square's own paving, which the county's lanes know nothing about.
+  const [ox,,oz]=at(0,0).point(0,0,0);
+  const unpaved=(s,gap)=>{const [x,,z]=s.point(0,0,0);return road(x-ox,z-oz)>gap};
+  const safeHedge=(s,sd,m)=>{if(canPlace(s,8,5)&&unpaved(s,11)&&!hidden(s,'hedge'))hedge(s,sd,m)};
+  // Where a tree would hide a lane, a low bush takes its place.
+  const safeTree=(s,sd,p,f)=>{
+    if(hidden(s,p?'pine':'tree'))safeHedge(s,sd);
+    else if(canPlace(s,9,6)&&unpaved(s,6))tree(s,sd,p,f);
+  };
+  const safeFlower=(s,c)=>{if(canPlace(s,5,4)&&unpaved(s,4))flower(s,c)};
   function border(x,y,yaw,n){
     const p=at(x,y,yaw),paint=club?P.iron:P.cream,cap=club?P.amber:P.white;
     if(!county)fence(p,n,22,paint,cap);
@@ -528,7 +538,8 @@ function square(id,portrait,county){
         garden(at(k*268,40,Q),7,6,k===1?1:2,r);
         garden(at(k*272,106,Q),6,5,k===1?2:1,r);
       }
-      for(let j=0;j<4;j++)safeFlower(at(k*(69+j*6),21+j*3,0,.65+j*.08),flowers);
+      // These grow round the foot of a lamp post, at the corner of the paving.
+      for(let j=0;j<4;j++){const s=at(k*(69+j*6),21+j*3,0,.65+j*.08);if(canPlace(s,5,4))flower(s,flowers)}
       for(let j=0;j<4;j++)safeHedge(at(k*(110+j*19),-16+j*4,0,1.2),seed+j);
     }
     border(-56,122,-Q,3);border(11,150,Q,4);

@@ -7,13 +7,22 @@ const game={console,Math,document:{createElement:canvas},performance:{now:()=>0}
 game.globalThis=game.window=game;
 game.CTL={studio:{shelf:()=>({get(){},soon(){}}),feed:()=>({next(){}}),birds:()=>({}),sheet(){},staffed:()=>false}};
 vm.createContext(game);
-const trees=[];
+const trees=[],plants=[];
 for(const name of ['sdf','world','daylight','models','pixels','seaside','pasture','landscape','league-art','village','grounds-art','county-model','county-life']){
   vm.runInContext(fs.readFileSync(path.resolve(__dirname,'../game/'+name+'.js'),'utf8'),game,{filename:name});
   // Note where every tree goes, before anything takes its own copy of `tree`.
   const A=game.CTL.countyArt,plant=A?.tree;
   if(plant&&!plant.noted){
-    A.tree=(s,...args)=>{const [x,,z]=s.point(0,0,0);trees.push([x,z/2]);return plant(s,...args)};
+    // Keep what each plant is made of as well, as it is seen on the map.
+    const note=(kind,draw)=>(s,...args)=>{
+      const [x,,z]=s.point(0,0,0),leaves=[],{ball,drum}=s,seen=(X,Y,Z,r)=>{const [u,h,v]=s.point(X,Y,Z);leaves.push([u,v/2-h*Math.cos(Math.PI/6),r*(s.point(0,1,0)[1]-s.point(0,0,0)[1])])};
+      s={...s,ball(c,X,Y,Z,r,...more){seen(X,Y,Z,r);return ball(c,X,Y,Z,r,...more)},drum(c,X,Y,Z,h,r,...more){if(Y>16)seen(X,Y,Z,r*.8);return drum(c,X,Y,Z,h,r,...more)}};
+      plants.push({kind,x,y:z/2,leaves});
+      return draw(s,...args);
+    };
+    const wood=note('tree',plant);
+    A.tree=(s,...args)=>{const [x,,z]=s.point(0,0,0);trees.push([x,z/2]);return wood(s,...args)};
+    A.hedge=note('bush',A.hedge);
     A.tree.noted=true;
   }
 }
@@ -35,13 +44,31 @@ for(const [x,y,yaw,planks] of M.bridges.slice(0,2))for(const l of [0,planks*4,pl
 // The squares are measured from the paving itself.
 const paving=[],{square:pave}=game.CTL.village;
 game.CTL.village.square=(id,tall,county)=>{const made=pave(id,tall,county);if(county)paving.push({...M.towns[id],...made});return made};
-trees.length=0;M.build();
+trees.length=plants.length=0;M.build();
 game.CTL.village.square=pave;
 assert.equal(paving.length,4);
 assert.ok(trees.length>100,'Only '+trees.length+' trees');
 for(const [x,y] of trees)for(const [u,v] of open)
   assert.ok(Math.abs(u-x)>=30||y<=v||y-v>=75,'The tree at '+[Math.round(x),Math.round(y)]+' hides '+[Math.round(u),Math.round(v)]);
 const square=(x,y)=>paving.some(t=>Math.abs(x-t.x)<219&&Math.abs(y-t.y)<115&&t.road(x-t.x,2*(y-t.y))<3);
+// Paths stay clear. No bush or tree grows on one, and none that stands below a
+// lane hides the middle of it. The map is seen from above at 30 degrees.
+assert.ok(plants.length>trees.length+80,'Only '+(plants.length-trees.length)+' bushes');
+for(const {kind,x,y} of plants){
+  const spot='The '+kind+' at '+[Math.round(x),Math.round(y)];
+  assert.ok(M.road(x,2*y)>0,spot+' grows on a lane');
+  for(const t of paving)if(Math.abs(x-t.x)<217&&Math.abs(y-t.y)<100)assert.ok(t.road(x-t.x,2*(y-t.y))>0,spot+' grows on the paving');
+}
+for(const tour of M.tours)for(let i=1;i<tour.length;i++){
+  const [a,b]=tour[i-1],[c,d]=tour[i],steps=Math.ceil(Math.hypot(c-a,2*(d-b))/4);
+  for(let k=0;k<=steps;k++){
+    const u=a+(c-a)*k/steps,v=b+(d-b)*k/steps;
+    // Inside the squares the walks weave between lamps, so the lanes are what counts.
+    if(M.road(u,2*v)>-9)continue;
+    const over=plants.find(p=>p.y>v&&p.leaves.some(([x,y,r])=>Math.hypot(x-u,y-v)<r));
+    assert.ok(!over,over&&'The '+over.kind+' at '+[Math.round(over.x),Math.round(over.y)]+' hides the lane at '+[Math.round(u),Math.round(v)]);
+  }
+}
 const paved=(x,y)=>M.road(x,2*y)<4||Math.abs(x)<222&&y>-162&&y<138&&game.CTL.farmArt.trail(x+272,2*y+320)<4
   ||square(x,y)||x>292&&Math.abs(y)<215;
 for(const tour of M.tours)for(let i=1;i<tour.length;i++)for(let k=0;k<=20;k++){
@@ -76,4 +103,4 @@ for(const b of birds){
   if(b.walk)assert.ok(places.size>3,'Never leaves the towel');
 }
 assert.ok(shoreBirds.some(b=>b.walk),'Nobody goes for a paddle');
-console.log('PASS three bridges on both banks and their roads, in plain view, eight tours that stay on the road and clear of visitors, the western lane, and '+birds.length+' beach birds that move');
+console.log('PASS three bridges on both banks and their roads, in plain view, no plant on or over a path, eight tours that stay on the road and clear of visitors, the western lane, and '+birds.length+' beach birds that move');

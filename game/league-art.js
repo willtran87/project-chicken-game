@@ -241,9 +241,9 @@ function build(g,vertical,props){
       ]){
         const ts=at(tx,ty,0,sz);
         const pt=ts.point(0,0,0);
-        if(canPlace(ts,9,6)&&!props.county?.hides(pt[0],pt[2]*.5))A.tree(ts,sd,pine,fr);
+        if(canPlace(ts,9,6)&&!props.county?.hides(pt[0],pt[2]*.5,sz,pine?'pine':'tree'))A.tree(ts,sd,pine,fr);
       }
-      for(let j=0;j<4;j++){const hs=at(k*(141+j*17),88+j*3,0,1.12);if(canPlace(hs,8,5))A.hedge(hs,409+j)}
+      for(let j=0;j<4;j++){const hs=at(k*(141+j*17),88+j*3,0,1.12),pt=hs.point(0,0,0);if(canPlace(hs,8,5)&&!props.county?.hides(pt[0],pt[2]*.5,1.12,'hedge'))A.hedge(hs,409+j)}
       for(let i=0;i<5;i++){const fs=at(k*(145+i*9),97+i*2,0,.83);if(canPlace(fs,5,4))A.flower(fs,c)}
       const rail=at(k*94,100,k<0?-3*Q:-Q);
       const count=k<0?3:6;
