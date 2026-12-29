@@ -103,7 +103,7 @@ function topic(s,L,v){
         const [best]=[1,2].map(i=>C.shift(s,v.bird,v.drill,i)).filter(Boolean).sort((a,b)=>b.coins-a.coins),name=best&&s.birds[best.worker].name;
         return best?go('job',name+' stays home today. Let '+name+(best.job===1?' forage':' gather eggs')+' for '+best.coins+' coins, and still get a rest.','[data-do="job:'+best.job+'"]'):null;
       }
-      return home?go('desk','The Farm Desk is open. Whoever stays home can do a small job there for coins.','[data-do="newPlace:club"]','[data-do="desk:0"]','[data-do="menu"]'):null;
+      return home?go('desk','The Farm desk is open. Whoever stays home can do a small job there for coins.','[data-do="newPlace:club"]','[data-do="desk:0"]','[data-do="menu"]'):null;
     }
     case 'games':{
       const who=athlete(s,v.bird),e=v.event;
@@ -379,6 +379,9 @@ function place(force=false,reach=false){
   const solid=[...document.querySelectorAll(popup.open?'#popup :is(button,input,select,summary,p,h2,h3,b,small)':'#app :is(button,input,select,.cap,.heatCard,.raceCard,.winWords>*,.gateRead,.lotFacts,.lotFoot,.amount,.footNote,.panel),#objects .walker,#county :is(.venueSign,.siteSign>span)')].filter(e=>!root.contains(e)&&shows(e)&&inView(e)).map(e=>({...box(e),weight:e.matches('.walker')?.5:e.matches('.venueSign,.siteSign>span')?2:e.matches('button,input,select,.lotFacts,.lotFoot,.footNote')?3:e.matches('.cap')?2:1}));
   // The bird on show for an event stands in the left half of the field.
   if(!small&&popup.open&&popup.querySelector('.mwScene'))solid.push({left:innerWidth*.12,right:innerWidth*.42,top:innerHeight*.38,bottom:innerHeight*.86,weight:1});
+  // Nor does he stand in front of the one being measured on the doorpost.
+  const measured=popup.open&&popup.querySelector('.tpYou');
+  if(measured)solid.push({...box(measured),weight:1});
   if(t)solid.push({...t,left:t.left-8,right:t.right+8,top:t.top-8,bottom:t.bottom+8,weight:40});
   const to=t||{left:0,right:innerWidth,top:innerHeight*.6,bottom:innerHeight*.6},tx=(to.left+to.right)/2,ty=(to.top+to.bottom)/2;
   let best=null;

@@ -27,12 +27,13 @@ const [url,engine='chromium']=process.argv.slice(2);
       const size=parseFloat(getComputedStyle(document.querySelector('#lesson p')).fontSize);
       // The middle of the ring is a press on the game, not on him.
       const under=document.elementFromPoint((ring[0]+ring[2])/2,(ring[1]+ring[3])/2);
-      return {through:!!under&&!under.closest('#lesson'),covers:over(card,ring.map((v,i)=>v+(i<2?6:-6))),inside:card[0]>=0&&card[1]>=0&&card[2]<=innerWidth+1&&card[3]<=innerHeight+1&&bird[1]>-bird[3]*.2,size};
+      const measured=document.querySelector('#popup[open] .tpYou')?.getBoundingClientRect(),own=measured&&[measured.left,measured.top,measured.right,measured.bottom];
+      return {hides:own?over(card,own)+over(bird,own):0,through:!!under&&!under.closest('#lesson'),covers:over(card,ring.map((v,i)=>v+(i<2?6:-6))),inside:card[0]>=0&&card[1]>=0&&card[2]<=innerWidth+1&&card[3]<=innerHeight+1&&bird[1]>-bird[3]*.2,size};
     });
 
     const checker=({page,at},size)=>async()=>{
       const s=await stands(page),id=await at();
-      assert.equal(s.covers,0,id+' stands on its button');assert.ok(s.through,id+' is in the way of its button');
+      assert.equal(s.covers,0,id+' stands on its button');assert.ok(s.through,id+' is in the way of its button');assert.equal(s.hides,0,id+' stands in front of the bird on the doorpost');
       assert.ok(s.inside,id+' is off the screen');assert.ok(s.size>=(size.width<920?14:16),id+' is too small to read');
     };
     const firstDays=async size=>{

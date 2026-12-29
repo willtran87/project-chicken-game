@@ -368,9 +368,9 @@ The active counter opens automatically at auction time, fair night and the seaso
 
 **A new farm opens up a little each day.** Day 1 is one race on a course that suits one of your two birds. The market opens on day 2, the Farm desk on day 3, the Olympic Grounds on day 4 and the Nest on day 5. **Menu → Show it all now** opens everything at once. From season 2 everything is open, and farms you already have aren't affected.
 
-**The white rooster teaches you the first season.** On a new farm he says one short thing at a time, while a shaft of sun falls on the button or number he means. He starts with picking a bird, the whistle, rest and your first auction. Then he takes one new thing a day: the Farm Desk, the Olympics, the Nest, training and the league. He leaves after your first Fair Night egg. Every button still works, so you can ignore him, or choose **Skip lessons**. To hear him again, open **Menu → How to play → First lessons** on your farm. Farms you already have are left alone.
+**The white rooster teaches you the first season.** On a new farm he says one short thing at a time, while a shaft of sun falls on the button or number he means. He starts with picking a bird, the whistle, rest and your first auction. Then he takes one new thing a day: the Farm desk, the Olympics, the Nest, training and the league. He leaves after your first Fair Night egg. Every button still works, so you can ignore him, or choose **Skip lessons**. To hear him again, open **Menu → How to play → First lessons** on your farm. Farms you already have are left alone.
 
-![The first lessons: picking a bird, a job at the Farm Desk, an Olympic event and the season’s chick](./design/first-lessons.png)
+![The first lessons: picking a bird, a job at the Farm desk, an Olympic event and the season’s chick](./design/first-lessons.png)
 
 **After every race** the win screen names one thing within reach: a rosette, a skill, a rematch with your rival, or a pair for an egg.
 
