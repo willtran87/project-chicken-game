@@ -23,16 +23,6 @@ function schedule(id=0){
     ${m?btn('watch:'+m.id,(m.winner===id?'W':'L')+' '+(m.a===id?m.score:3-m.score)+'–'+(m.b===id?m.score:3-m.score),'tag '+(m.winner===id?'positive':'rust')):'<small>'+(i+1===s.day?'Today':'—')+'</small>'}</div>`
   }).join('')+'</section>';
 }
-function standingsNote(s,d,order,i){
-  const id=order[i].id,o=s.owners[id],peers=order.map(x=>x.id).filter(k=>s.owners[k].wins===o.wins);
-  if(!o.played||!s.matches.some(m=>m.season===s.season))return 'Draw '+(s.divisions[d].indexOf(id)+1);
-  if(peers.length===1)return 'Wins';
-  const group=peers.filter(k=>s.owners[k].heats===o.heats);
-  if(group.length===1)return 'Heat wins';
-  const mini=k=>s.matches.filter(m=>m.day<8&&m.season===s.season&&m.winner===k&&group.includes(C.opponent(m,k))).length;
-  const w=mini(id);
-  return group.some(k=>k!==id&&mini(k)===w)?'Draw '+(s.divisions[d].indexOf(id)+1):'Tied group · '+w;
-}
 function marketFollow(){
   const list=U.s.watchlist||[];
   return '<section><h3>Following</h3>'+((U.s.watchlist||[]).length?'':'<p>Follow any bird from its profile.</p>')+btn('alumni',icon('feather',18)+'Past birds','outline')+list.map(id=>U.s.birds[id]).filter(Boolean).map(b=>listRow(b,b.status==='active'?farmLink(b.owner):esc(b.status))).join('')+'</section>';
@@ -117,10 +107,11 @@ function league(){
   const rank=C.standings(s,o.div).indexOf(0)+1;
   const status=C.division(o.div)+' · '+U.ordinal(rank)+' place';
   const menu=leaguePages.slice(0,4).map(([id,label,at])=>`<button type="button" data-do="league:${id}" ${at===page?.[2]?'aria-current="true"':''}>${label}</button>`).join('');
-  return U.place(status,'League Square',backToDay(),page?leagueContent(page[0]):'',menu);
+  const seated=page?.[0]==='division'&&C.supper.page(menu);
+  return U.place(status,'League Square',backToDay(),page&&!seated?leagueContent(page[0]):'',menu,seated&&{seated});
 }
 function leagueContent(tab){
-  const s=U.s,o=me(),d=U.div??o.div;
+  const s=U.s,o=me();
   if(tab==='schedule')return schedule();
   if(tab==='saved')return '<section class="panel pad"><div class="row"><h2>Saved stories</h2>'+other('paper','Today’s paper')+'</div>'+((s.savedNews||[]).map(story).join('')||'<p>Star up to 32 stories in the Daily Cluck.</p>')+'</section>';
   if(tab==='paper'){
@@ -136,17 +127,19 @@ function leagueContent(tab){
     const ordered=s.owners.slice(1).sort((a,b)=>Number(s.pins.includes(b.id))-Number(s.pins.includes(a.id))||(b.rivalry[0]||0)-(a.rivalry[0]||0));
     return '<section class="panel pad"><h3>County directory</h3>'+(U.isOpen('club')?btn('desk:4','Harvest Cup · '+(o.cups||0)+' trophies','gold wide item')+btn('book:2','Rival records & rematches','green wide'):'')+'<small>63 farms run by the computer. Pin the ones you like.</small>'+ordered.map(r=>`<div class="row item"><div class="row compact">${crest(r.id)}<div>${farmLink(r.id)}<small>${C.styles[r.style]} · ${C.division(r.div)} · ${r.rivalry[0]||0} rivalry</small></div></div>${ib('pin:'+r.id,s.pins.includes(r.id)?'pin-off':'pin',s.pins.includes(r.id)?'Unpin farm':'Follow farm')}</div>`).join('')+'</section>'
   }
-  const regular=tab==='division',metric=r=>tab==='wealth'?worth(r):r.prestige;
-  const order=regular?C.standings(s,d).map(id=>s.owners[id]):s.owners.slice().sort((a,b)=>metric(b)-metric(a));
-  return `<section class="panel pad"><div class="row"><h3>${regular?C.division(d):tab==='wealth'?'Richest farms':'Most prestige'}</h3>
-    ${select('div','Show',[...s.divisions.map((_,i)=>[i,C.division(i)]),['wealth','Richest farms'],['prestige','Most prestige']],regular?d:tab)}</div>
-    <p>${regular?'Rank by wins, heat wins, tied-group wins, then preseason draw.':tab==='wealth'?'Cash, flock value and half of purchased perch costs.':'Prestige from wins, streaks and trophies. Higher tiers award more points.'}</p>
-    <div class="scroller"><table class="standings"><thead><tr><th>#</th><th>Farm</th>${regular?'<th>W</th><th>L</th><th>Heats</th><th>Ranked by</th><th>Prize</th>':'<th>Tier</th><th>'+ (tab==='wealth'?'Coins':'Points')+'</th>'}</tr></thead><tbody>
-    ${order.map((r,i)=>{
-      const note=regular?standingsNote(s,d,order,i):'';
-      return `<tr class="${r.id?'':'today'}"><td class="${regular&&i<2?'positive':regular&&i>5?'rust':''}">${regular?i+1:order.findIndex(x=>metric(x)===metric(r))+1}${regular&&i<2&&d>=2?' ↑':regular&&i>=6&&d<6?' ↓':''}</td><td><div class="row compact">${crest(r.id)}${farmLink(r.id)}${r.id?'':'<span class="sim">YOU</span>'}</div>${regular?'<small class="underFarm">Ranked by '+note+'</small>':''}</td>${regular?'<td>'+r.wins+'</td><td>'+C.leagueArt.record(s,r)[1]+'</td><td>'+r.heats+'</td><td><small>'+note+'</small></td><td>'+coin(C.awards[i])+'</td>':'<td>'+C.division(r.div)+'</td><td>'+metric(r)+'</td>'}</tr>`}).join('')}
-    </tbody></table></div>${regular?'<p>↑ Promotion · ↓ Relegation · Day 8 pairs matching ranks across A and B. The top pair play for the trophy.</p>':''}</section>`;
+  // The rest of the county is too many farms to seat, so these stay lists.
+  const wealth=tab==='wealth',metric=r=>wealth?worth(r):r.prestige,order=s.owners.slice().sort((a,b)=>metric(b)-metric(a));
+  return `<section class="panel pad"><div class="row"><h3>${wealth?'Richest farms':'Most prestige'}</h3>${leagueSelect(tab)}</div>
+    <p>${wealth?'Cash, flock value and half of purchased perch costs.':'Prestige from wins, streaks and trophies. Higher tiers award more points.'}</p>
+    <div class="scroller"><table class="standings"><thead><tr><th>#</th><th>Farm</th><th>Tier</th><th>${wealth?'Coins':'Points'}</th></tr></thead><tbody>
+    ${order.map(r=>`<tr class="${r.id?'':'today'}"><td>${order.findIndex(x=>metric(x)===metric(r))+1}</td><td><div class="row compact">${crest(r.id)}${farmLink(r.id)}${r.id?'':'<span class="sim">YOU</span>'}</div></td><td>${C.division(r.div)}</td><td>${metric(r)}</td></tr>`).join('')}
+    </tbody></table></div></section>`;
 }
+const leagueSelect=(value,bare)=>{
+  const rows=[...U.s.divisions.map((_,i)=>[i,C.division(i)]),['wealth','Richest farms'],['prestige','Most prestige']];
+  return bare?`<select id="div" aria-label="League">${options(rows,value)}</select>`:select('div','Show',rows,value);
+};
+U.leagueSelect=leagueSelect;
 function owner(id){
   const s=U.s,r=s.owners[id];
   if(!r)return '<p class="notice">Unknown farm.</p>';

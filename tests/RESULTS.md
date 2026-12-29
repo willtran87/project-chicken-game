@@ -21,6 +21,19 @@ Build `1dd62435a65e` contains 130 files, 23,262,098 bytes unpacked and 21,119,38
 - Browsers now draw on the graphics card, which halved the light browser tests. Sixteen tests compare pixels and still draw on the processor. [olympic-playback.cjs](./olympic-playback.cjs) showed why: on the card it failed two times in three, because the browser moves a picture from the card to the processor after a few readings and the two round colors differently.
 - Every wait in a browser test gets three times as long, because a busy PC can stall a page for seconds. The speed tests get no such help.
 
+## League standings: The Long Table
+
+[Before and after](../design/standings-before-after.png) · [Concepts](../design/standings-concepts/README.md)
+
+The standings show the same places, wins, losses, heats and prizes as before, from the same rules. Only how they look and are laid out has changed. "Ranked by" no longer repeats under every farm. A farm level with another on both wins and heats now says what split them. The lists of richest farms and most prestige are as they were.
+
+- [long-table.cjs](./long-table.cjs) is new. It compares every place in all eight leagues, on days 1, 4 and 8, with what the rules say. It checks eight window sizes from 320 × 640 to 1920 × 1080, with both text sizes: words stay in their own place, captions don't overlap, and each farm can be clicked. It also covers ties, the keyboard, resizing and less motion. It passes in Chromium, and in Firefox and WebKit at two window sizes.
+- All 43 light tests pass in 141 seconds on the project, among them [league.cjs](./league.cjs), [hud.cjs](./hud.cjs), [locations.cjs](./locations.cjs) and [phone-sites.cjs](./phone-sites.cjs). [controller-tour.cjs](./controller-tour.cjs) reaches every button in all three browsers. The full set of tests was not run.
+- The first version redrew the whole window every frame, and a test browser crashed three times under load. Now only what moves is redrawn, and the map underneath rests. After that, the standings opened 120 times in busy test browsers without a crash. The page is also less busy than with the old panel, about 50% against 80% five seconds after opening at 1920 × 1080, drawn without a graphics card.
+- Three cold starts from a package built on a private copy took a middle time of 2,847 ms on a busy PC, inside the 3 second budget. The most downloaded was 2,075,166 bytes, 21,986 under the limit. The ZIP and Windows version in the project were built before this change.
+- Four older tests changed to match: league.cjs looks for eight places instead of table rows, phone-sites.cjs lets the standings fill the window, hud.cjs also checks that the places fit, and [review-regressions.cjs](./review-regressions.cjs) counts one more stylesheet.
+- Not tested: a real phone, a physical controller or Safari itself.
+
 ## Road to the Golden Egg: Egg Rise
 
 [Before and after](../design/golden-egg-before-after.png) · [Concepts](../design/golden-egg-concepts/README.md)

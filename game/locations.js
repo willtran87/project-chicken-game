@@ -60,7 +60,7 @@ function place(status,title,action,sections,menu,hung){
   // The top bar already names the place, so only screen readers get a title.
   const name=`<h1 class="visuallyHidden">${labels[id]} · ${status}</h1>`;
   const arriving=open&&!mounted;
-  const hanging=hung&&open?strip(title,action,sections[station],hung,live):'';
+  const hanging=hung?.seated&&open?`<aside id="counter" class="supper" data-station="${station}" aria-label="${items[station][0]}">${hung.seated}</aside>`:hung&&open?strip(title,action,sections[station],hung,live):'';
   mounted=open;
   const drawer=hanging||(open?`<aside id="counter" class="${arriving?'arriving':''}" data-station="${station}" aria-label="${items[station][0]}">
     <div class="counterTop">${C.itemIcon(id)}<div><h2>${menu||station===0?title:items[station][0]}</h2><small>${status}</small></div>
@@ -70,7 +70,7 @@ function place(status,title,action,sections,menu,hung){
     ${live?'<div class="counterFoot">'+(station===0?action:btn('station:0',icon(items[0][1])+title+icon('arrow-right'),'gold'))+'</div>':''}
   </aside>`:'');
   const next=live?btn('station:0',title+icon('arrow-right'),'gold'):action;
-  return `<div class="villageMap">
+  return `<div class="villageMap"${hung?.seated&&open?' inert':''}>
     ${open?'':name+'<div class="villageBar">'+next+'</div>'}
     <div class="fieldSpace"></div>
   </div>${drawer}`;
@@ -138,7 +138,7 @@ function tick(t){
   if(!live.length||U.prefs.calm||document.hidden)return;
   if(!live.some(v=>v.field.isConnected)){live=[];return}
   // Nothing moves on the map while a race, or its plan, covers all of it.
-  if(U.playing()||document.querySelector('.racePlan.hung'))lastTick=t;
+  if(U.playing()||document.querySelector('.racePlan.hung,.supper'))lastTick=t;
   else if(t-lastTick>=1000/24){
     const dt=Math.min(.1,(t-lastTick)/1000);
     for(const view of live)if(view.visible)advance(view,dt);

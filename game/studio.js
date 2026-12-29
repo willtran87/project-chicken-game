@@ -7,7 +7,7 @@
 const C=CTL;
 // Everything a model needs, in the order the page loads it.
 const parts=['engine','art','birds','league-motion','sdf','world','daylight','models','landscape','obstacles','pixels','pasture','effect-art','race-effects','race',
-  'barn-art','venues','finale-art','sale-art','mown-art','rise-art','seaside','grounds-art','county-model','county-life'];
+  'barn-art','venues','finale-art','sale-art','mown-art','rise-art','supper-art','seaside','grounds-art','county-model','county-life'];
 
 // The whole of a worker's program. It is started from its own source text and
 // cannot see anything outside this function.
@@ -33,6 +33,7 @@ function program(){
     finale:args=>CTL.finaleArt.draw(args),
     mown:args=>CTL.mownArt.draw(args),
     rise:args=>CTL.riseArt.draw(args),
+    supper:args=>CTL.supperArt.draw(args),
     portrait([bird,options,fast]){
       CTL.ui={prefs:{fastGfx:fast}};
       return CTL.sprite(bird,options);

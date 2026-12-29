@@ -147,14 +147,12 @@ body.atLocation #app main.frame{
 .league #counter .standings :is(td,th){font-size:var(--t1);padding:7px 4px;min-width:0}
 .league #counter .standings td:nth-child(2){width:100%;position:static}
 .league #counter .standings .link{line-height:1.24}
-.league #counter .standings tr:has(>:nth-child(7)) :is(td,th):is(:nth-child(3),:nth-child(4)){min-width:22px}
 .league #counter .standings td:nth-child(2) .row{flex-wrap:wrap}
 .league #counter .standings :is(td,th):not(:nth-child(2)){text-align:center;white-space:nowrap}
 .league #counter .standings td:nth-child(2) .row{gap:4px}
 .league #counter .standings td:first-child{padding-left:6px}
 .league #counter .standings small,.league #counter .standings .sim{font-size:var(--t0)}
 .league #counter .standings .coinval{white-space:nowrap;display:inline-flex}
-.league #counter .standings .underFarm{font-size:var(--t0);line-height:1.3;color:var(--mute)}
 .league #counter .fixture,.league #counter .schedule{font-size:var(--t1)}
 .league #counter .schedule.today{background-color:var(--straw)}
 .league #counter .story{margin-top:0;padding-block:11px}
@@ -172,7 +170,6 @@ body.atLocation #app main.frame{
 }
 @container (max-width:375px){
  .league #counter .standings :is(th,td){font-size:var(--t0);padding-inline:2px}
- .league #counter .standings tr:has(>:nth-child(7)) :is(td,th):is(:nth-child(3),:nth-child(4)){min-width:16px}
  .league #counter .standings .coin{width:12px;height:12px}
  .league #counter .fixture,.league #counter .schedule{font-size:var(--t0)}
  .league #counter .story{gap:5px}

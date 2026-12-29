@@ -1,0 +1,119 @@
+/* The league at supper. The scene behind is drawn to fit these words, so sizes
+   set here decide how big the table, the birds and the lamps come out. */
+#app main #counter.supper{
+  position:fixed;inset:0;z-index:4;zoom:1;display:block;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;
+  place-self:stretch;border:0;background:#2c2256;box-shadow:none;animation:none;overflow:hidden;color:var(--ink);font:400 var(--t1)/1.2 var(--display)
+}
+#app .supper .spRoom{position:absolute;inset:0;max-height:none;margin:0;padding:0;background:none;overflow:hidden auto;scrollbar-width:thin}
+.supper:before{content:"";position:absolute;z-index:3;inset:0 0 auto;height:var(--bar,0);background:var(--grain),var(--ink);opacity:0;pointer-events:none}
+.supper.scrolled:before{opacity:1}
+.spRoom:focus-visible{outline-offset:-3px}
+.spStage{--hedge:48vh;position:relative;display:flex;flex-direction:column;min-height:100%;box-sizing:border-box;padding-top:var(--bar,76px);overflow:hidden}
+.spStage>:not(.spScene){position:relative}
+.spScene{position:absolute;left:0;top:0;image-rendering:pixelated;opacity:0;transition:opacity .28s}
+.set .spScene{opacity:1}
+.calm .spScene,.steady .spScene{transition:none}
+
+/* ---- One line under the top bar: whose table it is, and the way out ---- */
+.spHead{flex:none;display:flex;justify-content:space-between;align-items:flex-start;gap:8px 16px;padding:12px var(--rim) 0}
+.spTitle{display:flex;align-items:center;gap:6px 16px;min-height:48px;padding:3px 16px 3px 5px;box-sizing:border-box}
+#app .spTitle select{
+  width:auto;min-height:38px;margin:0;padding:4px 30px 5px 12px;border:0;background-color:var(--gold);color:var(--ink);font:400 var(--t2)/1.1 var(--display)
+}
+#app .spTitle p{margin:0;font:400 var(--t1)/1.2 var(--display);color:var(--linen);text-wrap:balance}
+.spNav{display:flex;gap:8px;flex:none}
+#app .spNav .counterTabs{display:flex;gap:var(--s2);margin:0}
+#app .spNav button{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;margin:0;padding:6px 14px 8px;border:2px solid var(--ink);
+  background:var(--card);color:var(--ink);box-shadow:0 4px var(--drop);font:400 var(--t1)/1.1 var(--display);white-space:nowrap
+}
+#app .spNav .spClose{padding:0;width:48px}
+#app .spNav .counterTabs button[aria-current]{background:var(--gold)}
+@media(hover:hover){#app .spNav button:hover{background:var(--straw)}#app .spNav button[aria-current]:hover{background:var(--gold)}}
+
+/* ---- Room for the birds, with a caption over the chairs that move ---- */
+.spAir{flex:1 0 180px}
+.spStage .spMove{position:absolute;z-index:1;transform:translate(-50%,-100%);padding:5px 12px 7px;font:400 var(--t1)/1.1 var(--display);white-space:nowrap}
+.spStage>.spAir{position:static}
+.spMove.up:before{content:"▲ ";color:var(--leaf)}
+.spMove.down:before{content:"▼ ";color:#ff9d8c}
+.supper:not(.set) .spMove{opacity:0}
+
+/* ---- Eight places. The words are sewn on the cloth ---- */
+.spSeats{flex:none;display:grid;grid-template:auto auto auto/repeat(8,minmax(0,1fr));width:min(100% - 2*var(--rim),1760px);margin:0 auto;padding:0;list-style:none}
+.spSeat{position:relative;display:grid;grid-row:span 3;grid-template-rows:auto auto 1fr;grid-template-rows:subgrid;justify-items:center;row-gap:5px;min-width:0;margin:0;padding:22px 7px 14px;box-sizing:border-box;text-align:center}
+.supper:not(.set) .spSeat{background:var(--linen)}.supper:not(.set) .spSeat.you{background:var(--gold)}
+.spSeat>b{font:400 var(--t5)/.9 var(--display);color:#8a2030}
+.spSeat.you>b{color:var(--ink)}
+#app .spSeat .link{
+  position:static;display:block;margin:0;padding:0;border:0;background:none;box-shadow:none;text-align:inherit;text-decoration:none;
+  font:400 var(--name,calc(18px*var(--type)))/1.12 var(--display);color:var(--ink);overflow-wrap:anywhere
+}
+#app .spSeat .link:after{content:"";position:absolute;inset:0}
+#app .spSeat .link:focus-visible{outline:none}
+.spSeat:has(.link:focus-visible){outline:3px solid var(--team);outline-offset:-5px}
+@media(hover:hover){.spSeat:hover{background:#fff6}#app .spSeat:hover .link{text-decoration:underline;text-underline-offset:3px}}
+.spFacts{display:grid;align-content:start;justify-items:center;gap:3px;color:var(--mute)}.spSeat.you .spFacts{color:var(--ink)}
+.spPrize{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.spTie{line-height:1.15}
+.spFate,.spPies{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#app .supper .spRules{
+  flex:none;align-self:center;max-width:49.5em;margin:calc(1.5vw + 12px) var(--rim) 14px;padding:7px 14px 9px;box-sizing:border-box;background:#1a1430c7;color:var(--linen);
+  font:400 var(--t0)/1.3 var(--display);text-align:center;text-wrap:balance
+}
+
+/* Bigger windows are read from further away. */
+@media(min-width:1750px) and (min-height:950px){
+  .supper{--t0:calc(18px*var(--type));--t1:calc(20px*var(--type));--t2:calc(25px*var(--type));--t5:calc(62px*var(--type));--name:calc(23px*var(--type));--rim:25px}
+  #app .spNav button,.spTitle{min-height:60px}#app .spNav .spClose{width:60px}#app .spTitle select{min-height:48px}
+}
+@media(min-width:2300px) and (min-height:1300px){
+  .supper{--t0:calc(24px*var(--type));--t1:calc(26px*var(--type));--t2:calc(32px*var(--type));--t5:calc(80px*var(--type));--name:calc(30px*var(--type));--rim:32px}
+  .spSeats{width:min(100% - 2*var(--rim),2340px)}
+  #app .spNav button,.spTitle{min-height:76px}#app .spNav .spClose{width:76px}#app .spTitle select{min-height:62px}
+}
+@media(max-width:1180px) and (min-width:800px) and (orientation:landscape){.supper{--name:clamp(13px,1.72vw,var(--t1))}.spSeat{padding-inline:3px}.spFacts{font-size:min(var(--t1),1.88vw)}#app .spNav button{padding-inline:10px}}
+/* A phone on its side has just enough height for one of everything. */
+@media(max-height:540px){
+  .spHead{padding-top:6px}.spAir{flex-basis:118px}
+  .spStage .spMove{display:none}
+  .spTitle,#app .spNav button{min-height:40px}#app .spNav .spClose{width:40px}#app .spTitle select{min-height:32px}
+  .spSeat{row-gap:2px;padding:16px 3px 7px}.spSeat>b{font-size:var(--t4)}.spFacts{gap:0}
+  #app .supper .spRules{margin-top:16px}
+}
+
+/* ---- Held upright: the table runs away up the screen, a farm to a row ---- */
+@media(max-width:799px),(orientation:portrait){
+  .spStage{--hedge:250px}
+  .spHead{flex-direction:column;align-items:stretch;padding:8px 8px 0}
+  .spTitle{flex-wrap:wrap;padding:5px 10px 6px 5px}.spTitle p{flex:1 1 130px}
+  .spNav{order:-1;gap:6px}#app .spNav .counterTabs{flex:1;flex-wrap:wrap;min-width:0;gap:6px}
+  #app .spNav button{min-height:44px}#app .spNav .counterTabs button{flex:1 1 auto;padding:4px 6px 6px}#app .spNav .spClose{width:44px}
+  .spAir{flex:0 0 clamp(64px,11vh,150px)}.spStage .spMove{display:none}
+  .spSeats{flex:1 0 auto;grid-template:none/minmax(0,1fr);grid-auto-rows:minmax(72px,auto);width:auto;margin:0 8px 0 25%}
+  .spSeat{
+    grid-row:auto;grid-template:auto auto/minmax(1.1em,auto) minmax(0,1fr) auto;grid-template-areas:"n farm pies" "n facts pies";
+    place-content:center stretch;justify-items:start;gap:2px 9px;padding:6px 8px 7px 11px;text-align:left
+  }
+  .spSeat>b{grid-area:n;align-self:center;font-size:var(--t4)}
+  #app .spSeat .link{grid-area:farm;font-size:var(--t2)}
+  .spPrize>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .spFacts{grid-area:facts;display:flex;flex-wrap:wrap;gap:1px 10px}
+  .spFate{position:static;width:auto;height:auto;clip-path:none;overflow:visible;white-space:nowrap}
+  .spFate.up{color:var(--green)}.spFate.up:before{content:"▲ "}
+  .spFate.down{color:var(--red)}.spFate.down:before{content:"▼ "}
+  .spSeat.you .spFate{color:var(--ink)}
+  .spPies{grid-area:pies;position:static;width:34px;height:100%;clip-path:none}
+  #app .supper .spRules{margin:18px 8px calc(12px + env(safe-area-inset-bottom))}
+}
+@media(min-width:700px) and (min-height:900px) and (orientation:portrait){
+  .supper{--t0:calc(15px*var(--type));--t1:calc(17px*var(--type));--t2:calc(22px*var(--type));--t4:calc(38px*var(--type))}
+  .spSeats{margin-right:var(--rim)}.spSeat{padding-inline:20px 14px;column-gap:16px}.spPies{width:58px}
+}
+@media(max-width:359px){#app .spNav .counterTabs{gap:4px}#app .spNav .counterTabs button{padding-inline:3px;font-size:var(--t0)}}
+/* On a phone held sideways there is no room for the captions, so the numbers point. */
+@media(max-height:540px) and (min-width:800px) and (orientation:landscape){
+  .rises>b:before{content:"▲";color:var(--green)}.falls>b:before{content:"▼";color:var(--red)}
+  .spSeat:is(.rises,.falls)>b:before{margin-right:5px;font-size:var(--t1);vertical-align:.35em}
+}
+@media(min-width:920px) and (max-width:1180px) and (orientation:landscape){.supper{--name:clamp(16px,1.72vw,var(--t1))}}

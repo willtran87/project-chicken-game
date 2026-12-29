@@ -180,11 +180,7 @@ input::placeholder,textarea::placeholder{color:var(--mute);opacity:1}
  .crestpick input:checked{background:var(--green);box-shadow:none}
  .crestpick input:disabled{opacity:.45}
 }
-/* On narrow scoreboards, show the tiebreak under its farm. */
-.standings .underFarm{display:none}
 @media(max-width:570px){
- main.league .standings .underFarm{display:block;font-size:var(--t0);line-height:1.3;margin-top:3px;color:var(--ink)}
- main.league .standings :is(th,td):nth-child(6){display:none}
  main.league .standings :is(th,td){padding-inline:4px;text-align:center}
  main.league .standings :is(th,td):nth-child(2){text-align:left;min-width:0;position:static;width:100%}
  main.league .standings td:nth-child(2){background:none}
