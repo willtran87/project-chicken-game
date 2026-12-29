@@ -222,7 +222,7 @@ function describe(){
 }
 popup.addEventListener('close',()=>{
   if(popup.open||!view)return;
-  if(view.canvas.isConnected&&document.activeElement===document.body)document.querySelector('#app [data-do="olympics"]')?.focus({preventScroll:true});
+  if(view.canvas.isConnected&&C.ui.adrift())document.querySelector('#app [data-do="olympics"]')?.focus({preventScroll:true});
   view=null;
 });
 U.flightCoach={open,act,describe};

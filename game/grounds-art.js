@@ -194,7 +194,7 @@ function rope(s){
   s.box(P.cream,0,17,-19,2,34,2);
   s.ball(P.amber,0,34,-19,2.2);
 }
-function build(at,pavilionScale=1){
+function build(at,pavilionScale=1,clear=()=>true){
   for(const [key,draw] of Object.entries({pavilion,worms:pits,flight:heights,relayRace:stadium,obstacles:course,tug:rope})){
     const {x,y}=sites[key];
     draw(at(town.x+x,town.y+y,0,key==='pavilion'?pavilionScale:1));
@@ -202,6 +202,7 @@ function build(at,pavilionScale=1){
   for(const d of [-1,1]){
     garland(at(town.x+d*73-23,town.y-76),46,6,31);
     for(const x of [65,165])for(const y of [-66,32,69]){
+      if(!clear(town.x+x*d,town.y+y))continue;
       const s=at(town.x+x*d,town.y+y);
       A.hedge(s.sub(0,0,0,0,.75),x+199+y);
       for(let j=-1;j<2;j++)flower(s.sub(j*4,0,5,0,.62),j?P.hay:P.pink);

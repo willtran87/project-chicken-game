@@ -48,8 +48,8 @@
   font:900 var(--t0)/1 CoopText,system-ui,sans-serif;
   border:1.5px solid var(--ink)
 }
-.scFormPip.is-win{background:var(--green);color:var(--green)}
-.scFormPip.is-loss{background:var(--red);color:var(--ink)}
+.scFormPip.is-win{background:var(--green);color:#fff6df}
+.scFormPip.is-loss{background:var(--red);color:#fff6df}
 .scFormPip.is-none{background:var(--linen);color:var(--ink);font-weight:800}
 
 .scMastStats{
@@ -334,8 +334,8 @@ button.scFormRow:hover{background:var(--linen);border-color:var(--ink)}
   flex:none;min-width:54px;text-align:center;padding:3px 6px;
   border:1.5px solid var(--ink);font:900 var(--t0)/1.1 CoopText,system-ui,sans-serif
 }
-.scWlBadge.is-win{background:var(--green);color:var(--green)}
-.scWlBadge.is-loss{background:var(--gold);color:var(--ink)}
+.scWlBadge.is-win{background:var(--green);color:#fff6df}
+.scWlBadge.is-loss{background:var(--red);color:#fff6df}
 .scFormInfo{flex:1;min-width:0}
 .scFormInfo b{display:block;font-size:var(--t0);color:var(--ink)}
 .scFormInfo small{font-size:var(--t0);color:var(--ink)}

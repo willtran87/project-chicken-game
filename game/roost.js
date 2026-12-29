@@ -4,45 +4,13 @@
 // cards are laid out first, by story.js, and the coop is drawn to fit them.
 (() => {
 'use strict';
-const C=CTL,U=C.ui,F=C.finaleArt,A=C.roostArt,S=C.studio,{clamp}=C.barnArt;
-const {ceil,max,min,round,sin,sqrt}=Math,even=v=>max(2,round(v/2)*2);
-
-// ---- Pictures come from the art workers, and are kept while a roost is open.
-const store=new Map(),asked=new Set(),rooms=new Set();
-let raf=0,rest=0,busy=false;
-function picture(kind,args,needs){
-  const key=kind+JSON.stringify(args),known=store.get(key);
-  needs.add(key);
-  if(known)return known;
-  const keep=image=>{
-    store.set(key,image);
-    if(store.size>60)for(const [k,im] of store){if(store.size<=60)break;if(![...rooms].some(r=>r.needs.has(k))){store.delete(k);im.close?.()}}
-  };
-  const make=()=>{const c=(kind==='roost'?A:F).draw(args);keep(c);return c};
-  if(S.strict())return make();
-  if(asked.has(key))return null;
-  asked.add(key);
-  if(S.order('roost:'+key,kind,()=>args,image=>{
-    asked.delete(key);
-    if(!rooms.size)return image?.close?.();
-    if(image)keep(image);else if(image===null)make();
-    wake();
-  },'urgent'))return null;
-  asked.delete(key);
-  // Nobody to ask, so the page makes one itself each frame.
-  if(busy)return null;
-  busy=true;
-  return make();
-}
+const C=CTL,S=C.studio,{clamp}=C.barnArt;
+const {max,min,round,sin}=Math,even=v=>max(2,round(v/2)*2);
 
 // ---- Where everything goes, in drawn pixels. A dialog may be scaled, and may
 // still be opening, so nothing here asks where it is on the screen.
-function plan(room,s){
-  const canvas=room.querySelector('.rsScene'),W=room.offsetWidth,H=room.offsetHeight,holder=room.closest('dialog,#counter'),scale=(window.devicePixelRatio||1)*(parseFloat(holder&&getComputedStyle(holder).zoom)||1);
-  const k=max(1,round(sqrt(innerWidth*innerHeight*(window.devicePixelRatio||1)**2/4e5))),q=k/scale,w=ceil(W/q),h=ceil(H/q);
-  if(canvas.width!==w)canvas.width=w;
-  if(canvas.height!==h)canvas.height=h;
-  canvas.style.width=w*q+'px';canvas.style.height=h*q+'px';
+function plan(room,canvas,s){
+  const {w,h,q}=C.lamplit.fit(room,canvas);
   const u=round(clamp(w/430,.45,3)*100)/100;
   const cells=[...room.querySelectorAll('.rsRow')].flatMap(row=>[...row.children].filter(li=>li.firstElementChild).map(li=>{
     const card=li.firstElementChild;
@@ -69,22 +37,16 @@ const looks={
 };
 // Someone whose page was lost is only a shape in the dark.
 const nobody={id:1200,sex:'H',breed:0,color:2,owner:0,comb:0,tail:1},dark={shade:[.05,.05,.12],light:[.12,.13,.26],rim:[]};
-function gather(L){
-  const {geo,needs}=L,{w,h,u}=geo,wall=picture('roost',['room',w,h,u,geo.scene],needs),beds=geo.beds.map((b,i)=>picture('roost',['bed',w,b.h,u,geo.scene.lamp.x,3+i%3],needs));
-  const who=geo.birds.map(c=>picture('finale',['bird',S.likeness(c.b||nobody),{elevation:.04,pivot:.8,action:'idle',frame:0,yaw:c.side*(c.row==='star'?.5:.42),expression:c.asleep?'asleep':undefined},c.n,c.b?looks[c.row](u):dark],needs));
+function gather(geo,get){
+  const {w,h,u}=geo,wall=get('roost',['room',w,h,u,geo.scene]),beds=geo.beds.map((b,i)=>get('roost',['bed',w,b.h,u,geo.scene.lamp.x,3+i%3]));
+  const who=geo.birds.map(c=>get('finale',['bird',S.likeness(c.b||nobody),{elevation:.04,pivot:.8,action:'idle',frame:0,yaw:c.side*(c.row==='star'?.5:.42),expression:c.asleep?'asleep':undefined},c.n,c.b?looks[c.row](u):dark]));
   if(!wall||beds.some(b=>!b)||who.some(b=>!b))return null;
   return {wall,beds,who};
 }
-function paint(L,now){
-  const g=L.canvas.getContext('2d',{alpha:false});
-  if(!g)return true;
-  L.art??=gather(L);
-  if(!L.art)return false;
-  const {geo,art}=L,{birds,beds,scene,w,u}=geo,still=!!U.prefs.calm||S.strict();
-  g.imageSmoothingEnabled=false;
-  if(!L.start){L.start=now;L.room.classList.add('set')}
-  const t=(now-L.start)/1000,breath=c=>still||!c.asleep?0:sin(t*1.5+c.beat)>.35?max(1,round(u*.7)):0,key=birds.map(breath).join('');
-  if(L.key===key)return still;
+function paint(g,L,t,still){
+  const {geo,art}=L,{birds,beds,scene,w,u}=geo;
+  const breath=c=>still||!c.asleep?0:sin(t*1.5+c.beat)>.35?max(1,round(u*.7)):0,key=birds.map(breath).join('');
+  if(L.key===key)return;
   L.key=key;
   g.drawImage(art.wall,0,0);
   birds.forEach((c,i)=>{
@@ -97,37 +59,8 @@ function paint(L,now){
   const {lamp}=scene,lw=round(22*u),lh=round(36*u);
   g.drawImage(art.wall,lamp.x-(lw>>1),lamp.y-lh,lw,lh,lamp.x-(lw>>1),lamp.y-lh,lw,lh);
   beds.forEach((b,i)=>g.drawImage(art.beds[i],0,b.y));
-  return still;
 }
-function wake(){if(rooms.size&&!raf){clearTimeout(rest);raf=requestAnimationFrame(tick)}}
-function tick(now){
-  raf=0;busy=false;
-  let more=false,wait=false;
-  for(const L of rooms){
-    const dialog=L.room.closest('dialog');
-    if(!L.canvas.isConnected||dialog&&!dialog.open){rooms.delete(L);continue}
-    if(!paint(L,now))L.start?wait=true:more=true;
-  }
-  if(!rooms.size){for(const im of store.values())im.close?.();store.clear();return}
-  if(document.hidden)return;
-  // Pictures on their way wake the page themselves.
-  if(more&&!asked.size)return wake();
-  if(wait){clearTimeout(rest);rest=setTimeout(wake,160)}
-}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
-function mount(){
-  for(const room of document.querySelectorAll('.rsRoom')){
-    const canvas=room.querySelector('.rsScene');
-    if([...rooms].some(L=>L.canvas===canvas)||!canvas?.getContext||!room.offsetWidth)continue;
-    const L={room,canvas,needs:new Set()};
-    L.geo=plan(room,U.s);rooms.add(L);
-  }
-  wake();
-}
-let late=0;
-window.addEventListener('resize',()=>{cancelAnimationFrame(late);late=requestAnimationFrame(()=>{
-  for(const L of rooms)if(L.canvas.isConnected)Object.assign(L,{needs:new Set(),art:null,start:0,key:null,geo:plan(L.room,U.s)});
-  wake();
-})});
-C.roost={mount,describe:()=>[...rooms].filter(L=>L.canvas.isConnected).map(L=>({ready:!!L.start,dialog:!!L.room.closest('dialog'),q:L.geo.q,birds:L.geo.birds.map(({row,id,x,y,n,asleep})=>({row,id,x,y,n,asleep}))}))};
+C.lamplit.add({room:'.rsRoom',scene:'.rsScene',plan,gather,paint});
+// One call from app.js looks for every lamplit room on the page.
+C.roost={mount:C.lamplit.mount,describe:()=>C.lamplit.open('.rsRoom').map(L=>({ready:!!L.start,dialog:!!L.room.closest('dialog'),q:L.geo.q,birds:L.geo.birds.map(({row,id,x,y,n,asleep})=>({row,id,x,y,n,asleep}))}))};
 })();

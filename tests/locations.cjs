@@ -40,7 +40,7 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
       errors.push(...problems);
     };
     const initial=await saved();
-    const panels={market:['Auction','Coop','Watching'],nest:['Breeding pair','Retirement porch','Family tree'],club:['Trophy cabinet','Hall of Fame','Replays']};
+    const panels={market:['Auction','Coop','Following'],nest:['Breeding pair','Retirement porch','Family tree'],club:['Trophy cabinet','Hall of Fame','Replays']};
     for(const [tab,titles] of Object.entries(panels)){
       await action('tab:'+tab);await ready();
       const scene=(await state()).location;

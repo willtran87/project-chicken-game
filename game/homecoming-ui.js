@@ -47,13 +47,13 @@ function receipt(reserve){
   if(stage!=='auction')return;
   H.list(draft,reserve);
   const {s,sale,rival,bank,start}=draft,buyer=s.owners[sale?.winner],o=s.owners[0],bird=s.birds[1];
-  const title=buyer?'Sold for '+sale.price+'¢':sale?'No sale':'Staying home';
+  const title=buyer?'Sold for '+sale.price+' coins':sale?'No sale':'Staying home';
   const text=buyer?(buyer.id===rival?'Nell ties a blue scarf around Mabel. In three days, she could be racing against you.':
     'Mabel leaves with '+esc(buyer.name)+' of '+esc(buyer.farm)+'. Nell will need another bird for your race.'):
     sale?'Nobody met your reserve. Mabel stays in the yard with a fresh streak.':'The gavel falls on the last lot. Mabel is still yours, with two wins to her name.';
   const net=buyer?sale.price-sale.fee:0;
-  page('receipt',scene(bird,s.birds[129],title,sale?sale.bids+' bids · '+reserve+'¢ reserve':'Day 2 · Market close',2)+
-    '<p>'+text+'</p><div class="hmReceipt">'+[['Starting wallet',start],...(sale?[['Banked streak','+'+bank],['Listing fee','−5']]:[]),...(buyer?[['Sale after '+sale.fee+'¢ fee','+'+net]]:[]),['Closing wallet',o.coins]].map(([t,n])=>'<div><span>'+t+'</span><b>'+n+'¢</b></div>').join('')+'</div>'+
+  page('receipt',scene(bird,s.birds[129],title,sale?sale.bids+' bids · '+reserve+' coins reserve':'Day 2 · Market close',2)+
+    '<p>'+text+'</p><div class="hmReceipt">'+[['Starting wallet',start],...(sale?[['Banked streak','+'+bank],['Listing fee','−5']]:[]),...(buyer?[['Sale after '+sale.fee+' coins fee','+'+net]]:[]),['Closing wallet',o.coins]].map(([t,n])=>'<div><span>'+t+'</span><b>'+n+'¢</b></div>').join('')+'</div>'+
     '<small>Next, Barnaby and Pip will each race once without a whistle. The fourth perch goes on sale after the day five fixture.</small>'+
     action('hcTravel','Ride to the Cider Cup '+icon('arrow-right',17),'green'));
 }

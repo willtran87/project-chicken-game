@@ -291,6 +291,7 @@ function wayBack(){
 function back(){
   const root=scope();
   if(board)return board.cancel();
+  if(C.bout.ending())return C.bout.enough();
   if(['carried','carnival','popup'].includes(root.id))return shut(root);
   if(document.body.classList.contains('exploring'))return escape();
   const el=wayBack();
@@ -504,7 +505,7 @@ for(const type of ['pointerdown','keydown','wheel'])window.addEventListener(type
 window.addEventListener('keydown',e=>{
   if(e.key!=='Enter'||e.repeat||e.defaultPrevented||!e.isTrusted||U.busy||!U.s)return;
   const active=document.activeElement,root=scope();
-  if(active&&active!==document.body&&active!==root&&active.id!=='dialog-title'||root.id==='opening'||playing())return;
+  if(!U.adrift()&&active!==root&&active.id!=='dialog-title'||root.id==='opening'||playing())return;
   const main=start(targets(root));
   if(main){e.preventDefault();main.focus({preventScroll:true});main.scrollIntoView?.({block:'nearest'})}
 });
@@ -512,7 +513,11 @@ window.addEventListener('keydown',e=>{
 /* ---- Every frame, while a controller is connected ------------------------ */
 const FIRST=360,REST=105;
 function act(name,repeat){
-  if(playing()&&name!=='menu')return;
+  if(playing()&&name!=='menu'){
+    // The name being mown can be skipped with A, as with Space.
+    if(name==='a'&&!repeat&&C.bout.describe()?.part==='opening')document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true}));
+    return;
+  }
   if(['up','down','left','right'].includes(name))return step(name);
   if(board?.kind==='keys'){
     if(name==='x')return board.erase();

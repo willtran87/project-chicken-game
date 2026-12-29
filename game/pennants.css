@@ -29,7 +29,7 @@
 @media(max-width:340px){
   /* The narrowest phones have no room for the full step up. */
   :root.bigText{--type:1.1}
-  .bigText .placeCap{padding-inline:7px}.bigText .placeCap strong{font-size:var(--t1)}
+  .bigText .placeCap{padding-inline:7px}.bigText .placeCap strong{font-size:var(--t0)}
   .bigText #popup .miniTabs button,.bigText #popup .farmBook .bookNav button{font-size:var(--t0)}
 }
 /* Phones hold the text nearer, so the scale is tighter there. */

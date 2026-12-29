@@ -12,7 +12,7 @@ function work(){
   const s=U.s,r=C.board(s),locked=s.phase!=='yard',p=locked?s.lineups?.[0]:U.plan;
   const order=C.contracts[r.contract];
   return '<div class="row"><h3>Day '+s.day+' · Reserve shift</h3>'+btn('book:3','Projects '+icon('chevron-right',14),'link')+'</div>'+
-    btn('olympics',icon('medal',20)+' Chicken Olympics · '+U.olympicEvents.length+' events','gold wide item')+
+    (U.isOpen('grounds')?btn('olympics',icon('medal',20)+' Chicken Olympics · '+U.olympicEvents.length+' events','gold wide item'):'')+
     '<p>'+(locked?'Change shifts before the next lock.':'One free reserve works and rests each race. Training takes priority.')+'</p>'+
     '<div class="shiftGrid">'+C.jobs.map((name,i)=>{
       const t=C.shift(s,p?.bird,p?.drill?.bird||p?.drill,i),selected=r.job===i;
@@ -54,7 +54,7 @@ function investments(){
     (clinic&&!r.vet?'<div class="servicePick">'+select('patient',ready.map(b=>'<option value="'+b.id+'">'+esc(b.name)+' · '+b.pep+' → '+(b.pep+2)+' Pep</option>').join('')||'<option>No tired racers</option>')+btn('vet','Treat '+coin(vet),'gold',locked||cash<vet||!ready.length)+'</div>':'')+'</div>'+
     '<div class="service"><h3>'+icon('egg',18)+' Heritage egg</h3><small>'+(!lab?'Build the breeding lab first.':s.season<C.heritageOpens(s)?'Returns in season '+C.heritageOpens(s)+'. Try Egg mates at auction for an active partner.':!elders.length?'Retire a bird with 2 wins or a rosette. The lab rests two fairs after a Heritage hatch.':'One pairing per retiree with 2 wins or a rosette. +'+legacy+' on hatch, then two fairs off.')+'</small>'+
     (elders.length?'<div class="servicePick">'+select('elder','<option value="0">Active parents only</option>'+elders.map(b=>'<option '+(r.legacy===b.id?'selected ':'')+'value="'+b.id+'">'+title(b)+' · '+sex(b)+' · '+U.band(b)+'</option>').join(''))+btn('legacy','Plan egg','green',s.phase==='recap')+'</div>':'')+'</div>'+
-    '<div class="twinActions">'+btn('book:3','Projects','outline')+btn('visit:nest:0','Visit Nest','green')+'</div>';
+    '<div class="twinActions">'+btn('book:3','Projects','outline')+(U.isOpen('nest')?btn('visit:nest:0','Visit the Nest','green'):'')+'</div>';
 }
 function pasture(pick){
   const s=U.s,o=me(),p=o.pasture||[],open=['yard','sell','fair'].includes(s.phase);
@@ -95,7 +95,7 @@ function lineage(pick){
   return panel('Breeding plan · '+U.many(o.stamps||0,'stamp'),'Stamps carry over and are spent only at hatch.')+
     '<div class="deskChoices">'+['','H','R'].map((v,i)=>btn('genes:'+v+':'+r.focus,['Random sex','Hen · 1 stamp','Rooster · 1 stamp'][i],v===r.sex?'green':'outline',!active||!!v&&!o.stamps)).join('')+'</div>'+
     (lab?'<p>Lab focus keeps only legal offspring with the highest possible value in that skill. Total base points stay at 15.</p><div class="deskChoices">'+['Random',...C.skills].map((name,i)=>btn('genes:'+r.sex+':'+(i-1),name,r.focus===i-1?'green':'outline',!active)).join('')+'</div>':'<p>Hatch a special bird to unlock the breeding lab.</p>')+
-    '<div class="twinActions">'+btn('visit:nest:0','Nest & odds','green')+btn('desk:5','Heritage egg','outline')+'</div>'+
+    '<div class="twinActions">'+(U.isOpen('nest')?btn('visit:nest:0','Nest & odds','green'):'')+btn('desk:5','Heritage egg','outline')+'</div>'+
     '<h3>Legendary crosses</h3>'+[[14,1,12],[15,5,10]].map(([n,a,c])=>{
       const have=k=>ids.some(id=>s.birds[id].breed===k);
       return row('<b>'+C.breeds[n][0]+'</b><small>'+[a,c].map(k=>(have(k)?'✓ ':'○ ')+C.breeds[k][0]).join(' · ')+'</small><small>'+C.breeds[n][2]+'</small>',btn('book:1','Recipes','outline'),!!s.discoveries?.[n]);
@@ -105,21 +105,34 @@ function lineage(pick){
     (parents(b).length?family('Parents',parents(b))+family('Grandparents',parents(b).flatMap(parents)):'<p>Founder · no recorded parents.</p>')+
     family('Offspring',Object.values(s.birds).filter(v=>v?.parents?.includes(b.id)))+'</details>':'<p class="notice">No chickens on your farm yet.</p>');
 }
+// The draw grows upward: eight farms along the bottom and the trophy on top.
+function cupTree(s,rounds){
+  const o=me(),fields=[[0,...C.shuffle({...s,day:1},s.divisions[o.div].filter(Boolean),'cup')],...rounds.map(m=>m.field||[])],n=rounds.length;
+  const rows=[0,1,2].map(r=>Array.from({length:8>>r},(_,i)=>fields[r]?.[i]??null)),won=rounds[2]?rounds[2].winner||0:null,out=rounds.at(-1)?.winner;
+  const node=(id,r,i)=>{
+    const through=r<2?rows[r+1][i>>1]===id&&id!=null:won===id&&id!=null;
+    return '<span class="cupNode'+(id===0?' mine':'')+(through?' through':id!=null&&n>r?' out':'')+'" style="grid-column:span '+(1<<r)+'">'+(id==null?'<i class="cupBlank">?</i>':U.crest(id))+'</span>';
+  };
+  const say=out?'You went out in the '+C.stages[n-1]+'.':n===3?'You won the cup.':'You are in the '+C.stages[n]+' against '+s.owners[rows[n][1]].farm+'.';
+  return '<div class="cupTree" role="img" aria-label="Harvest Cup draw. '+esc(say)+'"><span class="cupTop'+(won!=null?' won':'')+'">'+(won!=null?U.crest(won):icon('trophy',30))+'</span>'+[2,1,0].map(r=>rows[r].map((id,i)=>node(id,r,i)).join('')).join('')+'</div>';
+}
 function cup(pick){
   const s=U.s,o=me(),r=C.board(s),last=r.rounds.at(-1),bird=o.roster.includes(pick)?pick:o.roster.includes(U.plan.bird)?U.plan.bird:o.roster[0];
   const card=bird!=null?C.cupCard(s,bird):null,locked=s.phase!=='yard'||last?.day===s.day;
-  let html=panel('Harvest Cup · '+U.many(o.cups||0,'trophy','trophies'),'Win three rounds. One race a day, before you pick today’s racer. Costs 1 Pep.')+btn('desk:5','Season investments'+icon('chevron-right',16),'outline wide')+
+  const top=panel('Harvest Cup · '+U.many(o.cups||0,'trophy','trophies'),'Win three rounds. One race a day, before you pick today’s racer. Costs 1 Pep.');
+  const draw=(o.roster.length||last?cupTree(s,r.rounds):'')+
     (last?'<details '+(!card?'open':'')+'><summary>Round history · '+r.rounds.length+'</summary>'+r.rounds.map(m=>row(C.stages[m.stage]+' · '+U.oname(m.b)+'<small>'+m.score+'–'+(3-m.score)+' · Day '+m.day+'</small>',btn('cupResult:'+m.stage,'Review','outline'),!m.winner)).join('')+'</details>':'');
-  if(!card)return html+'<h3>'+(last?(last.winner?'Eliminated · Try again next season':'Harvest Cup champions!'):'No active chickens available.')+'</h3>';
+  const more=btn('desk:5','Season investments '+icon('arrow-right',16),'outline wide item');
+  if(!card)return top+draw+'<h3>'+(last?(last.winner?'Eliminated · Try again next season':'Harvest Cup champions!'):'No active chickens available.')+'</h3>'+more;
   const {x,y,course,n,field}=card;
-  return html+'<h3>'+C.stages[n]+' · '+coin([6,10,20][n]+5*Number(C.installed(o,8)))+' for a win</h3>'+
+  return top+'<div class="cupSplit"><div class="cupDraw">'+draw+'</div><div><h3>'+C.stages[n]+' · '+coin([6,10,20][n]+5*Number(C.installed(o,8)))+' for a win</h3>'+
     '<p>'+esc(x.name)+' vs '+esc(y.name)+' of '+U.oname(y.owner)+' · '+C.courses[course].name+'</p>'+U.heats(course)+
     '<div class="bookFlock">'+o.roster.map(k=>btn('desk:4:'+k,birdPic(s.birds[k])+esc(s.birds[k].name)+' · '+s.birds[k].pep+' Pep',k===bird?'gold':'outline')).join('')+'</div>'+
     '<b>'+(locked?s.day===8?'The Cup is over for this season.':'Next round available tomorrow.':x.pep?'Choose a tactic to race · Win chance':'Choose a rested chicken')+'</b>'+
     '<div class="cupPicks">'+C.tactics(x).map(t=>{
       const [lo,hi]=C.forecast(x,y,course,t);
       return btn('cupRound:'+bird+':'+t,(t<0?'Coast':'Whistle heat '+(t+1))+' · '+nicePct(lo)+(hi===lo?'':' – '+nicePct(hi)),'wide item '+(t<0?'green':'outline'),locked||!x.pep);
-    }).join('')+'</div><details><summary>View draw</summary>'+field.map((id,i)=>i%2?'':row(U.oname(id)+' vs '+U.oname(field[i+1]))).join('')+'</details>';
+    }).join('')+'</div></div></div><details class="cupMore"><summary>View draw</summary>'+cupTree(s,r.rounds)+field.map((id,i)=>i%2?'':row(U.oname(id)+' vs '+U.oname(field[i+1]))).join('')+'</details>'+more;
 }
 function cupResult(track=false,index){
   const m=C.board(U.s).rounds[index]||C.board(U.s).rounds.at(-1);

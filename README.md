@@ -71,7 +71,7 @@ Press **Esc** or **Pause** for a break. Switching windows also pauses the action
 
 Every mini game and coached Olympic event is an afternoon in one field, with music of its own from the first cut to the ride home.
 
-- **It starts in standing wheat.** Two birds mow the event's name into the field, then the whole flock runs through and the course is behind them. Press **Space**, **Enter** or the field to go straight to the countdown.
+- **It starts in standing wheat.** Two birds mow the event's name into the field, then the whole flock runs through and the course is behind them. Press **Space**, **Enter**, **A** on a controller or the field to go straight to the countdown.
 - **It builds.** The light turns from afternoon to sunset and the shadows grow as the time or the calls run out. In the games, whoever leads wears a gold score card, and the last three seconds are counted out. In the coached events, the band fills out as the last call comes nearer.
 - **It ends with the scores being mown.** Time is called, and each bird cuts a strip as long as its score. One of them does not stop. It runs on into the sun, and that light opens on the winner. Close scores are drawn further apart than they were. The numbers beside them are exact. Press any key or the field to go straight to the winner.
 
@@ -165,6 +165,8 @@ On a [winning receipt](./design/market-egg-plan.png), pick an egg type and save 
 For example, a Heritage hatch in season 3 means seasons 4 and 5 use active parents. Another eligible retiree can breed in season 6. Existing saves keep completed pairings and pending plans. The new wait starts with your next successful Heritage hatch.
 
 ### Planning a race
+
+The Racetrack shows today's race from [the starters' tent](./design/lamplit-rooms-before-after.png). Your bird stands in the light. Behind a lamplit sheet are the shadows of everyone the other farm may send, because its racer stays hidden until lineups lock. Below are the three heats and your odds against each of them.
 
 Select a chicken in the yard to see its starting skill in each of the three heats. The numbers include terrain and fatigue, and a tick marks a heat where it's the best of your flock. Conditional bonuses against a particular rival appear after the lineup reveal. The green button names the bird it will race, and says **Coast only** when that bird has less than the 3 Pep needed to whistle.
 
@@ -279,6 +281,8 @@ In the yard, each step can leave a small sign of that ability. A Ghost sheds wis
 
 ### Develop a racer
 
+Training happens at the doorpost. There's one post for each skill, with a notch for every point the bird has, and you press a post to add one. The next notch is chalked in, and the ones the bird trained for are painted gold. If a drill isn't available, the post says why.
+
 Each drill teaches a [racing build](./design/racing-builds.png). The first equips automatically. Switch learned builds for free before locking your lineup.
 
 - **Sprinter** gains 2 Dash with at least 3 Pep.
@@ -362,7 +366,7 @@ The active counter opens automatically at auction time, fair night and the seaso
 
 ## Your first match
 
-**A new farm opens up a little each day.** Day 1 is one race on a course that suits one of your two birds. The market opens on day 2, the Farm Desk on day 3, the Olympic Grounds on day 4 and the Nest on day 5. **Menu → Show it all now** opens everything at once. From season 2 everything is open, and farms you already have aren't affected.
+**A new farm opens up a little each day.** Day 1 is one race on a course that suits one of your two birds. The market opens on day 2, the Farm desk on day 3, the Olympic Grounds on day 4 and the Nest on day 5. **Menu → Show it all now** opens everything at once. From season 2 everything is open, and farms you already have aren't affected.
 
 **After every race** the win screen names one thing within reach: a rosette, a skill, a rematch with your rival, or a pair for an egg.
 
@@ -406,7 +410,7 @@ Each event has **one medal entry per season** across all formats. Entry costs **
 
 - **Play** with Space, the on-screen pad or the first face button on your controller. See the [minigame controls and skill effects](#coop-carnival).
 - **Watch** lets your chickens compete automatically for the same prizes. You can speed up the action to 2× or finish the round immediately. Tap your score during a round to take over or hand control back.
-- **2 players** in Rope Riot lets you and a teammate pull together with A and L. In solo play your partner pulls automatically. Win the semifinal to play for gold. Lose it and you still have a match for bronze.
+- **2 players** in Rope Riot lets you and a teammate pull together with A and L. In solo play your partner pulls automatically. Win the semifinal to play for gold. Lose it and you still have a match for bronze. If both teams finish level, the one with more grip left wins.
 - **Resume** restarts an interrupted round with the same birds and draw at no extra Pep cost. A completed Rope Riot semifinal stays saved. The medal match decides the payout.
 
 The [live scoreboard](./design/olympic-live.png) shows your place and how many points separate you from the lead. In [two-player Rope Riot](./design/olympic-team.png), it compares team totals instead. Release to refill your grip and pull on gold for double points. You can hold Pull through the countdown. Even if both players switch to Watch in the semifinal, either player can tap their own score to take over in the medal match.
@@ -539,7 +543,7 @@ Saves use IndexedDB with a local storage fallback. A warning appears when only t
 
 - **One set of sizes and colors** (`game/pennants.css`): every screen takes its text size from `--t0` to `--t5` and its colors and spacing from the same list. No text is under 16 px on a computer. **Larger text** in Settings raises them all by a fifth through `--type`. This file also holds the yard, top bar, race planning and auction layouts.
 - **Shared finish** (`game/finish.css`): one style for tabs, notes, fields, switches, unavailable buttons and empty boards. A new panel gets the look by using the same class names.
-- **Storytelling** (`game/story.js`, `game/story.css`): open **Nest → Family tree** or any bird’s **Family tree** button. [The Roost](./design/family-tree.png) (`game/roost.js`, `game/roost.css`, `game/roost-art.js`) shows the family at night in the coop: grandparents on the top perch, parents below, your bird by the lamp and its chicks in the straw. Whoever has retired is asleep. Press a relative to see its own family. High-stakes fixtures display a pre-match marquee banner (Day-8 Tier Finals, former-owner reunions, grudges, or 3+ win streaks). **The Daily Cluck** is printed as a front page by `game/press.js`: a photograph of the two birds in the lead story, your league's results with each race a press away, and your next race. It tracks Alumni Watch and includes a **Season Almanac** (MVP, biggest upset, record auction sale, top breeder). Use **Save card** on a bird profile to export a 540×760 PNG Champion Trading Card.
+- **Storytelling** (`game/story.js`, `game/story.css`): open **Nest → Family tree** or any bird’s **Family tree** button. [The Roost](./design/family-tree.png) (`game/roost.js`, `game/roost.css`, `game/roost-art.js`) shows the family at night in the coop: grandparents on the top perch, parents below, your bird by the lamp and its chicks in the straw. Whoever has retired is asleep. Press a relative to see its own family. `game/lamplit.js` and `game/lamplit-art.js` fit this room, the training doorpost and the starters' tent to the cards on the page. High-stakes fixtures display a pre-match marquee banner (Day-8 Tier Finals, former-owner reunions, grudges, or 3+ win streaks). **The Daily Cluck** is printed as a front page by `game/press.js`: a photograph of the two birds in the lead story, your league's results with each race a press away, and your next race. It tracks Alumni Watch and includes a **Season Almanac** (MVP, biggest upset, record auction sale, top breeder). Use **Save card** on a bird profile to export a 540×760 PNG Champion Trading Card.
 - **How a mini game begins and ends** is in `game/bout.js`: the name in the wheat, the flock, and the final scores. The playable games and the coached events both use it. `C.score.stage(piece, seconds)` plays the music for a part, from any point in it.
 - **Audio and race feedback** use `game/score.js` for music and location tracks (with `hasAmbience()` and smooth `duck()` dips on big moments), `game/soundscape.js` for procedural details and event cues (skipping duplicate procedural ambient beds when recorded MP3 ambience is active), and `game/ambience.js` for a purely cosmetic 4-season weather cycle (Spring blossoms, Summer fireflies, Autumn leaves, Winter snow). Race banners and the yard cheer respect reduced motion.
 - **Ceremonies & rival identity** (`game/ceremony.js`, `game/ceremony.css`): the season’s ending (an egg held to the light, then your best bird’s shadow on the barn wall, drawn by `game/finale.js` and `game/finale-art.js`), the Golden Egg family’s photograph (`game/photo.js` and `game/photo-art.js`), the auction by lantern light (drawn by `game/sale.js` and `game/sale-art.js`), 6 distinct pixel-art rival archetype badges with grounded banter quotes, and Daily Cluck dynasty headlines.
@@ -743,6 +747,7 @@ node tests/yard.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/hud.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/county.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/map-roads.cjs
+node tests/presses.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/grounds.cjs http://127.0.0.1:8563/project-chicken-game/ chromium
 node tests/grounds.cjs http://127.0.0.1:8563/project-chicken-game/ webkit
 node tests/grounds-sound.cjs http://127.0.0.1:8563/project-chicken-game/ chromium
@@ -761,6 +766,7 @@ node tests/front-page.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/family-photo.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/nest-boxes.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/roost.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/lamplit.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/side-modes.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/small-screens.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/whole-league.cjs

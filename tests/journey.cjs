@@ -423,6 +423,37 @@ for (const mode of ['struggling', 'crown']) {
   C.ui = was;
 }
 
+{
+  // With all five events entered this season there is nothing to offer.
+  const offers = keys => {
+    const s = C.create('Entries-1');
+    s.season = 2; s.welcome = true;
+    s.board = { ...C.board(s), ...Object.fromEntries(keys.map(k => [k, { live: { heats: [] } }])) };
+    const results = Object.fromEntries(keys.map(k => [k, C[k]]));
+    for (const k of keys) C[k] = { ...C[k], result: () => ({ place: 4 }), records: () => ({ medals: [0, 0, 0] }) };
+    const found = C.journey.analyze(s).nextSteps.some(x => /Olympic/.test(x.title));
+    Object.assign(C, results);
+    return found;
+  };
+  const five = ['worms', 'flight', 'obstacles', 'relayRace', 'tug'];
+  assert.equal(offers(five.slice(1)), true, 'one event is still open');
+  assert.equal(offers(five), false, 'the career page offers events you have already entered');
+}
+{
+  // First in Crown and beaten in the final: being first is not what was missing.
+  const s = C.create('Crown-final');
+  const o = s.owners[0], other = s.divisions[0][0];
+  s.divisions[o.div] = s.divisions[o.div].map(id => id === 0 ? other : id);
+  s.divisions[0][0] = 0; s.owners[other].div = o.div; o.div = 0;
+  Object.assign(s, { season: 4, day: 8, phase: 'results' });
+  for (const id of s.divisions[0]) Object.assign(s.owners[id], { wins: id ? 1 : 7, played: 7 });
+  Object.assign(s.birds[o.roster[0]], { breeder: 0, parents: [s.owners[1].roster[0], s.owners[1].roster[1]] });
+  const { title, detail } = C.journey.analyze(s).summary;
+  assert.match(detail, /^Placed #1 in /, title);
+  assert.doesNotMatch(detail, /target #1/);
+  assert.match(detail, /homebred to win on Day 8/);
+}
+
 console.log('PASS journey:', JSON.stringify({
   modesTested: 4,
   badges: 12,

@@ -456,7 +456,7 @@ function records(s) {
     <div class="ctl-rec-grid">
       ${tile('Fastest Golden Egg', r.fastestGoldenEgg ? `Season ${r.fastestGoldenEgg.season}` : 'Unclaimed', r.fastestGoldenEgg ? `${r.fastestGoldenEgg.birdName} · Day ${r.fastestGoldenEgg.day}` : 'Win Crown final with a homebred bird')}
       ${tile('Longest Win Streak', r.longestStreak ? r.longestStreak.wins + (r.longestStreak.wins === 1 ? ' win' : ' wins') : 'None yet', r.longestStreak ? `${r.longestStreak.birdName}${r.longestStreak.active ? ' (active flock)' : ''}` : 'Chain consecutive match wins')}
-      ${tile('Highest Auction Sale', r.highestSale ? `${r.highestSale.price.toLocaleString('en-US')}¢` : 'No sales', r.highestSale ? `${r.highestSale.birdName} · Season ${r.highestSale.season}, day ${r.highestSale.day}` : 'Auctions open after Day 2')}
+      ${tile('Highest Auction Sale', r.highestSale ? `${r.highestSale.price.toLocaleString('en-US')} coins` : 'No sales', r.highestSale ? `${r.highestSale.birdName} · Season ${r.highestSale.season}, day ${r.highestSale.day}` : 'Auctions open after Day 2')}
       ${tile('Biggest Upset', r.biggestUpset ? `${pct(r.biggestUpset.odds)} odds` : 'None yet', r.biggestUpset ? `${r.biggestUpset.birdName} · Season ${r.biggestUpset.season}, day ${r.biggestUpset.day}` : 'Beat a heavy favorite')}
     </div>
     <div class="ctl-rec-splits">
@@ -464,10 +464,10 @@ function records(s) {
       <div><h4>Match Win Rate by Terrain</h4>${groundRows}</div>
     </div>
     <div class="ctl-rec-fin">
-      <span>Income <b>+${fin.income.toLocaleString('en-US')}¢</b></span>
-      <span>Feed &amp; dues <b>−${fin.upkeep.toLocaleString('en-US')}¢</b></span>
-      <span>Drills / bids / builds <b>−${fin.spend.toLocaleString('en-US')}¢</b></span>
-      <span>Net <b class="${fin.net >= 0 ? 'is-pos' : 'is-neg'}">${fin.net >= 0 ? '+' : '−'}${Math.abs(fin.net).toLocaleString('en-US')}¢</b></span>
+      <span>Income <b>+${fin.income.toLocaleString('en-US')}</b></span>
+      <span>Feed &amp; dues <b>−${fin.upkeep.toLocaleString('en-US')}</b></span>
+      <span>Drills / bids / builds <b>−${fin.spend.toLocaleString('en-US')}</b></span>
+      <span>Net <b class="${fin.net >= 0 ? 'is-pos' : 'is-neg'}">${fin.net >= 0 ? '+' : '−'}${Math.abs(fin.net).toLocaleString('en-US')} coins</b></span>
     </div>
     <small class="ctl-rec-note">Win rates cover this season and last.</small>
     ${fin.ledgerRows >= 160 ? '<small class="ctl-rec-note">Financial totals reflect the latest 160 ledger entries.</small>' : ''}
@@ -516,7 +516,7 @@ function pips(s) {
       const [name, cost, , , eligible] = C.projects[i];
       if (!C.installed(o, i) && typeof eligible === 'function' && eligible(s, o) && free >= cost) {
         out.book = true;
-        out.hints.push({ target: 'book', key: 'project-' + i, label: `Build ${name} (${cost}¢)` });
+        out.hints.push({ target: 'book', key: 'project-' + i, label: `Build ${name} (${cost} coins)` });
         break;
       }
     }

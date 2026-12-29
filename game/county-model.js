@@ -138,6 +138,20 @@ function free(x,y,padShore,padRoad,lanes){
   if(x>292&&abs(y)<179&&abs(rail(x,y*2)-104)<48+padRoad)return false;
   return true;
 }
+// How wide a plant is at its foot and at its top, and how far up the picture
+// its leaves begin and end, all for a plant of size 1.
+const crowns={tree:[23,17,7,45],pine:[21,5,7,45],hedge:[11,9,-1,14]};
+// A plant below a lane can stand on grass and still hide the lane behind it.
+// Its leaves may touch the edge, but the middle has to stay in sight.
+function overhangs(x,y,size,kind){
+  const [foot,head,low,high]=crowns[kind];
+  let hidden=0;
+  for(let v=low*size;v<high*size;v+=3){
+    const half=(foot+(head-foot)*(v-low*size)/(high-low)/size)*size;
+    for(let u=-half;u<half;u+=3)if(lane(x+u,2*(y-v))<-7&&++hidden>2)return true;
+  }
+  return false;
+}
 // Nothing grows up where a lane used to be, either.
 const ok=(x,y,padShore=8,padRoad=5)=>free(x,y,padShore,padRoad,surveyed)&&free(x,y,padShore,padRoad,routes)&&lane(x,y*2)>1;
 function build(crowdFrame,overview,fair){
@@ -187,7 +201,8 @@ function build(crowdFrame,overview,fair){
   // Leave out a tree whose crown would hide a bridge or somebody's towel.
   const shown=towels().map(b=>[b.x,b.y]);
   for(const [x,y,yaw,planks] of bridges)for(let l=0;l<=planks*8;l+=8)shown.push([x+l*cos(yaw),y-l*sin(yaw)/2]);
-  const hides=(x,y)=>shown.some(([u,v])=>abs(u-x)<42&&y>v&&y-v<88);
+  const covers=(x,y)=>shown.some(([u,v])=>abs(u-x)<42&&y>v&&y-v<88);
+  const hides=(x,y,size=1,kind='tree')=>covers(x,y)||overhangs(x,y,size,kind);
   function region(x,y,id){
     return {
       at:(u,v,...args)=>at(x+u,y+v,...args),
@@ -205,7 +220,7 @@ function build(crowdFrame,overview,fair){
   }
   // The farm draws its own bridge.
   for(const [x,y,yaw,planks] of bridges.slice(0,2))C.farmArt.bridge(at(x,y,yaw),planks);
-  C.groundsArt.build(at,size('grounds'));
+  C.groundsArt.build(at,size('grounds'),(x,y)=>road(x,y*2)>9);
   for(const [x,y,n,m,kind] of plots){
     C.farmArt.garden(at(x,y,Q),n,m,kind,crops);
   }
@@ -223,7 +238,7 @@ function build(crowdFrame,overview,fair){
       return abs(x-u)<234&&y-v>-85&&y-v<171;
     });
   }
-  const grove=[];
+  const grove=[],moved=[];
   for(let i=0;i<1200;i++){
     const x=left+width*rng(),y=top+height*rng();
     if(clearing(x,y)||!free(x,y,14,10,surveyed)||planted(x,y))continue;
@@ -233,7 +248,22 @@ function build(crowdFrame,overview,fair){
     if(!ok(x,y,14,10)||x>524&&x<941&&y>140&&y<416)continue;
     if(onSand(x,y,9)||abs(x-beacon.x+16)<58&&abs(y-beacon.y)<30||abs(x-harbour.x)<40&&abs(y-harbour.y)<26)continue;
     if(i%4===1)hedge(at(x,y,0,.8+size*.8),129+i);
-    else if(!hides(x,y))tree(at(x,y,0,.9+size*.64),i+7,i%3===0||y<-346,i%5===0);
+    else{
+      const k=.9+size*.64,pine=i%3===0||y<-346;
+      if(covers(x,y))continue;
+      if(overhangs(x,y,k,pine?'pine':'tree'))moved.push([x,y,k,i,pine]);
+      else tree(at(x,y,0,k),i+7,pine,i%5===0);
+    }
+  }
+  // A tree that would hide a lane steps back to the nearest open grass where
+  // nothing stands behind it. These go in last, so the rest of the wood stays.
+  const behind=(x,y,k)=>g.list.some(({center:[u,h,v]})=>h>3&&abs(u-x)<25*k&&v/2<y&&v/2-h*.87>y-49*k);
+  for(const [x,y,k,i,pine] of moved)for(let j=0;j<120;j++){
+    const r=16+floor(j/12)*8,u=x+cos(j*PI/6)*r,v=y+sin(j*PI/6)*r*.7;
+    if(!ok(u,v,14,10)||clearing(u,v)||planted(u,v)||onSand(u,v,9)||hides(u,v,k,pine?'pine':'tree'))continue;
+    if(grove.some(([a,b])=>(a!==x||b!==y)&&abs(a-u)+abs(b-v)*1.6<34)||behind(u,v,k))continue;
+    grove.push([u,v]);tree(at(u,v,0,k),i+7,pine,i%5===0);
+    break;
   }
   for(let j=0;j<4240;j++){
     const x=left+width*rng(),y=top+height*rng(),bank=shore(x,2*y);

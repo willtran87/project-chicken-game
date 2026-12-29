@@ -9,12 +9,12 @@
   const legendTitle = () => (C.pad?.active ? 'Controller' : LEGEND_TITLE);
   const GROUPS = Object.freeze([
     Object.freeze({
-      heading: 'Yard & Farm',
+      heading: 'On the farm',
       items: Object.freeze([
         Object.freeze(['1–5', 'Pick a bird for today’s race']),
         Object.freeze(['1–3', 'Whistle a heat while planning']),
-        Object.freeze(['B', 'Open Farm Book']),
-        Object.freeze(['D', 'Open Farm Desk']),
+        Object.freeze(['B', 'Open the Farm book']),
+        Object.freeze(['D', 'Open the Farm desk']),
         Object.freeze(['M', 'Open the map']),
         Object.freeze(['F', 'Fullscreen']),
         Object.freeze(['Esc', 'Close or go back']),

@@ -5,6 +5,7 @@
 (()=>{
 'use strict';
 const C=globalThis.CTL=globalThis.CTL||{};
+const low=words=>words[0].toLowerCase()+words.slice(1);
 const count=(n,one,many=one+'s')=>(['No','One','Two','Three','Four','Five','Six','Seven'][n]||n)+' '+(n===1?one:many);
 const mine=s=>s.owners[0];
 const name=(s,id)=>s.birds[id]?.name||'';
@@ -18,7 +19,7 @@ const played=s=>{
 // --- One new place a day ---
 // Only a farm started with `welcome` opens its places one at a time, and only
 // in its first season. Every older career has them all.
-const places={market:[2,'The market'],club:[3,'The Farm Desk'],grounds:[4,'The Olympic Grounds'],nest:[5,'The Nest']};
+const places={market:[2,'The market'],club:[3,'The Farm desk'],grounds:[4,'The Olympic Grounds'],nest:[5,'The Nest']};
 const isOpen=(s,key)=>!s?.welcome||s.season>1||!places[key]||s.day>=places[key][0];
 const opensToday=s=>s?.welcome&&s.season===1&&Object.keys(places).find(key=>places[key][0]===s.day)||null;
 
@@ -116,8 +117,8 @@ function tale(s,b){
   lines.push(origin());
   const wins=games.filter(m=>m.winner===0&&(m.a===0?m.x:m.y)===b.id),first=wins.find(m=>m.season===s.season)||wins[0];
   if(mine(s).goldenBird===b.id)lines.push('Won the Golden Egg.');
-  else if(b.titles)lines.push('Champion of '+count(b.titles,'cup').toLowerCase()+'.');
-  else if(b.rosettes?.length)lines.push('Wears '+(b.rosettes.length>1?count(b.rosettes.length,'All-Rounder rosette').toLowerCase():'an All-Rounder rosette')+'.');
+  else if(b.titles)lines.push('Champion of '+low(count(b.titles,'cup'))+'.');
+  else if(b.rosettes?.length)lines.push('Wears '+(b.rosettes.length>1?low(count(b.rosettes.length,'All-Rounder rosette')):'an All-Rounder rosette')+'.');
   else if(b.best>=3)lines.push('Once won '+count(b.best,'race').toLowerCase()+' in a row.');
   else if(own&&first)lines.push('Beat '+(name(s,first.a===0?first.y:first.x)||farm(s,C.opponent(first)))+' '+Math.max(first.score,3-first.score)+'–'+Math.min(first.score,3-first.score)+' on day '+first.day+'.');
   else if(b.starts&&(b.wins||!gone))lines.push(b.wins?count(b.wins,'win')+' from '+count(b.starts,'race').toLowerCase()+'.':'Still chasing a first win.');
@@ -237,7 +238,7 @@ function nearly(s,m){
   }
   if(b&&b.run>=1&&b.run<5&&left>0&&!b.loan){
     const next=b.run+1;
-    if(b.run>=2||C.pots[next])return out('streak','One more win makes a '+C.pots[next]+'-coin streak.',b.run,next);
+    if(b.run>=2||C.pots[next])return out('streak','One more win makes the streak worth '+C.pots[next]+' coins.',b.run,next);
   }
   const near=o.roster.map(i=>s.birds[i]).flatMap(x=>(x?.podium?.xp||[]).map((xp,k)=>({x,k,xp})))
     .filter(t=>t.xp>=2&&t.xp<6).sort((x,y)=>y.xp-x.xp)[0];

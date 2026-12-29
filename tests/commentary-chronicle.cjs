@@ -228,6 +228,13 @@ function testChronicle(simState) {
   assert.match(html, /Raised Here Alumni/);
   assert.match(html, /Notable Rivals &amp; Series/);
 
+  // Going down a division is part of the story, whatever else happened that day.
+  const down = structuredClone(s);
+  Object.assign(down.archive[0], { title: false, ribbon: true, div: 2, to: 4 });
+  assert.match(C.chronicle.buildHtml(down), /Relegated → /);
+  Object.assign(down.archive[0], { to: 2 });
+  assert.match(C.chronicle.buildHtml(down), /Fair Ribbon/);
+
   const dl = C.chronicle.download(s);
   assert.equal(dl.ok, false);
   assert.equal(dl.reason, 'no-dom');

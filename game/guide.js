@@ -161,7 +161,7 @@ function coachStep(s) {
       return {
         tag: 'Day 7 · Fair Eve',
         title: 'Prepare your Fair Night pair',
-        body: 'Check Farm Book → Types and pin a breed target. Tomorrow brings the Day 8 finale, final auction, and Fair Night egg.'
+        body: 'Check Farm book → Types and pin a breed target. Tomorrow brings the Day 8 finale, final auction, and Fair Night egg.'
       };
     }
     return {
@@ -202,9 +202,7 @@ function banner(s) {
     ? (() => {
         const need = neededSkills(s, trackId);
         const label = breedInfo(trackId)[0];
-        const msg = need.length
-          ? `Drill ${need.map(skillName).join(' + ')}`
-          : 'Skill recipe ready';
+        const msg = need.length ? drillText(trackId, need) : 'Skill recipe ready';
         return `<div class="ctl-guide-track"><span>Pinned: <b>${esc(label)}</b> · ${esc(msg)}</span></div>`;
       })()
     : '';
@@ -291,7 +289,7 @@ function milestoneBanner(s) {
         <p>${s.season === 3 && s.day <= 2 ? 'Enter the <b>Relay Shield</b> by Day 2, heal' : 'Enter the <b>Relay Shield</b> on Day 1 or 2 of a season, heal'} tired racers at the <b>Sports clinic</b>, or breed a retiree with a <b>Heritage egg</b>.</p>
       </div>
       <div class="ctl-milestone-actions">
-        <button type="button" class="ctl-guide-btn" data-do="desk:5">Open Season desk</button>
+        <button type="button" class="ctl-guide-btn" data-do="desk:5">Season investments</button>
         <button type="button" class="ctl-guide-dismiss" data-do="milestoneDismiss:season3-desk">Got it</button>
       </div>
     </aside>`;
@@ -348,6 +346,15 @@ function missingForPair(a, b, breedId) {
     case 15: return []; // Phoenix + Vampire + All-Rounder rosette
     default: return [];
   }
+}
+
+// Storm takes any two skills and Clockwork the same skill twice, so for those
+// the list holds choices. Every other recipe needs all of its list.
+function drillText(breedId, need) {
+  const either = need.map(skillName).join(' or ');
+  if (breedId === 4) return need.length > 2 ? 'Drill any two skills' : `Drill ${either}`;
+  if (breedId === 7) return need.length > 2 ? 'Drill one skill twice' : `Drill ${either} again`;
+  return `Drill ${need.map(skillName).join(' + ')}`;
 }
 
 function breedParentFilter(breedId) {
@@ -421,6 +428,7 @@ C.guide = {
   tracked,
   setTracked,
   neededSkills,
+  drillText,
   trackControl,
   dismissGuide,
   dismissMilestone

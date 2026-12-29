@@ -270,7 +270,7 @@ function close(run){
   if(box.open)box.close();
   box.remove();box=null;forget();C.score.stage();
   if(typeof run==='function')run();
-  if(document.activeElement===document.body)document.querySelector('main :is(button.primary,button.gold)')?.focus({preventScroll:true});
+  if(U.adrift())document.querySelector('main :is(button.primary,button.gold)')?.focus({preventScroll:true});
 }
 function fit(){
   if(!live)return;
@@ -329,14 +329,26 @@ function show(spec){
   C.a11y?.bind?.(box);
   // Whoever was still tapping when the game ended does not skip this by mistake.
   // It goes by when they pressed: on a slow computer the press can arrive later.
-  const calmly=run=>e=>{if((e.timeStamp||performance.now())-(live?.spoken||from)<(live?.spoken?350:600)&&!still)return;e.stopPropagation();run()};
+  // Each press that is ignored has to be followed by a pause, but never for long.
+  let tapped=0;
+  const calmly=run=>e=>{
+    const at=e.timeStamp||performance.now(),since=live?.spoken;
+    if(since?at-max(since,tapped)<350&&at-since<1500:at-from<600){tapped=at;return}
+    e.stopPropagation();run();
+  };
   box.querySelector('.primary').onclick=calmly(()=>close(spec.next[1]));
   box.querySelector('.chSkip').onclick=calmly(skip);
   if(spec.more)box.querySelector('.chMore').onclick=calmly(()=>close(spec.more[1]));
   const leave=()=>live.spoken?close(spec.more?.[1]):skip();
   box.addEventListener('cancel',e=>{e.preventDefault();calmly(leave)(e)});
+  // Firefox presses a button when Space comes up, wherever it went down.
+  let began='';
+  box.addEventListener('keyup',e=>{if(e.code!==began)e.preventDefault();began=''});
   box.addEventListener('keydown',e=>{
     if(e.key!=='Tab')e.stopPropagation();
+    // A key held since the game was played has not been pressed here.
+    if(e.repeat&&e.key!=='Tab')e.preventDefault();
+    if(!e.repeat)began=e.code;
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!e.repeat)calmly(leave)(e)}
   });
   box.showModal();fit();
