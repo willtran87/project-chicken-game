@@ -117,7 +117,7 @@ function render(){
   if(app.querySelector('.winFirst'))U.paintWin();
   if(app.querySelector('.racePlan'))U.paintPlan();
   if(U.ending)C.carried.show(U.ending);
-  C.supper.mount();C.cabinet.mount();C.press.mount();C.roost.mount();
+  C.supper.mount();C.cabinet.mount();C.press.mount();C.roost.mount();C.lessons.mount();
   if(inside){const cb=app.querySelector('.counterBody');if(cb)cb.scrollTop=inside;}
   if(focus&&!popup.open){
     // When the button that was pressed has gone, Tab goes on from the new screen.
@@ -384,6 +384,7 @@ async function medalStart(act,key,ids){
 }
 function help(){
   dialog('How to play',`<p>Manage a flock against 63 farms run by the computer. Take a homebred chicken from Backyard to the Crown final and win the Golden Egg. The league only moves when you do.</p>
+  ${U.s&&!U.quickGuest?btn('lessonStart',icon('flag')+'Learn by racing · First lessons','gold wide item'):''}
   ${btn('journey',icon('trophy')+'Road to the Golden Egg','green wide item')}
   ${U.isOpen('grounds')?btn('circuit',icon('flag')+'Legends Circuit · Practice your calls','gold wide item'):''}
   <div class="guide"><h3>Explore the county</h3><p class="byPad">${C.pad?.glyph('view')} opens the whole island. Look around with ${C.pad?.glyph('rs')} and zoom with ${C.pad?.glyph('lt')} ${C.pad?.glyph('rt')}. ${C.pad?.glyph('b')} returns to the last place. Open a building to use it or choose the racetrack to plan a race.</p><p class="byHand">Drag the landscape or use the arrow keys to pan. Pinch, scroll or use + and − to zoom. Use Map or M to see the island and choose a destination. Home returns to the last place. You can also travel using the miniature map. Open a building to use it or tap the racetrack to plan a race.</p>
@@ -431,7 +432,7 @@ function toTitle(){
   document.body.classList.remove('quickGuest');
   C.soundscape?.stop?.();
   close();U.freeze();C.county.suspend();releaseCareer();
-  app.replaceChildren();U.s=null;U.watch=null;U.readonly=U.stale=false;
+  app.replaceChildren();U.s=null;U.watch=null;U.readonly=U.stale=false;C.lessons.mount();
   if(location.hash!=='#/title'){
     try{history.replaceState(null,'','#/title')}catch{location.hash='#/title'}
   }
@@ -634,6 +635,11 @@ async function action(el){
     case 'restore':return backups[id]?replace(backups[id]):undefined;
     case 'wallet':return wallet();
     case 'help':return help();
+    case 'lessonStart':
+      C.lessons.begin(s);go(U.where());
+      return s.phase==='yard'?undefined:toast('The lessons start with your next race.');
+    case 'lessonSkip':C.lessons.end();render();return toast('Find the lessons again under Menu, How to play.');
+    case 'lessonDone':C.lessons.end();break;
     case 'news':return dialog('The Daily Cluck',U.newspaper());
     case 'book':return U.book(id,+other);
     case 'desk':return U.desk(id,+other);

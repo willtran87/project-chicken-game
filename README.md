@@ -368,6 +368,10 @@ The active counter opens automatically at auction time, fair night and the seaso
 
 **A new farm opens up a little each day.** Day 1 is one race on a course that suits one of your two birds. The market opens on day 2, the Farm desk on day 3, the Olympic Grounds on day 4 and the Nest on day 5. **Menu → Show it all now** opens everything at once. From season 2 everything is open, and farms you already have aren't affected.
 
+**The white rooster teaches you the first season.** On a new farm he says one short thing at a time, while a shaft of sun falls on the button or number he means. He starts with picking a bird, the whistle, rest and your first auction. Then he takes one new thing a day: the Farm Desk, the Olympics, the Nest, training and the league. He leaves after your first Fair Night egg. Every button still works, so you can ignore him, or choose **Skip lessons**. To hear him again, open **Menu → How to play → First lessons** on your farm. Farms you already have are left alone.
+
+![The first lessons: picking a bird, a job at the Farm Desk, an Olympic event and the season’s chick](./design/first-lessons.png)
+
 **After every race** the win screen names one thing within reach: a rosette, a skill, a rematch with your rival, or a pair for an egg.
 
 [Watch a full lap](./design/race-lap.gif) or see the [mobile view](./design/race-mobile.png). The blue number 1 marks the inside lane and red number 2 marks the outside lane. Each heat covers one section of the oval. Both runners start the next heat together at the timing line. The checkered stripe ends the third heat. The winner takes two or more heats.
@@ -551,6 +555,7 @@ Saves use IndexedDB with a local storage fallback. A warning appears when only t
 - **Async social, oval replays & hotkeys** (`game/social.js`, `game/social.css`, `game/hotkeys.js`, `game/a11y.js`): checksummed `CLB1` Champion Codes with deterministic zero-stakes Exhibition Spar, `CLR1` single-match replay codes, live 3D isometric **Watch on the oval** playback for both spars and imported replays, shareable `#/?seed=&mode=` challenge links, desktop power hotkeys (`1–5` flock, `b` Farm book, `d` Desk, `?` legend, `h`/`w`/`c` live coaching gates), and modal focus trapping with polite `aria-live` status announcements.
 - **Commentary, Chronicle & Crown AI** (`game/commentary.js`, `game/chronicle.js`, `game/planner.js`): deterministic trait-aware heat commentary (quirks, builds, moods, all 15 breed signatures, dual collisions, Counter/rival signals), style-specific auction outbid banter, **Export Dynasty Book** print-friendly offline HTML keepsake in the Clubhouse, and tier-scaled County/Crown rival signals (`C.aiSignal`: `Focus`, `Sprint`, `Counter`, `Signature`; Backyard/Market stay `0`).
 - **Onboarding & recipe tracking** (`game/guide.js`, `game/guide.css`): collapsible, dismissible Season-1 Day 1–8 coach banner, one-time Season-3 and advanced-breed milestones, and a pinned breed target tracker in **Farm book → Types** that highlights needed drill skills during training and matching auction **Egg mates**.
+- **First lessons** (`game/lessons.js`, `game/lessons.css`): `follow` and `step` decide what the rooster says from the career, and run without a browser. The rest of the file finds the thing he means, on the page, on the map or in a pop-up, then lights it and stands him where he covers least. His place in the lessons is kept with the settings, never in a career.
 - **Career modes & customization** (`game/modes.js`, `game/modes.css`): choose among four starting presets when creating a new farm — **Founding Farm** (`standard`), **Struggling Coop** (`struggling`), **Breeder’s Ironman** (`ironman`, fixed-price Hatchery closed), and **Crown Survival** (`crown`). Pick an 8-color team scarf in farm rename, toggle **Fast graphics** in Settings to cap portrait render resolution at 128 px, view deterministic **Daily Cup** theme headers, and display a pinned Hall of Fame legend badge in the pasture.
 
 ## Play with a controller
@@ -744,6 +749,8 @@ node tests/art.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/scenery.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/volume.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/yard.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/lessons.cjs
+node tests/lessons-browser.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/hud.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/county.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/map-roads.cjs
