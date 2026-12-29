@@ -294,7 +294,7 @@ Build before locking a lineup or while listing birds at auction. The game protec
 The [farm](./design/yard-preview.png), [racetrack](./design/county-oval.png), Market, Nest, Clubhouse, League Square and [Olympic Grounds](./design/olympic-grounds.png) share one island. Drag the ground to pan. Scroll over a point or pinch on a touchscreen to zoom there. The **−** and **+** buttons adjust the view around the center. The terrain and buildings stay in the same places on [phones](./design/county-mobile.png).
 
 - Choose **Map** or press **M** to see the entire island. Select a large landmark or its sign to travel. Tap open terrain to zoom in, or choose **Back** to return.
-- The county carries on around you. Neighbours, hay carts and hens with chicks walk the roads. Sloops and trawlers round the coast, whales and dolphins surface offshore, and balloons and clouds drift over. On fair night the lighthouse sweeps the bay and fireworks go up. None of it affects the league.
+- The county carries on around you. Neighbours, hay carts and hens with chicks walk the roads. Sunbathers nap on their towels, then get up to paddle. Sloops and trawlers round the coast, whales and dolphins surface offshore, and balloons and clouds drift over. On fair night the lighthouse sweeps the bay and fireworks go up. None of it affects the league.
 - Press **Farm** at the top to go straight home from anywhere.
 - Use the arrow keys or **WASD** to pan, **+** and **−** to zoom and **Home** to return to the last focused location. Reduced motion makes travel instant.
 - Roaming hides the current panel. Use the gold action button to resume your day. Travel keeps a pending entrant, tactic or bid in memory. Only an explicit game action advances time.
@@ -315,7 +315,7 @@ Every win hangs a pennant on the rope between the barn and the windmill, in the 
 
 [Watch the flock in motion](./design/farm-walk.gif). Tap a roaming chicken to pick it for the next match. A gold ring marks the entrant. Tap it again for its history and [3D view](./design/chicken-turntable.gif). Drag the bird horizontally to turn it or vertically to tilt the view. With the canvas focused, use the arrow keys and press Home to reset. The matchday board groups the course, rival, heat order, flock and payout. Pick a chicken on its card, inspect it with the info button or train it with the dumbbell. Swipe the flock or use the arrows next to **Your flock** to reach more birds.
 
-Tap open ground or use **Scatter grain** to call chickens over. This costs nothing and has no effect on Pep or standings. Click the barn to visit the Nest or the windmill to visit the Market. Use the expand button to hide the match ticket and flock strip. Tap it again to restore them. Reduced motion keeps the flock still and removes the grain control.
+Tap open ground or use **Scatter grain** to call chickens over. They finish one handful before they walk to the next, and whatever they leave fades after 20 seconds. Feeding costs nothing and has no effect on Pep or standings. Click the barn to visit the Nest or the windmill to visit the Market. Use the expand button to hide the match ticket and flock strip. Tap it again to restore them. Reduced motion keeps the flock still and removes the grain control.
 
 ## Explore the village
 
@@ -713,6 +713,7 @@ node tests/volume.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/yard.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/hud.cjs http://127.0.0.1:8563/project-chicken-game/
 node tests/county.cjs http://127.0.0.1:8563/project-chicken-game/
+node tests/map-roads.cjs
 node tests/grounds.cjs http://127.0.0.1:8563/project-chicken-game/ chromium
 node tests/grounds.cjs http://127.0.0.1:8563/project-chicken-game/ webkit
 node tests/grounds-sound.cjs http://127.0.0.1:8563/project-chicken-game/ chromium

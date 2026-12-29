@@ -65,9 +65,9 @@ payload['manifest.webmanifest'] = (json.dumps(manifest, indent=2) + '\n').encode
 # fall back to the source if the county artist has exported a newer map.
 terrain = 'assets/county.png'
 packed_map = root / 'design' / 'county-lossless.webp'
-if (sha256(payload[terrain]).hexdigest() == 'b47e47c3687ce37743fcd6bedae68601edb91dac2e21d43c165ab76ff2cf94e4'
+if (sha256(payload[terrain]).hexdigest() == 'a03a6a75c7750d9a8240ce80bbe1339ffeea8b695725e59ad8ea524b1be90a43'
         and packed_map.exists()
-        and sha256(packed_map.read_bytes()).hexdigest() == '442a457dbd63c10c426d03a98925ace8a1ef7a17542c42f697f71ac766de9893'):
+        and sha256(packed_map.read_bytes()).hexdigest() == 'b5681084b3801e9b17386659c8df0e59d3e4a35ed7816f515c18794867bdf021'):
     del payload[terrain]
     terrain = 'assets/county.webp'
     payload[terrain] = packed_map.read_bytes()

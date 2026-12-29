@@ -21,6 +21,18 @@ Build `1dd62435a65e` contains 130 files, 23,262,098 bytes unpacked and 21,119,38
 - Browsers now draw on the graphics card, which halved the light browser tests. Sixteen tests compare pixels and still draw on the processor. [olympic-playback.cjs](./olympic-playback.cjs) showed why: on the card it failed two times in three, because the browser moves a picture from the card to the processor after a few readings and the two round colors differently.
 - Every wait in a browser test gets three times as long, because a busy PC can stall a page for seconds. The speed tests get no such help.
 
+## Feeding, roads and the beach
+
+Fixes after a play session. None of them is in the packed build above yet.
+
+- Feeding twice keeps both handfuls. The birds eat a pile a few grains at a time, finish it and walk to the next. [yard.cjs](./yard.cjs) feeds twice and fails if more than six grains go in a tenth of a second, or if food is left while the birds wander off.
+- The southern and northern bridges reach both banks and meet their roads. The bridge behind the windmill crossed nothing, so it is gone. The western lane now runs from the Nest road to the Market road.
+- Birds on the beach nap, stretch, walk to the water and peck. They were part of the painted map before. With reduced motion they sleep on their towels.
+- Trees no longer hide the northern bridge, and one towel moved out of a wheat field onto the sand.
+- Travellers no longer walk through the two birds in each square, cut across the grass by the Coop or drive over the barn's roof in the overview.
+- [map-roads.cjs](./map-roads.cjs) checks the bridges, all eight routes, the western lane and the beach birds in a second, without a browser. It is part of the light run.
+- The light run passed with these changes, along with the farm, map, scenery, places, phone, status bar and standings tests: 44 of 44 in Chromium. The full run has not been repeated.
+
 ## League standings: The Long Table
 
 [Before and after](../design/standings-before-after.png) · [Concepts](../design/standings-concepts/README.md)

@@ -35,21 +35,22 @@ const {spawnSync}=require('node:child_process');
     });
     save('landmarks',landmarks);
     if(process.argv.includes('--landmarks'))return;
-    // Three panels, one pixel per map unit: road occlusion, water occlusion
-    // and the reflected scenery. All three use the same county geometry.
+    // Four panels, one pixel per map unit: road occlusion, water occlusion, the
+    // reflected scenery and road occlusion by the taller buildings of the overview.
     const [terrain,cover]=await p.evaluate(()=>{
-      const {tours,left,top,width,height}=CTL.countyModel,{density:d,elevation}=CTL.countyArt.iso;
+      const {tours,towels,left,top,width,height}=CTL.countyModel,{density:d,elevation}=CTL.countyArt.iso;
       const s=Math.sin(elevation),c=Math.cos(elevation);
-      const mask=document.createElement('canvas');mask.width=width;mask.height=height*3;
-      const m=mask.getContext('2d'),img=m.createImageData(width,height*3),px=new Uint32Array(img.data.buffer);
+      const mask=document.createElement('canvas');mask.width=width;mask.height=height*4;
+      const m=mask.getContext('2d'),img=m.createImageData(width,height*4),px=new Uint32Array(img.data.buffer);
       const area=width*height,center=left+width/2,model=CTL.countyModel.build();
       const sand=new Set(CTL.seaside.sand);
       const columns=Array.from({length:width},()=>[]);
-      for(const road of tours)for(let i=1;i<road.length;i++){
+      const walks=towels().filter(b=>b.walk).map(({x,y,walk})=>[[x,y],[x+walk.u*walk.length,y+walk.v*walk.length]]);
+      for(const road of [...tours,...walks])for(let i=1;i<road.length;i++){
         const [a,b]=road[i-1],[u,v]=road[i],n=Math.ceil(Math.hypot(u-a,2*(v-b))/2);
         for(let j=0;j<=n;j++)columns[Math.floor(a+(u-a)*j/n-left)]?.push(b+(v-b)*j/n-top);
       }
-      const canvas=model.draw({origin:[center,0,top*2+height],depth:({z,W,py,part,colors})=>{
+      const pass=(world,wade,panel)=>world.draw({origin:[center,0,top*2+height],depth:({z,W,py,part,colors})=>{
         for(let y=0;y<height;y++)for(let x=0;x<width;x++){
           let before=0,behind=0;
           // Height above its own footprint, in projected units.
@@ -59,7 +60,7 @@ const {spawnSync}=require('node:child_process');
           // Even half a pixel's vertical offset can hide the entire sea.
           // Expose the lowest bare sand for the run-up, never a prop.
           let blocked=false;
-          for(let j=y*d;j<(y+1)*d&&!blocked;j++){
+          for(let j=y*d;wade&&j<(y+1)*d&&!blocked;j++){
             const ground=(j+.5-py)/d/s*c;
             for(let i=x*d;i<(x+1)*d;i++){
               const p=j*W+i,drop=(ground-z[p])*s;
@@ -72,9 +73,11 @@ const {spawnSync}=require('node:child_process');
             if(road<y-5||road>y+34)continue;
             if(foot>road+4)before+=16-Math.abs(q-x);else behind+=16-Math.abs(q-x);
           }
-          if(before>behind)px[y*width+x]=0xffffffff;
+          if(before>behind)px[area*panel+y*width+x]=0xffffffff;
         }
       }});
+      const canvas=pass(model,true,0);
+      pass(CTL.countyModel.build(null,true),false,3);
       // Reflect the camera about the water plane (y = -7). Looking up under
       // the bridge reveals the beams, not a flipped copy of the deck.
       CTL.sdf.scene(model.list,{width,height,elevation:-elevation,origin:[center,-14,top*2+height],

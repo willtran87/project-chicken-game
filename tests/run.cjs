@@ -20,7 +20,7 @@ const card=WIN&&!args.includes('--software'),patient='--require "'+path.join(__d
 // Three browser tests that between them play a season, save and restore it and visit every screen.
 const LIGHT_BROWSER=['controller-tour','persistence','pull-browser'];
 // Rules checks without a browser. Each takes a second or two.
-const LIGHT_RULES=['review-regressions','save-recovery','transactions','coaching','championship','traits','story','scouting','scorecard','rival-tactics',
+const LIGHT_RULES=['map-roads','review-regressions','save-recovery','transactions','coaching','championship','traits','story','scouting','scorecard','rival-tactics',
   'planner-ui','market-star','investments','homestead','homecoming','journey','juice','ceremony','circuit','duel','carnival','medals','modes-guide',
   'alumni-history','commentary-chronicle','social-hotkeys','social-replay-a11y','olympic-mix','flight','obstacles','relay-race','tug-of-war','worms'];
 // The slowest first, so a full run does not end on one of them.

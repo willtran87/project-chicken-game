@@ -214,7 +214,7 @@ function draw(view){
   const {ctx,layout,actors,field,k,time,paused}=view;
   if(!layout)return;
   ctx.clearRect(-122,-34,244,164);
-  const [a,b]=layout.walk,range=view.id==='league'?11:18;
+  const [a,b,range]=layout.walk;
   const w=k*544,h=k*320;
   for(const [i,actor] of actors.entries()){
     // Short foraging trips along a 2:1 diagonal. Wait while a player aims.

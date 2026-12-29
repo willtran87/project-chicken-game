@@ -204,7 +204,6 @@ const scenes={
     const t=at(-31,10,.3,.7);
     for(let i=0;i<7;i++)t.box(i%2?P.wine:P.tile,0,3+i*2.7,0,18-i*2.5,3,17,.5);
     t.box(P.night,0,5,8.8,6,9,1);
-    skipper(at(7,14,.7,.27),5);
     for(let i=0;i<14;i++)flower(at(-34+i*5.2,8+hash(i,1)*8,0,.3),i%3?P.white:P.pink);
   },
   shoal(at){
@@ -213,7 +212,7 @@ const scenes={
   },
   palms(at){
     palm(at(-12,-3,.4,1.05),3);palm(at(13,-6,2.6,.92),8);
-    parasol(at(17,7),P.teal);towel(at(8,11,Q*.9,.9),P.pink);skipper(at(8,11,.6,.26,1),6);
+    parasol(at(17,7),P.teal);towel(at(8,11,Q*.9,.9),P.pink);
     castle(at(-14,12,.5,.8));rock(at(34,3),71,.8);hedge(at(-29,-2,0,.62),33,P.leaf);
     rowboat(at(-34,16,2.7,.86,-4.6),P.pumpkin,false);
   }
