@@ -204,24 +204,6 @@
   #popup .olyEvent canvas{width:76px}
   #popup .olyBoard .wwFoot{margin-top:6px}
 }
-@media(max-height:680px) and (max-width:540px){
-  #popup:has(.ww) .dialogHead{padding-block:2px;margin-bottom:3px}
-  .ww .wwScores,.ww .wwOrders,.ww .wwCallout{margin-block:3px;gap:3px}
-  .ww .wwScore{padding:2px}
-  #popup .wwScore small{margin:1px 0}
-  .ww .wwScore small,.ww .wwCallout{font-size:var(--t0)}
-  #popup .wwOrders button{font-size:var(--t1);padding-block:3px 4px;gap:1px}
-  .obstacleCourse:has(.ocBack) .ocScores{display:none}
-  .obstacleCourse .ocStage span:last-child{font-size:var(--t0)}
-}
-.wwLog p,.wwLog .wwTeam{overflow-wrap:anywhere}
-.wwLog .wwTeam{flex-wrap:wrap}
-#popup:has(.wwPlayback) :is(.ocTrack,.rrTrack) canvas{
-  max-width:min(100%,max(300px,calc((96dvh - 266px)*1.26)));margin-inline:auto
-}
-@media(max-height:540px) and (min-width:660px){
-  #popup:has(.wwPlayback) :is(.ocTrack,.rrTrack) canvas{max-width:100%}
-}
 
 /* The hit area includes the entire rail, even on a short phone. */
 #popup .olySeek{

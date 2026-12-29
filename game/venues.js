@@ -358,46 +358,6 @@ function haze(u){
   g.putImageData(img,0,0);
   return c;
 }
-// ---- The minigames are played on the same farm, at the same hour. Their flat
-// colours are toned to match, and their models are lit like everything else.
-const moodOf=hour=>hour==='rain'?'noon-wet':B.scenes[hour]?hour:'noon';
-function daylit(build){
-  let made,at;
-  return ()=>{
-    const hour=C.county?.hour||'noon';
-    if(!made||at!==hour){at=hour;made=C.daylight.within(hour,()=>build(hour))}
-    return made;
-  };
-}
-function tone(g,hour,x,y,w,h){
-  const k=C.daylight.hours[hour]?.dip;
-  if(!k)return;
-  g.save();g.globalCompositeOperation='multiply';g.fillStyle='rgb('+k.map(v=>round(255*mix(v,1,.24))).join()+')';g.fillRect(x,y,w,h);g.restore();
-}
-// Fields and sky down to a horizon, in the field's own pixels.
-function horizon(g,w,h,u,hour,sun){
-  const mood=moodOf(hour);
-  g.save();g.setTransform(1,0,0,1,0,0);
-  g.drawImage(sky(w,h,u,mood),0,0);
-  if(sun&&(mood==='noon'||mood==='gold')){
-    const [x,y,r]=sun;
-    for(const [k,ink] of [[1.8,'#fff9b326'],[1.42,'#fff9b34a'],[1.12,'#ffe893'],[1,'#fffbcd']]){g.fillStyle=ink;for(let j=-floor(r*k);j<=r*k;j+=2){const q=round(Math.sqrt(r*r*k*k-j*j)/2)*2;g.fillRect(x-q,y+j,q*2,2)}}
-  }
-  const back=far(h,u,mood);
-  for(let x=0;x<w;x+=back.width)g.drawImage(back,x,0);
-  g.restore();
-}
-// The county's own grass and paths, seen at a field's slant.
-const lawn=(x,y,k=2.2)=>A.iso.grass[floor(2+2*noise(x,y*k,27)+1.7*noise(x,y*k,6)+hash(floor(x),floor(y),33)*.61)];
-const trodden=(x,y,k=2.2)=>A.iso.path[floor(3+noise(x*.6,y*k,27)+noise(x*.6,y*k,6)+hash(floor(x),floor(y),33)*.84)];
-function turf(g,w,y0,y1,pick){
-  const c=blank(w*2,(y1-y0)*2),q=c.getContext('2d');
-  if(!q)return;
-  const img=q.createImageData(c.width,c.height),px=new Uint32Array(img.data.buffer);
-  for(let y=0,p=0;y<c.height;y++)for(let x=0;x<c.width;x++,p++)px[p]=pick(x/2,y0+y/2);
-  q.putImageData(img,0,0);g.drawImage(c,0,y0,w,y1-y0);
-}
-const field={daylit,tone,horizon,lawn,trodden,turf,plane:{scale:2,hero:true,ground:()=>0,shadowPlane:true,fineShadow:true}};
 Object.assign(B.paints,{track,start,sky,far,haze,edge});
-C.venues={field,seats,long,rows,hem:HEM,farLong,tall:TALL,length:LONG,names:['Crown','County','Market','Backyard']};
+C.venues={seats,long,rows,hem:HEM,farLong,tall:TALL,length:LONG,names:['Crown','County','Market','Backyard']};
 })();

@@ -1,255 +1,374 @@
-/* Chicken League • Road to the Golden Egg career journal.
-   Gold & green pixel farm art style, phone-first responsive, keyboard accessible. */
+/* Road to the Golden Egg. The egg is the sun over your farm: every step you
+   finish lifts it and opens a sunflower. The picture fills the window. Each
+   flower is a button, a dark cap holds what to do next, and badges are read
+   from a sheet of linen. rise.js sets where the flowers stand. */
 
-#popup:has(.ctlJourney) {
-  width: min(678px, 96vw)
+#popup[open]:has(.ctlJourney) {
+  zoom: 1;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  overflow: hidden;
+  background: #211642;
+  animation: none
 }
 
-.jrnHeadPill {
-  flex: none;
-  margin-left: auto;
-  padding: 4px 10px;
-  font: 400 var(--t1)/1 var(--display, Coop, system-ui, sans-serif);
-  color: var(--linen);
-  background: var(--grass, linear-gradient(var(--green), var(--green)));
-  border: 2px solid var(--green);
-  box-shadow: 0 2px var(--drop);
-  image-rendering: pixelated
+#popup:has(.ctlJourney)::backdrop {
+  background: #211642;
+  backdrop-filter: none
+}
+
+#popup#popup:has(.ctlJourney) .dialogHead {
+  position: absolute;
+  z-index: 6;
+  inset: 14px 20px auto auto;
+  display: block;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none
+}
+
+#popup:has(.ctlJourney) .dialogHead:is(:after, :before) {
+  content: none;
+  display: none
+}
+
+#popup:has(.ctlJourney) .dialogHead h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap
+}
+
+#popup:has(.ctlJourney) .dialogHead .ib {
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  margin: 0
 }
 
 .ctlJourney {
-  display: grid;
-  gap: 12px;
+  --sheet: min(56vw, 780px);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
   color: var(--ink);
-  font-family: CoopText, system-ui, sans-serif;
-  min-width: 0
+  font: 400 var(--t1)/1.2 var(--display)
 }
 
-/* ---- Journal Tabs (wood & honey gold) ---- */
-.jrnNav {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  background: var(--grain, none), var(--ink);
-  border: 2px solid var(--ink);
+.egScene {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  image-rendering: pixelated;
+  opacity: 0
+}
+
+.ctlJourney.is-risen .egScene {
+  opacity: 1;
+  transition: opacity .35s
+}
+
+/* Reading covers the right, so the egg moves over to stay in view. */
+.ctlJourney:not([data-tab=road]) .egScene {
+  translate: calc(var(--sheet) / -2) 0
+}
+
+#popup .ctlJourney button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--ink)
+}
+
+/* ---- Caps ---- */
+.egTitle,
+.egGoal,
+.egNext,
+.egTag {
+  background: var(--grain), var(--ink);
+  color: var(--linen);
   box-shadow: 0 2px var(--gold)
+}
+
+.egTitle {
+  position: absolute;
+  z-index: 3;
+  left: 20px;
+  top: 14px;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 11px 18px 13px;
+  white-space: nowrap
+}
+
+.egTitle b {
+  color: var(--gold);
+  font: 400 28px/1 var(--display)
+}
+
+.egTitle span {
+  font: 400 var(--t2)/1 var(--display)
+}
+
+.jrnNav {
+  position: absolute;
+  z-index: 4;
+  right: 78px;
+  top: 14px;
+  display: flex;
+  gap: 8px
 }
 
 #popup .jrnNav button {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-height: 46px;
-  padding: 6px 4px;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 48px;
+  margin: 0;
+  padding: 13px 16px 15px;
   border: 0;
+  background: var(--grain), var(--ink);
+  box-shadow: 0 2px var(--linen);
   color: var(--linen);
-  background: var(--chestnut, var(--plum));
-  font: 400 var(--t1)/1.05 var(--display, Coop, system-ui, sans-serif);
-  box-shadow:none;
-  image-rendering: pixelated
+  font: 400 var(--t2)/1 var(--display)
 }
 
 #popup .jrnNav button small {
-  font: 800 var(--t0)/1 CoopText, system-ui, sans-serif;
-  color: var(--gold)
+  color: var(--pale);
+  font: inherit
 }
 
 #popup .jrnNav button.current {
-  background: var(--honey, linear-gradient(var(--straw), var(--gold)));
-  color: var(--ink);
-  box-shadow:none
+  background: var(--gold);
+  box-shadow: 0 2px var(--ink);
+  color: var(--ink)
 }
 
 #popup .jrnNav button.current small {
-  color: var(--ink)
+  color: #5c2616
 }
 
-#popup .jrnNav button:focus-visible {
-  outline: 3px solid var(--line);
-  outline-offset: -3px
+/* ---- The flowers and the egg ---- */
+#popup .egStep {
+  position: absolute;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  cursor: pointer
 }
 
-#popup .jrnStepBtn:focus-visible,
-#popup .jrnFilterBtn:focus-visible,
-#popup .jrnBadgeLink:focus-visible {
-  outline: 3px solid var(--line);
+#popup .egStep.egSun {
+  z-index: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0
+}
+
+#popup .egStep.egSun.is-done {
+  border-radius: 50%
+}
+
+.egTag {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + var(--r) * .16);
+  translate: -50% 0;
+  display: block;
+  padding: 8px 14px 10px;
+  font: 400 var(--t2)/1 var(--display);
+  text-align: center;
+  white-space: nowrap
+}
+
+.egTag b,
+.egTag small {
+  display: block;
+  font: inherit
+}
+
+#popup .egTag small {
+  margin-top: 4px;
+  color: var(--pale);
+  font: 400 var(--t1)/1 var(--display)
+}
+
+.is-current > .egTag {
+  background: var(--gold);
+  box-shadow: 0 2px var(--ink);
+  color: #33140f
+}
+
+#popup .is-current > .egTag small {
+  color: #5c2616
+}
+
+.is-upcoming > .egTag {
+  box-shadow: 0 2px #8d7f9c;
+  color: var(--pale)
+}
+
+.egStep.is-selected:not(.is-current) > .egTag {
+  outline: 2px solid var(--linen);
   outline-offset: 2px
 }
 
+.egSun > .egTag {
+  top: auto;
+  bottom: 14%
+}
+
+/* The egg says its own name, until you point at it or it's next. */
+.egSun:not(.is-current, .is-selected, :hover, :focus-visible) > .egTag,
+.egSun.is-done:not(:hover, :focus-visible) > .egTag {
+  opacity: 0
+}
+
 @media (hover: hover) {
-  #popup .jrnNav button:hover,
-  #popup .jrnStepBtn:hover,
-  #popup .jrnFilterBtn:hover {
-    filter: brightness(1.06)}
+  #popup .egStep:hover > .egTag {
+    color: var(--gold)
+  }
+
+  #popup .egStep.is-current:hover > .egTag {
+    color: #33140f;
+    background: var(--straw)
+  }
 }
 
-.jrnPane {
+/* ---- What to do next, with two more ideas in the corners ---- */
+.egFoot {
+  position: absolute;
+  z-index: 3;
+  inset: auto 20px 20px;
   display: grid;
-  gap: 12px;
-  min-width: 0
+  grid-template-columns: minmax(0, 1fr) minmax(auto, 42%) minmax(0, 1fr);
+  align-items: end;
+  gap: 24px;
+  pointer-events: none
 }
 
-/* ---- Graphic Road Diorama ---- */
-.jrnRoadFrame {
-  display: grid;
-  gap: 8px;
-  padding: 8px;
-  background: var(--fibre, none), var(--linen);
-  border: 2px solid var(--ink);
-  box-shadow: 0 3px var(--drop)
-}
-
-.jrnRoadSvg {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 2px solid var(--ink);
-  background: var(--sky);
-  box-shadow:none;
-  image-rendering: pixelated
-}
-
-@keyframes jrnPulse {
-  0%, 100% { opacity: 0.25}
-  50% { opacity: 0.78}
-}
-
-.jrnBeacon {
-  animation: jrnPulse 1.8s ease-in-out infinite
-}
-
-/* ---- 5 Interactive Milestone Nodes ---- */
-.jrnSteps {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px
-}
-
-#popup .jrnStepBtn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  min-height: 50px;
-  padding: 6px 3px;
-  border: 2px solid var(--line);
-  background: var(--fibre, none), var(--linen);
-  color: var(--ink);
-  box-shadow: 0 2px var(--drop);
-  text-align: center
-}
-
-#popup .jrnStepBtn strong {
-  font: 800 var(--t0)/1.1 CoopText, system-ui, sans-serif;
-  overflow-wrap: anywhere
-}
-
-.jrnStepNum {
-  display: inline-grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  font: 900 var(--t0)/1 CoopText, system-ui, sans-serif;
-  border: 2px solid var(--ink);
-  background: var(--linen);
-  color: var(--ink)
-}
-
-#popup .jrnStepBtn.is-done {
-  border-color: var(--green);
-  background: var(--fibre, none), var(--mint);
-  color: var(--green);
-  box-shadow: 0 2px var(--drop)
-}
-
-#popup .jrnStepBtn.is-done .jrnStepNum {
-  border-color: var(--green);
-  background: var(--green);
-  color: var(--linen)
-}
-
-#popup .jrnStepBtn.is-current {
-  border-color: var(--ink);
-  background: var(--honey, linear-gradient(var(--straw), var(--gold)));
-  color: var(--ink);
-  box-shadow: 0 2px var(--drop)
-}
-
-#popup .jrnStepBtn.is-current .jrnStepNum {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--gold)
-}
-
-#popup .jrnStepBtn.is-selected {
-  box-shadow: 0 0 0 2px var(--drop)
-}
-
-#popup .jrnStepBtn.is-current.is-selected {
-  box-shadow: 0 0 0 2px var(--drop)
-}
-
-/* ---- Selected Milestone Detail Strip ---- */
-.jrnStepDetail {
+.egGoal,
+.egNext {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 9px 11px;
-  background: var(--fibre, none), var(--card);
-  border: 2px solid var(--line);
-  border-left: 5px solid var(--line)
+  gap: 12px 24px;
+  pointer-events: auto
 }
 
-.jrnStepDetail.is-done {
-  background: var(--fibre, none), var(--mint);
-  border-color: var(--green);
-  border-left-color: var(--green)
+.egGoal {
+  grid-area: 1/2;
+  justify-self: center;
+  padding: 14px 16px 16px 22px
 }
 
-.jrnStepDetail.is-current {
-  background: var(--fibre, none), var(--straw);
-  border-color: var(--line);
-  border-left-color: var(--line)
-}
-
-.jrnStepDetail > div {
-  min-width: 0;
-  flex: 1
-}
-
-.jrnStepStatus {
+.egGoal b,
+.egNext b {
   display: block;
-  font: 850 var(--t0)/1.2 CoopText, system-ui, sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--mute)
+  color: var(--gold);
+  font: 400 var(--t3)/1.1 var(--display);
+  text-wrap: balance
 }
 
-.jrnStepDetail.is-done .jrnStepStatus {
-  color: var(--green)
+.egGoal span,
+.egNext span {
+  display: block;
+  margin-top: 5px;
+  font: 400 var(--t2)/1.2 var(--display);
+  text-wrap: pretty
 }
 
-.jrnStepDetail p {
-  margin: 3px 0 0;
-  font-size: var(--t1);
-  line-height: 1.35;
-  color: var(--ink)
-}
-
-#popup .jrnCompactBtn {
+#popup .ctlJourney .egGoal button {
   flex: none;
-  min-height: 40px;
-  padding: 6px 12px;
+  min-height: 54px;
+  margin: 0;
+  padding: 10px 22px;
+  font-size: 22px;
+  white-space: nowrap
+}
+
+.egNext {
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  width: 100%;
+  max-width: 430px;
+  padding: 10px 12px 12px 16px
+}
+
+.egNext > div {
+  display: contents
+}
+
+.egNext b {
+  grid-column: 1 / -1
+}
+
+.egNext:last-child {
+  justify-self: end
+}
+
+.egNext b {
+  color: var(--linen);
+  font-size: var(--t2)
+}
+
+.egNext span {
+  margin-top: 0;
+  color: var(--pale);
+  font-size: var(--t1)
+}
+
+#popup .ctlJourney .egNext button {
+  align-self: end;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 14px;
   font-size: var(--t1);
   white-space: nowrap
 }
 
-/* ---- Contextual Next Steps ---- */
+/* ---- Badges and what lies beyond are read from linen ---- */
+.jrnPane {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0
+}
+
+.egSheet {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 0 auto;
+  box-sizing: border-box;
+  width: var(--sheet);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-top: 78px solid #0000;
+  padding: 6px 20px 20px;
+  background: var(--fibre), var(--linen);
+  background-clip: border-box;
+  box-shadow: 0 0 0 2px var(--ink);
+  font: 400 var(--t1)/1.35 CoopText, system-ui, sans-serif
+}
+
 .jrnSectionHead {
   display: flex;
   flex-wrap: wrap;
@@ -264,59 +383,10 @@
   color: var(--ink)
 }
 
-.jrnActionList {
-  display: grid;
-  gap: 7px;
-  margin-top: 6px
-}
-
-.jrnActionCard {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 11px;
-  background: var(--fibre, none), var(--card);
-  border: 2px solid var(--line);
-  box-shadow: 0 2px var(--drop)
-}
-
-.jrnActionCopy {
-  min-width: 0;
-  flex: 1
-}
-
-.jrnTag {
-  display: inline-block;
-  margin-bottom: 3px;
-  padding: 2px 6px;
-  font: 850 var(--t0)/1.1 CoopText, system-ui, sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  background: var(--oak, var(--plum));
-  color: var(--gold);
-  border: 1px solid var(--ink)
-}
-
-.jrnActionCopy strong {
-  display: block;
-  font: 400 var(--t1)/1.15 var(--display, Coop, system-ui, sans-serif);
-  color: var(--ink)
-}
-
-.jrnActionCopy small {
-  margin-top: 2px;
-  font-size: var(--t0);
-  line-height: 1.3;
-  color: var(--ink)
-}
-
-#popup .jrnActionBtn {
-  flex: none;
-  min-height: 44px;
-  padding: 7px 14px;
-  font-size: var(--t1);
-  white-space: nowrap
+#popup .jrnFilterBtn:focus-visible,
+#popup .jrnBadgeLink:focus-visible {
+  outline-color: var(--line);
+  box-shadow: none
 }
 
 /* ---- Badges Meter & Filters ---- */
@@ -347,7 +417,7 @@
 
 .jrnTrack {
   height: 12px;
-  background: var(--ink);
+  background: #5b4f66;
   border: 2px solid var(--ink);
   box-shadow:none
 }
@@ -355,7 +425,7 @@
 .jrnTrack i {
   display: block;
   height: 100%;
-  background:var(--green);
+  background: var(--gold);
   box-shadow:none
 }
 
@@ -563,51 +633,376 @@
   font-size: var(--t1)
 }
 
-/* ---- Reduced Motion ---- */
-body.calm .jrnBeacon {
-  animation: none;
-  opacity: 0.45
+/* ---- A big screen: the same caps, larger ---- */
+@media (min-width: 1750px) and (min-height: 950px) {
+  :is(#popup:has(.ctlJourney) .dialogHead, .egTitle, .egTag, .egGoal, .egNext, .egSheet > *) {
+    zoom: 1.25
+  }
+
+  .ctlJourney {
+    --sheet: 980px
+  }
+
+  .jrnNav {
+    zoom: 1.25
+  }
+
+  .egSheet {
+    border-top-width: 98px;
+    padding: 8px 25px 25px
+  }
+
+  .egFoot {
+    inset: auto 25px 25px
+  }
+
+  .egNext {
+    max-width: none
+  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .jrnBeacon {
-    animation: none;
-    opacity: 0.45}
+@media (min-width: 2300px) and (min-height: 1300px) {
+  :is(#popup:has(.ctlJourney) .dialogHead, .egTitle, .egTag, .egGoal, .egNext, .egSheet > *, .jrnNav) {
+    zoom: 1.6
+  }
+
+  .ctlJourney {
+    --sheet: 1240px
+  }
+
+  .egFoot {
+    inset: auto 32px 32px
+  }
+
+  .egSheet {
+    border-top-width: 124px;
+    padding: 10px 32px 32px
+  }
 }
 
-/* ---- Phone Responsive (320px - 560px) ---- */
-@media (max-width: 560px) {
-  .jrnBadgeGrid {
-    grid-template-columns: 1fr}
-  .jrnSteps {
-    gap: 3px}
-  #popup .jrnStepBtn {
-    min-height: 46px;
-    padding: 5px 2px}
-  #popup .jrnStepBtn strong {
-    font-size: var(--t0)}
-  .jrnStepDetail,
-  .jrnActionCard {
-    flex-direction: column;
-    align-items: stretch}
-  #popup .jrnCompactBtn,
-  #popup .jrnActionBtn {
-    width: 100%}
+/* ---- A small window: the two ideas go below ---- */
+@media (max-width: 1180px) and (min-height: 521px) and (min-aspect-ratio: 1/1) {
+  .egFoot {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px
+  }
+
+  .egGoal {
+    grid-area: 1/1/2/3;
+    justify-self: stretch
+  }
+
+  .egNext {
+    grid-row: 2;
+    max-width: none
+  }
+
+  .egTitle span {
+    display: none
+  }
 }
 
-@media (max-width: 390px) {
+/* ---- Held upright: the egg is above, and what to do is below ---- */
+@media (max-aspect-ratio: 1/1) {
+  #popup#popup:has(.ctlJourney) .dialogHead {
+    inset: 10px 10px auto auto
+  }
+
+  .ctlJourney {
+    --sheet: 0px
+  }
+
+  .egTitle {
+    left: 10px;
+    top: 10px;
+    right: 66px;
+    gap: 12px;
+    box-sizing: border-box;
+    height: 48px;
+    padding: 0 12px 2px;
+    align-items: center;
+    justify-content: space-between
+  }
+
+  .egTitle b {
+    font-size: 24px
+  }
+
+  .jrnNav {
+    inset: 68px 10px auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr)
+  }
+
   #popup .jrnNav button {
-    font-size: var(--t1);
-    padding: 5px 2px}
-  .jrnRoadFrame {
-    padding: 6px}
-  .jrnBadgeFrame {
-    width: 42px;
-    height: 42px}
-  .jrnBadgeSvg {
-    width: 32px;
-    height: 32px}
-  .jrnCrownBanner {
+    justify-content: center;
+    min-height: 44px;
+    padding: 12px 6px 14px;
+    font-size: var(--t1)
+  }
+
+  .egTag {
+    padding: 6px 9px 8px;
+    font-size: var(--t1)
+  }
+
+  #popup .egTag small {
+    margin-top: 3px;
+    font-size: var(--t0)
+  }
+
+  .egFoot {
+    inset: auto 10px 10px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px
+  }
+
+  .egGoal,
+  .egNext,
+  .egNext:last-child {
+    grid-area: auto;
+    justify-self: stretch;
+    max-width: none
+  }
+
+  .egGoal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 14px;
+    padding: 10px 12px 14px 14px
+  }
+
+  .egGoal > div {
+    display: contents
+  }
+
+  .egGoal b {
+    grid-column: 1 / -1
+  }
+
+  .egGoal span {
+    margin: 0;
+    font-size: var(--t1)
+  }
+
+  .egNext {
+    padding: 8px 10px 10px 14px
+  }
+
+  .egNext b {
+    font-size: var(--t1)
+  }
+
+  .egNext span {
+    font-size: var(--t0)
+  }
+
+  #popup .ctlJourney .egGoal button {
+    min-height: 48px;
+    padding: 8px 14px;
+    font-size: var(--t2)
+  }
+
+  .egSheet {
+    inset: 122px 0 0;
+    width: auto;
+    border-top: 0;
+    padding: 12px 10px 16px
+  }
+}
+
+/* A short one keeps to what each idea is called. */
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  .egNext span,
+  #popup .egTag small {
+    display: none
+  }
+
+  .egFoot {
+    gap: 6px
+  }
+
+  #popup .egNext {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding-block: 5px 7px
+  }
+
+  .egNext b {
+    grid-column: auto
+  }
+
+  .egTag {
+    padding: 4px 7px 6px
+  }
+}
+
+@media (max-width: 350px) {
+  .jrnNav {
+    grid-template-columns: repeat(3, auto);
+    gap: 5px
+  }
+
+  #popup .jrnNav button {
+    gap: 5px;
+    padding-inline: 4px
+  }
+
+  #popup .ctlJourney .egGoal button {
+    padding: 8px 10px;
+    font-size: var(--t1)
+  }
+}
+
+@media (max-width: 560px) {
+  .egTitle {
     flex-direction: column;
-    text-align: center}
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px
+  }
+
+  .egTitle b {
+    font-size: 19px
+  }
+
+  .egTitle span {
+    font-size: 14px
+  }
+
+  .jrnBadgeGrid {
+    grid-template-columns: 1fr
+  }
+}
+
+/* A tablet has room for larger words. */
+@media (min-width: 600px) and (min-height: 900px) and (max-aspect-ratio: 1/1) {
+  .egGoal span,
+  .egNext b,
+  .egTag,
+  #popup .jrnNav button {
+    font-size: var(--t2)
+  }
+
+  .egNext span,
+  #popup .egTag small {
+    font-size: var(--t1)
+  }
+}
+
+/* ---- A phone on its side ---- */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .ctlJourney {
+    --t0: calc(13px * var(--type));
+    --t1: calc(14px * var(--type));
+    --t2: calc(18px * var(--type))
+  }
+
+  .ctlJourney:not([data-tab=road]) .egTitle span {
+    display: none
+  }
+
+  #popup#popup:has(.ctlJourney) .dialogHead {
+    inset: 8px 10px auto auto
+  }
+
+  #popup:has(.ctlJourney) .dialogHead .ib {
+    width: 44px;
+    height: 44px;
+    min-height: 44px
+  }
+
+  .egTitle {
+    left: 10px;
+    top: 8px;
+    gap: 12px;
+    padding: 9px 12px 11px
+  }
+
+  .egTitle b {
+    font-size: 20px
+  }
+
+  .egTitle span {
+    font-size: var(--t1)
+  }
+
+  .jrnNav {
+    right: 62px;
+    top: 8px;
+    gap: 6px
+  }
+
+  #popup .jrnNav button {
+    min-height: 44px;
+    padding: 12px 10px 14px;
+    font-size: var(--t1)
+  }
+
+  .egTag {
+    padding: 4px 8px 6px;
+    font-size: var(--t0)
+  }
+
+  #popup .egTag small {
+    display: none
+  }
+
+  .egFoot {
+    inset: auto 10px 8px;
+    grid-template-columns: minmax(0, 1fr) minmax(auto, 44%) minmax(0, 1fr);
+    gap: 10px
+  }
+
+  .egGoal {
+    gap: 12px;
+    padding: 8px 10px 10px 12px
+  }
+
+  .egGoal b {
+    font-size: var(--t2)
+  }
+
+  .egGoal span {
+    margin-top: 2px;
+    font-size: var(--t0)
+  }
+
+  #popup .ctlJourney .egGoal button {
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: var(--t1)
+  }
+
+  .egNext {
+    align-items: center;
+    padding: 6px 8px 8px 10px
+  }
+
+  .egNext b {
+    grid-column: auto
+  }
+
+  #popup .ctlJourney .egNext button {
+    min-height: 40px;
+    padding: 5px 9px 7px;
+    font-size: var(--t0)
+  }
+
+  .egNext span {
+    display: none
+  }
+
+  .egNext b {
+    font-size: var(--t0)
+  }
+
+  .ctlJourney {
+    --sheet: 62vw
+  }
+
+  .egSheet {
+    border-top-width: 62px;
+    padding: 4px 12px 12px
+  }
 }

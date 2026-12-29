@@ -6,6 +6,7 @@
   const C = globalThis.CTL || (globalThis.CTL = {});
 
   const LEGEND_TITLE = 'Keyboard shortcuts';
+  const legendTitle = () => (C.pad?.active ? 'Controller' : LEGEND_TITLE);
   const GROUPS = Object.freeze([
     Object.freeze({
       heading: 'Yard & Farm',
@@ -105,6 +106,7 @@
   }
 
   function legendHtml() {
+    if (C.pad?.active) return C.pad.legend();
     const sections = GROUPS.map(g => {
       const rows = g.items.map(([k, desc]) =>
         `<div class="hotkey-row"><span>${esc(desc)}</span><kbd>${esc(k)}</kbd></div>`
@@ -121,13 +123,13 @@
     if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
       const popup = document.getElementById('popup');
       const title = document.getElementById('dialog-title');
-      if (popup && popup.open && title && title.textContent === LEGEND_TITLE) {
+      if (popup && popup.open && title && title.textContent === legendTitle()) {
         if (typeof popup.close === 'function') popup.close();
         return true;
       }
     }
     if (C.ui && typeof C.ui.dialog === 'function') {
-      C.ui.dialog(LEGEND_TITLE, legendHtml());
+      C.ui.dialog(legendTitle(), legendHtml());
       return true;
     }
     return false;

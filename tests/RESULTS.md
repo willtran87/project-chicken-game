@@ -1,5 +1,89 @@
 # Release checks
 
+## Steam-ready
+
+[What was built and what is still open](../GOAL.md#6--steam-ready)
+
+Build `1dd62435a65e` contains 130 files, 23,262,098 bytes unpacked and 21,119,388 bytes in the ZIP. It holds the controller support, the Mown Field events, Egg Rise and the shorter pauses. The Windows version is made from the same build. On this build, three cold starts took a middle time of 2,480 ms and up to 2,055,035 bytes, and the offline, controller, Egg Rise and Windows tests pass.
+
+- The full version of the tests passed 102 of 103 in Chromium on build `c880e542899a`, the one before Egg Rise. The light version passed with Egg Rise in. [turn-performance.cjs](./turn-performance.cjs) missed its limit: saving took up to 294 ms in 95% of tries, where 250 is allowed. It needs a quiet PC, and it also missed before this work, at 333–627 ms. Three tests passed only on their second try, by themselves: [browser.cjs](./browser.cjs), [carnival-browser.cjs](./carnival-browser.cjs) and [grounds-sound.cjs](./grounds-sound.cjs). Each depended on lucky timing or a lucky season, and has since been fixed.
+- [desktop.cjs](./desktop.cjs) starts the built Windows version. All eight checks pass: files replaced whole, the title offline, a farm played by controller and continued after a restart, a farm copied from another computer, a browser farm brought over, a damaged file noticed, badges sent once, and Quit. Steam itself was a stand-in.
+- [controller-tour.cjs](./controller-tour.cjs) opens 103 screens and reaches every button on each, at 1280 × 800 in Chromium, Firefox and WebKit and at 1920 × 1080 in Chromium. Two of its four passes use a farm in its third season, so charts and records have something in them. It also measures the text: capitals are at least 11 px tall at 1280 × 800, where Valve asks for 9.
+- [controller.cjs](./controller.cjs) plays the whole first season with a pretend controller, and again with only the keyboard, in Chromium, Firefox and WebKit. It also names a farm, plays an event, holds the egg to the light and checks the button pictures for all four kinds of controller.
+- The Windows version at 1280 × 800 ran at 60 frames per second on the title, the farm, the lineup and in a race, with an RTX 3090. The slowest 1% of pictures took up to 67 ms with the PC 46 to 86% busy. It used about 1 GB of memory. None of this says how a Steam Deck will do.
+- [persistence.cjs](./persistence.cjs) gave a page 5 seconds to open, and failed on a busy PC. It now waits up to 20, like the other tests. [startup.cjs](./startup.cjs) is the one that measures speed.
+- Not tested: a physical controller, a Steam Deck, Steam itself, or a person playing with either controls.
+
+### Light and full test runs
+
+[run.cjs](./run.cjs) replaces the long list of commands. Light runs 36 tests. It took 60–75 seconds in three runs in a row, and 121 seconds while other programs were busy. Full runs 103 tests in 23 minutes. Before, the same tests took about 10 minutes and as much of the PC as they could get. The PC has 80 processors. Light stays within about 8 of them and full within about 16, measured with every program they start.
+
+- Browsers now draw on the graphics card, which halved the light browser tests. Sixteen tests compare pixels and still draw on the processor. [olympic-playback.cjs](./olympic-playback.cjs) showed why: on the card it failed two times in three, because the browser moves a picture from the card to the processor after a few readings and the two round colors differently.
+- Every wait in a browser test gets three times as long, because a busy PC can stall a page for seconds. The speed tests get no such help.
+
+## Road to the Golden Egg: Egg Rise
+
+[Before and after](../design/golden-egg-before-after.png) · [Concepts](../design/golden-egg-concepts/README.md)
+
+The screen shows the same five steps, twelve badges and six extra goals as before, worked out by the same rules. Only how it looks and is laid out has changed. The light tests ran on the project with Egg Rise in it. The other checks ran on a private copy with the same Egg Rise files, and on a package built from that copy. The ZIP and the Windows version were rebuilt afterwards as build `1dd62435a65e`, which includes Egg Rise.
+
+- [egg-rise.cjs](./egg-rise.cjs) is new. In Chromium it checks every stage of the egg in six window sizes from 320 × 568 to 1920 × 1080: captions don't overlap or leave the window, each flower can be clicked, and looking changes nothing in the save. It also covers steps done out of order, being sent down from Crown, the keyboard, resizing and reduced motion. A shorter version passes in Firefox and WebKit.
+- All 38 light tests pass in 73 seconds, among them egg-rise.cjs, [circuit-browser.cjs](./circuit-browser.cjs) and [controller-tour.cjs](./controller-tour.cjs) in Chromium. On the private copy, circuit-browser.cjs also passes in Firefox and WebKit. The full set of tests was not run.
+- The screen was also looked at with larger text, on a 2560 × 1440 screen, and with a real career that won the Golden Egg in season 5.
+- Six cold starts, taking turns between this package and the ZIP in the project, took 2,656–3,093 ms and 2,593–3,059 ms on a busy PC. The most downloaded was 2,055,056 bytes, 9,840 more than before. In a separate run of three, the middle time was 2,973 ms, just inside the 3 second budget.
+- [journey.cjs](./journey.cjs) looked for the old drawing and the badge count beside the title. It now looks for the new picture, five steps and the count on the Badges tab.
+- Not tested: a real phone, a physical controller or Safari itself.
+
+## Chicken Olympics: The Mown Field
+
+[Before and after](../design/olympic-field-before-after.png) · [Concepts](../design/olympic-concepts/README.md)
+
+These checks ran on the project folder and on a private package built from it. The ZIP in the project was rebuilt afterwards and has the new event screens.
+
+- The five coached events pass in Chromium at 1366 and 390 wide, with full motion, reduced motion and instant results, in Firefox at 1366 and in WebKit at 390. The live minigames and medal rounds pass in all three browsers too. Every event was also looked at in 844 × 390 and 320 × 568, and its first call was played with the keyboard alone.
+- Every other test passes in Chromium except [desktop.cjs](./desktop.cjs), which needs the Windows build first. [pwa-offline.cjs](./pwa-offline.cjs) failed on the ZIP of that time, which was older than the folder. It passes on the rebuilt ZIP and on the private package, and so does [offline-browser.cjs](./offline-browser.cjs). [startup.cjs](./startup.cjs) only passes on a package, as before.
+- Some tests failed while many ran at once and passed on their own: [art.cjs](./art.cjs), [browser.cjs](./browser.cjs), [persistence.cjs](./persistence.cjs) and [postcards-browser.cjs](./postcards-browser.cjs).
+- Three cold starts on the private package took a middle time of 2,603 ms and up to 2,045,216 bytes, inside the 3 second and 2 MiB budget. The ZIP in the project took 2,371–2,660 ms in turn with it.
+- All shadows are now drawn in one pass. That cut the drawing time of a tug picture from 62 to 9 ms in Firefox and from 60 to 24 ms in WebKit, without a graphics card.
+- The instant-results mode of the five coach tests never reached an event, because it switched off the setting that opens every place. It failed the same way on the last commit. It now runs.
+- Several tests looked for the old pictures: the rope's centre, the lane positions, and guards inside each event's own backdrop. They now check the same things on the shared field.
+- Not tested: a real phone, a physical controller or Safari itself.
+
+## Shorter pauses
+
+[Causes and measurements](../GOAL.md#5--a-richer-world)
+
+Build `26cf01baa418` contains 130 files, 23,164,922 bytes unpacked and 21,082,013 bytes in the ZIP. It holds On the Line and this work, but not the Olympic field event that was begun in the folder at the same time.
+
+- All 101 tests pass in Chromium on a frozen copy of the project, 98 of them in one run. [grounds-sound.cjs](./grounds-sound.cjs) expected the music and the ambience of a new place to start in the same instant. They now follow each other, so the test waits for both. [startup.cjs](./startup.cjs) and [turn-performance.cjs](./turn-performance.cjs) measure time and were run alone.
+- [soundtrack.cjs](./soundtrack.cjs), [grounds-sound.cjs](./grounds-sound.cjs) and [start-line.cjs](./start-line.cjs) also pass in Firefox and WebKit.
+- Three cold starts on the package took 2,484–2,672 ms and up to 2,017,088 bytes, inside the 3 second and 2 MiB budget. It opens offline.
+- Both older versions were measured in turn with the new one at 1920 × 1080 with a graphics card, each start with an empty effect cache. The middle value of the longest pause is now 33 ms for the map, 67 ms for changing location, 83 ms for the lineup and 67 ms for a race. The PC was 52 to 94% busy. The worst single readings were 117 ms changing location and 167 ms opening the lineup.
+- Opening the map, the lineup and a race for the first time used to prepare up to four drawing effects each. It now prepares none.
+- The map's land is the same pixel for pixel, and its sea keeps the same colors at every hour. The race sound mix is the same too: a real race came out identical.
+- [start-line.cjs](./start-line.cjs) failed once with a picture that had been released before it was drawn. The race borrowed the last window size's track picture without marking it as in use. Filling the picture store on purpose showed the fault in the version before this work, in two of three orders. With the fix, 690 pictures were drawn without it.
+- A recording that never finishes decoding, or fails, no longer matters to the ones after it. Both cases were tried, and the lineup's music and ambience still played.
+- "Page crashed" and "Target crashed" in these runs were not game faults. A command run under `timeout` ends the browser first, and Playwright then reports a crash. An empty page does the same, and every lost page that could be traced ran under a limit.
+- Not tested: a real phone, a Steam Deck, a physical controller, or the pauses in Firefox and Safari.
+
+## Race planning: On the Line
+
+[Before and after](../design/race-start-before-after.png) · [Concepts](../design/race-start-concepts/README.md)
+
+These checks ran on the project folder and on a private package built from it. The ZIP in the project was not rebuilt.
+
+- [start-line.cjs](./start-line.cjs) is new. It checks that the sheets show the plan's own scores and odds, that a whistle changes only its own heat, that the scene never blinks, and that the race starts on the picture planning ended on. It visits seven screen shapes with normal and larger text, and reduced motion. It passes in Chromium, Firefox and WebKit.
+- In Firefox it found a real bug: about one whistle in six made the scene disappear for a moment. A long queue for bird pictures could drop a shadow the scene was waiting for. Scenery now keeps its place in the queue, and 32 whistles passed without a blink.
+- Planning first opened with a pause of about 300 ms on a graphics card at 1920 × 1080. The hem colours and the dark corners are now made ahead of time, the page is measured before it is changed, and the game prepares its drawing effects while it loads. On a busy PC the pause was 110 ms in the last check (middle of three runs), close to the 100 ms target. The last commit before this work gave 146 ms (middle of five) in an earlier check, so the two are not a direct comparison.
+- A dry race also paused for 150–188 ms about 0.7 seconds in, as a shadow landed on the wall. Its soft scaling made the browser prepare a new effect. With only that setting changed, three dry races ran without the pause. The picture was compared at five sizes: no pixel moved by more than 2 of 255 shades. One dry race on the finished game still had a single pause of 106 ms.
+- The last picture of planning and the first of the race differ by about 1% of their pixels, from rain and blinking.
+- The related tests all passed in Chromium, though not all in one run. Seven stalled or failed when four ran at once on a busy PC, then passed again later. [barn-race.cjs](./barn-race.cjs) also passed in Firefox and WebKit.
+- The package starts in 2,476 ms and up to 2,016,607 bytes, inside the 3 second and 2 MiB budget, and it opens offline.
+- [long-day.cjs](./long-day.cjs) passes on the project folder but not on a package, where the offline copy supplies the picture the test tries to hide. The last commit's package fails at the same step.
+- [browser.cjs](./browser.cjs) passes or fails by luck: some random farms have no hen left to breed at the fair. That is not from this work.
+- [turn-performance.cjs](./turn-performance.cjs) missed its save-time limit of 250 ms on the busy PC, at 333–627 ms. It times saving, which this work does not touch. It needs a run on a quiet PC.
+- The four leagues were checked by eye on desktop and at 390 × 844. Not tested: a real phone, a physical controller or Safari itself.
+
 ## Auction: Last Lantern Lit
 
 [Before and after](../design/auction-before-after.png) · [Concepts](../design/auction-concepts/README.md)
@@ -31,7 +115,7 @@ Build `85cee4c9acd6` contains 130 files, 23,114,379 bytes unpacked and 21,064,99
 - Drawing without a graphics card showed that the new light made the yard and map slower. The crowd was tinted again for every picture, and birds on the roads redrew most of the view. With both fixed, the yard and map need about 40% less work per picture than before this milestone. Races need the same as before.
 - The audit of 44 screens at 1280 × 800, 1920 × 1080, 2560 × 1440 and 390 × 844 found no text under 16 px on computers or 13 px on phones, and none under 4.5 to 1 contrast. The yard has 35 words, race planning 59 and the win screen 18.
 - A career saved by the version before this work loads unchanged, and played on for two more days without an error. The game also runs when opened straight from the folder.
-- Not tested: a physical controller, a Steam Deck, Firefox or Safari beyond the tests above, or how people judge the pictures. The pauses when opening the map, the lineup and a race need measuring again on a quiet PC. [The measurements](../GOAL.md#5--a-richer-world) show old and new side by side.
+- Not tested: a physical controller, a Steam Deck, Firefox or Safari beyond the tests above, or how people judge the pictures. The pauses have since been shortened: see [Shorter pauses](#shorter-pauses).
 
 ## Season finale: Hold It to the Light
 

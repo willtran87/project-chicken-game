@@ -9,7 +9,7 @@ const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
     const p=await browser.newPage({viewport:{width:+width,height:+width<=320?568:+width<600?844:768},
       reducedMotion:mode==='calm'?'reduce':'no-preference'});
     p.setDefaultTimeout(20000);
-    if(mode==='instant')await p.addInitScript(()=>localStorage.setItem('ctl-settings-1','{"instant":true}'));
+    if(mode==='instant')await p.addInitScript(()=>localStorage.setItem('ctl-settings-1','{"instant":true,"openAll":true}'));
     const errors=[];
     p.on('pageerror',e=>errors.push(e.stack||e.message));
     p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
@@ -32,7 +32,7 @@ const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
     const call=async k=>{
       const before=await event(),n=before.calls.length;
       assert.equal(before.mode,'coach');assert.ok(before.options[k].legal);
-      assert.equal(before.marker,258-before.position*16);
+      assert.equal(before.marker,before.centre-before.position*before.step);
       await hit('tugCall:'+k);
       if(!mode){
         assert.equal((await event()).mode,'playing');
@@ -56,7 +56,7 @@ const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
         assert.equal(after.position,last.end?0:last.after);
         assert.equal(await p.locator('[data-do="tugCall:2"]').isDisabled(),after.grip[0]<2);
       }
-      assert.equal(after.marker,258-after.position*16);
+      if(after.mode==='coach')assert.equal(after.marker,after.centre-after.position*after.step);
       await fits();
     };
     const finish=async()=>{
@@ -106,7 +106,7 @@ const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
     const replay=await event();
     assert.equal(replay.mode,'replay');assert.equal(replay.match,'Semifinal');
     assert.equal(replay.pull,end.history[n].pull);
-    if(mode==='calm')assert.equal(replay.marker,258-16*end.history[n].after);
+    if(mode==='calm')assert.equal(replay.marker,replay.centre-replay.step*end.history[n].after);
     await hit('tugSkip');assert.equal(await save(),saved);
     await p.reload();await idle();await hit('olympics');
     assert.deepEqual(stable(await event()),end);

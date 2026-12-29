@@ -33,7 +33,7 @@ const [url,engine='chromium']=process.argv.slice(2);
     await hit('tab:grounds');
     await p.waitForFunction(()=>{
       const s=CTL.score.describe();
-      return !CTL.county.describe().travelling&&s.music?.playing&&s.music.key!=='music-yard'&&s.ambience?.playing;
+      return !CTL.county.describe().travelling&&s.music?.playing&&s.music.key!=='music-yard'&&s.ambience?.playing&&s.ambience.key!=='ambience-yard';
     });
     assert.equal((await stats()).music.key,'music-grounds');
     assert.equal((await stats()).ambience.key,'ambience-grounds');
@@ -49,7 +49,7 @@ const [url,engine='chromium']=process.argv.slice(2);
       const opening=await p.evaluate(()=>heard.at(-1));
       assert.ok(opening.volume>routine[0].volume);
       await hit('close');
-      assert.ok(!(await stats()).venue);
+      await p.waitForFunction(()=>!CTL.score.describe().venue);
     }
     await hit('settings');await hit('pref:ambience');await hit('close');
     assert.ok(!(await stats()).ambience);

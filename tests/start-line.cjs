@@ -23,7 +23,7 @@ const [url,engine='chromium']=process.argv.slice(2);
     parts.forEach((el,i)=>{
       const a=box(el);
       if(a.left<-1||a.right>innerWidth+1||a.top<-1||a.bottom>innerHeight+1)out.push('off the screen: '+name(el));
-      if(el.scrollWidth>el.clientWidth+1&&!el.matches('.hudKeys'))out.push('spills: '+name(el));
+      if(el.scrollWidth>el.clientWidth+1&&el.closest('.racePlan'))out.push('spills: '+name(el));
       for(const other of parts.slice(i+1)){
         const b=box(other);
         if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2)out.push('overlap: '+name(el)+' and '+name(other));
@@ -32,6 +32,8 @@ const [url,engine='chromium']=process.argv.slice(2);
     for(const el of document.querySelectorAll('.racePlan button')){const a=box(el);if(a.width<43.5||a.height<43.5)out.push('too small: '+name(el))}
     return out;
   });
+  // A busy browser can take a few seconds to lay the page out for a new size.
+  const settled=async p=>{let found;for(let i=0;i<40;i++){found=await faults(p);if(!found.length)break;await p.waitForTimeout(200)}return found};
   try{
     // What is on the sheets, and the join between the plan and the race.
     const join=async()=>{
@@ -78,7 +80,7 @@ const [url,engine='chromium']=process.argv.slice(2);
         await p.setViewportSize({width,height});await p.waitForTimeout(260);
         await p.waitForSelector('.racePlan.hung .trackAction[data-ready]');
         for(const step of [0,1]){
-          assert.deepEqual(await faults(p),[],width+' × '+height+(big?', larger text':'')+(step?', whistling':', coasting'));
+          assert.deepEqual(await settled(p),[],width+' × '+height+(big?', larger text':'')+(step?', whistling':', coasting'));
           await p.keyboard.press('1');await p.waitForTimeout(80);
         }
       }

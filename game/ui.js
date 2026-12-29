@@ -85,7 +85,7 @@ function menu(){
       ${isOpen('grounds')?tile('circuit','league','Legends Circuit'):''}${U.prefs?.calm?'':tile('grain','grain','Scatter grain')}
     </div>${Object.keys(C.pull.places).every(isOpen)?'':btn('openAll','More opens each day this season. Show it all now','link wide')}
     <div class="menuLines">${line('settings','settings','Settings &amp; saves')}
-      ${line('sound',U.prefs.mute?'volume-x':'volume-2',U.prefs.mute?'Sound off':'Sound on')}${line('help','circle-help','How to play')}</div>`;
+      ${globalThis.chickenDesktop?line('quit','x','Quit game'):line('sound',U.prefs.mute?'volume-x':'volume-2',U.prefs.mute?'Sound off':'Sound on')}${line('help','circle-help','How to play')}</div>`;
 }
 function dates(){
   const s=U.s,road=C.journey.summary(s);

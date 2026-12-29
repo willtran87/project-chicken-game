@@ -31,18 +31,19 @@ function selection(v){
 }
 function route(v){
   const team=v.e.field[0];
-  return '<div class="rrRoute">'+R.legs.map((label,n)=>'<div class="'+(n<v.n?'passed':!v.select&&n===v.n?'current':'')+'">'+
-    '<span>'+(n<v.n?'✓ ':n+1+' ')+name(team,n)+'</span><small>'+label+'</small></div>').join('')+'</div>';
+  return '<div class="mwRoute" role="group" aria-label="Legs">'+R.legs.map((label,n)=>'<span class="'+(n<v.n?'passed':n===v.n?'current':'')+'" title="'+label+'">'+
+    (n<v.n?'✓ ':n+1+' ')+name(team,n)+'</span>').join('')+'</div>';
 }
 function scores(v){
-  const {e,r,final,times,n}=v,lead=Math.min(...times),order=[0,1,2,3];
-  if(final)order.sort((a,b)=>r.places[a]-r.places[b]);
-  return '<div class="ocScores">'+order.map(i=>{
-    const team=e.field[i],gap=times[i]-lead;
-    const standing=final?medals[r.places[i]-1]:!times[i]?'Ready':gap?'+'+seconds(gap):'Leader';
-    return '<div class="wwScore '+(i?'':'wwYou')+'"><div>'+seat(i)+'<b>'+(final?teamName(team):(i?'':'You · ')+name(team,n))+
-      '</b></div><small>'+seconds(times[i])+' <span>'+standing+'</span></small></div>';
-  }).join('')+'</div>';
+  const {e,r,times}=v,order=[0,1,2,3].sort((a,b)=>r.places[a]-r.places[b]),lead=Math.min(...times);
+  return '<div class="ocScores">'+order.map(i=>
+    '<div class="wwScore '+(i?'':'wwYou')+'"><div>'+seat(i)+'<b>'+teamName(e.field[i])+'</b></div>'+
+      '<small>'+medals[r.places[i]-1]+' · '+seconds(times[i])+(times[i]>lead?' · +'+seconds(times[i]-lead):'')+'</small></div>').join('')+'</div>';
+}
+function caps(v){
+  const {e,r,n,turn}=v,team=e.field[0],pressure=r.pressure[0];
+  const note=turn||!n?R.legs[n]:pressure>0?'Fast approach · Harder pass':pressure<0?'Calm approach · Easier pass':'Steady approach';
+  return U.mownClock({who:n?name(team,n-1)+' → '+name(team,n):name(team,0),note,rivals:e.field.map(t=>name(t,n)),times:v.times,seconds,route:turn?'':route(v)});
 }
 function summary(p,n){
   return seconds(p.duration)+(p.fault?' · '+(n?'Dropped baton':'Slipped')+' +'+seconds(R.penalty):n?' · Clean pass':' · Clean start');
@@ -56,50 +57,46 @@ function log(v){
         (p.whistle?' · Whistle':'')+(p.fault?' <strong>+'+seconds(R.penalty)+'</strong>':'')+
         '<span>'+seconds(p.duration)+'</span></div>').join('')).join('')+'</details>';
 }
+function result(v){
+  const {e,r}=v,team=e.field[0],place=r.places[0],tie=r.places.filter(p=>p===place).length>1;
+  const splits=r.history.map(t=>t.splits[0]),faults=splits.filter(p=>p.fault).length;
+  const clean=splits.slice(1).filter(p=>!p.fault).length;
+  return '<div class="wwResult">'+icon('award',21)+(tie?'Joint ':'')+medals[place-1]+' · '+seconds(r.times[0])+
+    (e.practice?' · Practice':place<4?' · +'+R.awards[place-1]+' prestige':'')+'</div>'+
+    '<div class="wwFoot">'+teamName(team)+' · '+clean+'/3 clean passes · Penalties '+seconds(faults*R.penalty)+
+      (r.ready[0]?' · Whistle unused':' · Whistle on leg '+(1+splits.findIndex(p=>p.whistle)))+'</div>'+scores(v)+
+    '<div class="wwButtons">'+btn('relayLineup','Choose a pair','outline')+btn('close','Done','green')+'</div>'+records();
+}
 function coaching(v){
-  const {e,r,n,turn,final,whistle}=v,team=e.field[0];
-  if(final){
-    const place=r.places[0],tie=r.places.filter(p=>p===place).length>1;
-    const splits=r.history.map(t=>t.splits[0]),faults=splits.filter(p=>p.fault).length;
-    const clean=splits.slice(1).filter(p=>!p.fault).length;
-    return '<div class="wwResult">'+icon('award',21)+(tie?'Joint ':'')+medals[place-1]+' · '+seconds(r.times[0])+
-      (e.practice?' · Practice':place<4?' · +'+R.awards[place-1]+' prestige':'')+'</div>'+
-      '<div class="wwFoot">'+teamName(team)+' · '+clean+'/3 clean passes · Penalties '+seconds(faults*R.penalty)+
-        (r.ready[0]?' · Whistle unused':' · Whistle on leg '+(1+splits.findIndex(p=>p.whistle)))+'</div>'+
-      '<div class="wwButtons">'+btn('relayLineup','Choose a pair','outline')+btn('close','Done','green')+'</div>'+records();
-  }
-  const teamLine=n?name(team,n-1)+' → '+name(team,n):name(team,0)+' · Opening pace';
+  const {e,r,n,turn,whistle}=v,team=e.field[0];
   if(turn){
     const call=turn.splits[0];
-    return U.clipPanel(v,teamLine+' · '+esc(call.label)+(call.whistle?' · Whistle':''),'','relaySkip','Back to splits');
+    return caps(v)+U.clipPanel(v,(n?name(team,n-1)+' → '+name(team,n):name(team,0))+' · '+esc(call.label)+(call.whistle?' · Whistle':''),'','relaySkip','Back to splits');
   }
-  if(!e.practice&&(U.readonly||U.stale||U.s.phase!=='yard'))return '<div class="wwFoot">'+
-    (U.stale?'Reload the latest save to continue.':U.readonly?'This tab is read-only.':U.s.day===8?'Relay closed for the season.':'Resume before the next lineup lock.')+'</div>'+
-    btn('relayLineup','Try practice','outline wide');
-  const signal=n?btn('relaySignal',icon('wind',17)+(whistle?'Whistle on':r.ready[0]?'Use whistle ×1':'Whistle used'),
-    whistle?'gold':'outline',!r.ready[0]):'';
-  const pressure=r.pressure[0];
-  const line=n?(pressure>0?'Fast approach · Higher risk':pressure<0?'Calm approach · Lower risk':'Steady approach'):'Faster starts put pressure on the first handoff.';
-  const tip=n?'Last leg · '+summary(r.history[n-1].splits[0],n-1):'A slip or dropped baton adds '+seconds(R.penalty)+'.';
-  const base=whistle?R.options(team,n,pressure):null;
-  const risk=p=>base&&p.k?base[p.k].risk+'% → '+p.risk+'%':p.risk+'% '+(n?'drop':'slip')+' risk';
-  return '<div class="rrStage"><div><b>'+teamLine+'</b><small>'+line+'</small></div>'+signal+'</div>'+
-    '<div class="ocCalls">'+v.options.map(p=>btn('relayRaceCall:'+p.k,
-      '<b>'+esc(p.label)+'</b><strong>~'+seconds(p.time)+'</strong><small>'+risk(p)+'</small>',
-      'outline')).join('')+'</div>'+
-    '<div class="wwFoot" role="status">'+(whistle?'Drop risk before → after whistle. Stop &amp; pass saves it.':tip)+' · '+(e.practice?'Practice':'Calls saved')+'</div>';
+  if(v.locked)return caps(v)+'<div class="wwFoot mwFoot">'+
+    (U.stale?'Reload the latest save to continue.':U.readonly?'This tab is read-only.':U.s.day===8?'Relay closed for the season.':'Resume before the next lineup lock.')+
+    btn('relayLineup','Try practice','outline')+'</div>';
+  const base=whistle?R.options(team,n,r.pressure[0]):null;
+  const tip=n?'Last leg · '+summary(r.history[n-1].splits[0],n-1):'A slip or a dropped baton costs '+seconds(R.penalty)+'.';
+  return caps(v)+'<div class="mwCalls">'+v.options.map(p=>{
+      const risk=!p.risk?'No risk':base&&p.k?base[p.k].risk+'% → '+p.risk+'% drop':p.risk+'% '+(n?'drop':'slip');
+      const skill=C.skills[p.skill]+' '+team.runners[n%2].skills[p.skill];
+      return btn('relayRaceCall:'+p.k,'<b>'+esc(p.label)+'</b><strong>~'+seconds(p.time)+'</strong><small>'+risk+'</small><small>'+skill+'</small>','mwCall',false,
+        p.label+' · about '+seconds(p.time)+' · '+risk+' · '+skill);
+    }).join('')+(n?btn('relaySignal','<b>Whistle</b><small>'+(whistle?'On':r.ready[0]?'Use it':'Used')+'</small>','mwCall mwPick',!r.ready[0],
+      r.ready[0]?'Whistle · Steadies one moving handoff':'Whistle · Used'):'')+'</div>'+
+    '<div class="wwFoot mwFoot" role="status">'+(whistle?'The whistle steadies a moving pass.':tip)+'<small>'+
+      (whistle?'Stop &amp; pass saves it':n?'A calm leg makes the next pass easier':'A fast leg makes the next pass harder')+' · '+(e.practice?'Practice':'Saved')+'</small></div>';
 }
 function show(e,{select=false,pick,play,replay=false,whistle=false}={}){
   const r=R.replay(U.s,e),turn=r.history[play],final=r.done&&!turn,n=turn?play:r.round;
   const options=select||turn||final?[]:R.options(e.field[0],n,r.pressure[0],whistle);
   const v=view={e,r,n,turn,final,select,pick,whistle,options,replay,elapsed:0,still:!!turn&&U.prefs.calm,times:turn?turn.before:r.times};
-  const headline=select?'Pairs':final?'Podium':(replay?'Replay ':e.practice?'Practice ':'Leg ')+(n+1)+' / 4';
-  U.olympicDialog(
-    '<section class="relayRace"><div class="wwTitle">'+U.olympicTitle('relayRace')+'<div>'+headline+'</div></div>'+
-    '<div class="rrTrack"><canvas width="'+G.width*2+'" height="'+(G.height+(turn?C.obstacleField.lens:0))*2+'" aria-label="Relay Race · '+headline+' · Your pair runs in lane 1"></canvas>'+
-    (final||turn?'':route(v))+'</div><div class="ocPanel">'+(select?selection(v):(turn?'':scores(v))+coaching(v))+
-    (turn?'':'<div class="rrDetails">'+(select?'':log(v))+guide()+'</div>')+'</div></section>');
-  v.canvas=popup.querySelector('.rrTrack canvas');
+  v.locked=!e.practice&&(U.readonly||U.stale||U.s.phase!=='yard');
+  const headline=select?'Pairs':final?'Podium':(replay?'Replay · ':e.practice?'Practice · ':'')+R.legs[n]+' · '+(n+1)+' / 4';
+  v.canvas=U.mownDialog({cls:'relayRace',mode:select?'pick':final?'done':turn?'play':'coach',key:'relayRace',headline,
+    label:'Relay Race · '+headline+' · Your pair runs on the outside of the loop',
+    field:select||final?'':coaching(v),sheet:select?selection(v):final?result(v):'',more:turn?'':(select?'':log(v))+guide()});
   if(turn){
     v.ticker=popup.querySelector('.wwSkip span');
     v.first=Math.min(...turn.before);v.span=Math.max(...turn.totals)-v.first;
@@ -108,7 +105,7 @@ function show(e,{select=false,pick,play,replay=false,whistle=false}={}){
   signal?.setAttribute('aria-pressed',String(whistle));
   const target=select?(pick==null?'relaySwap':'relayChoose:'+e.field[0].runners[pick].id):turn?'relaySkip':final?'close':'relayRaceCall:1';
   (popup.querySelector('[data-do="'+target+'"]')||popup.querySelector('[data-do="close"]')).focus({preventScroll:true});
-  C.a11y?.announce('Relay Race · '+headline+' '+(popup.querySelector('.rrStage,.wwResult,.wwTicker,.wwIntro,.wwFoot')?.textContent||''));
+  C.a11y?.announce('Relay Race · '+headline+' '+(popup.querySelector('.wwResult,.wwTicker,.wwIntro,.wwFoot')?.textContent||''));
   U.playClip('relayRace',v,4350,paint,finish,120);
 }
 function paint(v){
@@ -117,8 +114,8 @@ function paint(v){
   if(!v.turn)return;
   const split=v.turn.splits[0],{action,signal}=v.actors[0];
   v.ticker.textContent=action==='finish'?summary(split,v.n):action==='fault'?(v.n?'Dropped baton':'Slip')+' +'+seconds(R.penalty):
-    signal?'Whistle · Ready to pass':action==='pass'?(v.actors[0].recovered?'Recovering baton':'Handoff'):
-    v.clock<v.turn.before[0]?'Waiting for our runner…':'Clock · '+seconds(Math.floor(v.clock));
+    signal?'Whistle!':action==='pass'?(v.actors[0].recovered?'Picked up':'Handoff!'):
+    v.clock<v.turn.before[0]?name(v.e.field[0],v.n-1)+' is on the way':seconds(Math.floor(v.clock));
 }
 function finish(v){
   if(!v.replay&&v.r.done&&v.r.places[0]===1)C.soundscape?.stinger('milestone-chime');
@@ -179,7 +176,7 @@ function describe(){
     field:e.field.map((team,i)=>({lane:i+1,owner:team.owner,runners:team.runners.map(b=>({...b,name:U.s.birds[b.id].name}))})),
     calls:e.calls.slice(0,n+Number(!!turn)),times:v.times,places:final?r.places:null,
     whistle:v.whistle,whistleReady:r.ready[0],options:v.options,splits:r.history.slice(0,n).map(t=>t.splits),
-    units:'Time in tenths of a second. Risk in percent.',coordinates:'500 × '+(v.canvas.height/2)+', top left, x right and y down. Lane 1 at y=187. Close-up below the lanes during playback.',actors:v.actors};
+    units:'Time in tenths of a second. Risk in percent.',coordinates:'Field units, x right and y down. Along is the share of the leg covered. Lane 1 is outermost.',actors:v.actors};
 }
 popup.addEventListener('close',()=>{
   if(popup.open||!view)return;

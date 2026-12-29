@@ -38,20 +38,19 @@ function intent(v,i){
   const p=v.state.plan;
   if(!i)return 'Your call';
   if(p.orders[i]!=='steal')return labels[p.orders[i]];
-  return p.targets[i]===0?'<strong class="rust">Raiding you!</strong>':'Steal from #'+(p.targets[i]+1);
+  return p.targets[i]===0?'<b class="mwAlarm">Raiding you!</b>':'Steal from #'+(p.targets[i]+1);
+}
+// One cap for each seat, in the corner nearest its clearing.
+function caps(v){
+  const {event:e,state:r,playing}=v,last=r.history.at(-1),table=playing&&!v.still?last.before:r.table;
+  return '<div class="mwSides mwCorners wwScores">'+[1,2,0,3].map(i=>'<div class="mwSide wwScore'+(i?' theirs':' wwYou')+'" style="--edge-of:'+G.shirts[i]+'"><div>'+
+      (i?'#'+(i+1)+' · ':'You · ')+name(e,i)+'</div><div class="wwPoints"><span>Bank <b>'+table[i].bank+'</b></span><span>Load <b>'+table[i].load+'</b></span></div>'+
+      '<small>'+(playing?labels[last.plays[i].action]:intent(v,i))+'</small></div>').join('')+'</div>';
 }
 function score(v){
-  const {event:e,state:r,playing}=v,last=r.history.at(-1),final=r.done&&!playing;
-  const table=playing&&!v.still?last.before:r.table;
-  const order=[0,1,2,3];
-  if(final)order.sort((i,j)=>r.places[i]-r.places[j]);
-  return '<div class="wwScores">'+order.map(i=>{
-    const text=playing?labels[last.plays[i].action]:final?medals[r.places[i]-1]:intent(v,i);
-    return '<div class="wwScore '+(!i?'wwYou':'')+'"><div>'+shirt(i)+'<b>'+(i?'':'You · ')+name(e,i)+'</b></div>'+
-      '<small>'+(final?U.oname(e.field[i].owner):text)+'</small>'+
-      '<div class="wwPoints"><span>'+(final?text:'Bank')+' <b>'+table[i].bank+'</b></span>'+
-      (final?'':'<span>Load <b>'+table[i].load+'</b></span>')+'</div></div>';
-  }).join('')+'</div>';
+  const {event:e,state:r}=v,order=[0,1,2,3].sort((i,j)=>r.places[i]-r.places[j]);
+  return '<div class="ocScores">'+order.map(i=>'<div class="wwScore '+(!i?'wwYou':'')+'"><div>'+shirt(i)+'<b>'+(i?'':'You · ')+name(e,i)+'</b></div>'+
+      '<small>'+medals[r.places[i]-1]+' · '+r.table[i].bank+' points</small></div>').join('')+'</div>';
 }
 function recap(e,t,i){
   const p=t.plays[i],who=name(e,i);
@@ -62,6 +61,11 @@ function recap(e,t,i){
   if(p.action==='steal')line=p.gain?'stole '+p.gain+' from '+name(e,p.target):'missed a steal on '+name(e,p.target)+(p.blocked?' (banked)':'');
   return who+' '+line+(p.lost?' but lost '+p.lost+' to a raid':'')+'.';
 }
+function outcome(t){
+  const {action,gain,deposit,lost}=t.plays[0];
+  return (action==='bank'?'You bank '+deposit:action==='dig'?'You dig up '+gain:
+    action==='tug'?gain?'You win the worm':'The worm gets away':gain?'You steal '+gain:'You miss')+(lost?' · −'+lost:'');
+}
 function log(v){
   const {state:r,event:e}=v;
   return '<details class="wwRules wwLog"><summary>Teams, rounds &amp; replays</summary>'+
@@ -70,45 +74,49 @@ function log(v){
       btn('wormReplay:'+j,U.prefs.calm?'View round':'Replay','outline')+'</div><p>'+
       t.plays.map((p,i)=>recap(e,t,i)).join(' ')+'</p>').join('')+'</details>';
 }
+const acts=['bank','dig','tug','steal'];
+function choices(v){
+  const {event:e,state:r}=v,{plan,table}=r,own=table[0],mark=plan.targets[0],space=W.capacity-own.load,skill=e.field[0].skills[1];
+  const foes=plan.orders.filter(c=>c==='tug').length,threat=plan.orders.some((c,i)=>c==='steal'&&plan.targets[i]===0);
+  const loot=mark==null?0:Math.min(space,4,table[mark].load),worm=Math.min(space,plan.value);
+  const all={
+    bank:{big:own.load?'+'+own.load:'',small:own.load?threat?'Blocks the raid':'Keeps it safe':'Empty load',worth:own.load+(threat&&own.load?2:0)},
+    dig:{big:space?digRange(space,skill):'Full',small:space?'Your patch':'Bank first',worth:space?(W.digPoints(skill,0,space)+W.digPoints(skill,6,space))/2:0},
+    tug:{big:space?'+'+worm:'Full',small:space?foes?foes+' rival'+(foes===1?'':'s'):'Nobody else':'Bank first',worth:worm/(1+foes*.6)},
+    steal:{big:!space?'Full':loot?'+'+loot:'',small:!space?'Bank first':mark==null?'No target':'From #'+(mark+1),worth:loot*.75}
+  };
+  for(const k of acts)all[k].legal=plan.legal.includes(k);
+  return {all,threat,space};
+}
+const locked=v=>!v.event.practice&&(U.s.phase!=='yard'||U.readonly||U.stale);
+function result(v){
+  const {event:e,state:r}=v,previous=r.history.at(-1),place=r.places[0],tied=r.places.filter(p=>p===place).length>1;
+  const blocked=r.history.flatMap(t=>t.plays).filter(p=>p.target===0&&p.blocked).length;
+  const lost=r.history.reduce((sum,t)=>sum+t.plays[0].lost,0);
+  const finalLoad=r.table[0].bank-previous.before[0].bank-previous.plays[0].deposit;
+  return '<div class="wwResult">'+icon('award',23)+(tied?'Joint ':'')+medals[place-1]+' · '+r.table[0].bank+' points'+
+    (e.practice?' · Practice':place<4?' · +'+W.awards[place-1]+' prestige':'')+'</div>'+
+    '<div class="wwFoot">Raids blocked&nbsp;'+blocked+' · Lost to raids&nbsp;'+lost+' · Auto-banked&nbsp;'+finalLoad+'</div>'+score(v)+'<div class="wwButtons">'+
+    btn('olympics:'+e.field[0].id,e.practice?'Practice again':'Try practice','outline')+btn('close','Done','green')+'</div>'+medalCase();
+}
 function coaching(v){
-  const {event:e,state:r,playing}=v,previous=r.history.at(-1),plan=r.plan;
+  const {event:e,state:r,playing}=v,previous=r.history.at(-1);
   if(playing){
     const {action,target}=previous.plays[0],bird=name(e,0);
-    const line=action==='steal'?bird+' races after '+name(e,target)+'!':
-      action==='tug'?bird+' pulls for the '+(previous.value===5?'golden':'pink')+' worm!':
-      action==='bank'?bird+' heads for the basket!':bird+' scratches through the soil.';
-    v.intro=line;
-    return U.clipPanel(v,line,labels[action]+' · Round '+e.orders.length,'wormSkip','Back to rounds');
+    v.intro=action==='steal'?bird+' races after '+name(e,target):
+      action==='tug'?bird+' pulls for the '+(previous.value===5?'golden':'pink')+' worm':
+      action==='bank'?bird+' heads for the basket':bird+' scratches through the soil';
+    return caps(v)+U.clipPanel(v,v.intro,labels[action]+'!','wormSkip','Back to rounds');
   }
-  const last=previous?recap(e,previous,0):'Read the rival calls under their names. Bank worms to keep them safe.';
-  if(r.done){
-    const place=r.places[0],tied=r.places.filter(p=>p===place).length>1;
-    const blocked=r.history.flatMap(t=>t.plays).filter(p=>p.target===0&&p.blocked).length;
-    const lost=r.history.reduce((sum,t)=>sum+t.plays[0].lost,0);
-    const finalLoad=r.table[0].bank-previous.before[0].bank-previous.plays[0].deposit;
-    return '<div class="wwResult">'+icon('award',23)+(tied?'Joint ':'')+medals[place-1]+' · '+r.table[0].bank+' points'+
-      (e.practice?' · Practice':place<4?' · +'+W.awards[place-1]+' prestige':'')+'</div>'+
-      '<div class="wwFoot">Raids blocked&nbsp;'+blocked+' · Lost to raids&nbsp;'+lost+' · Auto-banked&nbsp;'+finalLoad+'</div><div class="wwButtons">'+
-      btn('olympics:'+e.field[0].id,e.practice?'Practice again':'Try practice','outline')+btn('close','Done','green')+'</div>'+medalCase();
-  }
-  const mark=plan.targets[0],space=W.capacity-r.table[0].load;
-  const foes=plan.orders.filter(c=>c==='tug').length;
-  const threat=plan.orders.some((c,i)=>c==='steal'&&plan.targets[i]===0);
-  const hints={
-    dig:space?digRange(space,e.field[0].skills[1]):'Full load',
-    tug:space?'+'+Math.min(space,plan.value)+' · '+(foes?foes+' rival'+(foes===1?'':'s'):'Unopposed'):'Full load',
-    steal:!space?'Full load':mark==null?'No target':'Up to '+Math.min(space,4,r.table[mark].load)+' from #'+(mark+1),
-    bank:space===W.capacity?'Empty load':threat?'Block raid · +'+r.table[0].load:'Secure '+r.table[0].load
-  };
-  const locked=!e.practice&&(U.s.phase!=='yard'||U.readonly||U.stale);
-  if(locked)return '<div class="wwFoot">'+(U.stale?'Reload the latest save to continue.':U.readonly?'This tab is read-only.':U.s.day===8?'Medal event closed for this season.':'Resume before the next lineup lock.')+'</div>'+
-    btn('olympics:'+e.field[0].id,'Try practice','outline wide');
-  const tip=!space?'Full load! Bank now.':threat?'Raid incoming. Bank to block it.':e.orders.length===W.rounds-1?'Last call. All loads bank after this round.':'';
-  return '<div class="wwCallout" role="status">'+last+' <b>'+tip+'</b></div>'+
-    '<div class="wwOrders">'+Object.keys(labels).map((c,k)=>btn('wormCall:'+c,
-        '<span>'+icon(['wheat','sparkles','wind','shield-check'][k],18)+' '+labels[c]+'</span><small>'+hints[c]+'</small>',
-        c==='bank'&&(threat||!space)?'green':c==='tug'&&plan.value===5?'gold':'outline',!plan.legal.includes(c))).join('')+'</div>'+
-    '<div class="wwFoot">'+(e.practice?'Practice · Close to leave': 'Calls saved · Close to pause')+' · Load limit '+W.capacity+'</div>';
+  if(locked(v))return caps(v)+'<div class="wwFoot mwFoot">'+(U.stale?'Reload the latest save to continue.':U.readonly?'This tab is read-only.':U.s.day===8?'Medal event closed for this season.':'Resume before the next lineup lock.')+
+    btn('olympics:'+e.field[0].id,'Try practice','outline')+'</div>';
+  const {all,threat,space}=v.choices,last=previous?recap(e,previous,0):'';
+  const tip=!space?'Full load! Bank now.':threat?'A raid is coming. Bank to block it.':e.orders.length===W.rounds-1?'Last call. Every load is banked after this.':'';
+  return caps(v)+'<div class="mwCalls wwOrders">'+acts.map(k=>{
+    const {big,small,legal}=all[k];
+    return btn('wormCall:'+k,(legal?'<b>'+labels[k]+'</b><strong>'+big+'</strong>':'<strong>'+labels[k]+'</strong>')+'<small>'+small+'</small>','mwCall',!legal,labels[k]+' · '+(legal?big+' · ':'')+small);
+  }).join('')+'</div>'+
+    '<div class="wwFoot mwFoot" role="status">'+(tip||last||'Trails show what the rivals will do.')+'<small>'+(tip&&last?last+' · ':'Carry up to '+W.capacity+' · ')+(e.practice?'Practice':'Saved')+'</small></div>';
 }
 function digRange(space,skill){
   const lo=W.digPoints(skill,0,space),hi=W.digPoints(skill,6,space);
@@ -123,18 +131,20 @@ function show(entry,lobbyOpen=false,animate=false,round){
   const final=state.done&&!playing;
   const n=event.orders.length+(playing?0:1);
   const value=playing?state.history.at(-1).value:state.plan?.value;
-  const headline=lobbyOpen?'Four farms':final?'Podium':(replay?'Replay ':event.practice?'Practice · ':'Round ')+n+' / '+W.rounds;
-  const badges=Array.from({length:W.rounds},(_,i)=>'<i class="'+(i<n-1||final?'won':i===n-1?'now':'')+'"></i>').join('');
-  const body='<section class="ww"><div class="wwTitle">'+U.olympicTitle('wormWars')+'<div>'+headline+
-    (final||lobbyOpen?'':'<div class="wwRounds" aria-hidden="true">'+badges+'</div>')+'</div></div>'+
-    '<canvas width="'+G.width*2+'" height="'+G.height*2+'" aria-label="Worm Wars garden. Your chicken wears number 1."></canvas>'+
-    (lobbyOpen?lobby(event):score(v)+coaching(v)+(playing?'':log(v)))+(playing?'':rules())+'</section>';
-  U.olympicDialog(body);
-  v.canvas=popup.querySelector('.ww canvas');
+  const headline=lobbyOpen?'Four farms':final?'Podium':(replay?'Replay · Round ':event.practice?'Practice · Round ':'Round ')+n+' / '+W.rounds;
+  v.choices=state.plan&&!lobbyOpen&&!playing?choices(v):null;
+  v.canvas=U.mownDialog({cls:'ww',mode:lobbyOpen?'pick':final?'done':playing?'play':'coach',key:'wormWars',headline,
+    label:'Worm Wars · '+headline+' · Your chicken starts at the bottom left. Dotted trails show the rivals’ plans',
+    field:lobbyOpen||final?'':coaching(v),sheet:lobbyOpen?lobby(event):final?result(v):'',more:playing?'':(lobbyOpen?'':log(v))+rules()});
   v.value=value;
-  const active=popup.querySelector(lobbyOpen?'[data-do="olympics:'+event.field[0].id+'"]':playing?'[data-do="wormSkip"]':final?'[data-do="close"]':'.wwOrders button:enabled');
+  // Thinking about a call shows where it would take her.
+  for(const b of popup.querySelectorAll('.wwOrders button:enabled')){
+    b.onfocus=b.onpointerenter=()=>{v.peek=b.dataset.do.split(':')[1];U.olympics.refresh?.()};
+  }
+  const active=popup.querySelector(lobbyOpen?'[data-do="olympics:'+event.field[0].id+'"]':playing?'[data-do="wormSkip"]':final?'[data-do="close"]':'[data-do="wormCall:dig"]:enabled')||popup.querySelector('.wwOrders button:enabled');
   (active||popup.querySelector('[data-do="close"]')).focus({preventScroll:true});
-  if(!lobbyOpen&&!playing)C.a11y?.announce(headline+' '+(popup.querySelector('.wwCallout,.wwResult,.wwFoot')?.textContent||''));
+  if(!lobbyOpen&&!playing)C.a11y?.announce('Worm Wars · '+headline+' · '+(popup.querySelector('.wwResult,.wwFoot')?.textContent||'')+
+    (final?'':' · '+[1,2,3].map(i=>name(event,i)+': '+intent(v,i).replace(/<[^>]+>/g,'')).join(' · ')));
   U.playClip('worms',v,2900,paint,finish,80);
 }
 function paint(v){
@@ -145,6 +155,7 @@ function paint(v){
     if(v.result!==result||v.automatic!==automatic){
       v.automatic=automatic;
       popup.querySelector('.wwTicker').innerHTML=result?recap(v.event,turn,0):v.intro;
+      popup.querySelector('.wwSkip span').textContent=result?outcome(turn):labels[turn.plays[0].action]+'!';
       v.table=automatic?turn.table.map((row,i)=>{
         const bank=turn.before[i].bank+turn.plays[i].deposit;
         return {bank,load:row.bank-bank};
@@ -156,7 +167,8 @@ function paint(v){
     }
     v.result=result;
   }
-  v.actors=G.paint(v.canvas,v.event.field,v.value,turn,phase,v.elapsed/1000,v.state.done&&!v.playing?v.state.places:null,v.state.table);
+  v.actors=G.paint(v.canvas,{field:v.event.field,value:v.value,turn,phase,time:v.elapsed/1000,places:v.state.done&&!v.playing?v.state.places:null,
+    table:v.state.table,select:v.lobbyOpen,plan:v.choices&&v.state.plan,peek:v.peek,options:v.choices?.all});
 }
 function finish(v){
   if(!v.replay&&v.state.done&&v.state.places[0]===1)C.soundscape?.stinger('milestone-chime');
@@ -200,7 +212,7 @@ function describe(){
     calls:e.orders,round:Math.min(W.rounds,e.orders.length+Number(!v.playing)),rounds:W.rounds,capacity:W.capacity,
     field:e.field.map((b,i)=>({...b,name:U.s.birds[b.id].name,seat:i+1})),table:v.table||r.table,
     plan:!v.lobbyOpen&&!v.playing?r.plan:null,places:r.done&&!v.playing?r.places:null,
-    coordinates:'440 × 198, top left, x right and y down. Targets are zero-based field indexes.',actors:v.actors};
+    coordinates:'Field units, x right and y down. Targets are zero-based field indexes.',actors:v.actors};
 }
 popup.addEventListener('close',()=>{
   if(popup.open||!view)return;

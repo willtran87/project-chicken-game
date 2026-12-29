@@ -23,8 +23,11 @@ module.exports=async(page,key)=>{
   else if(/^train:/.test(key))await open(key.replace('train','bird'),key);
   else if(/^tab:/.test(key)&&await shows('more')){
     key=key.replace('tab:','fly:');
+    // Arriving somewhere closes the map, so a journey ends before the map opens.
+    const settled=()=>page.waitForFunction(()=>!CTL.ui.busy&&!CTL.county.describe().travelling);
+    await settled();
     if(!await shows(key))await open('more',key);
-    await page.waitForFunction(()=>!CTL.ui.busy&&!CTL.county.describe().travelling);
+    await settled();
   }
   return key;
 };

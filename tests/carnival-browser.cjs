@@ -131,8 +131,10 @@ const width=+w,height=+h,touch=width<900;
     await p.keyboard.down('l');await advance(100);assert.equal((await state()).players[1].held,true);
     await action('live:1');await p.keyboard.up('l');
     assert.equal((await state()).players[0].held,true);
-    await shot('mixed');await p.keyboard.up('a');await action('live:0');await action('skip');
-    assert.equal((await state()).stage,'final');
+    await shot('mixed');await p.keyboard.up('a');await action('live:0');
+    // On a slow computer the round can end by itself before a click lands on Finish round.
+    await p.evaluate(()=>document.querySelector('[data-cv=skip]')?.click());
+    await p.waitForFunction(()=>JSON.parse(render_game_to_text()).stage==='final');
     await action('setup');await action('everyone');await action('back');await doGame('toTitle');
     assert.deepEqual(await saved(),empty);
     await doGame('beginGame');await p.waitForSelector('.walker');

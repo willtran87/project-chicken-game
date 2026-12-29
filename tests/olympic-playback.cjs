@@ -30,8 +30,13 @@ const [url,engine='chromium',width='1280']=process.argv.slice(2);
     const snap=async key=>{
       if(process.env.SHOTS)await p.locator('#popup').screenshot({path:process.env.SHOTS+'/'+width+key+'.png'});
     };
+    // A run-up lasts about a second, so a busy computer can miss it with the mouse.
+    const press=async key=>{
+      await p.locator('dialog[open] [data-do="'+key+'"]:visible').first().evaluate(b=>b.click());
+      await idle();
+    };
     async function play(key,skip,frames){
-      await hit('olyPause');
+      await press('olyPause');
       const a=await state(),career=await save();
       assert.ok(a.playback.paused);
       await p.evaluate(()=>advanceTime(8000));
@@ -41,7 +46,8 @@ const [url,engine='chromium',width='1280']=process.argv.slice(2);
       const box=await p.locator('#popup').evaluate(d=>[d.scrollWidth-d.clientWidth,d.scrollHeight-d.clientHeight]);
       assert.ok(box[0]<=1, key+' overflow '+box);
       const result=[];
-      const frame=()=>p.locator('#popup canvas').first().evaluate(c=>c.toDataURL());
+      // A dragged clock settles on the exact poses a moment after it stops.
+      const frame=async()=>{await p.waitForFunction(()=>!CTL.studio.describe().waiting);await p.waitForTimeout(300);return p.locator('#popup canvas').first().evaluate(c=>c.toDataURL())};
       const first=await seek(frames[0]),pixels=await frame();
       for(const n of frames){
         result.push(await seek(n));await snap(key+n);
@@ -50,15 +56,16 @@ const [url,engine='chromium',width='1280']=process.argv.slice(2);
       assert.ok(await frame()!==pixels,'Playback must move the field');
       if(key.startsWith('pull')){
         const t=end.history.at(-1);
-        assert.equal(end.marker,258-16*t.after);
+        assert.equal(end.marker,end.centre-end.step*t.after);
         assert.equal(end.grip[0],Math.min(3,first.grip[0]-[-1,0,2][t.a]));
       }else if(key.startsWith('leg')){
         assert.equal(end.actors[0].carrier,end.field[0].runners[(end.round-1)%2].id);
         assert.equal(end.actors[0].action,'finish');
-        if(end.round===2)assert.ok(end.actors[0].baton.x>end.actors[0].x);
+        // The back straight runs the other way, so the baton leads to the left.
+        if(end.round===2)assert.ok(end.actors[0].baton.x<end.actors[0].x);
       }else if(key.startsWith('course')){
         assert.equal(end.actors[0].call,end.calls.at(-1));
-        assert.ok(end.actors.every(a=>a.x===432));
+        assert.ok(end.actors.every(a=>a.along===1));
       }else if(key==='dig')assert.ok(end.table[0].load>first.table[0].load);
       else if(key==='bank')assert.equal(end.table[0].bank,first.table[0].load);
       else if(['early','crest','flare'].includes(key)){
@@ -71,9 +78,9 @@ const [url,engine='chromium',width='1280']=process.argv.slice(2);
       assert.ok(await frame()===pixels,'Seeking must redraw the same frame');
       await p.locator('.olySeek').press('ArrowRight');
       assert.equal(Math.round((await state()).playback.progress*100),frames[0]+1);
-      await hit('olyPause');
+      await press('olyPause');
       assert.ok(!(await state()).playback.paused);
-      await hit(skip);
+      await press(skip);
       assert.equal(await save(),career);
       console.log('PASS',engine,width,key,box);
       return result;

@@ -103,7 +103,8 @@ function menu(s){
   const o=s?.owners?.[0];
   return '<div role="navigation" class="frontMenu" aria-label="Main menu">'+
     btn('beginGame','<span>'+(s?'Continue':'Start game')+'</span>'+(s?'<small>'+esc(o?.farm||'Farm')+' · Season '+esc(s.season)+', day '+esc(s.day)+'</small>':''),'beginGame')+
-    btn('quick','Quick play')+btn('careers','Careers')+btn('watchIntro','Play intro')+'</div>';
+    btn('quick','Quick play')+btn('careers','Careers')+
+    (globalThis.chickenDesktop?btn('quit','Quit game'):btn('watchIntro','Play intro'))+'</div>';
 }
 function menuRoom(){
   const el=document.createElement('div');

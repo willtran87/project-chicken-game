@@ -37,6 +37,24 @@ U.olympicTitle=selected=>{
 };
 U.olympicDialog=body=>U.dialog('Chicken Olympics',body,'<span class="olySeason">· Season '+U.s.season+'</span>'+
   btn('olympicBoard',icon('medal',17)+'All events','gold olyBack'));
+// Every event is played out in one wheat field that fills the window. Calls sit
+// on the field. Choosing birds and reading results happen on a sheet of linen.
+U.mownDialog=({cls,mode,key,headline,label,field='',sheet='',more=''})=>{
+  U.olympicDialog('<section class="mown '+cls+'" data-mode="'+mode+'"><canvas class="mwScene" aria-label="'+label+'"></canvas>'+
+    '<div class="mwWords" aria-hidden="true"></div>'+
+    '<div class="wwTitle">'+U.olympicTitle(key)+'<div>'+headline.replace(/^Practice( · | )/,'<span class="mwDry">$&</span>')+'</div></div>'+field+
+    (sheet?'<div class="ocPanel mwSheet">'+sheet+(more?'<div class="mwMore">'+more+'</div>':'')+'</div>':more?'<div class="mwMore">'+more+'</div>':'')+'</section>');
+  return popup.querySelector('.mwScene');
+};
+// The clock so far: you on the left, whoever else is out there on the right.
+U.mownClock=({who,meter='',note='',rivals,times,seconds,route=''})=>{
+  const lead=Math.min(...times),begun=times.some(Boolean),gap=i=>times[i]===lead?'':'+'+seconds(times[i]-lead);
+  const order=[1,2,3].sort((a,b)=>times[a]-times[b]),first=order[0];
+  return '<div class="mwSides mwClock"><div class="mwSide"><b>You · '+who+'</b><span>'+(begun?seconds(times[0])+' · '+(gap(0)||'Leading'):'Ready')+'</span>'+
+    '<small>'+meter+note+'</small></div>'+route+
+    '<div class="mwSide theirs"><b>'+(begun?'#'+(first+1)+' · '+rivals[first]:'Three rivals')+'</b><span>'+(begun?gap(first)||(times[0]===lead?'Level':'Leading'):'')+'</span>'+
+    '<small>'+(begun?order.slice(1).map(i=>'<span>#'+(i+1)+' '+rivals[i]+' '+(gap(i)||'Level')+'</span>'):[1,2,3].map(i=>rivals[i])).join(begun?'':' · ')+'</small></div></div>';
+};
 U.olympicEntry=(key,ids,enter,practice)=>{
   const s=U.s,existing=s.board?.[key],locked=s.phase!=='yard'||U.stale;
   const birds=ids.map(id=>s.birds[id]),tired=birds.some(b=>!b.pep);
@@ -263,7 +281,7 @@ U.playClip=(key,v,duration,paint,finish,idleDelay)=>{
   const sound=playing&&!v.still?C.olympicAudio.track(key,v,duration):null;
   const seek=popup.querySelector('.olySeek'),pause=popup.querySelector('[data-do="olyPause"]');
   const slow=popup.querySelector('[data-do="olySlow"]');
-  let paused=false,half=false,then;
+  let paused=false,half=false,then,settle;
   const connected=()=>film===clip&&popup.open&&v.canvas.isConnected;
   const speed=()=>!playing?1:half ? .5 : U.prefs.speed;
   function render(){
@@ -311,9 +329,15 @@ U.playClip=(key,v,duration,paint,finish,idleDelay)=>{
       resume();
     }
   }
+  // Once a stopped clock has been left alone, draw exactly that moment.
+  function quiet(){
+    clearTimeout(settle);
+    settle=setTimeout(()=>{if(connected()&&paused)C.studio.exact(render)},140);
+  }
   const clip=film={
     raf:0,
-    duration:playing?duration:0,connected,advance,sound,resume,
+    duration:playing?duration:0,connected,render,advance,sound,resume,
+    refresh(){render();if(paused)quiet()},
     status:()=>({paused:paused||!!v.still,rate:speed(),progress:v.phase,still:!!v.still}),
     control(action){
       if(!seek||!connected())return;
@@ -331,6 +355,8 @@ U.playClip=(key,v,duration,paint,finish,idleDelay)=>{
       hold(true);
       v.elapsed=duration*seek.valueAsNumber/100;
       render();
+      // Once the slider rests, make sure every bird is in exactly that pose.
+      quiet();
     };
   }
   render();
@@ -356,95 +382,49 @@ document.addEventListener('visibilitychange',()=>{
   }
 });
 window.addEventListener('pagehide',()=>film?.sound?.stop());
-U.olympics={open,board,report,describe,sport,scorecard,stop,waiting,warnBeforeLock,illustrate,control:action=>film?.control(action),
+U.olympics={refresh:()=>{if(film?.connected())film.refresh()},open,board,report,describe,sport,scorecard,stop,waiting,warnBeforeLock,illustrate,control:action=>film?.control(action),
   soundCues:()=>film?.sound?.cues||[]};
 
-// Cache the open-event posters. Entered events use the actual birds from
-// this career, so a previous save's team can never appear on the board.
+// Every event has a card: a small corner of the field with somebody in it.
+// Entered events use the actual birds from this career, so a previous save's
+// team can never appear on the board. The rest are kept once they are painted.
 const posters=new Map();
+const extras=[{color:1,sex:'R',scarf:0},{color:0,sex:'H',scarf:1}].map((b,i)=>({owner:0,comb:1,tail:2,stripe:0,...b,id:-60-i}));
+const lane={seed:4,cut:[['strip',-20,96,270,96,25]],chalk:[],pools:[],props:[],crowd:[]};
+const corners={
+  worms:{scene:{...lane,cut:[['strip',62,92,170,92,36]],pools:[['mud',166,92,38,25]]},draw(f,who){
+    f.bird(who[0],72,112,{size:104,long:.62,pose:{action:'interact',frame:1,frames:6,yaw:1.2}});
+    C.wormGarden.crawl(f,168,104,.7,{size:3.9,order:74});
+  }},
+  flight:{scene:{...lane,chalk:[50,100,150,200].map(x=>['line','fffbea',2.4,x,73,x,119])},draw(f,who){
+    f.bird(who[0],104,118,{size:92,up:34,away:16,long:.7,drift:46,pose:C.obstacleField.posture('vault',3)});
+    f.over(()=>{for(let i=0;i<7;i++)f.box('#fffbea',12+i*8,104-i*7-i*i*.4,3,3)});
+  }},
+  obstacles:{scene:{...lane,props:[['hay',132,112,2.5,1.57],['barrels',216,112,2.2,.25]]},draw(f,who){
+    f.bird(who[0],112,112,{size:94,up:40,away:24,long:.6,drift:10,pose:C.obstacleField.posture('leap',8)});
+  }},
+  relayRace:{scene:{...lane,chalk:[92,176].map(x=>['line','fffbea',2.4,x,71,x,121])},draw(f,who){
+    f.bird(who[0],66,116,{size:88,long:.62,pose:C.obstacleField.posture('run',2)});
+    f.bird(who[1],188,112,{size:88,long:.62,side:'theirs',pose:C.obstacleField.posture('run',6)});
+    f.over(()=>{for(let j=-13;j<=13;j++){const x=122+j,y=92-j*.35;f.box('#33140f',x,y-5,2,11);f.box(Math.abs(Math.abs(j)-7)<2?'#fffbea':'#1c9db8',x,y-3,2,7)}});
+  }},
+  tug:{scene:{...lane,chalk:[['line','fffbea',2.6,124,71,124,121]]},draw(f,who){
+    const [a,b]=[0,1].map(i=>f.bird(who[i],i?200:48,116,{size:92,long:.6,flip:!!i,side:i?'theirs':'mine',scarf:i,slant:.2,pose:C.tugField.haul(3,0,false)}));
+    f.over(g=>{const y=Math.round((a.y+b.y)/2);C.mown.rope(g,a,b,4,5);f.box('#762433',118,y-4,13,26);f.box('#ef3027',119,y-3,11,24);f.box('#ff8252',119,y-3,3,24)});
+  }}
+};
 function illustrate(canvas,key,birds){
-  const g=canvas.getContext('2d');
-  if(!birds&&posters.has(key)){g.setTransform(1,0,0,1,0,0);g.drawImage(posters.get(key),0,0);return}
-  const rand=C.countyArt.makeRng(603+key.length);
-  g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
-  const rect=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
-  function oval(c,x,y,w,h){
-    for(let j=-h;j<=h;j++){
-      const d=Math.round(w*Math.sqrt(1-(j/h)**2));
-      rect(c,x-d,y+j,2*d+1,1);
+  const g=canvas.getContext('2d'),id=key+canvas.width;
+  if(!g)return;
+  if(!birds&&posters.has(id)){g.drawImage(posters.get(id),0,0);return}
+  const {scene,draw}=corners[key],who=[0,1].map(i=>birds?.[i]||extras[i]);
+  const paint=()=>{
+    const f=C.mown.begin(canvas,scene,0);
+    draw(f,who);
+    if(f.show({calm:true})&&!birds){
+      const copy=canvas.cloneNode();copy.getContext('2d').drawImage(canvas,0,0);posters.set(id,copy);
     }
-  }
-  function bird(x,y,colour,pose,frame,mirror=false,size=63){
-    const pic=C.sprite(birds?.[Number(mirror)]||{owner:0,sex:colour%2?'H':'R',color:colour,scarf:mirror?1:0,comb:1,tail:2,stripe:0},
-      {action:pose,frame,yaw:1.2,elevation:.18,span:132,resolution:120,pivot:.8,shadow:false});
-    if(!air)oval('#66341b64',x,pose==='leap'?56:y,14,3);
-    g.save();g.translate(x,y);if(mirror)g.scale(-1,1);
-    g.drawImage(pic,-size/2,-size*.8,size,size);g.restore();
-  }
-  const air=key==='flight',track=key==='relayRace',level=air?51:26;
-  const sky=air?['#589dd3','#7bc8da','#fce6b2']:['#68b4ca','#98d4d0','#ffe6ac'];
-  sky.forEach((c,i)=>rect(c,0,i*(air?17:8),124,20));
-  oval('#fff7b9',99,10,7,7);
-  for(let j=0;j<6;j++){
-    const x=5+j*23,y=7+Math.floor(rand()*7);
-    oval('#ffe5b1',x,y+3,12,2);oval('#fff8d7',x,y,7,3);
-  }
-  for(let j=0;j<9;j++){
-    const x=j*16,y=level+3,h=7+Math.floor(rand()*9);
-    oval('#428263',x,y,19,h);oval(j%2?'#72ad54':'#9bc251',x-2,y,17,h-3);
-  }
-  rect('#537933',0,level,124,64-level);
-  rect('#86aa3d',0,level+4,124,64-level);
-  rect('#b2c951',0,level+9,124,64-level);
-  rect('#8ab040',0,58,124,6);
-  for(let x=0;x<124;x++){
-    const y=Math.round(4*Math.sin(x*Math.PI/124));
-    rect('#714023',x,y,1,1);
-    if(x%13<9)rect(['#c5393b','#f5ad31','#3866a8','#218765'][Math.floor(x/13)%4],x,y+1,1,6-Math.abs(x%13-4));
-  }
-  if(!air)for(let x=0;x<130;x+=15){
-    rect('#a06738',x,level-5,15,3);rect('#fff4b1',x,level-6,15,2);
-    rect('#894823',x,level-9,4,13);rect('#fff1bd',x,level-10,3,12);
-  }
-  if(track||key==='tug'){
-    rect('#b5572a',0,32,124,29);rect(track?'#df7d49':'#edae57',0,34,124,25);
-    rect('#fff3bc',0,56,124,2);
-  }
-  for(let i=0;i<90;i++)rect(i%2?'#fff3b984':'#83482e55',rand()*124,level+4+rand()*(60-level),1+i%3,1);
-  if(key==='worms'){
-    oval('#86422b',81,48,40,10);oval('#ae6035',81,46,39,9);
-    bird(33,51,1,'interact',1,false,74);
-    C.wormGarden.worm(g,85,47,1.1,true,2.2);C.wormGarden.worm(g,108,51,1.5,false,1.1);
-  }else if(air){
-    for(let x=0;x<40;x++){
-      const y=51-Math.floor(x*.5);rect('#843f22',x,y,1,64-y);rect('#ffd654',x,y,1,4);
-    }
-    for(let i=0;i<8;i++)rect('#fff9d3',42+i*11,19+(i-2)**2*.8,3,2);
-    bird(65,45,0,'leap',10,false,69);rect('#673c26',106,27,2,36);rect('#d6361e',108,27,14,10);
-  }else if(key==='obstacles'){
-    for(const x of [15,87]){
-      rect('#62321e',x,32,23,24);rect('#aa5527',x+2,33,19,21);
-      rect('#ffb84a',x+3,33,5,21);
-      for(const y of [36,48])rect('#513138',x,y,23,4);
-    }
-    rect('#86401c',37,39,50,18);rect('#ef9d27',38,40,48,14);rect('#ffdd5b',38,40,48,4);
-    for(const x of [46,73])rect('#ad5224',x,40,3,14);
-    bird(59,45,3,'leap',8,false,65);
-  }else if(track){
-    bird(32,52,2,'run',2);bird(91,53,1,'run',4,true);
-    g.save();g.translate(49,30);g.rotate(-.32);
-    rect('#6a331e',0,-4,26,8);rect('#ffce28',1,-3,24,5);rect('#fff9b2',2,-3,21,2);
-    for(const x of [4,18])rect('#008b8a',x,-3,3,5);g.restore();
-  }else{
-    rect('#fff1ba',61,33,3,24);
-    bird(23,53,1,'idle',1);bird(101,53,0,'idle',1,true);
-    rect('#4e261b',39,29,47,6);rect('#ffbe36',40,30,45,3);
-    for(let x=40;x<83;x+=5)rect('#9f4c1e',x,31,2,3);
-    rect('#861d21',55,27,14,18);rect('#f73523',57,28,10,15);rect('#ffdb43',57,28,10,5);
-  }
-  // Cache the bitmap only, never the dialog and its focus handlers.
-  if(!birds){
-    const copy=canvas.cloneNode();copy.getContext('2d').drawImage(canvas,0,0);posters.set(key,copy);
-  }
+  };
+  C.mown.card(canvas,paint);paint();
 }
 })();

@@ -654,7 +654,7 @@ function readGameFile(rel) {
     }
   });
 
-  await runCase('minigames', 'medals.validate rejects earned:[null] cleanly; obstacle-field handles null C.ui.s', () => {
+  await runCase('minigames', 'medals.validate rejects earned:[null] cleanly; the field handles null C.ui.s', () => {
     const s = C.create('Medals-Null');
     const bId = s.owners[0].roster[0];
     C.transact(s, { type: 'medalEnter', key: 'worms', season: s.season, ids: [bId] });
@@ -667,9 +667,9 @@ function readGameFile(rel) {
       'medals.validate must not throw raw TypeError on earned:[null]'
     );
 
-    const obsSrc = readGameFile('game/obstacle-field.js');
-    assert.ok(obsSrc.includes('C.ui?.s?.owners?.[b.owner]?.scarf') || obsSrc.includes('C.ui.s?.owners?.[b.owner]?.scarf'),
-      'obstacle-field.js must optional-chain C.ui.s for Title-screen Carnival');
+    // The title screen has no save, and the field asks the studio who wears what.
+    assert.ok(readGameFile('game/studio.js').includes('C.ui?.s?.owners?.[owner]?.scarf') && readGameFile('game/mown-field.js').includes('S.likeness(b)'),
+      'studio.js likeness() must optional-chain C.ui.s for Title-screen Carnival');
   });
 
   await runCase('minigames', 'carnival-ui Tab pass-through, !p.auto release, ids guard, grounds & coach U.stale guards', () => {
@@ -837,10 +837,10 @@ function readGameFile(rel) {
   // =========================================================================
   // 6. CSS-INFRA REGRESSIONS
   // =========================================================================
-  await runCase('css-infra', 'all 40 game/*.css balanced syntax, existing relative url(...) assets, and critical a11y/layout rules', () => {
+  await runCase('css-infra', 'all 42 game/*.css balanced syntax, existing relative url(...) assets, and critical a11y/layout rules', () => {
     const cssDir = path.join(root, 'game');
     const cssFiles = fs.readdirSync(cssDir).filter(f => f.endsWith('.css')).sort();
-    assert.equal(cssFiles.length, 40, `Expected 40 CSS files, found ${cssFiles.length}`);
+    assert.equal(cssFiles.length, 42, `Expected 42 CSS files, found ${cssFiles.length}`);
 
     for (const file of cssFiles) {
       const text = fs.readFileSync(path.join(cssDir, file), 'utf8');
@@ -1421,7 +1421,7 @@ function readGameFile(rel) {
     }
   });
 
-  await runCase('render-world', 'obstacle-field prop daylight cache, relay-field podium F.tone, sale-art guards, ambience & 5 Olympic fields null-ctx guards', () => {
+  await runCase('render-world', 'sale-art guards, ambience & Olympic field null-ctx guards', () => {
     // 1. sale-art runtime zero-size/zero-radius/null-ctx checks
     const makeNullCanvas = () => ({ width: 0, height: 0, getContext: () => null });
     const sb = loadSandbox(['engine.js', 'art.js', 'birds.js', 'sdf.js', 'world.js', 'daylight.js', 'studio.js', 'models.js', 'landscape.js', 'obstacles.js', 'pixels.js', 'pasture.js', 'barn-art.js', 'finale-art.js', 'sale-art.js'], {
@@ -1436,26 +1436,13 @@ function readGameFile(rel) {
     assert.equal(lan0.height, 1);
     assert.doesNotThrow(() => kinds.draw(['tent', 8, 8, { cx: 4, cy: 4, f: 10, rx: 1, rz: 1, cz: 2 }, [], 0.1, [], [[4, 4, 0, 0.5], [4, 4, -2, 0.5]]]));
 
-    // 2. Source checks for daylight props, podium tone, and null-ctx guards across all 7 modules
-    const obsSrc = readGameFile('game/obstacle-field.js');
-    assert.ok(obsSrc.includes("id+'/'+hour") && obsSrc.includes('C.daylight.within(hour,') && obsSrc.includes('if(!g)return cv;') && obsSrc.includes('if(!g)return [];'),
-      'obstacle-field.js must cache props by id/hour inside daylight.within and guard null 2D ctx');
-
-    const relSrc = readGameFile('game/relay-field.js');
-    assert.ok(relSrc.includes("F.tone?.(g,C.county?.hour||'noon',0,36,width,162)") && relSrc.includes('if(!g)return cv;') && relSrc.includes('if(!g)return [];'),
-      'relay-field.js must call F.tone in podium() and guard null 2D ctx');
-
-    const flSrc = readGameFile('game/flight-field.js');
-    assert.ok(flSrc.includes('if(!g)return cv;') && flSrc.includes('if(!g)return null;'),
-      'flight-field.js must guard null 2D ctx in landscape() and paint()');
-
-    const tugSrc = readGameFile('game/tug-field.js');
-    assert.ok(tugSrc.includes('if(!g)return cv;') && tugSrc.includes('if(!g)return null;'),
-      'tug-field.js must guard null 2D ctx in meadow() and paint()');
-
-    const wgSrc = readGameFile('game/worm-garden.js');
-    assert.ok(wgSrc.includes('if(!ctx)return [];'),
-      'worm-garden.js must guard null 2D ctx in paint()');
+    // 2. Source checks for null-ctx guards
+    // Every event is drawn on the same field, which has nothing to give without a 2D context.
+    const fieldSrc = readGameFile('game/mown-field.js');
+    assert.ok(fieldSrc.includes('if(!g)return null;'), 'mown-field.js begin() must guard null 2D ctx');
+    for (const f of ['obstacle-field.js', 'relay-field.js', 'tug-field.js', 'flight-field.js', 'worm-garden.js', 'carnival-art.js'])
+      assert.ok(/if\(!f\)return/.test(readGameFile('game/' + f)), f + ' must stop when the field has no 2D ctx');
+    assert.ok(readGameFile('game/mown-art.js').includes('if(!g)return c;'), 'mown-art.js must guard null 2D ctx');
 
     const ambSrc = readGameFile('game/ambience.js');
     assert.ok(ambSrc.includes('if(!sctx)return false;') && ambSrc.includes('ctx.drawImage(spectators,'),

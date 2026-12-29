@@ -1,10 +1,9 @@
 // The party games share the league's scenery and jointed chicken poses.
 (()=>{
 'use strict';
-const C=CTL,D=C.carnival,{sin,cos,PI,round,floor,min,max,abs}=Math;
+const C=CTL,D=C.carnival,{sin,cos,PI,round,floor,ceil,min,max,abs}=Math;
 const colors=['#1559a4','#b02e22','#72349b','#086447'];
 const ink='#361c23',paper='#fff4cb',gold='#ffce44';
-const fields={worms:C.wormGarden,obstacles:C.obstacleField,flight:C.flightField,relayRace:C.relayField,tug:C.tugField};
 function surface(cv,w,h){
   const g=cv.getContext('2d');
   g.setTransform(cv.width/w,0,0,cv.height/h,0,0);g.imageSmoothingEnabled=false;
@@ -31,134 +30,206 @@ function spark(g,x,y,t,s=1){
     rect(g,x+cos(a)*r,y+sin(a)*r-9*t,4*(1-t)+1,4*(1-t)+1,i%2?'#fffad0':gold);
   }
 }
-function bird(g,p,x,y,size,action='idle',frame=0,flip=false){
-  const pic=C.obstacleField.sprite(p.bird,action,frame);
-  g.save();g.translate(round(x),round(y));if(flip)g.scale(-1,1);
-  g.drawImage(pic,-size/2,-size*.8,size,size);g.restore();
+function bird(g,p,x,y,size){
+  const pic=C.sprite(p.bird,{action:'idle',yaw:1.26,elevation:.24,resolution:96,span:133,pivot:.8,shadow:false});
+  g.drawImage(pic,round(x)-size/2,round(y)-size*.8,size,size);
 }
-function feedback(g,p,t,x,y){
+// ---- The five games, out in the same field of wheat as the Olympics. The
+// numbers are the game's own. These only decide where in the field they are.
+const M=C.mown,G=C.obstacleField,{clamp,mix}=M;
+const still=()=>!!C.ui.prefs.calm;
+const oaks={wide:[['oak',2,190,1.9],['oak',716,214,2],['oak',716,440,1.9]],tall:[['oak',398,250,1.5],['oak',2,700,1.7]]};
+const scene=(key,up,make)=>M.kept('live'+key+up,()=>({chalk:[],pools:[],crowd:up==='short'?[]:up==='tall'?M.flock(664,24,376,9,{size:44}):[22,612].flatMap(x=>M.flock(386,x,x+86,3,{rows:2})),...make()}));
+const own=p=>p.id?'theirs':'mine';
+// What a player just did, over the bird that did it.
+function burst(f,p,t,x,y){
   const age=(t-p.flash)/29;
   if(age<0||age>=1)return;
-  if(p.good&&!C.ui.prefs.calm)spark(g,x,y,age);
-  label(g,p.effect,x,max(13,y-13*age),15,p.good?'#24642e':'#882516');
+  if(p.good&&!still())f.over((g,{X,Y,u})=>{
+    for(let i=0;i<9;i++){
+      const a=PI*2*i/9,r=(10+34*age),w=(4*(1-age)+1)*u;
+      f.box(i%2?'#fffad0':gold,X(x+cos(a)*r),Y(y+sin(a)*r*.8),w,w);
+    }
+  });
+  f.say('burst'+p.id,p.effect,x,y-16*(still()?0:age),p.good?'mwGood':'mwLost');
 }
-function garden(g,s,t){
+const who=(f,p,x,y)=>f.say('who'+p.id,(p.key?'P'+(p.id+1):p.name),x,y,'mwP'+p.id);
+const disc=(f,c,x,y,r)=>{const n=max(1,round(r*f.u));for(let j=-n;j<=n;j++){const w=round(Math.sqrt(max(0,n*n+n*.6-j*j)));f.box(c,f.X(x)-w,f.Y(y)+j,2*w+1,1)}};
+const idle=(t,i)=>still()?0:floor(t/34+i*1.3)%4*2;
+const layouts={
+  worms:{
+    wide:{size:104,reach:70,r:32,holes:[[246,306],[246,182],[474,182],[474,306]],hub:[360,240,46],cue:[360,240],worm:3},
+    tall:{size:82,reach:58,r:27,holes:[[128,492],[128,352],[272,352],[272,492]],hub:[200,422,40],cue:[200,422],worm:2.5}
+  },
+  obstacles:{
+    wide:{size:74,x:152,r:18,px:4.6,end:800,lanes:[330,267,204,141],cue:[440,110]},
+    tall:{size:72,x:74,r:19,px:3.2,end:460,lanes:[548,468,388,308],cue:[230,274]}
+  },
+  flight:{
+    wide:{size:88,k:1.12,base:326,top:96,r:50,xs:[120,280,440,600]},
+    tall:{size:70,k:1.62,base:546,top:228,r:38,xs:[52,151,249,348]}
+  },
+  relayRace:{
+    wide:{size:74,x0:142,x1:578,from:210,span:300,r:18,lanes:[330,267,204,141],cue:[58,300]},
+    tall:{size:72,x0:46,x1:354,from:92,span:216,r:19,lanes:[548,468,388,308],cue:[200,262]}
+  },
+  tug:{
+    wide:{size:134,mid:360,row:276,at:[88,190],strip:58,edge:60,shift:1.4,sums:[[150,128],[570,128]],cue:[360,128]},
+    tall:{size:86,mid:200,row:450,at:[54,124],strip:44,edge:22,shift:.8,sums:[[84,276],[316,276]],cue:[200,320]}
+  }
+};
+function garden(f,l,s,t){
   const c=D.cue(s),show=t>=c.show;
   for(const p of s.players){
-    const i=p.id,left=i<2,x=left?150:290,y=i%2?159:84;
-    const dir=left?-1:1,bx=x+dir*51,peck=t-p.last<10;
-    disk(g,x,y,24,'#8b562f',10);disk(g,x,y-3,21,'#41201f',9);
+    const i=p.id,[x,y]=l.holes[i],dir=i<2?-1:1,peck=t-p.last<12,u=(t-p.last)/12,bx=x+dir*(l.reach-(peck?sin(u*PI)*l.reach*.36:0));
     if(show&&p.spent!==c.start){
       if(c.trap){
-        for(let j=0;j<8;j++)line(g,x,y-10,x+18*cos(PI*j/4),y-10+18*sin(PI*j/4),4,ink);
-        disk(g,x,y-11,14,ink);disk(g,x,y-11,11,'#da291b');
-        for(const k of [-1,1])line(g,x-6,y-11-6*k,x+6,y-11+6*k,3,paper);
-      }else C.wormGarden.worm(g,x,y-4,t/12,c.gold,2.45);
-    }else if(!show){
-      for(let j=0;j<3;j++)disk(g,x-9+j*9,y-4+sin(t*.18+j)*2,2,'#f7ce80');
-    }
-    disk(g,bx,y+4,18,'#35112b60',5);
-    bird(g,p,bx-(peck?dir*23:0),y+4,70,peck?'tuck':'idle',peck?4:0,!left);
-    label(g,'P'+(i+1),bx+dir*34,y-16,16,colors[i]);
-    if(p.chain>=2)label(g,'×'+p.chain,bx+dir*34,y+7,13,'#7c4410');
-    feedback(g,p,t,x,y-31);
+        f.fall('plain',(g,{X,Y,u})=>{g.beginPath();g.ellipse(X(x),Y(y-20),13*u,28*u,0,0,2*PI);g.fill()});
+        f.put(y,()=>{
+          for(let j=0;j<9;j++){const a=PI*2*j/9;disc(f,'#33140f',x+19*cos(a),y-9+17*sin(a),3.4)}
+          disc(f,'#33140f',x,y-9,16);disc(f,'#d8342c',x,y-9,13);disc(f,'#ff7a55',x-4,y-14,3.4);
+          for(let j=-7;j<=7;j++)for(const k of [-1,1])f.box('#fff6da',f.X(x+j)-2*f.u,f.Y(y-9+j*k)-1.6*f.u,4*f.u,3.4*f.u);
+        });
+      }else C.wormGarden.crawl(f,x,y,t/20,{gold:c.gold,size:l.worm*min(1,.4+(t-c.show)/9),order:y-30});
+    }else if(!show)f.put(y-30,()=>{for(let j=0;j<4;j++)disc(f,j%2?'#d8ae80':'#855234',x-12+j*8,y-4+sin(t*.18+j)*3,2.4)});
+    f.bird(p.bird,bx,y+l.size*.1,{size:l.size,side:own(p),slot:'live'+i,long:.8,pose:peck?{action:'interact',frame:min(5,floor(u*6)),frames:6,yaw:-dir*1.2}:{action:'idle',frame:idle(t,i),yaw:-dir*1.1}});
+    who(f,p,x+dir*l.reach*1.1,y+l.size*.34);
+    if(p.chain>=2)f.say('chain'+i,'×'+p.chain,x+dir*l.reach*1.1,y-l.size*.62,'mwGood');
+    burst(f,p,t,x,y-l.size*.44);
   }
-  if(show)label(g,c.trap?'WAIT':c.gold?'×2':'PECK',220,111,16,c.trap?'#9e241d':'#1a693a');
+  if(show)f.say('cue',c.trap?'Wait':c.gold?'×2':'Peck',...l.cue,'mwCue'+(c.trap?' stop':''));
 }
-function hurdles(g,s,t){
-  const c=D.cue(s),x=92;
-  for(const p of [...s.players].reverse()){
-    const y=190-p.id*41,h=D.height(p,t);
+garden.scene=l=>({cut:[['spot',...l.hub],...l.holes.flatMap(([x,y],i)=>[['strip',x+(i<2?-1:1)*(l.reach+16),y,x,y,l.r],['strip',x,y,l.hub[0]+(x-l.hub[0])*.3,l.hub[1]+(y-l.hub[1])*.3,7]])],
+  chalk:[['ring','fffbea',2.2,l.hub[0],l.hub[1]+3,l.hub[2]-8]],pools:l.holes.map(([x,y])=>['mud',x,y,l.r*.95,l.r*.62])});
+garden.poses=(l,p)=>[{action:'interact',frames:6,yaw:p.id<2?1.2:-1.2}].flatMap(q=>[0,1,2,3,4,5].map(frame=>({...q,frame})));
+
+// Bales and barrels come rolling down the lane, and nobody else is going to move.
+function hurdles(f,l,s,t){
+  const c=D.cue(s);
+  for(const p of s.players){
+    const y=l.lanes[p.id],h=D.height(p,t),stumble=t-p.flash<15&&!p.good,kick=stumble?floor((t-p.flash)/2):0,u=(t-p.jump)/42;
     for(const gate of s.cues){
-      const hx=x+(gate.hit-t)*3.55;
-      if(hx>35&&hx<500)C.obstacleField.prop(g,gate.tall?'barrel':'hay',hx,y);
+      const x=l.x+(gate.hit-t)*l.px;
+      if(x<-30||x>l.end+20)continue;
+      const bump=still()?0:abs(sin(x*.11))*2;
+      f.roll(gate.tall?'barrels':'hay',x,y+4-bump,(gate.tall?2.3:1.7)*l.size/88,gate.tall?.25:1.57);
+      if(x>l.x&&!still())f.over(()=>M.chaff(f.box,f.v,x+14,y+4,{time:t/60,n:5,dir:1,wide:26,high:8,seed:gate.hit}));
     }
-    disk(g,x,y,16,'#461d265c',4);
-    const stumble=t-p.flash<15&&!p.good;
-    bird(g,p,x,y-h*.58,50,stumble?'stumble':h?'vault':'dash',stumble?floor((t-p.flash)/2):floor(t/4)%10);
-    feedback(g,p,t,x+47,y-17);
+    f.bird(p.bird,l.x,y,{size:l.size,side:own(p),slot:'live'+p.id,long:.8,up:h*.55,away:h*2.4,pose:stumble?G.posture('stumble',kick):h?G.posture('leap',round(3+14*clamp(u))):G.posture('run',floor(t/4)%10)});
+    who(f,p,l.x-l.size*.1,y+l.size*.2);
+    burst(f,p,t,l.x+l.size*.62,y-l.size*.4);
   }
-  if(c.hit-t>0&&c.hit-t<=31)label(g,c.tall?'HIGH JUMP':'JUMP',238,19,18,c.tall?'#99461b':'#245825');
+  if(c.hit-t>0&&c.hit-t<=31)f.say('cue',c.tall?'High jump!':'Jump!',...l.cue,'mwCue');
 }
-function sky(g,s,t){
-  const cy=D.band(t);
-  const close=(89-t%90)/90;
+hurdles.scene=l=>({cut:l.lanes.map(y=>['strip',l.x-46,y,l.end,y,l.r]),chalk:l.lanes.map(y=>['line','1c9db8',3,l.x+l.size*.36,y-l.r,l.x+l.size*.36,y+l.r])});
+hurdles.poses=()=>[...Array.from({length:10},(_,k)=>G.posture('run',k)),...Array.from({length:15},(_,k)=>G.posture('leap',3+k))];
+
+// The gap between a bird and her shadow is her height. Keep the shadow in the frame.
+function sky(f,l,s,t){
+  const cy=D.band(t),close=(89-t%90)/90,at=y=>l.base-26-(190-y)*l.k-l.size*.4,mid=at(cy);
   for(const p of s.players){
-    const left=p.id*120,r=D.lane(p);
-    rect(g,left,cy-r,120,2*r,'#ffd34280');
-    for(const k of [-1,1]){
-      rect(g,left,cy+k*r-2,120,4,'#944320');
-      rect(g,left,cy+k*r-1,120,2,'#fffa91');
-    }
-    if(close<.64){
-      g.beginPath();g.arc(left+60,cy,r+31*close,0,2*PI);
-      g.strokeStyle='#a8500e';g.lineWidth=6;g.stroke();
-      g.strokeStyle=close<.12?paper:gold;g.lineWidth=4;g.stroke();
-    }
+    const x=l.xs[p.id],h=max(0,190-p.y),on=abs(p.y-cy)<=D.lane(p),r=D.lane(p)*l.k+l.size*.2,w=l.r-3;
+    const frame=(g,R,c,b)=>{
+      const x0=f.X(x-w),x1=f.X(x+w),y0=f.Y(mid-R),y1=f.Y(mid+R),q=max(1,b*f.u),leg=(y1-y0)*.3;
+      for(const [X,Y,W,H] of [[x0,y0,x1-x0,q],[x0,y1-q,x1-x0,q],[x0,y0,q,leg],[x1-q,y0,q,leg],[x0,y1-leg,q,leg],[x1-q,y1-leg,q,leg]])f.box(c,X,Y,W,H);
+    };
+    f.put(-9e3,g=>{
+      if(on)f.box('rgba(255,222,92,.42)',f.X(x-w),f.Y(mid-r),2*w*f.u,2*r*f.u);
+      frame(g,r+1,'#33140f',5.4);frame(g,r,on?gold:'#fffbea',3.4);
+      if(close<.64)frame(g,r+34*close,close<.12?'#fffbea':'#1c9db8',2.6);
+    });
+    f.bird(p.bird,x,l.base-h*.16,{size:l.size,side:own(p),slot:'live'+p.id,up:h*.1,away:26+h*l.k-h*.16,long:.5,
+      pose:G.posture('vault',floor(t/(p.vy<0?2:4))%10)});
+    if(on&&!still())f.over((g,{X,Y,u})=>{for(let j=0;j<5;j++){const a=t*.09+j*1.256;f.box('#fff3a0',X(x+cos(a)*w*.8),Y(mid+sin(a)*r*.8),2.6*u,2.6*u)}});
+    who(f,p,x,l.base+l.size*.2);
+    burst(f,p,t,x,mid-r-10);
   }
-  for(let j=0;j<13;j++){
-    const u=(j*42+528-t*1.1+1056)%520;
-    rect(g,u,cy+sin(j+t*.06)*14,5,3,'#fff9b3');
-  }
+}
+sky.scene=l=>({cut:l.xs.map(x=>['strip',x,l.base-4,x,l.top,l.r])});
+sky.poses=()=>Array.from({length:10},(_,k)=>G.posture('vault',k));
+
+function race(f,l,s,t){
+  const c=D.cue(s),u=clamp(D.baton(c,t));
   for(const p of s.players){
-    const x=60+p.id*120,y=p.y,on=abs(y-cy)<=D.lane(p);
-    disk(g,x,182,17,'#2e193a55',4);
-    if(on){
-      disk(g,x,y,25,'#ffe77880');
-      if(!C.ui.prefs.calm)spark(g,x,y,t%25/25,1.12);
-    }
-    bird(g,p,x,y+14,67,'vault',floor(t/3)%10);
-    label(g,'P'+(p.id+1),x-36,y,14,colors[p.id]);
-    feedback(g,p,t,x+25,cy-25);
+    const y=l.lanes[p.id],spent=p.spent===c.start,mid=l.from+l.span/2,half=l.span*D.target(p),sweet=l.span*D.bull(p);
+    f.put(-9e3,()=>{
+      const bar=(c,w,h)=>f.box(c,f.X(mid-w),f.Y(y-h),2*w*f.u,2*h*f.u);
+      f.box('#33140f',f.X(l.from-3),f.Y(y-2.4),(l.span+6)*f.u,4.8*f.u);
+      // Painted on the stubble, so the ground shows through.
+      bar('rgba(92,158,58,.78)',half,l.r*.74);bar('rgba(255,206,68,.9)',sweet,l.r*.74);
+      for(const [w,c] of [[half,'#fffbea'],[sweet,'#fffbea']])for(const k of [-1,1])f.box(c,f.X(mid+k*w)-f.u,f.Y(y-l.r*.74),2*f.u,2*l.r*.74*f.u);
+    });
+    const mouth=[0,1].map(side=>f.bird(side&&p.partner||p.bird,side?l.x1:l.x0,y+4,{size:l.size,side:own(p),slot:'live'+p.id+side,long:.8,flip:!!side,
+      pose:{action:'idle',frame:idle(t,p.id+side*2),yaw:1.3}}));
+    const to=c.reverse?0:1,good=spent&&p.good&&t-p.flash<80;
+    const x=spent?mouth[good?to:1-to].x:mix(l.from,l.from+l.span,u),by=spent?mouth[good?to:1-to].y:y-8-12*sin(PI*u),spin=spent||still()?0:t*.16*(c.reverse?-1:1);
+    if(!spent)f.fall(own(p),(g,{X,Y,u})=>{g.fillRect(X(x-9),Y(y-10),18*u,7*u)});
+    f.over((g,{X,Y,u})=>{
+      const a=spent?1.2:.35+spin,m=ceil(15*u),w=max(3,round(5*u));
+      for(const [c,q] of [['#33140f',2],[0,0]])for(let j=-m;j<=m;j++){
+        const k=j/m;f.box(c||(abs(abs(k)-.55)<.16?'#fffbea':colors[p.id]),X(x)+cos(a)*j-(w+q)/2,Y(by)+sin(a)*j-(w+q)/2,w+q,w+q);
+      }
+    });
+    who(f,p,l.x0,y+l.size*.27);
+    if(p.chain>=2)f.say('chain'+p.id,'×'+p.chain,l.x1,y+l.size*.27,'mwGood');
+    if(spent)burst(f,p,t,mid,y-22);
   }
+  f.say('cue','Pass '+(1+c.start/90)+' of 8',...l.cue,'mwCount');
 }
-function race(g,s,t){
-  const c=D.cue(s),u=D.baton(c,t);
-  for(const p of [...s.players].reverse()){
-    const y=187-p.id*40,spent=p.spent===c.start;
-    const x=100+300*max(0,min(1,u));
-    rect(g,95,y-16,310,12,ink);rect(g,97,y-14,306,8,'#f2e4ba');
-    const width=300*D.target(p),sweet=300*D.bull(p);
-    rect(g,250-width,y-17,2*width,14,'#83bc58');rect(g,250-sweet,y-22,2*sweet,24,gold);rect(g,248,y-24,4,28,ink);
-    if(p.chain>=2)label(g,'×'+p.chain,478,y-14,13,'#7c4410');
-    for(const side of [0,1])bird(g,side&&p.partner?{bird:p.partner}:p,side?438:61,y,50,'dash',floor(t/4)%10,!!side);
-    if(!spent){
-      g.save();g.translate(x,y-10);g.rotate(c.reverse?-.28:.28);
-      rect(g,-7,-18,14,36,ink);rect(g,-5,-16,10,32,colors[p.id]);
-      for(const k of [-13,9])rect(g,-5,k,10,4,paper);
-      g.restore();
-    }else feedback(g,p,t,250,y-10);
-  }
-  label(g,'PASS '+(1+c.start/90)+'/8',250,18,16,'#754218');
-}
-function rope(g,s,t){
-  const sums=[D.teamScore(s,0),D.teamScore(s,1)],diff=sums[1]-sums[0];
-  const bonus=D.surge(t),cx=258+max(-63,min(63,diff*.4));
+race.scene=l=>({cut:l.lanes.map(y=>['strip',l.x0,y,l.x1,y,l.r])});
+race.poses=()=>[];
+
+function rope(f,l,s,t){
+  const sums=[D.teamScore(s,0),D.teamScore(s,1)],bonus=D.surge(t),k=l.size/134;
+  const knot=l.mid+max(-64,min(64,(sums[1]-sums[0])*.4))*l.shift,held=[[],[]];
   for(const side of [0,1]){
     const dir=side?1:-1;
-    label(g,(side?'RIGHT ':'LEFT ')+sums[side],258+dir*170,21,17,side?'#922512':'#144f84');
     s.players.filter(p=>p.team===side).forEach((p,j)=>{
-      const x=cx+dir*(66+80*j),pull=p.held&&!p.locked;
-      disk(g,x,147,24,'#36172b5f',6);
-      bird(g,p,x+dir*(pull?6:0),149,85,pull?'turn':'idle',pull?floor(t/5)%10:0,!!side);
-      label(g,'P'+(p.id+1),x,74,15,colors[p.id]);
-      rect(g,x-31,155,62,10,ink);
-      rect(g,x-29,157,58*p.grip/100,6,p.locked||p.grip<20?'#f95745':'#95ec61');
-      if(p.locked)label(g,'Rest',x,183,14,'#aa2716');
+      const pull=p.held&&!p.locked,x=knot+dir*(l.at[j]+(pull?9*k:0)),y=l.row-j*7;
+      const lean=pull?round(3+sin(t*.16+j)*1.4):p.locked?-1:1;
+      held[side][j]=f.bird(p.bird,x,y,{size:l.size,flip:!!side,side:side?'theirs':'mine',slot:'live'+p.id,slant:lean*.06,pose:C.tugField.haul(lean,pull&&!still()?floor(t/7)%4*2:0,false)});
+      if(pull&&!still())f.over(()=>M.chaff(f.box,f.v,x+dir*l.size*.12,y,{time:t/60,n:8,dir,wide:28*k,seed:p.id}));
+      who(f,p,x,y+l.size*.2);
+      f.over((g,{X,Y,u})=>{
+        const w=l.size*.42,Y0=Y(y+l.size*.31),low=p.locked||p.grip<20;
+        f.box('#24121f',X(x-w/2)-2*u,Y0-2*u,(w+4)*u,9*u);f.box('#5b4f66',X(x-w/2),Y0,w*u,5*u);f.box(low?'#ff7a55':gold,X(x-w/2),Y0,w*u*p.grip/100,5*u);
+      });
+      if(p.locked)f.say('rest'+p.id,'Rest',x,y-l.size*.62,'mwLost');
     });
+    f.say('sum'+side,sums[side],...l.sums[side],'mwBig');
   }
-  const y=130+sin(t/5)*2;
-  line(g,cx-153,y,cx+153,y,9,ink);
-  line(g,cx-153,y,cx+153,y,6,'#edb046');
-  for(let j=-148;j<=148;j+=8)line(g,cx+j,y-3,cx+j+4,y+3,2,'#88432a');
-  rect(g,cx-7,y-9,14,32,ink);rect(g,cx-5,y-7,10,28,bonus?gold:'#e5363a');
-  label(g,bonus?'SURGE ×2':'TUG',258,21,18,bonus?'#854018':ink);
+  const [[lead,rear],[lead2,rear2]]=held,mid={x:knot,y:(lead.y+lead2.y)/2+3},tie={x:knot,y:(lead.sy+lead2.sy)/2+6},on=p=>({x:p.sx,y:p.sy});
+  const laid=(side,a,b)=>f.fall(side,(g,v)=>M.strand(g,v,a,b,4,5*k));
+  laid('mine',on(rear),on(lead));laid('mine',on(lead),tie);laid('theirs',tie,on(lead2));laid('theirs',on(lead2),on(rear2));
+  f.over((g,{X,Y,u})=>{
+    const px=p=>({x:X(p.x),y:Y(p.y)}),w=max(3,round(4.6*k*u));
+    for(const [a,b] of [[rear,lead],[lead,mid],[mid,lead2],[lead2,rear2]])M.rope(g,px(a),px(b),1.4*u,w);
+    const r=7*k*u,x=X(knot),y=Y(mid.y);
+    f.box('#762433',x-r-1,y-6*k*u,2*r+2,24*k*u);f.box(bonus?gold:'#ef3027',x-r,y-5*k*u,2*r,22*k*u);f.box(bonus?'#fff3a0':'#ff8252',x-r,y-5*k*u,3*k*u,22*k*u);
+  });
+  if(bonus)f.say('cue','Surge ×2',...l.cue,'mwCue');
 }
+rope.scene=l=>({cut:[['strip',l.edge,l.row-6,l.mid*2-l.edge,l.row-6,l.strip]],
+  chalk:[-1,0,1].map(i=>['line',i<0?'1389b0':i?'d8362c':'fffbea',i?4:2.4,l.mid+i*64*l.shift,l.row-l.strip-4,l.mid+i*64*l.shift,l.row+l.strip-10])});
+rope.poses=(l,p)=>[2,3,4].flatMap(n=>[0,2,4,6].map(k=>C.tugField.haul(n,k,false)));
+
 const scenes={worms:garden,obstacles:hurdles,flight:sky,relayRace:race,tug:rope};
+function place(cv,s){
+  const v=M.view(cv),up=v.tall?'tall':'wide',l=layouts[s.key][up],play=scenes[s.key];
+  // There is no room for a crowd beside the buttons on a sideways phone.
+  return {l,play,land:scene(s.key,!v.tall&&v.small?'short':up,()=>({props:oaks[up],...play.scene(l)}))};
+}
 function paint(cv,s){
-  const f=fields[s.key],g=surface(cv,f.width,f.height);
-  g.drawImage(f.backdrop(),0,0,f.width,f.height);
-  scenes[s.key](g,s,s.tick);
+  const {l,play,land}=place(cv,s),f=M.begin(cv,land,s.tick/60);
+  if(!f)return;
+  play(f,l,s,s.tick);
+  const me=s.players[0];
+  f.show({cheer:me.good&&s.tick-me.flash<60&&s.tick>me.flash,calm:still()});
+}
+// The count gives the art workers time to get everybody's poses ready.
+function warm(cv,s){
+  const {l,play}=place(cv,s);
+  M.warm(cv,s.players.map(p=>[p.bird,l.size,s.key==='tug'?p.team?'theirs':'mine':own(p),play.poses(l,p)]));
 }
 function point(i){
   const k=i%D.slots;
@@ -211,5 +282,5 @@ function board(cv,s,age){
     for(let i=0;i<46;i++)rect(g,(i*69+7*sin(i+age*.004))%520,(i*53+age*(.04+i%5*.013))%260,4,6,[gold,paper,'#65ffe9','#ff7771'][i%4]);
   }
 }
-C.carnivalArt={board,paint,colors};
+C.carnivalArt={board,paint,warm,colors};
 })();

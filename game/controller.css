@@ -1,0 +1,86 @@
+/* Shown only while a controller is in use. controller.js draws the pictures
+   and sets them as --pg-a, --pg-b and so on for the controller being held. */
+.pg{
+  display:inline-block;flex:none;width:34px;height:34px;vertical-align:middle;
+  background:center/contain no-repeat;image-rendering:pixelated
+}
+.pg-a{background-image:var(--pg-a)}.pg-b{background-image:var(--pg-b)}
+.pg-x{background-image:var(--pg-x)}.pg-y{background-image:var(--pg-y)}
+.pg-menu{background-image:var(--pg-menu)}.pg-view{background-image:var(--pg-view)}
+.pg-ls{background-image:var(--pg-ls)}.pg-rs{background-image:var(--pg-rs)}.pg-dpad{background-image:var(--pg-dpad)}
+.pg-lb,.pg-rb,.pg-lt,.pg-rt{width:42px;height:26px}
+.pg-lb{background-image:var(--pg-lb)}.pg-rb{background-image:var(--pg-rb)}
+.pg-lt{background-image:var(--pg-lt)}.pg-rt{background-image:var(--pg-rt)}
+
+/* Words that name a mouse or keyboard step aside for words that name the controller. */
+.byPad{display:none}
+html[data-controller] .byHand{display:none}
+html[data-controller] .byPad{display:revert}
+html[data-controller],html[data-controller] *{cursor:none!important}
+
+/* The gold frame */
+#padRing{
+  position:fixed;z-index:9999;margin:0;padding:0;border:0;box-sizing:border-box;overflow:visible;background:none;pointer-events:none;
+  visibility:hidden;inset:auto;min-width:0;min-height:0;max-width:none;max-height:none;
+  outline:4px solid var(--gold);outline-offset:3px;box-shadow:0 0 0 3px var(--ink),0 0 0 9px var(--ink);
+  transition:left .09s ease-out,top .09s ease-out,width .09s ease-out,height .09s ease-out
+}
+#padRing.shown{visibility:visible}
+#padRing.glued{transition:none}
+#padRing .pg{position:absolute;right:-19px;bottom:-19px}
+#padRing.slide .pg{background-image:var(--pg-dpad)}
+html[data-controller] :focus,html[data-controller] :focus-visible{outline:none!important}
+@supports not selector(:popover-open){
+  html[data-controller] :focus{outline:4px solid var(--gold)!important;outline-offset:3px}
+  #padRing{display:none}
+}
+html[data-controller] :is(#popup,#carnival) :is(button,input,select,textarea,summary){scroll-margin:76px 0 24px}
+
+/* Keys with a picture swap their old symbol for it */
+html[data-controller] [data-pad-key]::before{
+  content:"";flex:none;width:34px;height:34px;margin:-6px 0;background:center/contain no-repeat;image-rendering:pixelated
+}
+html[data-controller] [data-pad-key=b]::before{background-image:var(--pg-b)}
+html[data-controller] [data-pad-key=menu]::before{background-image:var(--pg-menu)}
+html[data-controller] [data-pad-key=view]::before{background-image:var(--pg-view)}
+html[data-controller] [data-pad-key=lt]::before{width:42px;background-image:var(--pg-lt)}
+html[data-controller] [data-pad-key=rt]::before{width:42px;background-image:var(--pg-rt)}
+html[data-controller] :is(.hudKey,.ib)[data-pad-key]>:is(svg,.ico){display:none}
+html[data-controller] [data-pad-tabs]{position:relative}
+html[data-controller] [data-pad-tabs]::before,html[data-controller] [data-pad-tabs]::after{
+  content:"";position:absolute;z-index:2;top:-15px;width:42px;height:26px;background:center/contain no-repeat;image-rendering:pixelated;pointer-events:none
+}
+html[data-controller] [data-pad-tabs]::before{left:-6px;background-image:var(--pg-lb)}
+html[data-controller] [data-pad-tabs]::after{right:-6px;background-image:var(--pg-rb)}
+
+/* Typing with a controller */
+.padSheet{
+  position:fixed;z-index:9000;inset:auto 0 0;margin:0 auto;box-sizing:border-box;width:min(820px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);
+  padding:16px 20px 20px;border:3px solid var(--ink);border-bottom:0;border-radius:14px 14px 0 0;
+  background:var(--fibre),var(--linen);color:var(--ink);box-shadow:0 0 0 100vmax rgb(26 7 16/.55),0 -8px 0 var(--drop)
+}
+.padSheet button{
+  min-height:48px;padding:6px 10px;border:2px solid var(--ink);border-radius:7px;background:var(--card);color:var(--ink);
+  box-shadow:0 4px var(--drop);font:400 var(--t2)/1 var(--display)
+}
+.padSheet button.gold{background:var(--gold);box-shadow:0 4px var(--gold-edge)}
+.padSheet button.lit{background:var(--green);color:var(--linen);box-shadow:0 4px var(--green-edge)}
+.padText{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:10px 14px;border:2px solid var(--ink);border-radius:7px;background:var(--card);color:var(--ink)}
+.padText b{flex:1;min-width:0;overflow:hidden;white-space:pre;font:400 var(--t3)/1.2 var(--display);display:flex;justify-content:flex-start;align-items:center}
+.padText b i{flex:none;width:3px;height:1.05em;margin-left:3px;background:var(--red);animation:padCaret 1s steps(2,jump-none) infinite}
+.padText small{flex:none;font-size:var(--t1)}
+@keyframes padCaret{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.padText b i{animation:none}#padRing{transition:none}}
+.padKeys{display:grid;gap:10px}
+.padKeys>div{display:grid;grid-template-columns:repeat(10,1fr);gap:8px}
+.padKeys>.padFoot{display:flex}
+.padFoot button{flex:1 1 auto;gap:8px;white-space:nowrap}
+.padFoot .wide{flex:3 1 auto}
+.padBoard.digits{width:min(400px,calc(100vw - 24px))}
+.padBoard.digits .padKeys>div:not(.padFoot){grid-template-columns:repeat(3,1fr)}
+.padBoard.digits .padKeys>div:nth-child(4) button{grid-column:2}
+.padChoice{inset:50% 0 auto;transform:translateY(-50%);width:min(520px,calc(100vw - 32px));border-bottom:3px solid var(--ink);border-radius:14px;display:flex;flex-direction:column;gap:12px}
+.padChoice:not(:popover-open){display:none}
+.padChoice>div{display:grid;gap:9px;overflow-y:auto;padding:6px 8px 10px;max-height:min(56dvh,520px)}
+.padChoice>div button{justify-content:flex-start;text-align:left}
+.padSet{display:inline-flex;gap:6px}

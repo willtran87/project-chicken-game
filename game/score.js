@@ -57,6 +57,32 @@ function audioContext(){
   }
   return context;
 }
+// Decoding a recording keeps a processor core busy for up to a fifth of a second,
+// and a new screen needs those cores to appear. So let the screen come first,
+// then take one recording at a time, beginning with what should be playing. The
+// old tune plays on until then.
+const undecoded=[],SETTLE=450;
+let decoding=false,movedAt=-SETTLE;
+function decode(ac,key,bytes){
+  return new Promise(done=>{
+    undecoded.push({ac,key,bytes,done});
+    if(!decoding)decodeAll();
+  });
+}
+async function decodeAll(){
+  decoding=true;
+  while(undecoded.length){
+    const wait=movedAt+SETTLE-performance.now();
+    if(wait>0){await new Promise(go=>setTimeout(go,wait));continue}
+    const first=undecoded.findIndex(job=>channels.some(ch=>ch.key===job.key));
+    const [job]=undecoded.splice(Math.max(0,first),1);
+    const sound=(async()=>job.ac.decodeAudioData(job.bytes))();
+    job.done(sound);
+    // One that never finishes must not hold up the rest.
+    await Promise.race([sound,new Promise(go=>setTimeout(go,5000))]).catch(()=>{});
+  }
+  decoding=false;
+}
 // On the web, decode just the nearby music and field recordings. Limit
 // resident PCM on phones. Opening index.html from disk uses native audio
 // elements because file pages generally disallow fetch of sibling files.
@@ -73,7 +99,7 @@ function load(key,cache=loops){
   const entry=fetch(path(key)).then(r=>{
     if(!r.ok)throw Error('Audio unavailable');
     return r.arrayBuffer();
-  }).then(bytes=>ac.decodeAudioData(bytes)).catch(()=>{
+  }).then(bytes=>decode(ac,key,bytes)).catch(()=>{
     if(cache.get(key)===entry)cache.delete(key);
     return null;
   });
@@ -295,7 +321,8 @@ function sync(){
   if(!off&&locationId==='grounds'&&(cueLevel(false)||cueLevel(true))){
     for(const e of U.olympicEvents||[])load(venueKey(e.key),effects);
   }
-  if(!off&&locationId==='match'&&volume('music'))load('music-race');
+  // The race follows the lineup, so have its sound ready before the birds run.
+  if(!off&&locationId==='match')for(const ch of channels)if(volume(ch.kind))load(ch.kind+'-race');
   if(off)C.soundscape?.stop?.();
   else C.soundscape?.setScene?.(air);
   refreshButton();
@@ -309,6 +336,7 @@ function select(next,ambient=next){
     positions.set('music-race',second?12:0);
     positions.set('ambience-race',0);
   }
+  if(locationId!==key)movedAt=performance.now();
   locationId=key;air=ambient;
   sync();
 }

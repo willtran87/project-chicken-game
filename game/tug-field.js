@@ -2,199 +2,98 @@
 // mark while the birds lean, strain, step and recover on either side.
 (() => {
 'use strict';
-const C=CTL,T=C.tug,A=C.countyArt,{P}=A;
-const {sin,cos,round,floor,abs,min,max,PI}=Math;
-const width=516,height=204,centre=width/2,step=16,size=106,span=132;
-const yaw=1.36,elevation=.15,project=C.sdf.camera(yaw,elevation);
-const colours=['#11558f','#a5292a'],bright=['#51cee9','#ff7546'];
-const poses=new WeakMap();
+const C=CTL,T=C.tug;
+const {sin,round,floor,abs,min,max,PI}=Math;
 const clamp=x=>min(1,max(0,x));
 const ease=x=>x*x*(3-2*x);
-const F=C.venues.field;
-function box(g,c,x,y,w,h){
-  g.fillStyle=c;g.fillRect(round(x),round(y),round(w),round(h));
+// ---- The coached pull, out in the wheat. The better a call's chance, the
+// bigger the circle that has been mown for it. One you can't afford is uncut.
+const M=C.mown;
+const wide={mid:360,mark:25,row:250,lead:96,anchor:190,back:8,size:128,strip:[70,214,650,214,54],calls:[[150,350],[360,350],[570,350]],most:62,gate:[190,360,530],
+  props:[['bales',412,48,1.5,0,2],['bales',676,384,1.5,0,1],['oak',704,118,2.5],['oak',12,440,1.9],['oak',724,214,2.1]],
+  few:[[44,300,0],[82,306,1],[240,300,2],[272,304,3],[452,304,4],[484,300,1],[642,304,0],[678,300,3]],
+  many:M.flock(322,54,684,15)};
+const tall={mid:200,mark:14,row:290,lead:57,anchor:121,back:6,size:90,strip:[34,266,366,266,40],calls:[[94,444],[200,566],[306,444]],most:84,gate:[94,200,306],
+  props:[['bales',350,170,1.1,0,1],['oak',398,716,1.5],['oak',2,734,1.7]],
+  few:[[26,344,0,40],[134,338,1,40],[266,338,2,40],[376,344,3,40]],
+  many:M.flock(350,24,376,9,{rows:3,size:44})};
+const squat={...tall,row:318,strip:[34,294,366,294,38],calls:[[94,464],[200,582],[306,464]],most:72,few:tall.few.map(([x,y,...a])=>[x,y+30,...a])};
+const lines=l=>[-3,-2,-1,0,1,2,3].map(i=>['line',i===0?'fffbea':i===-3?'1389b0':i===3?'d8362c':'fff3cf',i%3?1:4,l.mid+i*l.mark,l.strip[1]-l.strip[4],l.mid+i*l.mark,l.strip[1]+l.strip[4]]);
+const scenes=new Map();
+function scene(l,mode,options){
+  const radii=mode==='coach'?options.map(o=>o.legal?round(clamp(o.chance/62)*l.most*.45+l.most*.55):0):[],key=[l.size,l.row,mode,radii].join();
+  if(!scenes.has(key)){
+    if(scenes.size>24)scenes.clear();
+    const cut=[['strip',...l.strip.slice(0,4),l.strip[4]+(mode==='play'?6:0)]];
+    radii.forEach((r,i)=>{const [x,y]=l.calls[i];if(r)cut.push(['spot',x,y,r],['strip',x,y,l.gate[i],l.row-14,6])});
+    scenes.set(key,{cut,chalk:lines(l),props:l.props,crowd:mode==='play'?l.many:l.few});
+  }
+  return {scene:scenes.get(key),radii};
 }
-function oval(g,c,x,y,w,h){
-  for(let j=-h;j<=h;j++){
-    const r=round(w*Math.sqrt(1-(j/h)**2));
-    box(g,c,x-r,y+j,2*r+1,1);
-  }
-}
-function sign(g,text,x,y,c){
-  g.font='16px Coop, sans-serif';g.textAlign='center';
-  const half=Math.ceil(g.measureText(text).width/2)+10;
-  box(g,'#421f27',x-half-2,y-17,2*half+4,27);
-  box(g,'#ffce6d',x-half,y-15,2*half,22);
-  box(g,c,x-half+1,y-13,2*half-2,19);
-  g.fillStyle='#fffadd';g.fillText(text,x,y+1);
-}
-function meadow(hour){
-  const cv=document.createElement('canvas');cv.width=width*2;cv.height=height*2;
-  const g=cv.getContext('2d');
-  if(!g)return cv;
-  g.scale(2,2);
-  F.horizon(g,width*2,112,.62,hour);
-  F.turf(g,width,46,height,(x,y)=>{
-    const edge=5*A.noise(x,y,7);
-    return y>92+edge&&y<178-edge?F.trodden(x,y,1.8):F.lawn(x,y,1.8);
-  });
-  F.tone(g,hour,0,46,width,height-46);
-  const scene=A.world(width,height,F.plane),{at}=scene;
-  for(const x of [9,75,450,512])A.tree(at(x,45,0,1.22),x,false,true);
-  for(let i=0;i<26;i++){
-    const x=21*i;
-    A.hedge(at(x,49,0,1.35),i+2,i%2?P.leaf:P.moss);
-    A.spectator(at(x,66,0,.96),i*7);
-    if(i<10||i>15){
-      A.hedge(at(x,212,0,1.22),i+6);
-      A.flower(at(x+6,199,0,.82),[P.white,P.amber,P.pink][i%3]);
-    }
-  }
-  A.fence(at(0,75),24,22);
-  for(let i=0;i<=6;i++){
-    const pole=at(i*85+3,73);
-    pole.drum(P.oak,0,37,0,74,2);pole.ball(P.amber,0,74,0,3.6);
-    if(i<6)A.bunting(pole.sub(0,74,0),8,85,i<3?P.teal:P.wine);
-  }
-  g.drawImage(scene.draw(),0,0,width,height);
-  for(const i of [0,1]){
-    const dir=i?1:-1,x=centre+dir*step*T.goal;
-    box(g,colours[i],x-3,86,6,100);
-    box(g,bright[i],x-1,86,2,100);
-    for(let j=-5;j<=5;j++){
-      const u=dir*(12-abs(j)*1.7);
-      box(g,colours[i],x+dir*26+u,177+j*2,6,2);
-      box(g,'#ffeda8',x+dir*36+u,177+j*2,4,2);
-    }
-  }
-  for(let y=86;y<174;y+=9)box(g,'#fff7c1',centre-1,y,3,6);
-  box(g,'#5d3421',centre-56,168,112,18);
-  box(g,'#a45628',centre-54,170,108,14);
-  for(let i=-3;i<=3;i++){
-    const x=centre+i*step;
-    box(g,abs(i)===3?bright[+(i>0)]:'#ffe2a1',x-2,i?173:170,4,i?8:14);
-  }
-  return cv;
-}
-const scenery=F.daylit(meadow);
-function pose(b,side,lean,stride,plant){
-  let cache=poses.get(b);
-  if(!cache){cache=new Map();poses.set(b,cache)}
-  const key=[side,lean,stride,plant].join('/');
-  if(!cache.has(key)){
-    const force=abs(lean)/5,anchors={};
-    const motion={pitch:-lean*.069,rise:-(plant?10:5)*force,tuck:force*4,spread:.16+force*(plant?.48:1.21),
-      bank:.04,feet:0,dip:lean*.057,look:0,gape:2};
-    const pic=C.sprite({...b,scarf:side},{anchors,yaw,elevation,action:stride?'walk':'idle',frame:stride,
-      frames:8,motion,span,resolution:132,pivot:.8,shadow:false});
-    const [x,y]=project(anchors.beak);
-    cache.set(key,{pic,x:x*size/span,y:y*size/span});
-  }
-  return cache.get(key);
-}
-function strand(g,a,b,sag,offset){
-  for(let x=round(a.x);x<=round(b.x);x++){
-    const u=clamp((x-a.x)/(b.x-a.x)),y=a.y+(b.y-a.y)*u+4*u*(1-u)*sag;
-    const twist=(x-offset+516)%6;
-    box(g,'#4a2319',x,y-4,1,9);
-    box(g,'#a74a20',x,y-3,1,6);
-    box(g,'#fda832',x,y-3,1,5);
-    box(g,'#fff09b',x,y-3,1,1);
-    box(g,'#a7551e',x,y-3+twist,1,2);
-  }
-}
-function ribbon(g,x,y,sway){
-  for(let i=0;i<21;i++){
-    const u=x+sway*i/21,w=i>14?10-(i-14):10;
-    box(g,'#762433',u-w,y+i,2*w+1,2);
-    box(g,'#ef3027',u-w+2,y+i,2*w-3,1);
-    box(g,'#ff8252',u-w+2,y+i,2,1);
-  }
-  box(g,'#762433',x-8,y-6,17,12);box(g,'#ffb52a',x-6,y-5,13,9);
-  box(g,'#fffa91',x-5,y-4,11,3);
-  box(g,'#fffab9',x-2+sway/2,y+7,5,6);
-}
+const haul=(lean,frame,plant)=>{
+  const f=abs(lean)/5;
+  return {action:frame?'walk':'idle',frame,yaw:1.5,motion:{pitch:-lean*.069,rise:-(plant?10:5)*f,tuck:f*4,spread:.16+f*(plant?.48:1.21),bank:.04,feet:0,dip:lean*.057,look:0,gape:2}};
+};
 function paint(canvas,v,phase){
-  const g=canvas.getContext('2d');
-  if(!g)return null;
-  const t=v.elapsed/1000,m=v.match;
-  g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
-  g.drawImage(scenery(),0,0,width,height);
+  const at=M.view(canvas),l=at.tall?at.small?squat:tall:wide,t=v.elapsed/1000,m=v.match,mode=v.turn?'play':v.select?'pick':v.final?'done':'coach';
+  if(v.final)return {marker:0,actors:M.podium(canvas,{time:t,places:v.r.places,teams:v.e.field.map(q=>q.runners.map(b=>b.id))}),position:m.after};
+  if(mode==='pick'||mode==='coach')M.soon(canvas,scene(l,'play').scene);
+  if(v.select)return {marker:0,actors:M.waiting(canvas,{time:t,ids:v.e.field[0].runners.map(b=>b.id),rope:true}),position:0};
+  const {scene:now,radii}=scene(l,mode,m.options),f=M.begin(canvas,now,t);
+  if(!f)return null;
   const push=clamp((phase-.34)/.42);
   const strain=ease(clamp(phase/.23))*(1-ease(clamp((phase-.73)/.2)));
-  const start=v.final?m.after:m.position,change=v.turn?m.after-m.position:0;
+  const start=m.position,change=v.turn?m.after-m.position:0;
   // A brace holds the line before rebounding, a heave commits in one
   // burst and a steady pull advances in two coordinated steps.
   const winningCall=change>0?m.a:m.b;
   const advance=winningCall===2?ease(clamp(push*1.7)):
     winningCall===0?ease(clamp((push-.31)/.69)):
     (ease(clamp(push*2.3))+ease(clamp((push-.56)*2.3)))/2;
-  const travel=start+change*advance;
+  const travel=start+change*advance,k=l.size/106;
   const kick=winningCall===0?-6*sin(PI*clamp(push/.45)):winningCall===2?4*sin(PI*push):0;
-  const knot=round(centre-step*travel+strain*(1.5*sin(phase*39)-Math.sign(change)*kick));
-  const actors=[],ends=[];
+  const knot=l.mid-l.mark*travel+(v.turn?k*strain*(1.5*sin(phase*39)-Math.sign(change)*kick):0);
+  const actors=[],held=[];
   for(const i of [0,1]){
-    const dir=i?1:-1,team=v.e.field[i?m.right:0],call=i?m.b:m.a;
-    const wins=change*dir<0;
-    const draw=j=>{
-      const plant=call===0&&j===1;
-      const heave=sin(PI*clamp((phase-.26-j*.045)/.44));
-      const cycle=sin(4*PI*push-j*.22);
-      const force=call===0?(plant?5:3):call===1?3+cycle:
-        1+(j?3:4)*heave-2*sin(PI*clamp(phase/.32));
-      const lean=round(strain*force*(wins?1:1-2*advance));
+    const dir=i?1:-1,team=v.e.field[i?m.right:0],call=i?m.b:m.a,wins=change*dir<0;
+    for(const j of [1,0]){
+      const plant=v.turn&&call===0&&j===1;
+      const heave=sin(PI*clamp((phase-.26-j*.045)/.44)),cycle=sin(4*PI*push-j*.22);
+      const force=call===0?(plant?5:3):call===1?3+cycle:1+(j?3:4)*heave-2*sin(PI*clamp(phase/.32));
+      // Between pulls they keep the rope just tight.
+      const lean=v.turn?round(strain*force*(wins?1:1-2*advance)+(1-strain)*1.4):1.5;
       const stride=push>0&&push<1&&!plant?(floor(advance*16)*(wins?-1:1)+16)%8:0;
-      const id=team.runners[j].id,b=C.ui.s.birds[id],rig=pose(b,i,lean,stride,plant);
-      const drive=call===2?heave*7:call===0?(j?4:0):cycle*2;
-      const x=knot+dir*(j?166:85)+dir*round((wins?1:-.4)*drive*strain);
-      const y=round((j?149:154)+sin(t*3+i+j));
-      const slipping=!wins&&advance>0&&advance<1;
-      if(slipping||plant&&strain>.45){
-        for(let k=0;k<3;k++){
-          const r=slipping?abs(change)*step*advance:8;
-          box(g,'#b77239',x+dir*(10+k*3),y-2+k*2,dir*r,2);
-        }
-      }
-      oval(g,'#71351e66',x,y,29,5);
-      g.save();g.translate(x,y);g.scale(-dir,1);
-      g.drawImage(rig.pic,-size/2,-size*.8,size,size);g.restore();
-      if(plant&&strain>.3){
-        for(let k=0;k<3;k++)box(g,'#924f2d',x-dir*(9+k*4),y+2-k,5,3);
-      }
-      if(push>0&&push<1&&(!wins||call!==0)){
-        for(let k=0;k<(wins?4:9);k++){
-          const u=(push*2+k*.37)%1;
-          box(g,k%2?'#fff0a6':'#ae6536',x+Math.sign(change)*u*32,y-16*sin(u*PI),4,3);
-        }
-      }
-      actors.push({id,side:i,x,y,lean,call:v.turn?T.calls[call]:undefined,role:j?'anchor':'lead'});
-      return {x:x-dir*rig.x,y:y+rig.y};
-    };
-    const rear=draw(1),edge={x:knot+dir*85,y:rear.y+4};
-    strand(g,...(i?[edge,rear]:[rear,edge]),3-strain*3,knot);
-    ends.push(draw(0));
-  }
-  const mid={x:knot,y:round((ends[0].y+ends[1].y)/2+6*(1-strain))};
-  strand(g,ends[0],mid,1,knot);strand(g,mid,ends[1],1,knot);
-  ribbon(g,knot,mid.y,sin(t*4)*1.8+sin(PI*push)*change*3);
-  for(let y=mid.y+24;y<164;y+=6)box(g,'#872b22',knot-1,y,3,3);
-  for(let i=0;i<6;i++)box(g,'#fff8b0',knot-6+i,161+i,13-2*i,1);
-  box(g,'#ffdc38',knot-4,170,9,14);box(g,'#ff5e25',knot-2,171,5,12);
-  const mark=round(travel);
-  sign(g,v.turn?T.calls[m.a]:'YOU',83,41,colours[0]);
-  sign(g,v.turn?T.calls[m.b]:'RIVALS',width-83,41,colours[1]);
-  if(v.turn&&phase>.34){
-    const origin=centre-start*step;
-    if(abs(origin-knot)>6){
-      box(g,'#5c2d1c',min(origin,knot)-2,187,abs(knot-origin)+4,7);
-      box(g,bright[+(change<0)],min(origin,knot),189,abs(knot-origin),3);
-      box(g,'#fffbc8',origin-1,187,3,7);
+      const id=team.runners[j].id,drive=call===2?heave*7:call===0?(j?4:0):cycle*2;
+      const x=knot+dir*(j?l.anchor:l.lead)+(v.turn?dir*k*(wins?1:-.4)*drive*strain:0),y=l.row-(j?l.back:0);
+      const at=f.bird(C.ui.s.birds[id],x,y,{size:l.size,pose:haul(lean,stride,plant),flip:!!i,side:i?'theirs':'mine',scarf:i,slant:lean*.075,slot:'tug'+i+j});
+      held.push({...at,i,j});
+      if(v.turn&&push>0&&push<1&&(!wins||call!==0)||plant&&strain>.4)
+        f.over(()=>M.chaff(f.box,f.v,x+dir*l.size*.12,y,{time:t,n:wins?6:12,dir,wide:30*k,seed:i*2+j}));
+      actors.push({id,side:i,x:round(x),y,lean,call:v.turn?T.calls[call]:undefined,role:j?'anchor':'lead'});
     }
   }
-  sign(g,mark?(mark>0?'You +':'Rivals +')+abs(mark):'Even',centre,40,mark?colours[+(mark<0)]:'#6f351c');
-  if(v.final||m.end&&phase>.8)for(let j=0;j<54;j++)
-    box(g,['#f94939','#fffbce','#5ac9ef','#ffcf1c'][j%4],(j*113+sin(t+j)*10)%width,(j*67+t*39)%height,3,2);
-  return {marker:knot,actors,position:mark};
+  const [rear,lead,lead2,rear2]=held,tie={x:knot,y:(lead.sy+lead2.sy)/2+6},mid={x:knot,y:(lead.y+lead2.y)/2+3+3*(1-strain)};
+  const laid=(side,a,b)=>f.fall(side,(g,q)=>M.strand(g,q,a,b,strain?3:8,5*k));
+  const on=p=>({x:p.sx,y:p.sy});
+  laid('mine',on(rear),on(lead));laid('mine',on(lead),tie);laid('theirs',tie,on(lead2));laid('theirs',on(lead2),on(rear2));
+  f.fall('plain',(g,{X,Y,u})=>{
+    const w=9*k*u,x=X(knot),y=Y(tie.y),sway=sin(t*2.4)*3*u;
+    g.fillRect(round(x-w*.9),round(y-6*u),round(w*1.8),round(12*u));
+    g.beginPath();g.moveTo(x-w,y);g.lineTo(x+w,y);g.lineTo(x+w+sway,y+46*k*u);g.lineTo(x+sway,y+36*k*u);g.lineTo(x-w+sway,y+46*k*u);g.fill();
+  });
+  f.over((g,{X,Y,u})=>{
+    const px=p=>({x:X(p.x),y:Y(p.y)}),w=max(3,round(4*k*u)),sag=(1+2*(1-strain))*u;
+    for(const [a,b] of [[rear,lead],[lead,mid],[mid,lead2],[lead2,rear2]])M.rope(g,px(a),px(b),sag,w);
+    const x=X(knot),y=Y(mid.y),r=max(3,round(6*k*u)),h=round(17*k*u),sway=v.turn?sin(phase*30)*strain*u:0;
+    for(let j=0;j<h;j++){
+      const wide=j>h*.72&&!(j%2)?r-1:r,s=round(sway*j/h*3);
+      f.box('#762433',x-wide-1+s,y+j-2,2*wide+2,1);f.box('#ef3027',x-wide+s,y+j-2,2*wide,1);f.box('#ff8252',x-wide+s,y+j-2,max(1,round(2*u)),1);
+    }
+    f.box('#762433',x-r-1,y-round(5*u),2*r+2,round(6*u)+1);f.box('#ffd35a',x-r,y-round(4*u),2*r,round(5*u));
+  });
+  if(mode==='coach')M.pin(canvas,l.calls.map(([x,y],i)=>['[data-do="tugCall:'+i+'"]',x,y,radii[i]||l.most*.72]));
+  f.show({cheer:v.turn&&phase>.6&&change>0,calm:v.still});
+  return {marker:round(l.mid-l.mark*travel),actors,position:round(travel),centre:l.mid,step:l.mark};
 }
-C.tugField={paint,width,height,centre,step,backdrop:scenery};
+C.tugField={paint,haul};
 })();

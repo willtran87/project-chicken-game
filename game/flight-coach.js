@@ -31,8 +31,8 @@ function lobby(e){
 function scores(v){
   const {e,r}=v,order=[0,1,2,3],final=r.done&&!v.playing;
   if(final)order.sort((a,b)=>r.places[a]-r.places[b]);
-  return '<div class="fsScores">'+order.map(i=>'<div class="wwScore '+(i?'':'wwYou')+'"><b>'+
-    (i?'#'+(i+1):'You')+' · '+name(e,i)+'</b><small>'+(final?medals[r.places[i]-1]:'Best')+' '+
+  return '<div class="fsScores ocScores">'+order.map(i=>'<div class="wwScore '+(i?'':'wwYou')+'"><b>'+
+    (i?'#'+(i+1):'You')+' · '+name(e,i)+'</b> <small>'+(final?medals[r.places[i]-1]:'Best')+' '+
     (v.best[i]?metres(v.best[i]):'–')+'</small></div>').join('')+'</div>';
 }
 function guide(){
@@ -44,7 +44,7 @@ function guide(){
 }
 function log(v){
   const {e,r}=v;
-  return '<details class="wwRules fsLog"><summary>Scorecard &amp; replays</summary>'+e.field.map(({owner,dash,flair},i)=>
+  return '<details class="wwRules fsLog"><summary>Scorecard &amp; replays</summary>'+(r.done?'':scores(v))+e.field.map(({owner,dash,flair},i)=>
     '<div class="wwTeam"><b>'+(i?'#'+(i+1):'You')+' · '+name(e,i)+'</b> '+U.oname(owner)+'<span>'+skillIcon(0)+' '+dash+' '+skillIcon(2)+' '+flair+'</span></div>'+
     r.history.map(({flights,weather},n)=>{
       const f=flights[i];
@@ -52,51 +52,54 @@ function log(v){
         btn('flightReplay:'+n+'-'+i,U.prefs.calm?'View':'Replay','outline')+'</div>';
     }).join('')).join('')+'</details>';
 }
+const call=(key,name,big,small,label,locked=false,kind='')=>btn(key,(name?'<b>'+name+'</b>':'')+'<strong>'+big+'</strong>'+(small?'<small>'+small+'</small>':''),('mwCall '+kind).trim(),locked,label);
 function setup(v){
   const {plan:p,r,shot}=v;
-  const choice=(key,label,active,locked=false)=>btn(key,label,active?'gold':'outline',locked);
-  return '<div class="fsPlan"><div><b>Run-up</b>'+
-    choice('flightPace:steady','Steady',!p.sprint)+choice('flightPace:sprint',r.sprintReady?'Sprint ×1':'Sprint used',p.sprint,!r.sprintReady)+
-    '</div><div><b>Launch</b>'+F.angles.map((a,i)=>choice('flightAngle:'+a,angleNames[i]+' '+a+'°',a===p.angle)).join('')+'</div></div>'+
-    '<div class="fsSend"><span>With a flap at the top · <b>~'+metres(shot.distance)+'</b> · '+shot.risk+'% tumble risk</span>'+
-    btn('flightRun','Start run '+icon('arrow-right'),'green')+'</div>';
+  return '<div class="mwCalls fsPlan">'+
+    call('flightPace:steady','','Steady','Run-up','Steady run-up',false,'mwPick')+
+    call('flightPace:sprint','','Sprint',r.sprintReady?'One left':'Used','Sprint run-up · '+(r.sprintReady?'One left':'Used'),!r.sprintReady,'mwPick')+
+    F.angles.map((a,i)=>call('flightAngle:'+a,angleNames[i],a+'°','','Launch '+angleNames[i]+' '+a+'°',false,'mwPick')).join('')+
+    call('flightRun','Start run','~'+metres(shot.distance),shot.risk+'% tumble','Start run · About '+metres(shot.distance)+' with a flap at the top · '+shot.risk+'% tumble risk',false,'mwGo')+'</div>';
 }
 function cue(v){
+  return '<div class="mwCalls fsCues">'+F.cues.map(c=>{
+    const f=v.options[c];
+    return call('flightCue:'+c,cues[c],'~'+metres(f.distance),f.risk+'% tumble',cues[c]+' · About '+metres(f.distance)+' · '+f.risk+'% tumble risk');
+  }).join('')+'</div>';
+}
+const target=v=>{
   const rival=Math.max(...v.best.slice(1));
-  const target=!rival?'Clean landing estimates':v.best[0]>rival?'You lead by '+metres(v.best[0]-rival):'Beat '+metres(rival)+' to lead';
-  return '<div class="wwIntro"><b>'+run(v.plan)+'</b> · '+target+'</div>'+
-    '<div class="fsCues">'+F.cues.map(c=>{
-      const f=v.options[c];
-      return btn('flightCue:'+c,'<span>'+cues[c]+'</span><strong>~'+metres(f.distance)+'</strong><small>'+f.risk+'% risk</small>','outline');
-    }).join('')+'</div>';
+  return !rival?'':v.best[0]>rival?'You lead by '+metres(v.best[0]-rival):v.best[0]===rival?'Level for the lead':'Beat '+metres(rival)+' to lead';
+};
+// Her on one side of the field, and what she is up against on the other.
+function sides(v){
+  const {weather:w,mode,index:i,plan}=v,forecast=mode==='run'||mode==='setup',goal=target(v);
+  return '<div class="mwSides fsConditions"><div class="mwSide'+(i?' theirs':'')+'" style="order:0"><b>'+(i?'#'+(i+1):'You')+' · '+name(v.e,i)+'</b>'+
+    '<span>'+(v.best[i]?'Best '+metres(v.best[i]):'Jump '+(v.n+1))+'</span>'+
+    '<small>'+(mode==='setup'?goal||'Best of three jumps':run(plan)+(mode==='air'?' · '+cues[plan.cue]:goal?' · '+goal:''))+'</small></div>'+
+    '<div class="mwSide theirs"><b>'+icon('wind')+' '+wind(w.wind)+'</b><span>'+w.height+' m ramp</span>'+
+    '<small>'+(forecast?'May shift by 1 m/s':w.forecast===w.wind?'Forecast held':'Forecast was '+wind(w.forecast))+'</small></div></div>';
+}
+function results(v){
+  const {e,r}=v,place=r.places[0],tie=r.places.filter(p=>p===place).length>1;
+  const n=r.history.findIndex(t=>t.flights[0].mark===r.best[0]),best=r.history[n].flights[0];
+  return '<div class="wwResult">'+icon('award',22)+(tie?'Joint ':'')+medals[place-1]+' · '+metres(r.best[0])+
+      (e.practice?' · Practice':place<4?' · +'+F.awards[place-1]+' prestige':'')+'</div>'+
+    '<div class="wwFoot">Best jump '+(n+1)+' · '+run(best.plan)+' · '+cues[best.plan.cue]+' · '+mark(best)+'</div>'+scores(v)+
+    '<div class="wwButtons">'+btn('flight:'+e.field[0].id,'Try practice','outline')+btn('close','Done','green')+'</div>'+records();
 }
 function coaching(v){
-  const {e,r,mode,weather:w,shot}=v;
-  const last=r.history.at(-1)?.flights[0];
-  if(v.playing)return '<div class="fsConditions"><span>'+icon('flag')+' '+w.height+' m ramp</span><span>'+icon('wind')+
-    (mode==='run'?'Forecast · ':'')+wind(w.wind)+'</span></div>'+scores(v)+
-    U.clipPanel(v,name(e,v.index)+' · '+run(v.plan)+' · '+(mode==='run'?'Run-up':cues[v.plan.cue]),
-      mode==='run'?'Wind check ahead':mark(shot),'flightSkip','Back to scorecard');
-  if(r.done){
-    const place=r.places[0],tie=r.places.filter(p=>p===place).length>1;
-    const n=r.history.findIndex(t=>t.flights[0].mark===r.best[0]),best=r.history[n].flights[0];
-    return scores(v)+'<div class="wwResult">'+icon('award',22)+(tie?'Joint ':'')+medals[place-1]+' · '+metres(r.best[0])+
-      (e.practice?' · Practice':place<4?' · +'+F.awards[place-1]+' prestige':'')+'</div>'+
-      '<div class="wwFoot">Best jump '+(n+1)+' · '+run(best.plan)+' · '+cues[best.plan.cue]+' · '+mark(best)+'</div><div class="wwButtons">'+btn('flight:'+e.field[0].id,'Try practice','outline')+
-      btn('close','Done','green')+'</div>'+records();
-  }
-  if(!e.practice&&(U.s.phase!=='yard'||U.readonly||U.stale))return scores(v)+'<div class="wwFoot">'+
+  const {e,r,mode}=v,last=r.history.at(-1)?.flights[0],ready=mode==='cue';
+  if(v.playing)return sides(v)+U.clipPanel(v,run(v.plan)+(mode==='run'?'':' · '+cues[v.plan.cue]),
+    mode==='run'?'Run-up':v.shot.tumble?'Tumble':'Clean landing','flightSkip','Back to scorecard');
+  if(!e.practice&&(U.s.phase!=='yard'||U.readonly||U.stale))return sides(v)+'<div class="wwFoot mwFoot">'+
     (U.stale?'Reload the latest save to continue.':U.readonly?'This tab is read-only.':U.s.day===8?'Medal event closed for this season.':'Resume before the next lineup lock.')+
-    '</div>'+btn('flight:'+e.field[0].id,'Try practice','outline wide');
-  const ready=mode==='cue';
-  const windCheck=w.forecast===w.wind?'Forecast held':'Forecast was '+wind(w.forecast);
-  return '<div class="fsConditions"><span>'+icon('flag')+' '+w.height+' m ramp</span><span>'+icon('wind')+
-    (ready?'At ramp · ':'Forecast · ')+wind(w.wind)+'</span></div>'+scores(v)+(ready?cue(v):setup(v))+
-    '<div class="wwFoot" role="status">'+(last&&!ready?'Jump '+r.round+' · '+mark(last)+' · ':'')+
-    (ready?windCheck+' · Tumble costs 25%':'Wind may shift by 1 m/s')+' · '+(e.practice?'Practice':'Calls saved')+'</div>';
+    btn('flight:'+e.field[0].id,'Try practice','outline')+'</div>';
+  return sides(v)+(ready?cue(v):setup(v))+
+    '<div class="wwFoot mwFoot" role="status">'+(ready?'When should '+name(e,0)+' flap?':last?'Jump '+r.round+' · '+mark(last):'Pick a run-up and a launch.')+
+    '<small>'+(ready?'A tumble costs 25%':'Your best jump counts')+' · '+(e.practice?'Practice':'Saved')+'</small></div>';
 }
 function show(e,mode,plan,attempt,index=0,replay=false,focus){
-  const previous=alive(view)?Math.min(popup.querySelector('.flightSchool').offsetHeight,innerHeight*.96-74):0;
   const r=F.replay(U.s,e);
   if(!mode)mode=r.done?'results':r.pending?'cue':'setup';
   const playing=mode==='run'||mode==='air',still=playing&&U.prefs.calm;
@@ -109,15 +112,13 @@ function show(e,mode,plan,attempt,index=0,replay=false,focus){
   const best=r.best.map((_,i)=>Math.max(0,...r.history.slice(0,n).map(t=>t.flights[i].mark)));
   const v=view={e,r,mode,n,plan,weather,shot,best,leader:Math.max(...best),index,options,playing,still,replay,elapsed:0};
   const lobbyOpen=mode==='selection',final=mode==='results';
-  const headline=lobbyOpen?'Four farms':final?'Podium':(replay?'Replay ':e.practice?'Practice ':'Jump ')+(n+1)+' / '+F.rounds;
-  U.olympicDialog(
-    '<section class="flightSchool"><div class="wwTitle">'+U.olympicTitle('flight')+'<div>'+headline+'</div></div>'+
-    '<canvas width="'+G.width*2+'" height="'+G.height*2+'" aria-label="Flight School runway. The dotted line shows the flight path."></canvas>'+
-    '<div class="fsPanel">'+(lobbyOpen?lobby(e):coaching(v))+(playing?'':(lobbyOpen?'':log(v))+guide())+'</div></section>');
-  v.canvas=popup.querySelector('.flightSchool canvas');
-  if(mode==='cue')v.canvas.parentElement.style.minHeight=previous+'px';
-  for(const b of popup.querySelectorAll('.fsPlan button,.fsPanel .wwPick button')){
-    b.setAttribute('aria-pressed',b.classList.contains('gold'));
+  const headline=lobbyOpen?'Four farms':final?'Podium':(replay?'Replay · Jump ':e.practice?'Practice · Jump ':'Jump ')+(n+1)+' / '+F.rounds;
+  v.canvas=U.mownDialog({cls:'flightSchool',mode:lobbyOpen?'pick':final?'done':playing?'play':'coach',key:'flight',headline,
+    label:'Flight School · '+headline+' · Seen from above. The dotted line shows where the bird’s shadow runs. The further it is from the bird, the higher the flight',
+    field:lobbyOpen||final?'':coaching(v),sheet:lobbyOpen?lobby(e):final?results(v):'',more:playing?'':(lobbyOpen?'':log(v))+guide()});
+  for(const b of popup.querySelectorAll('.fsPlan .mwPick,.wwPick button')){
+    const [action,key]=b.dataset.do.split(':');
+    b.setAttribute('aria-pressed',b.classList.contains('gold')||action==='flightPace'&&(key==='sprint')===plan.sprint||action==='flightAngle'&&+key===plan.angle);
   }
   if(options)for(const b of popup.querySelectorAll('.fsCues button')){
     b.onfocus=b.onpointerenter=()=>{
@@ -128,7 +129,7 @@ function show(e,mode,plan,attempt,index=0,replay=false,focus){
   const target=focus||(lobbyOpen?'flight:'+e.field[0].id:playing?'flightSkip':final?'close':mode==='cue'?'flightCue:crest':'flightPace:steady');
   const active=popup.querySelector('[data-do="'+target+'"]');
   (active||popup.querySelector('[data-do="close"]')).focus({preventScroll:true});
-  C.a11y?.announce('Flight School · '+headline+' '+(popup.querySelector('.fsConditions,.wwResult,.wwTicker,.wwIntro,.wwFoot')?.textContent||''));
+  C.a11y?.announce('Flight School · '+headline+' '+[...popup.querySelectorAll('.fsConditions,.wwResult,.wwIntro,.mwFoot')].map(el=>el.textContent).join(' · '));
   U.playClip('flight',v,mode==='run'?(plan.sprint?820:1100):replay?4600:3800,paint,finish,90);
 }
 function paint(v){
@@ -136,11 +137,12 @@ function paint(v){
   const leadIn=G.runShare(v);
   const running=mode==='run'||v.phase<leadIn;
   const phase=running&&leadIn?v.phase/leadIn:((v.phase||0)-leadIn)/(1-leadIn);
-  v.actor=G.paint(v.canvas,{field:e.field,mode:running?'run':mode,weather,shot,plan,phase,index,time:v.elapsed/1000,leader,places:mode==='results'?r.places:null});
+  v.actor=G.paint(v.canvas,{field:e.field,mode:running?'run':mode,weather,shot,plan,phase,index,time:v.elapsed/1000,leader,options:v.options,sprintReady:r.sprintReady,places:mode==='results'?r.places:null});
   if(mode==='air'&&!v.still){
     const landed=v.actor.mark!=null;
-    popup.querySelector('.wwSkip span').textContent=running?'Run-up':landed?mark(shot):
-      (v.actor.wingbeat?cues[plan.cue]+' · ':'')+v.actor.metres.toFixed(1)+' m';
+    const says=running?'Run-up':landed?shot.tumble?'Tumble':'Clean landing':v.actor.wingbeat?({early:'Flap!',crest:'Push!',flare:'Flare!'})[plan.cue]:v.actor.action==='climb'?'Climbing':'Gliding';
+    const words=popup.querySelector('.wwSkip span');
+    if(words.textContent!==says)words.textContent=says;
   }
 }
 function finish(v){
@@ -211,7 +213,7 @@ function describe(){
     estimate:shot?{metres:shot.distance/10,risk:shot.risk}:null,
     cues:options&&Object.fromEntries(F.cues.map(c=>[c,{metres:options[c].distance/10,risk:options[c].risk}])),
     bestMetres:v.best.map(x=>x/10),marks:r.history.slice(0,n).map(t=>t.flights.map(f=>f.mark/10)),places:mode==='results'?r.places:null,
-    coordinates:'480 × 202, top left, x right and y down. Distances in metres.',index,actor:v.actor};
+    coordinates:'Field units, x right and y down. A jump is measured from line. Distances and altitude in metres.',index,actor:v.actor};
 }
 popup.addEventListener('close',()=>{
   if(popup.open||!view)return;

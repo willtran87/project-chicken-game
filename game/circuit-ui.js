@@ -89,7 +89,7 @@ function open(stage,previous){
     '<select aria-label="Choose your runner">'+group('Circuit guests',roster.filter(b=>b.id<0))+group('Your flock',roster.filter(b=>b.id>0))+'</select>'+
     btn('lcStep:1',icon('chevron-right',20),'outline',false,'Next runner')+'</div>'+
     '<div class="lcSignals" role="group" aria-label="Choose a call">'+D.calls.map(i=>btn('lcSignal:'+i,callName(i),'outline')).join('')+'</div>'+
-    '<small class="lcHint"></small><div class="lcLead"><b>Tap a heat to call</b><span aria-live="polite" class="lcProjection"></span></div>'+
+    '<small class="lcHint"></small><div class="lcLead"><b>Pick a heat to call</b><span aria-live="polite" class="lcProjection"></span></div>'+
     '<div class="lcHeatBox"></div><small>Match two targets to win. A tie counts.</small>'+
     awards(m,s.circuit?.[stage]||0)+
     btn('lcRun',icon('flag',19)+' Race '+esc(m.names[1]),'green wide primary',U.readonly||U.stale)+

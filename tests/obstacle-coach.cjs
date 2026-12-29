@@ -9,7 +9,7 @@ const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
     const p=await browser.newPage({viewport:{width:+width,height:+width<600?844:768},
       reducedMotion:mode==='calm'?'reduce':'no-preference'});
     p.setDefaultTimeout(20000);
-    if(mode==='instant')await p.addInitScript(()=>localStorage.setItem('ctl-settings-1','{"instant":true}'));
+    if(mode==='instant')await p.addInitScript(()=>localStorage.setItem('ctl-settings-1','{"instant":true,"openAll":true}'));
     const errors=[];
     p.on('pageerror',e=>errors.push(e.stack||e.message));
     p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
@@ -40,7 +40,7 @@ const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
           await p.evaluate(()=>advanceTime(840));
           const moving=await event();
           assert.equal(moving.actors.length,4);
-          assert.ok(moving.actors.every(a=>a.x>52&&a.x<=432));
+          assert.ok(moving.actors.every(a=>a.along>0&&a.along<=1));
           await p.evaluate(()=>advanceTime(4000));
         }
       }
@@ -91,7 +91,7 @@ const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
     await hit('obstacleReplay:2');
     const replay=await event();
     assert.equal(replay.mode,'replay');assert.equal(replay.stage,'Mud flats');
-    if(mode==='calm')assert.ok(replay.actors.every(a=>a.x===432));
+    if(mode==='calm')assert.ok(replay.actors.every(a=>a.along===1));
     await hit('obstacleSkip');assert.equal(await save(),saved);
     await p.reload();await idle();await hit('olympics');
     assert.deepEqual(await event(),end);

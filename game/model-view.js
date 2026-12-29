@@ -7,7 +7,7 @@ function viewer(b){
   const button=(step,icon,label)=>'<button type="button" data-turn="'+step+'" aria-label="'+label+'" title="'+label+'">'+U.icon(icon)+'</button>';
   return '<div class="modelView" data-model="'+b.id+'">'+
     '<canvas width="240" height="240" tabindex="0" role="img" aria-label="3D view of '+U.esc(b.name)+'. Drag or use the arrow keys to rotate and tilt. Home resets the view."></canvas>'+
-    '<small>Drag to turn</small><div class="turnButtons">'+
+    '<small><span class="byHand">Drag to turn</span><span class="byPad">'+(C.pad?.glyph('rs')||'')+' Turn</span></small><div class="turnButtons">'+
     button(-1,'chevron-left','Turn left')+button(0,'rotate-ccw','Reset view')+button(1,'chevron-right','Turn right')+'</div></div>';
 }
 function bindViewer(container){

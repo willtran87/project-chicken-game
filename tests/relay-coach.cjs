@@ -9,7 +9,7 @@ const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
     const p=await browser.newPage({viewport:{width:+width,height:+width<=320?568:+width<600?844:768},
       reducedMotion:mode==='calm'?'reduce':'no-preference'});
     p.setDefaultTimeout(20000);
-    if(mode==='instant')await p.addInitScript(()=>localStorage.setItem('ctl-settings-1','{"instant":true}'));
+    if(mode==='instant')await p.addInitScript(()=>localStorage.setItem('ctl-settings-1','{"instant":true,"openAll":true}'));
     const errors=[];
     p.on('pageerror',e=>errors.push(e.stack||e.message));
     p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
@@ -28,6 +28,8 @@ const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
       return d.open&&d.scrollWidth<=d.clientWidth+1&&d.getBoundingClientRect().right<=innerWidth+1;
     }));
     const order=async()=>(await event()).field[0].runners.map(b=>b.id);
+    // The birds breathe while they wait, so compare everything but the poses.
+    const stable=({actors,...state})=>state;
     const call=async k=>{
       const before=await event();
       assert.equal(before.mode,'coach');
@@ -40,7 +42,7 @@ const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
           await p.evaluate(()=>advanceTime(1300));
           const {actors}=await event();
           assert.equal(actors.length,4);
-          assert.ok(actors.some(a=>a.x>52));
+          assert.ok(actors.some((a,i)=>a.x!==before.actors[i].x||a.y!==before.actors[i].y));
           await p.evaluate(()=>advanceTime(4500));
         }
       }
@@ -78,11 +80,11 @@ const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
     await hit('wormWars');assert.equal((await event()).event,'Worm Wars');
     await hit('flight');assert.equal((await event()).event,'Flight School');
     await hit('obstacles');assert.equal((await event()).event,'Obstacle Course');
-    await hit('relayRace');assert.deepEqual(await event(),paused);
+    await hit('relayRace');assert.deepEqual(stable(await event()),stable(paused));
     await p.keyboard.press('Escape');await p.waitForSelector('dialog[open]',{state:'hidden'});
     assert.equal(await event(),undefined);
     await p.reload();await idle();await hit('desk:0');await hit('olympics');
-    assert.deepEqual(await event(),paused);
+    assert.deepEqual(stable(await event()),stable(paused));
     await call(1);await hit('relaySignal');await call(2);await call(1);
     const end=await event(),settled=await state(),saved=await save();
     assert.equal(settled.prestige,original.prestige+[5,3,1,0][end.places[0]-1]);
@@ -93,10 +95,10 @@ const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
     await hit('relayReplay:1');
     const replay=await event();
     assert.equal(replay.mode,'replay');assert.equal(replay.round,2);
-    if(mode==='calm')assert.ok(replay.actors.every(a=>a.x===446&&a.action==='finish'));
+    if(mode==='calm')assert.ok(replay.actors.every(a=>a.along===1&&a.action==='finish'));
     await hit('relaySkip');assert.equal(await save(),saved);
     await p.reload();await idle();await hit('olympics');
-    assert.deepEqual(await event(),end);
+    assert.deepEqual(stable(await event()),stable(end));
     assert.equal((await state()).prestige,settled.prestige);
     await hit('relayLineup');assert.equal(await p.locator('[data-do="relayRaceEnter"]').count(),0);
     await hit('close');await hit('lock');

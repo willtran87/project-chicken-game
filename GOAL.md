@@ -211,20 +211,27 @@ Coasting isn't counted as a call. It's the best choice in 1.5% of situations, be
 
 You can name the league and the weather from a race picture. An AI reader that hadn't seen the game got both right in all nine pictures, and the time of day in every dry race. In the rain, dawn and dusk look alike. No people have tried it yet.
 
-**The frame target passes. Two of the pauses still go over.** By the browser's own frame clock, the yard, map and race hold 60 frames per second. Changing location stays within 100 ms. Opening the map and starting a race sometimes take longer, and opening the lineup is slower than before.
+**The frame target passes, and a typical pause is now under 100 ms.** By the browser's own frame clock, the yard, map and race hold 60 frames per second. On a busy PC, changing location and opening the lineup still go over now and then.
 
-These figures are for build `85cee4c9acd6`, with the old and new versions measured in turn. The PC wasn't quiet: other programs kept its processor 56 to 99% busy, so measure the pauses again when it is. The first figures noted here, 23–38 ms for the yard and map, timed when the game's script got its turn. That also counts waiting for a busy processor, and it still reads 25–31 ms.
+The pauses were shortened after the milestone. Both older versions were measured again that day, each in turn with the new one. Other programs kept the PC's processor 52 to 94% busy. The longest pauses for changing location (117 ms) and the lineup (167 ms) came in the busiest spell, at about 90%. Each start had an empty effect cache, as on a player's first visit.
 
-| At 1920 × 1080 | Before this milestone | After | Target |
-|---|---|---|---|
-| Yard, 95% of frames | under 17 ms, none skipped | under 17 ms, none skipped | 20 ms |
-| Map, 95% of frames | under 17 ms, none skipped | under 17 ms, 2 of 600 skipped | 20 ms |
-| Race, 95% of frames | under 17 ms, none skipped | under 17 ms, none skipped | 20 ms |
-| Longest pause opening the map, middle run (range) | 117 ms (67–150) | 117 ms (83–150) | 100 ms |
-| Longest pause changing location | 50 ms (17–117) | 67 ms (17–100) | 100 ms |
-| Longest pause opening the lineup | 50 ms (50–117) | 117 ms (50–150) | 100 ms |
-| Longest pause in the first 5 seconds of a race | 250 ms (183–267) | 117 ms (67–167) | 100 ms |
-| Work per picture without a graphics card, yard and map | 37 and 44 ms | 22 and 23 ms | |
+What caused the pauses, and what changed:
+- **Drawing effects** were made by the graphics driver on first use. The game now prepares them while it loads, so opening the map, the lineup or a race makes none.
+- **The map** was painted twice per frame while it moved, and its sea and outer islands were built the moment it opened. It now paints once, builds them ahead of time, and rests while the lineup covers it.
+- **Music** for a new place was decoded while its screen was being drawn. The screen now comes first, then one piece at a time. The old tune plays on until then.
+- **Race scenery** was copied to the graphics card in one go as the lineup opened. It is now sent ahead while you're on the farm.
+
+| At 1920 × 1080 | Before this milestone | Milestone finished | Pauses shortened | Target |
+|---|---|---|---|---|
+| Yard, 95% of frames | under 17 ms, none skipped | under 17 ms, none skipped | under 17 ms, none skipped | 20 ms |
+| Map, 95% of frames | under 17 ms, none skipped | under 17 ms, 2 of 600 skipped | under 17 ms, 2 of 300 skipped | 20 ms |
+| Race, 95% of frames | under 17 ms, none skipped | under 17 ms, none skipped | under 17 ms, none skipped | 20 ms |
+| Longest pause opening the map, middle run (range) | 83 ms (67–133) | 75 ms (67–100) | 33 ms (17–50) | 100 ms |
+| Longest pause changing location | 67 ms (67–100) | 100 ms (83–100) | 67 ms (50–117) | 100 ms |
+| Longest pause opening the lineup | 83 ms (67–117) | 84 ms (67–117) | 83 ms (67–167), with the new On the Line screen | 100 ms |
+| Longest pause in the first 5 seconds of a race | 267 ms (200–333) | 117 ms (83–133) | 67 ms (50–100) | 100 ms |
+| Work per picture without a graphics card, yard and map | 37 and 44 ms | 22 and 23 ms | not measured again | |
+| Runs measured for the pauses | 3 | 4 | 7 | |
 
 **Different from the concept**
 - The Crown races in daylight on days 1 to 6. Its floodlights come on at dusk, at night and in rain.
@@ -249,12 +256,36 @@ These figures are for build `85cee4c9acd6`, with the old and new versions measur
 - Ten people who have never seen the game each play for 45 minutes. At least 8 finish season 1, at least 7 say they'd keep playing, and nobody hits a crash or loses a save.
 - The store page has been public as "coming soon" for at least two weeks, and Valve has approved the page and the build (Valve's rules).
 
+**Result, 28 December 2026.** Everything that can be built and checked on this PC is done. The "Done when" list is still open: it needs players, a Steam Deck and Valve.
+
+| Done when | Now |
+|---|---|
+| A controller-only and a keyboard-only season | Automatic tests play the whole first season both ways, from the title to the end. No person has tried it. |
+| Valve's Steam Deck checklist on a real Deck | Not done. The parts that can be measured here pass: 60 frames per second at 1280 × 800 on this PC's graphics card, and capitals at least 11 px tall, where Valve asks for 9. |
+| Ten new players | Not started. |
+| Store page public, page and build approved | Not started. The text, pictures and trailer are ready to upload. |
+
+- **Windows version.** It opens full screen at the title, blocks every internet connection and has **Quit game** in its menus. Farms are files on the computer, each with two backups. [How to build it](./desktop/README.md)
+- **Controller.** The D-pad or left stick moves a gold frame to any button on screen. The pictures on the buttons match Xbox, PlayStation, Nintendo or Steam Deck, and names are typed on the game's own keyboard. A test opens 103 screens and reaches every button on each one.
+- **Achievements and cloud saves.** The 12 badges are ready as Steam achievements, with pictures for won and locked. Steam Cloud only has to copy the save folder. This has run against a stand-in for Steam, not the real thing.
+- **Browser farms.** **Import a career** lists the farms you exported from the browser, so nobody has to work a file window with a controller.
+- **Store page.** Nine screenshots of the game at 1920 × 1080, a 37-second trailer that opens on a race, a logo you can read at 120 × 45, and every picture size Steam asks for. [Everything for the page](./design/store/STEAM.md)
+- **AI disclosure.** Written from the project's own records. Only you can confirm it, above all the line about the music.
+
+**What needs you**
+- A Steamworks account, with its fee and agreements. It gives you the app number that achievements need.
+- Adding the Steam library, a download the build doesn't include yet.
+- A real controller, a Steam Deck and ten new players.
+- The price, the release date and the demo.
+
+![Four screenshots from the store page: a race, the auction, the farm and Flight School](./design/store/preview.png)
+
 ## Rules for the work
 
 - Offer new ideas, not a rearranged version of what's there. No mountains, and nothing that looks tacky or cheap.
 - Take something away whenever you add something to a screen.
 - Existing saves must load after every milestone.
-- Run the existing test suites and the save, offline and reduced-motion checks before calling a milestone finished.
+- After a change, run the light tests and the ones for what you changed (`node tests/run.cjs light <name>`). Run the full version (`node tests/run.cjs full`) once, before calling a milestone finished. It includes the save, offline and reduced-motion checks.
 - Several sessions share this folder. Check who is working before you edit, and change only the files you need.
 - Commit, publish or spend money only when asked.
 
