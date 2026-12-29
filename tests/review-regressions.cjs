@@ -365,6 +365,8 @@ function readGameFile(rel) {
     cupSb.CTL.ui.toast = () => {};
     cupSb.CTL.ui.render = () => {};
     cupSb.CTL.ui.syncScene = () => {};
+    const rides = [];
+    cupSb.CTL.carried = { show: spec => rides.push(spec) };
     cupSb.CTL.ui.openCup();
     // Play all 3 fixtures to reach summary on 2026-07-10
     for (let r = 0; r < 3; r++) {
@@ -374,6 +376,7 @@ function readGameFile(rel) {
       cupSb.CTL.ui.cupAction('next');
     }
     assert.ok(popEl.innerHTML.includes('CTL2|2026-07-10|'), 'Summary should contain 2026-07-10 share card');
+    assert.ok(rides.length === 1 && rides[0].win.length === 1 && rides[0].beaten.length && rides[0].line.includes('2026-07-10'), 'The Cup ends with one ride home');
     // Verify corrupt JSON healed and wrote valid JSON back to localStorage
     const saved = JSON.parse(mem.get('ctl-daily-cup-v1'));
     assert.ok(saved.days['2026-07-10'], 'Self-healed storage should persist 2026-07-10 run');
@@ -837,10 +840,10 @@ function readGameFile(rel) {
   // =========================================================================
   // 6. CSS-INFRA REGRESSIONS
   // =========================================================================
-  await runCase('css-infra', 'all 43 game/*.css balanced syntax, existing relative url(...) assets, and critical a11y/layout rules', () => {
+  await runCase('css-infra', 'all 44 game/*.css balanced syntax, existing relative url(...) assets, and critical a11y/layout rules', () => {
     const cssDir = path.join(root, 'game');
     const cssFiles = fs.readdirSync(cssDir).filter(f => f.endsWith('.css')).sort();
-    assert.equal(cssFiles.length, 43, `Expected 43 CSS files, found ${cssFiles.length}`);
+    assert.equal(cssFiles.length, 44, `Expected 44 CSS files, found ${cssFiles.length}`);
 
     for (const file of cssFiles) {
       const text = fs.readFileSync(path.join(cssDir, file), 'utf8');

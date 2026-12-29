@@ -114,7 +114,8 @@ let target=null,place='',box0=null,board=null,ring=null,above=null,beat=0,backTo
 /* ---- What can take the frame ------------------------------------------- */
 function scope(){
   if(board)return board.el;
-  const carnival=$('carnival'),popup=$('popup');
+  const carnival=$('carnival'),popup=$('popup'),carried=$('carried');
+  if(carried?.open)return carried;
   if(carnival?.open)return carnival;
   if(popup?.open)return popup;
   if(C.opening?.active?.())return $('opening');
@@ -280,6 +281,7 @@ function shut(dialog){
 function wayBack(){
   const root=scope();
   if(board)return seen(root,'[data-key=cancel]');
+  if(root.id==='carried')return seen(root,'.chSkip,.chMore');
   if(root.id==='carnival')return seen(root,'[data-cv=stay],[data-cv=resume],[data-cv=back],[data-cv=leave],[data-cv=setup]');
   if(root.id==='popup')return seen(root,'.cerSkip')||seen(root,'.dialogHead [data-do=close],[data-do=close]');
   if(root.id==='opening')return seen(root,'[data-do=skipFilm]');
@@ -289,7 +291,7 @@ function wayBack(){
 function back(){
   const root=scope();
   if(board)return board.cancel();
-  if(root.id==='carnival'||root.id==='popup')return shut(root);
+  if(['carried','carnival','popup'].includes(root.id))return shut(root);
   if(document.body.classList.contains('exploring'))return escape();
   const el=wayBack();
   if(el)el.click();

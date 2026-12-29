@@ -55,8 +55,6 @@
 .olyFinish .wide{flex:1;min-width:0}
 #popup .olyFinish .olyNext{flex:1.55}
 @media(prefers-reduced-motion:no-preference){
-  body:not(.calm) .celebrate .olyGain .gained{animation:olyFill .55s steps(6,end) .16s both;transform-origin:left}
-  body:not(.calm) .celebrate .level .olyGain b{animation:olyBadge .35s steps(4,end) .58s both}
   @keyframes olyFill{from{transform:scaleX(0)}}
   @keyframes olyBadge{0%{transform:scale(.78)}70%{transform:scale(1.07)}}
 }

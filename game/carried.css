@@ -1,0 +1,78 @@
+/* Carried home: how every mini game ends. The words stand on the evening
+   itself, big enough to read across a room. */
+#carried{
+  position:fixed;inset:0;zoom:1;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;overflow:hidden;
+  color:#fff6da;background:linear-gradient(#241a4c,#984176 38%,#ffa548 62%,#57283a 62%,#1f1026);font:400 var(--t1)/1.2 var(--display)
+}
+#carried::backdrop{background:#1f1026;backdrop-filter:none}
+.chScene{position:absolute;left:0;top:0;display:block;image-rendering:pixelated;opacity:0}
+.lit .chScene{opacity:1}
+#carried .chBell{
+  color:#fff6da;position:absolute;z-index:2;left:0;right:0;top:clamp(14px,5vh,72px);margin:0;text-align:center;
+  font:400 calc(clamp(18px,min(2.3vw,4vh),64px)*var(--type,1))/1.2 var(--display);text-shadow:0 .11em #1c0a18,.06em 0 #1c0a18,-.06em 0 #1c0a18;transition:opacity .25s
+}
+.said .chBell{opacity:0}
+.quiet .chBell{display:none}
+.chWords{
+  position:absolute;z-index:3;inset:0 auto 0 0;width:58vw;box-sizing:border-box;padding:2vh 8vw 3vh clamp(20px,5.2vw,190px);
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;visibility:hidden;
+  background:linear-gradient(90deg,#1a0818eb,#1a0818a6 60%,#1a081800)
+}
+.said .chWords{visibility:visible}
+.said:not(.quiet) .chWords{animation:chVeil .3s ease-out}
+#carried .chWords :is(h1,h2,p){margin:0;max-width:100%;overflow-wrap:break-word;text-align:left;text-wrap:balance}
+#carried .chWords h1{font:400 clamp(62px,min(10.4vw,17vh),420px)/.88 var(--display);color:var(--metal);text-shadow:0 .05em #1c0a18}
+#carried .chWords h1.long{font-size:clamp(44px,min(6.6vw,11.6vh),270px);line-height:.95}
+#carried .chWords h2{margin-top:.34em;font:400 calc(clamp(23px,min(3.2vw,5.4vh),124px)*var(--type,1))/1.06 var(--display);color:#fff6da;text-shadow:0 .08em #1c0a18}
+#carried .chWords .chGot{display:flex;flex-wrap:wrap;gap:.2em .8em;margin-top:.6em;color:#ffd75e;font:400 calc(clamp(20px,min(2.5vw,4.3vh),98px)*var(--type,1))/1.1 var(--display);text-shadow:0 .09em #1c0a18}
+#carried .chGot span{display:inline-flex;align-items:center;gap:.28em;white-space:nowrap}
+#carried .chGot :is(.coin,.ico){width:.98em;height:.98em;font-size:1em}
+#carried .chWords .chNote{margin-top:.62em;font:400 calc(clamp(17px,min(1.95vw,3.4vh),76px)*var(--type,1))/1.2 var(--display);color:#f3dfc4;text-shadow:0 .1em #1c0a18}
+.chDo{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(6px,1.6vh,22px);margin-top:clamp(14px,4vh,56px)}
+#carried .chDo .primary{min-width:clamp(220px,22vw,640px);min-height:clamp(46px,8.4vh,160px);padding:8px clamp(18px,2.2vw,60px);font:400 calc(clamp(20px,min(2.3vw,4vh),88px)*var(--type,1))/1 var(--display)}
+#carried .chMore{
+  padding:10px 4px;min-height:44px;border:0;background:none;box-shadow:none;color:#ffe2a4;font:400 calc(clamp(17px,min(1.75vw,3vh),64px)*var(--type,1))/1 var(--display);
+  text-shadow:0 .1em #1c0a18;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.26em
+}
+#carried .chMore:is(:hover,:focus-visible){color:#fff}
+#carried button:focus-visible{outline:3px solid #fff6da;outline-offset:3px}
+#carried .chSkip{
+  position:absolute;z-index:4;right:clamp(12px,1.6vw,40px);bottom:clamp(12px,2.4vh,40px);min-width:88px;min-height:48px;padding:8px 22px;
+  border:2px solid #ffd766;background:#1c1026;color:#fff6da;box-shadow:none;font:400 calc(clamp(17px,min(1.6vw,2.8vh),52px)*var(--type,1))/1 var(--display)
+}
+/* The result lands with the winner, and the rest follows it down. */
+.said:not(.quiet) .chWords h1{animation:chDrop .3s cubic-bezier(.2,.9,.3,1)}
+.said:not(.quiet) .chWords>:is(h2,p,div){animation:chRise .28s ease-out backwards .16s}
+.said:not(.quiet) .chWords>p{animation-delay:.26s}
+.said:not(.quiet) .chWords>.chDo{animation-delay:.36s}
+@keyframes chVeil{from{opacity:0}}
+@keyframes chDrop{0%{opacity:0;transform:scale(1.5);transform-origin:0 100%}60%{opacity:1;transform:scale(.97);transform-origin:0 100%}}
+@keyframes chRise{from{opacity:0;transform:translateY(14px)}}
+/* Held upright, the words go up in the sky and the buttons under a thumb. */
+@media(max-aspect-ratio:21/20){
+  .chWords{width:100%;padding:max(5.5vh,env(safe-area-inset-top)) 22px max(20px,env(safe-area-inset-bottom));justify-content:flex-start;align-items:center;background:linear-gradient(#1a0818e6,#1a0818a0 26%,#1a081800 42% 78%,#1a0818d4)}
+  #carried .chWords :is(h1,h2,p){text-align:center}
+  #carried .chWords h1{font-size:min(23vw,13vh,220px)}
+  #carried .chWords h1.long{font-size:min(13vw,8.4vh,130px)}
+  #carried .chWords h2{font-size:calc(clamp(22px,min(6.4vw,4.2vh),64px)*var(--type,1))}
+  #carried .chWords .chGot{justify-content:center;font-size:calc(clamp(20px,min(5.6vw,3.6vh),54px)*var(--type,1))}
+  #carried .chWords .chNote{font-size:calc(clamp(17px,min(4.4vw,2.8vh),42px)*var(--type,1))}
+  .chDo{width:100%;margin-top:auto;align-items:center}
+  #carried .chDo .primary{min-width:min(420px,82vw);min-height:60px;font-size:calc(clamp(20px,min(5.4vw,3.4vh),44px)*var(--type,1))}
+  #carried .chMore{font-size:calc(clamp(17px,min(4.4vw,2.7vh),36px)*var(--type,1))}
+  #carried .chSkip{font-size:calc(clamp(17px,min(4.4vw,2.7vh),36px)*var(--type,1))}
+}
+@media(min-aspect-ratio:3/5) and (max-aspect-ratio:21/20){
+  .chWords{padding-top:max(3vh,env(safe-area-inset-top))}
+  #carried .chWords h1{font-size:min(23vw,11vh,220px)}
+}
+@media(max-aspect-ratio:21/20) and (max-height:640px){
+  .chWords{padding:max(2.6vh,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom))}
+  #carried .chWords h1{font-size:min(19vw,10.5vh)}
+  #carried .chWords h1.long{font-size:min(12vw,7.4vh)}
+  #carried .chWords .chGot{font-size:20px}
+  #carried .chWords .chNote{font-size:15px}
+  #carried .chDo .primary{min-height:54px}
+  .chDo{gap:0}
+}
+@media(prefers-reduced-motion:reduce){.said:not(.quiet) .chWords,.said:not(.quiet) .chWords>*{animation:none !important}.chBell{transition:none}}

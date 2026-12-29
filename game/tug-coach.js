@@ -134,6 +134,7 @@ function paint(v){
 function finish(v){
   if(!v.replay&&v.r.places?.[0]===1)C.soundscape?.stinger('milestone-chime');
   show(v.e);
+  if(!v.replay&&v.r.places){const m=v.r.matches.at(-1);U.coachHome('tug',v.e,v.r.places,null,[m.winner,m.loser].map(i=>U.s.owners[v.e.field[i].owner].farm).join(' beat ')+' in the gold match.')}
   if(v.replay){
     const log=popup.querySelector('.twLog');
     log.open=true;log.querySelector('[data-do="tugReplay:'+v.r.history.indexOf(v.turn)+'"]').focus();

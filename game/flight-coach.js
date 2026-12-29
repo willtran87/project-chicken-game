@@ -155,6 +155,7 @@ function finish(v){
   }
   if(v.r.done&&!v.replay&&v.r.places[0]===1)C.soundscape?.stinger('milestone-chime');
   show(v.e);
+  if(v.r.done&&!v.replay)U.coachHome('flight',v.e,v.r.places,i=>metres(Math.abs(v.r.best[i]-v.r.best[0])));
 }
 function open(id){
   const s=U.s,o=U.me();

@@ -85,12 +85,18 @@ function calls(id){
       return action('hcRun:'+k,'<span>'+(k<0?'Coast':'Heat '+(k+1)+' · '+C.skills[c.heats[k]]+' +'+C.callRules[C.RULES].whistle)+'</span><b>'+lo+(lo===hi?'':'–'+hi)+'%</b>',(k<0?'outline':'gold')+' hmCall');
     }).join(''));
 }
+const rode=new WeakSet();
 function result(m){
   if(!finished)return '';
   const {s,stamp}=finished,o=s.owners[0],won=m.winner===0,score=m.a===0?m.score:3-m.score;
   const [you,them]=m.a===0?m.guestBirds:[m.guestBirds[1],m.guestBirds[0]];
   const captions=['Barnaby noses ahead. Mabel trots over to your rail anyway.','You hear yourself cheering before you remember whose scarf she wears.','Three straight for Mabel. The fourth perch can wait.','Mabel spends the race at your shoulder, watching her teammate.','A postcard arrives from Double or Cluck. Mabel has settled in.','The high reserve kept Mabel home. She starts her next streak in your colors.'];
   const need=105-C.spendable(o);
+  if(!rode.has(m)){
+    rode.add(m);
+    U.ending={from:s,win:[won?you:them],beaten:[won?them:you],medals:false,place:won?1:2,plain:true,title:(won?you:them).name+' wins',
+      line:won?them.name+' carries the bale':you.name+' carries the bale',note:captions[stamp],next:['See the postcard']};
+  }
   return '<section class="hmPage hmFinish" data-page="finish">'+scene(you,them,esc(H.stamps[stamp][0]),'Postcard '+(stamp+1)+' / 6',5)+
     '<div class="hmLedger"><span>Willowbank<b>'+score+'</b></span><span>'+(won?'Victory':'Defeat')+'<b>'+coin(won?54:30)+'</b></span><span>Velvet Spur<b>'+(3-score)+'</b></span></div>'+
     '<div class="hmWins" aria-label="Heat winners">'+C.courses[m.course].heats.map((k,i)=>'<span class="'+(m.heats[i]===0?'home':'away')+'">'+skillIcon(k,16)+' '+C.skills[k]+'<b>'+esc((m.heats[i]===0?you:them).name)+'</b></span>').join('')+'</div>'+

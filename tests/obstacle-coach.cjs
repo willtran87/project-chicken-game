@@ -1,7 +1,7 @@
 // node tests/obstacle-coach.cjs <URL> [chromium|webkit|firefox] [width] [calm|instant]
 'use strict';
 const assert=require('node:assert/strict');
-const reach=require('./lib/open-menu.cjs');
+const reach=require('./lib/open-menu.cjs');const rideHome=require('./lib/ride-home.cjs');
 const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
 (async()=>{
   const browser=await require('playwright')[engine].launch();
@@ -18,6 +18,7 @@ const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
     const event=async()=>(await state()).olympics;
     const save=()=>p.evaluate(()=>JSON.stringify(CTL.ui.s));
     const hit=async key=>{
+      await rideHome(p);
       key=await reach(p,key);
       const scope=await p.locator('dialog[open]').count()?'dialog[open]':'#app';
       await p.locator(scope+' [data-do="'+key+'"]:visible').first().click();
@@ -86,6 +87,7 @@ const [url,engine='chromium',width='1366',mode]=process.argv.slice(2);
     assert.equal(settled.prestige,original.prestige+[5,3,1,0][end.places[0]-1]);
     assert.equal(settled.day,original.day);assert.equal(settled.coins,original.coins);
     assert.equal(settled.flock[0].pep,original.flock[0].pep-1);
+    assert.equal((await rideHome(p)).place,end.places[0]);
     await p.locator('.ocLog summary').click();
     assert.equal(await p.locator('.ocLine').count(),20);
     await hit('obstacleReplay:2');

@@ -95,6 +95,7 @@ function renderPick(){
   updatePick();
   q(`#popup [data-do="duoPick:${draft.runner}"]`)?.focus({preventScroll:true});
 }
+const rode=new WeakSet();
 function result(m){
   const d=settled;
   if(!m)return '';
@@ -119,6 +120,13 @@ function result(m){
   const nc=!done&&d&&C.courses[d.course]?C.courses[d.course]:null;
   const next=nc?`<div class="duNext"><b>Next · R${d.round+1}</b><span>${esc(nc.name)} (${nc.ground}) · ${nc.heats.map(k=>C.skills[k]).join('/')}</span><small>${T[d.turn]} first</small></div>`:'';
   const log=hist.length>1||done?`<div class="duLog" aria-label="Rounds">${hist.map((h,i)=>`<div class="du${+(h.winner!==(h.a??0))}"><b>R${i+1}</b><span>${esc(h.names?.[0]||'Red')} <b>${h.score}–${3-h.score}</b> ${esc(h.names?.[1]||'Blue')}</span><small>${esc(C.courses[h.course]?.name||'')}</small></div>`).join('')}</div>`:'';
+  if(done&&d&&m===d.history.at(-1)&&!rode.has(m)){
+    // The birds who lost for the other barn take the weight.
+    rode.add(m);
+    const of=i=>hist.map(h=>full(h.guestBirds[i])).filter((b,k,all)=>b.id!==star.id&&all.findIndex(o=>o.id===b.id)===k),star=bs[ci];
+    U.ending={win:[star],beaten:of(1-ci).reverse(),medals:false,title:farms[ci]+' wins',line:'The series ends '+Math.max(...w)+' – '+Math.min(...w),
+      note:(m.names?.[ci]||star.name)+' won the last race, on '+c.name+'.',next:['Rematch',()=>q('[data-do=duoNew]')?.click()],more:['See the races']};
+  }
   const ctrls=`<div class="duActions">${!done?btn('duoNext',`Next round ${icon('arrow-right',17)}`,'gold primary'):btn('duoNew',`${icon('rotate-ccw',17)} Rematch`,'gold primary')}${!U.prefs?.calm?btn('duoReplay',`${icon('circle-play',17)} Replay`,'outline'):''}${!done?btn('duoNew',`${icon('rotate-ccw',16)} New series`,'outline'):''}${btn('continue',U.quickGuest?'Title screen':'Back to league','green')}</div>`;
   return `<section class="duBox duRes" aria-label="Pass and Play result"><div class="duWin du${done?ci:wi}">${icon(done?'crown':'trophy',32)}<div><h2>${title}</h2><small>${sub}</small></div></div>${scoreBar(w,r-1,done,done?ci:wi)}${scene}${heats}${next}${log}${ctrls}</section>`;
 }

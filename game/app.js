@@ -104,6 +104,7 @@ function render(){
   document.body.classList.toggle('atLocation',C.locations.active()||U.tab==='grounds');
   const track=U.tab==='match'&&U.trackOnly;
   document.body.classList.toggle('trackOnly',track);
+  U.ending=null;
   app.innerHTML=U.head()+'<main class="frame '+U.tab+'">'+(track?'':U[U.tab]())+'</main>';
   U.polish(app);
   if(scroll){const mainEl=app.querySelector('main');if(mainEl)mainEl.scrollTop=scroll;}
@@ -111,6 +112,7 @@ function render(){
   if(app.querySelector('.gatePanel'))U.paintGate();
   if(app.querySelector('.winFirst'))U.paintWin();
   if(app.querySelector('.racePlan'))U.paintPlan();
+  if(U.ending)C.carried.show(U.ending);
   C.supper.mount();
   if(inside){const cb=app.querySelector('.counterBody');if(cb)cb.scrollTop=inside;}
   if(focus&&!popup.open)Array.from(app.querySelectorAll('[data-do]')).find(b=>b.dataset.do===focus)?.focus({preventScroll:true});

@@ -1,7 +1,7 @@
 // node tests/olympic-audio.cjs <game URL> [chromium|webkit|firefox]
 'use strict';
 const assert=require('node:assert/strict');
-const reach=require('./lib/open-menu.cjs');
+const reach=require('./lib/open-menu.cjs');const rideHome=require('./lib/ride-home.cjs');
 const [url,engine='chromium']=process.argv.slice(2);
 (async()=>{
   const b=await require('playwright')[engine].launch();
@@ -49,6 +49,7 @@ const [url,engine='chromium']=process.argv.slice(2);
     });
     const idle=()=>p.waitForFunction(()=>window.CTL?.ui?.s&&!CTL.ui.busy);
     const hit=async key=>{
+      await rideHome(p);
       key=await reach(p,key);
       await p.locator('dialog[open] [data-do="'+key+'"]:visible').first().click();
       await idle();
@@ -107,7 +108,7 @@ const [url,engine='chromium']=process.argv.slice(2);
     assert.ok(Math.abs(slow.offset/slow.seconds-.26)<.001);
     await hit('olySlow');assert.equal((await playing()).seconds,normal.seconds);
     await hit('wormSkip');await stopped();
-    await p.locator('.wwLog summary').click();await hit('wormReplay:0');
+    await rideHome(p);await p.locator('.wwLog summary').click();await hit('wormReplay:0');
     assert.deepEqual(await sheet(),original);await playing();
     await hit('olympicBoard');await stopped();
 
@@ -141,7 +142,7 @@ const [url,engine='chromium']=process.argv.slice(2);
     await prefs({mute:true});await hit('olympics');await hit('wormWars');await hit('wormPractice:1');await hit('wormCall:dig');
     await hit('wormSkip');assert.equal((await audio()).length,count);
     await prefs({mute:false,calm:true});await hit('wormCall:bank');
-    await p.locator('.wwLog summary').click();await hit('wormReplay:0');
+    await rideHome(p);await p.locator('.wwLog summary').click();await hit('wormReplay:0');
     assert.equal((await audio()).length,count);
     assert.deepEqual(await sheet(),[]);
     assert.deepEqual(errors,[]);

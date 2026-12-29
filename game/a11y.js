@@ -104,7 +104,9 @@
     if (!dialogEl || !dialogEl.open) return false;
     if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
       const carnival = document.getElementById('carnival');
-      if (carnival && carnival !== dialogEl && carnival.open) return false;
+      const carried = document.getElementById('carried');
+      if (carried && carried !== dialogEl && carried.open) return false;
+      if (carnival && carnival !== dialogEl && dialogEl.id !== 'carried' && carnival.open) return false;
     }
     return true;
   }

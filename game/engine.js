@@ -233,6 +233,24 @@
       wa,wb,temper:[m.a,m.b].map(id=>C.mood(s.birds[s.lineups[id].bird])),
       ...raceLegs(s,m,wa,wb,count,m.a?sig:0,m.b?sig:0)};
   }
+  // The other races on the same track. Every farm in a league runs the same
+  // course on the same day. Once the day is settled these are its records. Until
+  // then they come from the same seeds, and only go as far as this race has. At
+  // the fair two leagues meet in eight races, and four of them run at a time.
+  function alongside(s,m){
+    if(!s||m.exhibition||m.tournament||m.a==null||!s.owners[m.a])return [];
+    const near=o=>!m.rank||Math.ceil(o.rank/4)===Math.ceil(m.rank/4);
+    const same=o=>o.season===m.season&&o.day===m.day&&o.div===m.div&&o.id!==m.id&&near(o);
+    if(m.id!=null)return s.matches.filter(same);
+    if(s.phase!=='lineup')return [];
+    const div=s.owners[m.a].div,count=m.heats?.length||0;
+    return s.fixtures.filter(f=>f.a!==m.a&&s.divisions[div].includes(f.a)&&near(f)).map(f=>{
+      const birds=[f.a,f.b].map(id=>s.birds[s.lineups[id].bird]);
+      const calls=[f.a,f.b].map(id=>count?rivalOrder(s,s.owners[id]):-1),[wa,wb]=calls.map(at=>at<count?at:-1);
+      return {...f,rules:RULES,season:s.season,day:s.day,div,x:birds[0].id,y:birds[1].id,wa,wb,names:birds.map(b=>b.name),
+        ...C.raceLook(...birds,f.course,wa,wb),...raceLegs(s,f,...calls,count)};
+    });
+  }
   // Replay the player's heat without their whistle using match-time ratings.
   function callImpact(m){
     const side=Number(m.a!==0),k=side?m.wb:m.wa;
@@ -650,7 +668,7 @@
     s.revision++;
     return s;
   }
-  Object.assign(C,{courses,courseNames:courses.map(c=>c.name),tiers,styles,skills,tier,division,pots,awards,int,shuffle,bill,spendable,money,bank,grudge,total,skill,heatChance,chances,majority,tactics,forecast,callRules,rulesOf,RULES,standings,matchOf,opponent,recordFor,liveRace,callImpact,seasonMarks,awardRosettes,create,transact});
+  Object.assign(C,{courses,courseNames:courses.map(c=>c.name),tiers,styles,skills,tier,division,pots,awards,int,shuffle,bill,spendable,money,bank,grudge,total,skill,heatChance,chances,majority,tactics,forecast,callRules,rulesOf,RULES,standings,matchOf,opponent,recordFor,liveRace,alongside,callImpact,seasonMarks,awardRosettes,create,transact});
 })();
 // Browser scripts are deferred in index order. Headless seasons load the same rules.
 if(typeof module!=='undefined'&&module.exports){

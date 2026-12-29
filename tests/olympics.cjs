@@ -1,7 +1,7 @@
 // node tests/olympics.cjs <URL> [chromium|webkit|firefox] [width]
 'use strict';
 const assert=require('node:assert/strict');
-const reach=require('./lib/open-menu.cjs');
+const reach=require('./lib/open-menu.cjs');const rideHome=require('./lib/ride-home.cjs');
 const [url,engine='chromium',width='1366']=process.argv.slice(2);
 (async()=>{
   const browser=await require('playwright')[engine].launch();
@@ -16,6 +16,7 @@ const [url,engine='chromium',width='1366']=process.argv.slice(2);
     const event=async()=>(await state()).olympics;
     const save=()=>p.evaluate(()=>JSON.stringify(CTL.ui.s));
     const hit=async key=>{
+      await rideHome(p);
       key=await reach(p,key);
       const scope=await p.locator('dialog[open]').count()?'dialog[open]':'#app';
       await p.locator(scope+' [data-do="'+key+'"]:visible').first().click();
@@ -51,7 +52,7 @@ const [url,engine='chromium',width='1366']=process.argv.slice(2);
       if(act==='flight')assert.deepEqual(ids,[2]);
       await hit(local);
       assert.deepEqual((await state()).seats.slice(0,ids.length).map(p=>p.id),ids);
-      const press=k=>p.locator('[data-cv="'+k+'"]').first().click();
+      const press=async k=>{await rideHome(p);await p.locator('[data-cv="'+k+'"]').first().click()};
       if(act==='wormWars')await press('everyone');
       await press('free:'+key);await press('ready');await press('skip');
       const done=await state();

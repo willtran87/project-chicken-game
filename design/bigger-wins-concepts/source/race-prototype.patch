@@ -1,0 +1,33 @@
+--- a/game/barn-race.js	2026-12-28 23:57:55.568351000 -0600
++++ b/game/barn-race.js	2026-12-29 00:05:53.763304800 -0600
+@@ -461,6 +461,7 @@
+     if(grown<.8)own(g,sprites[j],X,Y,mix(1.12,.3,smooth(.1,.8,grown))*tall);
+     if(grown>.03)animal(g,q,j,skill,X,Y,s,grown);
+   }
++  if(!q.final&&!q.leave)for(const p of C.racing.pack||[])if(p.shade)animal(g,q,0,q.dream,p.x*w+30*u,base+3*u,p.shade*tall,1);
+   q.thrown=show;
+   if(q.leave){
+     // They darken from ink on a sheet to the shadows of the two runners.
+@@ -836,7 +837,14 @@
+     if(q.away>=1&&q.leader!==n)friend(g,q,pal);
+     straw(g,q,q.x[q.leader],base+30*u,q.glory,5);
+   }else{
+-    stand(f);stand(n);
++    const pk=(C.racing.pack||[]).map(p=>({...p,y:p.y*u})),all=[...pk.map(p=>[p.y,()=>{
++      const k=round(p.size*u/2)*2,im=sprite(p.bird,q.intro||pct===0?['ready',p.i%8]:pct>=1&&p.won?['hop',(p.i*3)%8]:[p.gait||C_GAITS[q.skill],mod(p.i*3+floor(q.world/(16*u)),8)],k,mood,kept('pk'+p.bird.id),0,p.scarf);
++      if(!im)return;const x=p.x*w,w2=im.width;
++      g.globalAlpha=.34;g.fillStyle='#1c0a22';g.beginPath();g.ellipse(x,base+p.y,w2*.2,w2*.045,0,0,PI*2);g.fill();g.globalAlpha=1;
++      if(heatOn&&pct>0&&!p.still){const L=C.openingLight;for(let i=0;i<9;i++){g.globalAlpha=.5*(1-i/9);g.fillStyle=i%2?'#d9b48c':'#b98a68';const a=(12+i*9)*u,z=(9-i*.4)*u;g.fillRect(round(x-w2*.16-a),round(base+p.y-(3+hash(i,p.i,7)*13)*u),round(z*(.6+hash(i,p.i,8)*.8)),round(z*.6))}g.globalAlpha=1}
++      g.drawImage(im,round(x-w2/2),round(base+p.y-w2*B.pivot));
++    }]),[q.y[f],()=>stand(f)],[q.y[n],()=>stand(n)]].sort((a,b)=>a[0]-b[0]);
++    for(const [,d] of all)d();
+   }
+   if(seen){ribbon(g,q,finish);post(g,q,finish-q.tie*.62,132,104)}
+   if(heatOn&&pct>=1)straw(g,q,q.x[q.leader],base+30*u,smooth(0,.08,q.reaction)*smooth(1,.7,q.reaction),q.heat);
+@@ -956,5 +964,6 @@
+   if(stopped||!el.isConnected||C.ui?.prefs?.calm||liveLoops.get(el)!==stop){stop();return}
+   if(!document.hidden)id=requestAnimationFrame(frame);
+ }
++C.racing.geo={near,far};
+ Object.assign(C.racing,{markup,paint,hang,upright:narrow,still,prepare,foresee,warm,live,close,scarves});
+ })();

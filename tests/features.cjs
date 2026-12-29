@@ -1,5 +1,6 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const reach=require('./lib/open-menu.cjs');
+const rideHome=require('./lib/ride-home.cjs');
 const url=process.argv[2];
 (async()=>{
  const browser=await chromium.launch();
@@ -14,6 +15,9 @@ const url=process.argv[2];
  for(let i=0;i<3;i++){
    await hit('cup:pick:'+i);await hit('cup:run');await hit('cup:next');
  }
+ // Two wins or more and your bird rides home. Fewer, and it carries.
+ const ride=await rideHome(pg);assert.match(ride.words,/Daily Cup/);
+ assert.equal(ride.place===1,/Clean sweep|2 wins of 3/.test(ride.words),ride.words);
  const card=await pg.inputValue('#cup-share-text');
  console.log('Cup',card);
  await hit('cup:mode:replay');

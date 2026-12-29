@@ -44,6 +44,7 @@ U.mownDialog=({cls,mode,key,headline,label,field='',sheet='',more=''})=>{
     '<div class="mwWords" aria-hidden="true"></div>'+
     '<div class="wwTitle">'+U.olympicTitle(key)+'<div>'+headline.replace(/^Practice( · | )/,'<span class="mwDry">$&</span>')+'</div></div>'+field+
     (sheet?'<div class="ocPanel mwSheet">'+sheet+(more?'<div class="mwMore">'+more+'</div>':'')+'</div>':more?'<div class="mwMore">'+more+'</div>':'')+'</section>');
+  if(mode==='play')C.carried.warm();
   return popup.querySelector('.mwScene');
 };
 // The clock so far: you on the left, whoever else is out there on the right.
@@ -99,6 +100,40 @@ function liveReport(key){
     ids:C.medals.members(e.field[0]).map(b=>b.id),earned:e.live.earned,result:r,
     prize:r?C.medals.payout(key,r.place):null};
 }
+// ---- How an event ends: carried home by the birds you beat, or doing the
+// carrying. `gap` says how far apart you and farm `i` were.
+const both=birds=>birds.map(b=>b.name).join(' & ');
+function home({title,field,places,ride,metal,gap,got='',said='',note='',next,more}){
+  const teams=field.map(team=>C.medals.members(team).map(b=>U.s.birds[b.id])),[mine]=teams,[place]=places,pair=mine.length>1;
+  const order=[1,2,3].sort((a,b)=>places[a]-places[b]),top=ride||(place===1?[0]:[]).concat(order.filter(i=>places[i]===1));
+  const up=top.includes(0),rest=(up?[]:[0]).concat(order.filter(i=>!top.includes(i))),joint=place===1&&top.length>1,who=both(mine);
+  C.carried.show({win:top.flatMap(i=>teams[i]).slice(0,4),beaten:rest.flatMap(i=>teams[i]),place,metal,
+    title:joint?'Joint gold':C.medals.labels[place-1],
+    line:joint?who+' and '+both(teams[top[1]])+' share '+title:place===1?who+(pair?' win ':' wins ')+title:who+(pair?' come ':' comes ')+U.ordinal(place)+' in '+title,
+    note:note||(joint||!gap?'':place===1?both(teams[order[0]])+(pair?' were ':' was ')+gap(order[0])+' behind.':both(teams[top[0]])+' won, '+gap(top[0])+' ahead of you.'),
+    got,said,next,more});
+}
+const many=(n,word)=>n+' '+word+(n===1?'':'s');
+// The coach's own events hand over their final places.
+U.coachHome=(key,e,places,gap,note)=>home({title:events.find(x=>x.key===key).title+(e.practice?' practice':''),field:e.field,places,gap,note,
+  got:!e.practice&&places[0]<4?'<span>+'+C[key].awards[places[0]-1]+' prestige</span>':'',
+  next:['All events',()=>U.olympics.board()],more:['Scores and replays']});
+function rideHome(key){
+  const e=U.s.board[key],{result:r,prize}=liveReport(key),{title}=C.medals.event(key),{heats}=e.live,last=heats.at(-1),press=q=>()=>popup.querySelector(q)?.click();
+  const next=report().rows,onward=next.find(row=>row.state==='active')||next.find(row=>row.state==='open'),xp='+'+prize.xp+' '+C.skills[prize.skill]+' XP';
+  const spec={title,field:e.field,got:(prize.coins?'<span><i class="coin" aria-hidden="true">¢</i>+'+prize.coins+'</span>':'')+(prize.prestige?'<span>+'+prize.prestige+' prestige</span>':'')+'<span>'+xp+'</span>',
+    said:prize.coins+' coins, '+prize.prestige+' prestige, '+xp+' per bird.',
+    next:onward?['Next: '+onward.title,press('.olyNext')]:['All events',press('.olyFinish button')],more:['Scores and training',()=>popup.querySelector('.olyRibbon h2')?.focus({preventScroll:true})]};
+  if(key==='tug'){
+    // Two matches decide it. Whoever won the last one rides.
+    const foe=heats[0].next,final=heats[0].won,match=(final?'gold':'bronze')+' match',places=[r.place,4,4,4];
+    places[foe]=r.place%2?r.place+1:r.place-1;
+    if(final)places[1]=3;
+    const names=both(C.medals.members(e.field[foe]).map(b=>U.s.birds[b.id]));
+    return home({...spec,places,ride:[last.won?0:foe],metal:final?0:2,note:last.won?'You beat '+names+' in the '+match+'.':names+' won the '+match+'.'});
+  }
+  home({...spec,places:last.scores.map(n=>1+last.scores.filter(x=>x>n).length),gap:i=>many(Math.abs(last.scores[i]-last.scores[0]),'point')});
+}
 function scorecard(key,celebrate=false){
   const s=U.s,e=s.board[key],game=C.medals.event(key);
   const {ids,result:r,prize,heats,earned}=liveReport(key);
@@ -130,7 +165,7 @@ function scorecard(key,celebrate=false){
     '<p>'+game.help+' '+game.tip+'</p>'+entryButtons(key,ids,false)+'<small>'+note+'</small>';
   const board=r?report():null,next=board?.rows.find(row=>row.state==='active')||board?.rows.find(row=>row.state==='open');
   const proceed=next?btn(events.find(x=>x.key===next.key).action,(next.state==='active'?'Resume ':'Next · ')+next.title+icon('arrow-right',17),'green wide olyNext'):'';
-  U.olympicDialog('<section class="olyCard'+(celebrate&&r&&!U.prefs.calm&&!U.prefs.instant?' celebrate':'')+'" data-medal="'+key+'">'+
+  U.olympicDialog('<section class="olyCard" data-medal="'+key+'">'+
     '<div class="olyRibbon place'+(r?.place||0)+'"><canvas width="'+(r?480:248)+'" height="'+(r?240:128)+'" aria-hidden="true"></canvas>'+
     '<div><small>'+game.title+'</small><h2>'+icon(r&&r.place<=3?'medal':'flag',29)+title+'</h2>'+reward+'</div></div>'+
     '<div class="olyCrew">'+crew+'</div>'+play+(key==='tug'?'':score)+'<div class="olyRanking">'+rows+'</div>'+
@@ -138,10 +173,11 @@ function scorecard(key,celebrate=false){
     '<div class="olyFinish">'+btn('olympicBoard',board?.completed===5?'Season results':'All events',(next?'outline':'green')+' wide')+proceed+'</div>'+
     btn('carnival:'+key+':'+ids.join(','),'Local exhibition · No rewards','outline wide')+'</section>');
   const canvas=popup.querySelector('.olyCard canvas');
-  if(r)U.podiumArt(canvas,athletes,r.place,key,celebrate&&!U.prefs.instant);
+  if(r)U.podiumArt(canvas,athletes,r.place);
   else illustrate(canvas,key);
   const heading=popup.querySelector('.olyRibbon h2');
   heading.tabIndex=-1;heading.focus({preventScroll:true});
+  if(celebrate&&r)return rideHome(key);
   C.a11y?.announce(game.title+' · '+title+(r?' · '+prize.coins+' coins, '+prize.prestige+' prestige, '+prize.xp+' '+C.skills[prize.skill]+' XP per bird.':''));
 }
 function checkpoint(key,e){
